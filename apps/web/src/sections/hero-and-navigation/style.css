@@ -239,7 +239,7 @@ header nav { box-shadow: 0 6px 24px rgba(16, 20, 38, 0.08); }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to top, rgba(3, 93, 68, 0.96) 0%, rgba(3, 93, 68, 0.80) 32%, rgba(3, 93, 68, 0.16) 56%, transparent 74%);
+  background: linear-gradient(to top, rgba(3, 93, 68, 0.88) 0%, rgba(3, 93, 68, 0.36) 24%, transparent 44%);
 }
 
 }

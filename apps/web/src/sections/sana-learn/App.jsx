@@ -3,10 +3,34 @@
 import Link from "next/link";
 
 const features = [
-  { title: "Teach", description: "Guided visual classes kids love", bi: "bi-book-half" },
-  { title: "Learn", description: "A bilingual AI tutor anytime", bi: "bi-mic-fill" },
-  { title: "Create", description: "Teacher Studio & class tools", bi: "bi-pencil-square" },
-  { title: "Measure", description: "Real progress for parents", bi: "bi-graph-up-arrow" },
+  {
+    title: "Teach",
+    description: "Guided visual classes kids love",
+    bi: "bi-book-half",
+    tint: "rgba(16, 185, 129, 0.22)",
+    color: "#035d44",
+  },
+  {
+    title: "Learn",
+    description: "A bilingual AI tutor anytime",
+    bi: "bi-mic-fill",
+    tint: "rgba(14, 165, 233, 0.22)",
+    color: "#0369a1",
+  },
+  {
+    title: "Create",
+    description: "Teacher Studio & class tools",
+    bi: "bi-pencil-square",
+    tint: "rgba(245, 158, 11, 0.24)",
+    color: "#b45309",
+  },
+  {
+    title: "Measure",
+    description: "Real progress for parents",
+    bi: "bi-graph-up-arrow",
+    tint: "rgba(139, 92, 246, 0.20)",
+    color: "#6d28d9",
+  },
 ];
 
 export default function SanaLearn() {
@@ -27,8 +51,12 @@ export default function SanaLearn() {
         <div className="features">
           {features.map((f) => (
             <div className="feature" key={f.title}>
-              <span className="feature-icon-wrap" aria-hidden="true">
-                <i className={`bi ${f.bi}`} style={{ fontSize: 17 }} />
+              <span
+                className="feature-icon-wrap"
+                style={{ "--icon-tint": f.tint, color: f.color }}
+                aria-hidden="true"
+              >
+                <i className={`bi ${f.bi}`} style={{ fontSize: 21 }} />
               </span>
               <strong>{f.title}</strong>
               <span>{f.description}</span>
