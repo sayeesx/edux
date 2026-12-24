@@ -36,9 +36,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   } = useAppStore();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Full-bleed cinema theater routes hide the sidebar shell completely
-  if (pathname?.startsWith("/student/lessons/")) {
-    return <main className="min-h-screen">{children}</main>;
+  // Full-bleed public landing page and cinema theater routes hide the dashboard sidebar
+  if (pathname === "/" || pathname?.startsWith("/student/lessons/")) {
+    return <div className="min-h-screen bg-white">{children}</div>;
   }
 
   const toggleLanguage = async () => {

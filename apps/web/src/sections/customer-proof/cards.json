@@ -1,0 +1,218 @@
+[
+  {
+    "row": 1,
+    "col": 1,
+    "span": 1,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "CBSE NCERT",
+    "color": "#5B4CF0"
+  },
+  {
+    "row": 2,
+    "col": 1,
+    "span": 2,
+    "tall": 2,
+    "type": "base",
+    "brand": "HTML-as-Video",
+    "color": "#059669",
+    "quote": "Every scene plays like a crisp animated video, yet every diagram, bar, and quiz card is live clickable HTML.",
+    "href": "/courses"
+  },
+  {
+    "row": 1,
+    "col": 2,
+    "span": 1,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "Kerala SCERT",
+    "color": "#0F766E"
+  },
+  {
+    "row": 1,
+    "col": 3,
+    "span": 3,
+    "tall": 1,
+    "type": "horizontal-quote",
+    "brand": "Indic Tiny TTS",
+    "color": "#2563EB",
+    "quote": "Natural Indian English and Malayalam narration synthesized locally on your PC — zero cloud voice quota limits.",
+    "href": "/courses"
+  },
+  {
+    "row": 2,
+    "col": 3,
+    "span": 1,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "3D Labs",
+    "color": "#7C3AED"
+  },
+  {
+    "row": 3,
+    "col": 3,
+    "span": 3,
+    "tall": 1,
+    "type": "horizontal-stat",
+    "brand": "Maths Mastery",
+    "color": "#EA580C",
+    "stat": "4+",
+    "label": "INTERACTIVE\nMATHS COURSES",
+    "href": "/courses"
+  },
+  {
+    "row": 2,
+    "col": 4,
+    "span": 1,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "മലയാളം",
+    "color": "#0D9488"
+  },
+  {
+    "row": 2,
+    "col": 5,
+    "span": 1,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "2D Canvas",
+    "color": "#DB2777"
+  },
+  {
+    "row": 1,
+    "col": 6,
+    "span": 1,
+    "tall": 2,
+    "type": "vertical-stat",
+    "brand": "Bilingual",
+    "color": "#4F46E5",
+    "stat": "EN + ML",
+    "label": "LIVE VOICE &\nCAPTIONS",
+    "href": "/courses"
+  },
+  {
+    "row": 3,
+    "col": 6,
+    "span": 1,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "PWA Ready",
+    "color": "#0284C7"
+  },
+  {
+    "row": 1,
+    "col": 7,
+    "span": 2,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "DPDP Child-Safe",
+    "color": "#16A34A"
+  },
+  {
+    "row": 2,
+    "col": 7,
+    "span": 2,
+    "tall": 2,
+    "type": "base",
+    "brand": "Live AI Tutor",
+    "color": "#111827",
+    "headline": "Ask anytime",
+    "sub": "CONTEXT-SYNCED TEACHING BOARD",
+    "quote": "Pause any class, ask in voice or text, watch the tutor draw 2D/3D visuals, and resume right where you left off.",
+    "href": "/ask"
+  },
+  {
+    "row": 1,
+    "col": 9,
+    "span": 3,
+    "tall": 1,
+    "type": "horizontal-quote",
+    "brand": "Teacher Studio",
+    "color": "#D97706",
+    "quote": "Generate structured multi-scene lesson drafts with AI, edit every slide, attach video hotspots, and publish safely.",
+    "href": "/teacher"
+  },
+  {
+    "row": 2,
+    "col": 9,
+    "span": 3,
+    "tall": 1,
+    "type": "horizontal-stat",
+    "brand": "Admin CMS",
+    "color": "#0F172A",
+    "stat": "RBAC",
+    "label": "COURSES, QUIZZES\n& AUDIT LOGS",
+    "href": "/admin"
+  },
+  {
+    "row": 3,
+    "col": 9,
+    "span": 1,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "Fractions",
+    "color": "#2563EB"
+  },
+  {
+    "row": 3,
+    "col": 10,
+    "span": 2,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "Parent Controls",
+    "color": "#059669"
+  },
+  {
+    "row": 1,
+    "col": 12,
+    "span": 2,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "3D Geometry",
+    "color": "#7C3AED"
+  },
+  {
+    "row": 2,
+    "col": 12,
+    "span": 2,
+    "tall": 1,
+    "type": "horizontal-stat",
+    "brand": "Safe Actions",
+    "color": "#0D9488",
+    "stat": "100%",
+    "label": "SERVER-VALIDATED\nAI VISUALS",
+    "href": "/ask"
+  },
+  {
+    "row": 3,
+    "col": 12,
+    "span": 2,
+    "tall": 1,
+    "type": "horizontal-stat",
+    "brand": "Mastery",
+    "color": "#4F46E5",
+    "stat": "REAL",
+    "label": "ASSESSMENT\nEVIDENCE",
+    "href": "/parent"
+  },
+  {
+    "row": 1,
+    "col": 14,
+    "span": 2,
+    "tall": 2,
+    "type": "base",
+    "brand": "Branching Scenes",
+    "color": "#B53D0A",
+    "quote": "Students choose Home, School, or Outdoors — and the video class adapts its examples to their everyday world.",
+    "href": "/courses"
+  },
+  {
+    "row": 3,
+    "col": 14,
+    "span": 2,
+    "tall": 1,
+    "type": "only-logo",
+    "brand": "PostgreSQL Sync",
+    "color": "#0284C7"
+  }
+]

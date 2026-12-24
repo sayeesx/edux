@@ -1,0 +1,58 @@
+/* Scoped section stylesheet for spotify-testimonial */
+@font-face{font-family:'Sana Sans';src:url('https://assets.21st.dev/42nd/studio/91b9af214c1bf43236da625b358b7ce5d7bde5b60af99997ec750ab7b7f80ffa/assets/sana-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+
+.spotify-testimonial-root {
+  isolation: isolate;
+  position: relative;
+}
+
+:where(.spotify-testimonial-root) :where(h1, h2, h3, h4, h5, h6) {
+  font-size: revert;
+  font-weight: revert;
+  margin: revert;
+}
+:where(.spotify-testimonial-root) :where(ol, ul) {
+  list-style: revert;
+  margin: revert;
+  padding: revert;
+}
+:where(.spotify-testimonial-root) :where(img, svg, video) {
+  max-width: revert;
+  height: revert;
+}
+
+@scope (.spotify-testimonial-root) {
+* { box-sizing:border-box }
+:scope { margin:0;width:100%;min-height:100% }
+:scope { background:#fff;color:#090909;font-family:'Sana Sans', var(--font-geist-sans), var(--font-malayalam), sans-serif;font-size:16px;line-height:140%;letter-spacing:-.01em;font-variation-settings:'wght' 400,'opsz' 14,'ital' 0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility }
+p { margin:0 }
+.testimonial-section { display:flow-root;overflow:hidden }
+.spotify-testimonial { margin:32px;border-radius:16px;overflow:hidden;padding:96px 0;background-image:url('https://assets.21st.dev/42nd/studio/91b9af214c1bf43236da625b358b7ce5d7bde5b60af99997ec750ab7b7f80ffa/assets/portrait.webp');background-position:66% 50%;background-size:cover }
+.testimonial-content { max-width:685px;width:calc(100% - 64px);margin-left:clamp(32px,calc(-110.5px + 15vw),122px);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center }
+.quote-logo { margin-bottom:40px;line-height:22.4px }
+.quote-logo img { display:inline;vertical-align:baseline }
+.quote { font-size:32px;font-weight:500;line-height:110%;letter-spacing:-.01em;font-variation-settings:'wght' 500,'opsz' 18,'ital' 0;margin-bottom:1em }
+.attribution strong { font-weight:500;font-variation-settings:'wght' 500,'opsz' 14,'ital' 0 }
+.attribution span { opacity:.6 }
+.watch-video { display:flex;align-items:center;text-decoration:none;background:#fff;color:#000;padding:10px 16px 7px;max-height:38px;border-radius:32px;line-height:22.4px;font-variation-settings:'wght' 450,'opsz' 14,'ital' 0;transition:opacity .2s ease;cursor:pointer }
+.watch-video:hover { opacity:.6 }
+.watch-video:focus-visible { outline:2px solid #0055ff;outline-offset:5px }
+.desktop-button { margin-top:40px }
+.mobile-portrait, .mobile-button { display:none }
+@media(max-width:950px) {
+.spotify-testimonial { background-image:none;margin:60px 24px;padding:0;border-radius:0;display:flex;flex-direction:column;align-items:center }
+.testimonial-content { color:#000;margin-left:0;margin-bottom:32px }
+.quote-logo img { filter:brightness(0) }
+.quote { font-size:28px }
+.desktop-button { display:none }
+.mobile-portrait { display:block;aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:16px }
+.mobile-portrait img { display:block;width:100%;height:100%;object-fit:cover;object-position:90% 50% }
+.mobile-button { display:block;background:#000;color:#fff;margin-top:32px }
+}
+
+.edux-quote-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.16); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: #fff; }
+@media (max-width: 950px) {
+  .edux-quote-pill { background: #f0f2f7; color: #101426; }
+}
+
+}

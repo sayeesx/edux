@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { LayoutGrid, Sparkles } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
@@ -10,6 +10,12 @@ import { TeachingCanvas } from "@/components/canvas/TeachingCanvas";
 export default function AskAIPage() {
   const { user } = useAppStore();
   const [showBoard, setShowBoard] = useState(false);
+  const [initialQuestion, setInitialQuestion] = useState("");
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setInitialQuestion(q);
+  }, []);
 
   return (
     <div className="space-y-5">
@@ -39,6 +45,13 @@ export default function AskAIPage() {
           {showBoard ? "Hide 2D/3D Board" : "Open 2D/3D Teaching Board"}
         </button>
       </div>
+
+      {initialQuestion && (
+        <div className="rounded-xl border border-[#5B4CF0]/25 bg-[#5B4CF0]/[0.06] px-4 py-3 text-xs text-[#101426]">
+          <span className="font-semibold text-[#5B4CF0]">Your question: </span>
+          {initialQuestion}
+        </div>
+      )}
 
       {!user ? (
         <div className="flex min-h-[460px] flex-col items-center justify-center rounded-[18px] border border-[#0F172A]/[0.09] bg-white p-8 text-center">
