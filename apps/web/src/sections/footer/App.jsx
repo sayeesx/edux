@@ -45,9 +45,11 @@ export default function Footer() {
           <div className="footer_spacer" />
           <div className="footer_video">
             <img
+              className="footer_bg_main"
               src="/images/landing/footer-hills.jpg"
               alt="3D emerald hills with glossy cobalt slide, rainbow arch, and colorful sphere valley"
             />
+            <div className="footer_bg_bottom_fill" aria-hidden="true" />
           </div>
           <div className="footer_wrapper">
             <div className="footer_content">

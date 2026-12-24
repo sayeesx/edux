@@ -36,11 +36,12 @@ h2, h3 { font-feature-settings:'ss01' 1,'ss03' 1,'ss10' 1,'ss11' 1,'ss12' 1 }
 .arrow-track { position:relative;display:block;width:16px;height:16px;overflow:hidden }
 .arrow { display:flex;height:16px;transform:translateY(-100%);transition:transform .4s cubic-bezier(.165,.84,.44,1) }
 .btn:hover .arrow { transform:translateY(0) }
-.footer_stack { position:relative;display:flex;flex-direction:column;width:100%;z-index:2;background:#f4f3f0 }
+.footer_stack { position:relative;display:flex;flex-direction:column;width:100%;z-index:2;background:#ffffff }
 .footer_spacer { height:min(685px,47.6vw);min-height:280px;padding-top:0;position:relative;z-index:10;pointer-events:none }
-.footer_video { position:absolute;top:0;left:0;right:0;height:min(840px,58.5vw);min-height:420px;z-index:1;background:#ffffff;overflow:hidden }
+.footer_video { position:absolute;inset:0;z-index:1;background:#ffffff;overflow:hidden;display:flex;flex-direction:column }
 .footer_video::after { content:'';position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(to bottom,#ffffff 0%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:2 }
-.footer_video video, .footer_video img { width:100%;height:100%;object-fit:cover;object-position:center top;background:#ffffff;display:block }
+.footer_video img.footer_bg_main { width:100%;height:min(840px,58.5vw);min-height:420px;flex-shrink:0;object-fit:cover;object-position:center top;background:#ffffff;display:block }
+.footer_video .footer_bg_bottom_fill { width:100%;flex:1 1 auto;min-height:0;margin-top:-2px;background-image:url('/images/landing/footer-ballpit-tile.jpg');background-repeat:repeat-y;background-position:top center;background-size:100% auto }
 .footer_wrapper { position:relative;z-index:2;width:100%; }
 .footer_content { max-width:1280px;width:calc(100% - 80px);margin:auto;background:#f4f3f0;border-radius:48px 48px 0 0;padding:48px 48px 0;display:flex;flex-direction:column;gap:64px }
 .footer_grid { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:40px;row-gap:24px }
@@ -74,10 +75,10 @@ a:focus-visible { outline:2px solid #6660ff;outline-offset:4px }
 .footer-action_intro p { max-width:400px }
 }
 @media(max-width:767px) {
-.footer-action_intro { padding-top:44px;margin-bottom:-64px }
+.footer-action_intro { padding-top:68px;margin-bottom:-64px }
 .footer-action_intro h2 { max-width:360px;font-size:32px;letter-spacing:-.8px }
 .footer_spacer { height:min(350px,62vw);min-height:220px;padding-top:0 }
-.footer_video { height:min(440px,78vw);min-height:290px }
+.footer_video img.footer_bg_main { height:min(440px,78vw);min-height:290px }
 .footer_grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px }
 .footer_credit-bar { grid-template-columns:1fr;justify-items:center;padding:32px 0 }
 .social_list { justify-self:center }
@@ -88,9 +89,8 @@ a:focus-visible { outline:2px solid #6660ff;outline-offset:4px }
 .footer-action_intro h2 { max-width:300px;font-size:28px }
 .footer-action_intro p { font-size:13.5px }
 .footer_spacer { height:min(280px,64vw);min-height:200px;padding-top:0 }
-.footer_video { height:min(360px,82vw);min-height:260px }
+.footer_video img.footer_bg_main { height:min(360px,82vw);min-height:260px }
 .btn { font-size:13.5px;padding:7px 12px;height:38px }
-.footer_video video, .footer_video img { object-position:center top }
 .footer-list-wrap ul { max-width:100% }
 }
 
