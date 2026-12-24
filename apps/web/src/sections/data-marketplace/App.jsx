@@ -6,7 +6,7 @@ import Link from "next/link";
 const highlights = [
   {
     name: "Fractions & Decimals",
-    badge: "½",
+    bi: "bi-pie-chart-fill",
     quote: (
       <>
         3 visual CBSE classes with interactive fraction bars, everyday rupee problems, and quick
@@ -16,7 +16,7 @@ const highlights = [
   },
   {
     name: "Geometry & 3D Shapes",
-    badge: "🧊",
+    bi: "bi-box-fill",
     quote: (
       <>
         Rotate 3D cubes, cylinders, and spheres directly inside each class while mastering
@@ -26,7 +26,7 @@ const highlights = [
   },
   {
     name: "Kerala SCERT മലയാളം",
-    badge: "മ",
+    bi: "bi-translate",
     quote: (
       <>
         Native Malayalam Maths &amp; Science courses spoken clearly with read-along captions.
@@ -125,9 +125,10 @@ function CurriculumStories() {
             aria-label={`Show ${c.name}`}
             aria-pressed={active === id}
           >
-            <span style={{ fontWeight: 700, fontSize: 16, opacity: active === id ? 1 : 0.45 }}>
-              {c.badge}
-            </span>
+            <i
+              className={`bi ${c.bi}`}
+              style={{ fontSize: 18, color: "#1668ff", opacity: active === id ? 1 : 0.4 }}
+            />
           </button>
         ))}
       </div>
@@ -184,13 +185,16 @@ export default function DataMarketplace() {
           </div>
         </div>
         <div className="visual">
-          <div className="ambient-stage">
-            <img
-              src="/images/landing/pillar-courses.jpg"
-              alt="Blue clay magnifying glass inspecting colorful fraction pieces on warm sand"
-              className="ambient-motion"
-            />
-          </div>
+          <video
+            src="/videos/landing/pillar-courses.webm"
+            poster="/images/landing/pillar-courses.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-label="Animated 3D cobalt blue magnifying glass over spinning X-turnstile and glossy rolling spheres"
+          />
         </div>
       </section>
     </main>

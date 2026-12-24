@@ -533,7 +533,13 @@ export default function StudentDashboardPage() {
                     <Badge
                       tone={les.subject_name_en.toLowerCase().includes("math") ? "amber" : "teal"}
                     >
-                      {les.subject_name_en.toLowerCase().includes("math") ? "🧮 " : "🔬 "}
+                      <i
+                        className={`bi ${
+                          les.subject_name_en.toLowerCase().includes("math")
+                            ? "bi-calculator-fill"
+                            : "bi-compass-fill"
+                        }`}
+                      />
                       {language === "ml" ? les.subject_name_ml : les.subject_name_en}
                     </Badge>
                     {les.language === "ml" && <Badge tone="blue">മലയാളം</Badge>}
@@ -587,7 +593,10 @@ export default function StudentDashboardPage() {
       {/* Bottom Milestones, Mastery & Classroom Strip */}
       <section className="grid gap-4 md:grid-cols-3">
         <Card className="space-y-2.5">
-          <h3 className="text-sm font-semibold text-[#1B1A18]">🏆 Milestones</h3>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1B1A18]">
+            <i className="bi bi-trophy-fill text-[#D97706]" />
+            Milestones
+          </h3>
           {dashboard?.achievements.length ? (
             <div className="space-y-2">
               {dashboard.achievements.map((ach) => (
@@ -607,7 +616,10 @@ export default function StudentDashboardPage() {
         </Card>
 
         <Card className="space-y-2.5">
-          <h3 className="text-sm font-semibold text-[#1B1A18]">📊 Concept Mastery</h3>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1B1A18]">
+            <i className="bi bi-bar-chart-line-fill text-[#035D44]" />
+            Concept Mastery
+          </h3>
           {dashboard?.learning_states.length ? (
             <div className="space-y-2">
               {dashboard.learning_states.map((ls) => (
@@ -638,7 +650,10 @@ export default function StudentDashboardPage() {
         </Card>
 
         <Card className="space-y-2.5">
-          <h3 className="text-sm font-semibold text-[#1B1A18]">🏫 Join School Classroom</h3>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1B1A18]">
+            <i className="bi bi-building-fill text-[#1668FF]" />
+            Join School Classroom
+          </h3>
           <p className="text-xs leading-relaxed text-[#6B6860]">
             Enter the invite code shared by your teacher:
           </p>

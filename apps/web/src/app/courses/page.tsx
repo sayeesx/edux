@@ -77,22 +77,23 @@ export default function CoursesIndexPage() {
       <div className="flex flex-wrap gap-2">
         {(
           [
-            { id: "ALL", label: "All Courses" },
-            { id: "MATHS", label: "🧮 Mathematics" },
-            { id: "SCIENCE", label: "🔬 Science" },
-            { id: "MALAYALAM", label: "🌴 മലയാളം SCERT" },
+            { id: "ALL", label: "All Courses", bi: "bi-grid-fill" },
+            { id: "MATHS", label: "Mathematics", bi: "bi-calculator-fill" },
+            { id: "SCIENCE", label: "Science", bi: "bi-compass-fill" },
+            { id: "MALAYALAM", label: "മലയാളം SCERT", bi: "bi-translate" },
           ] as const
         ).map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setFilter(tab.id)}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
               filter === tab.id
                 ? "bg-[#035D44] text-white shadow-sm"
                 : "border border-[#E6E3DC] bg-[#FEFDFB] text-[#6B6860] hover:text-[#1B1A18]"
             }`}
           >
+            <i className={`bi ${tab.bi}`} />
             {tab.label}
           </button>
         ))}

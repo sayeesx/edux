@@ -44,10 +44,15 @@ export default function Footer() {
         <div className="footer_stack">
           <div className="footer_spacer" />
           <div className="footer_video">
-            <img
-              src="/images/landing/footer-hills.jpg"
-              alt="Playful handmade clay hills, blue slide, rainbow arch, and valley of colorful clay spheres"
-              className="footer-ambient-img"
+            <video
+              src="/videos/landing/footer-hills.webm"
+              poster="/images/landing/footer-hills.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-label="Animated 3D emerald hills with glossy blue slide, rainbow arch, and candy-colored sphere valley"
             />
           </div>
           <div className="footer_wrapper">
@@ -86,16 +91,16 @@ export default function Footer() {
                 </div>
                 <div className="social_list">
                   <Link className="social_link" href="/courses" aria-label="Courses">
-                    📚
+                    <i className="bi bi-book-half" style={{ fontSize: 18, color: "#1b1a18" }} />
                   </Link>
                   <Link className="social_link" href="/ask" aria-label="Ask AI Tutor">
-                    ✨
+                    <i className="bi bi-stars" style={{ fontSize: 18, color: "#1b1a18" }} />
                   </Link>
                   <Link className="social_link" href="/teacher" aria-label="Teacher Studio">
-                    🎓
+                    <i className="bi bi-mortarboard-fill" style={{ fontSize: 18, color: "#1b1a18" }} />
                   </Link>
                   <Link className="social_link" href="/parent" aria-label="Parent Dashboard">
-                    🛡
+                    <i className="bi bi-shield-check" style={{ fontSize: 18, color: "#1b1a18" }} />
                   </Link>
                 </div>
               </div>

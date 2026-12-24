@@ -6,19 +6,19 @@ import Link from "next/link";
 const highlights = [
   {
     name: "Natural Bilingual Voice",
-    badge: "🎙",
+    bi: "bi-mic-fill",
     quote:
       "speaks clear Indian English and Malayalam with warm Female and Male teacher voices.",
   },
   {
     name: "Live Visual Board",
-    badge: "🎨",
+    bi: "bi-easel2-fill",
     quote:
       "sketches diagrams, writes step-by-step formulas, and rotates 3D models right alongside every explanation.",
   },
   {
     name: "Patient Teacher",
-    badge: "💡",
+    bi: "bi-lightbulb-fill",
     quote:
       "asks one question at a time, spots misunderstandings early, and gives helpful hints before revealing answers.",
   },
@@ -106,9 +106,10 @@ function TutorStories() {
             aria-label={`Show ${highlights[id].name}`}
             aria-pressed={active === id}
           >
-            <span style={{ fontSize: 17, opacity: active === id ? 1 : 0.45 }}>
-              {highlights[id].badge}
-            </span>
+            <i
+              className={`bi ${highlights[id].bi}`}
+              style={{ fontSize: 18, color: "#b53d0a", opacity: active === id ? 1 : 0.4 }}
+            />
           </button>
         ))}
       </div>
@@ -169,10 +170,15 @@ export default function BusinessAgents() {
         </div>
         <div className="visual-panel">
           <div className="robot">
-            <img
-              src="/images/landing/pillar-tutor.jpg"
-              alt="Friendly handmade clay AI teacher robot with warm smiling eyes and speech bubbles"
-              className="ambient-motion"
+            <video
+              src="/videos/landing/pillar-tutor.webm"
+              poster="/images/landing/pillar-tutor.jpg"
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              aria-label="Animated glossy 3D AI tutor robot with glowing color-changing eyes and rolling spheres"
             />
           </div>
         </div>

@@ -6,17 +6,17 @@ import Link from "next/link";
 const roles = [
   {
     name: "Students",
-    badge: "🎒",
+    bi: "bi-backpack2-fill",
     text: "learn visually through interactive 2D and 3D classes, earn real achievements, and ask questions in English or Malayalam anytime.",
   },
   {
     name: "Teachers",
-    badge: "👩‍🏫",
+    bi: "bi-mortarboard-fill",
     text: "draft visual lessons with AI, add interactive moments to class videos, and see which concepts students truly grasp.",
   },
   {
     name: "Parents",
-    badge: "🏠",
+    bi: "bi-house-heart-fill",
     text: "view honest progress reports, set daily study limits and microphone controls, and stay fully in charge of child privacy.",
   },
 ];
@@ -124,9 +124,10 @@ function RoleQuotes() {
             aria-label={`Show ${roles[id].name}`}
             aria-pressed={active === id}
           >
-            <span style={{ fontSize: 17, opacity: active === id ? 1 : 0.45 }}>
-              {roles[id].badge}
-            </span>
+            <i
+              className={`bi ${roles[id].bi}`}
+              style={{ fontSize: 18, color: "#008bad", opacity: active === id ? 1 : 0.4 }}
+            />
           </button>
         ))}
       </div>
@@ -195,10 +196,15 @@ export default function RepProductivity() {
               </div>
             </div>
             <div className="home-reps_media">
-              <img
-                src="/images/landing/pillar-connected.jpg"
-                alt="Four handmade clay learning stations linked by colorful marble tracks"
-                className="ambient-motion"
+              <video
+                src="/videos/landing/pillar-connected.webm"
+                poster="/images/landing/pillar-connected.jpg"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label="Animated 3D studio diorama linking magnifying lens, AI tutor robot, kinetic puzzle cube, and spinning wheel"
               />
             </div>
           </div>

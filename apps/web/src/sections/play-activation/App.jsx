@@ -6,19 +6,19 @@ import Link from "next/link";
 const highlights = {
   studio: {
     name: "AI Lesson Studio",
-    badge: "✨",
+    bi: "bi-stars",
     quote:
       "turns any CBSE or Kerala SCERT topic into structured visual lesson drafts with diagrams and practice checks — published only after teacher approval.",
   },
   admin: {
     name: "School Content Hub",
-    badge: "🏫",
+    bi: "bi-building-fill",
     quote:
       "lets educators organize courses, subjects, chapters, multi-scene lessons, and student classrooms in one calm workspace.",
   },
   parent: {
     name: "Parent Peace of Mind",
-    badge: "👨‍👩‍👧",
+    bi: "bi-shield-check",
     quote:
       "gives parents daily time limits, microphone controls, genuine learning reports, and full privacy control over child accounts.",
   },
@@ -67,9 +67,10 @@ export default function PlayActivation() {
                     aria-label={`Read ${c.name}`}
                     aria-pressed={selected === id}
                   >
-                    <span style={{ fontSize: 16, opacity: id === selected ? 1 : 0.45 }}>
-                      {c.badge}
-                    </span>
+                    <i
+                      className={`bi ${c.bi}`}
+                      style={{ fontSize: 18, color: "#cc089e", opacity: id === selected ? 1 : 0.4 }}
+                    />
                   </button>
                 ))}
               </div>
@@ -105,10 +106,15 @@ export default function PlayActivation() {
         </div>
         <div className="visual">
           <div className="video-frame">
-            <img
-              src="/images/landing/pillar-studio.jpg"
-              alt="Playful magenta clay wheel with pencil, book, and star cups"
-              className="ambient-motion"
+            <video
+              src="/videos/landing/pillar-studio.webm"
+              poster="/images/landing/pillar-studio.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-label="Animated glossy magenta 3D kinetic Ferris wheel catching colorful spheres"
             />
           </div>
         </div>

@@ -248,20 +248,20 @@ function Heading({ text, t, align = "left" }: { text: string; t: number; align?:
   );
 }
 
-function pickTopicEmoji(text: string): string {
+function pickTopicIcon(text: string): string {
   const s = text.toLowerCase();
-  if (/(water|rain|cloud|monsoon|evapor|ജല|മഴ)/.test(s)) return "💧";
-  if (/(fraction|half|quarter|decimal|rupee|ഭിന്ന|ദശാംശ)/.test(s)) return "🧮";
-  if (/(perimeter|area|cube|cylinder|cone|solid|geometry|3d|ചുറ്റളവ്|പരപ്പളവ്|ജ്യാമിത|സമചതുര)/.test(s)) return "📐";
-  if (/(factor|multiple|prime|lcm|ഘടക|ഗുണിത)/.test(s)) return "🔢";
-  if (/(plant|photo|leaf|സസ്യ|പ്രകാശ)/.test(s)) return "🌱";
-  if (/(solar|planet|earth|space|സൗര|ഗ്രഹ)/.test(s)) return "🪐";
-  return "✨";
+  if (/(water|rain|cloud|monsoon|evapor|ജല|മഴ)/.test(s)) return "bi-droplet-fill";
+  if (/(fraction|half|quarter|decimal|rupee|ഭിന്ന|ദശാംശ)/.test(s)) return "bi-pie-chart-fill";
+  if (/(perimeter|area|cube|cylinder|cone|solid|geometry|3d|ചുറ്റളവ്|പരപ്പളവ്|ജ്യാമിത|സമചതുര)/.test(s)) return "bi-box-fill";
+  if (/(factor|multiple|prime|lcm|ഘടക|ഗുണിത)/.test(s)) return "bi-calculator-fill";
+  if (/(plant|photo|leaf|സസ്യ|പ്രകാശ)/.test(s)) return "bi-flower1";
+  if (/(solar|planet|earth|space|സൗര|ഗ്രഹ)/.test(s)) return "bi-globe-americas";
+  return "bi-stars";
 }
 
 function TitleView({ v, t }: { v: Extract<StageVisual, { kind: "title" }>; t: number }) {
   const words = v.headline.split(/\s+/).filter(Boolean);
-  const topicEmoji = pickTopicEmoji(`${v.headline} ${v.sub}`);
+  const topicIcon = pickTopicIcon(`${v.headline} ${v.sub}`);
   const subParts = v.sub.split(/[—–:]/).map((s) => s.trim()).filter(Boolean);
   const hasTwoParts = subParts.length >= 2;
   const highlightText = hasTwoParts ? subParts[0]! : v.eyebrow;
@@ -282,7 +282,7 @@ function TitleView({ v, t }: { v: Extract<StageVisual, { kind: "title" }>; t: nu
         ))}
       </h1>
 
-      {/* Signature Eduzere golden-yellow highlight pill */}
+      {/* Signature golden-yellow highlight pill */}
       <div
         style={{ ...fx(reveal(t, 0.34, 0.45)), transform: `scale(${0.92 + 0.08 * reveal(t, 0.34, 0.45)})` }}
         className="mt-7 inline-flex items-center rounded-[20px] bg-[#FACC15] px-8 py-3.5 shadow-[0_12px_36px_rgba(250,204,21,0.32)]"
@@ -292,14 +292,12 @@ function TitleView({ v, t }: { v: Extract<StageVisual, { kind: "title" }>; t: nu
         </span>
       </div>
 
-      {/* Signature frosted glass pill with topic emoji */}
+      {/* Signature frosted glass pill with Bootstrap topic icon */}
       <div
         style={fx(pillR)}
         className="mt-7 inline-flex max-w-[820px] items-center gap-4 rounded-[20px] border border-white/15 bg-white/[0.09] px-8 py-4 backdrop-blur-md"
       >
-        <span className="text-[32px] leading-none" aria-hidden="true">
-          {topicEmoji}
-        </span>
+        <i className={`bi ${topicIcon} text-[28px] text-[#FACC15]`} aria-hidden="true" />
         <span className="truncate text-[26px] font-bold tracking-[-0.015em] text-white">
           {pillText.slice(0, 62)}
         </span>
@@ -374,7 +372,7 @@ function BulletsView({
   });
   const useFlowCards = v.items.length >= 2 && v.items.length <= 3;
   if (useFlowCards) {
-    const emojis = ["💡", "⚡", "🎯"];
+    const icons = ["bi-lightbulb-fill", "bi-lightning-charge-fill", "bi-bullseye"];
     return (
       <div className="flex h-full flex-col items-center justify-center px-[84px]">
         <Heading text={v.heading} t={t} align="center" />
@@ -395,9 +393,7 @@ function BulletsView({
                   <span className="absolute -top-4 left-1/2 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full bg-[#EF4444] font-mono text-[16px] font-bold text-white shadow">
                     {i + 1}
                   </span>
-                  <span className="mb-3 text-[40px]" aria-hidden="true">
-                    {emojis[i % emojis.length]}
-                  </span>
+                  <i className={`bi ${icons[i % icons.length]} mb-3 text-[34px] text-[#EF4444]`} aria-hidden="true" />
                   <p className="text-[22px] font-semibold leading-snug text-[#141629]">{item}</p>
                 </div>
                 {i < v.items.length - 1 && (
@@ -520,12 +516,12 @@ function CompareView({
       <Heading text={v.heading} t={t} />
       <div className="mt-12 grid grid-cols-2 gap-8">
         {[
-          { emoji: "✅", title: v.leftTitle, points: v.leftPoints, tone: "border-emerald-400 bg-white", dot: "bg-emerald-600", at: 0.5, axis: "x" as const },
-          { emoji: "⚠️", title: v.rightTitle, points: v.rightPoints, tone: "border-amber-400 bg-white", dot: "bg-amber-500", at: 1.2, axis: "x" as const },
+          { bi: "bi-check-circle-fill text-emerald-600", title: v.leftTitle, points: v.leftPoints, tone: "border-emerald-400 bg-white", dot: "bg-emerald-600", at: 0.5, axis: "x" as const },
+          { bi: "bi-exclamation-triangle-fill text-amber-500", title: v.rightTitle, points: v.rightPoints, tone: "border-amber-400 bg-white", dot: "bg-amber-500", at: 1.2, axis: "x" as const },
         ].map((col) => (
           <div key={col.title} style={fx(reveal(t, col.at, 0.6), col.axis, 50)} className={`rounded-3xl border-2 p-8 shadow-sm ${col.tone}`}>
             <div className="flex items-center gap-3 text-[29px] font-extrabold text-[#141629]">
-              <span aria-hidden="true">{col.emoji}</span>
+              <i className={`bi ${col.bi}`} aria-hidden="true" />
               <span>{col.title}</span>
             </div>
             <ul className="mt-5 space-y-4">
@@ -689,14 +685,15 @@ function Model3DView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { 
 }
 
 const ICONS = { home: Home, school: School, outdoors: Trees } as const;
-const CHOICE_EMOJIS = { home: "🏠", school: "🏫", outdoors: "🌴" } as const;
+const CHOICE_BI = { home: "bi-house-door-fill", school: "bi-building-fill", outdoors: "bi-tree-fill" } as const;
 
 function ChoiceView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "choice" }> }) {
   const chosen = ctx.choices[v.variable];
   return (
     <div className="flex h-full flex-col items-center px-[110px] pt-[80px]">
-      <div style={fx(reveal(ctx.t, 0.02))} className="mb-3 rounded-full bg-amber-100 px-4 py-1 text-[16px] font-bold text-amber-900">
-        🤔 {L(ctx.lang, "Your Turn — Pick One!", "നിങ്ങളുടെ ഊഴം — ഒന്ന് തിരഞ്ഞെടുക്കൂ!")}
+      <div style={fx(reveal(ctx.t, 0.02))} className="mb-3 inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-1 text-[16px] font-bold text-amber-900">
+        <i className="bi bi-hand-index-thumb-fill" aria-hidden="true" />
+        {L(ctx.lang, "Your Turn — Pick One!", "നിങ്ങളുടെ ഊഴം — ഒന്ന് തിരഞ്ഞെടുക്കൂ!")}
       </div>
       <Heading text={v.heading} t={ctx.t} align="center" />
       <div className="mt-12 grid w-full grid-cols-3 gap-7">
@@ -717,8 +714,8 @@ function ChoiceView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { k
               }`}
             >
               <div className="flex w-full items-center justify-between">
-                <span className={`flex h-[64px] w-[64px] items-center justify-center rounded-2xl text-[34px] ${active ? "bg-white/15" : "bg-emerald-50"}`}>
-                  <span aria-hidden="true">{CHOICE_EMOJIS[o.icon]}</span>
+                <span className={`flex h-[64px] w-[64px] items-center justify-center rounded-2xl text-[28px] ${active ? "bg-white/15 text-[#C5E000]" : "bg-emerald-50 text-[#035D44]"}`}>
+                  <i className={`bi ${CHOICE_BI[o.icon]}`} aria-hidden="true" />
                 </span>
                 <Icon className={`h-6 w-6 ${active ? "text-emerald-300" : "text-slate-300"}`} />
               </div>
@@ -731,8 +728,9 @@ function ChoiceView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { k
         })}
       </div>
       {ctx.holding && !chosen && (
-        <div className="mt-9 animate-pulse rounded-full bg-amber-500/15 px-5 py-2 text-[18px] font-semibold text-amber-900">
-          👇 {L(ctx.lang, "The lesson is waiting for your answer", "ക്ലാസ് നിങ്ങളുടെ ഉത്തരത്തിനായി കാത്തിരിക്കുന്നു")}
+        <div className="mt-9 inline-flex animate-pulse items-center gap-2 rounded-full bg-amber-500/15 px-5 py-2 text-[18px] font-semibold text-amber-900">
+          <i className="bi bi-arrow-down-circle-fill" aria-hidden="true" />
+          {L(ctx.lang, "The lesson is waiting for your answer", "ക്ലാസ് നിങ്ങളുടെ ഉത്തരത്തിനായി കാത്തിരിക്കുന്നു")}
         </div>
       )}
     </div>
@@ -781,8 +779,9 @@ function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }
 
   return (
     <div className="flex h-full flex-col px-[110px] pt-[70px]">
-      <div style={fx(reveal(ctx.t, 0.05))} className="text-[16px] font-bold uppercase tracking-[0.14em] text-teal-700">
-        🎯 {L(ctx.lang, "Quick check", "ചെറിയ ചോദ്യം")}
+      <div style={fx(reveal(ctx.t, 0.05))} className="inline-flex items-center gap-2 text-[16px] font-bold uppercase tracking-[0.14em] text-teal-700">
+        <i className="bi bi-bullseye" aria-hidden="true" />
+        {L(ctx.lang, "Quick check", "ചെറിയ ചോദ്യം")}
       </div>
       <h2 style={fx(reveal(ctx.t, 0.2, 0.6))} className="mt-3 text-[38px] font-extrabold leading-[1.15] tracking-[-0.015em] text-[#141629]">
         {q.prompt_text}
@@ -865,12 +864,12 @@ function FeedbackView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, {
   const r = reveal(ctx.t, 0.05, 0.5);
   const celebBurst = v.correct
     ? [
-        { emoji: "🎉", x: -165, y: -55, delay: 0.05 },
-        { emoji: "🌟", x: 160, y: -60, delay: 0.12 },
-        { emoji: "👏", x: -195, y: 40, delay: 0.18 },
-        { emoji: "✨", x: 190, y: 35, delay: 0.24 },
+        { icon: "bi-trophy-fill", color: "#F59E0B", x: -165, y: -55, delay: 0.05 },
+        { icon: "bi-star-fill", color: "#10B981", x: 160, y: -60, delay: 0.12 },
+        { icon: "bi-hand-thumbs-up-fill", color: "#0284C7", x: -195, y: 40, delay: 0.18 },
+        { icon: "bi-stars", color: "#D97706", x: 190, y: 35, delay: 0.24 },
       ]
-    : [{ emoji: "💡", x: 140, y: -45, delay: 0.1 }];
+    : [{ icon: "bi-lightbulb-fill", color: "#F59E0B", x: 140, y: -45, delay: 0.1 }];
   return (
     <div
       data-testid="quiz-feedback-segment"
@@ -882,15 +881,16 @@ function FeedbackView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, {
           const floatY = Math.sin(ctx.t * 4 + b.x) * 8;
           return (
             <span
-              key={b.emoji + b.x}
+              key={b.icon + b.x}
               aria-hidden="true"
-              className="pointer-events-none absolute text-[44px]"
+              className="pointer-events-none absolute text-[40px]"
               style={{
+                color: b.color,
                 opacity: br,
                 transform: `translate(${(b.x * br).toFixed(1)}px, ${(b.y * br + floatY).toFixed(1)}px) scale(${0.6 + 0.4 * br})`,
               }}
             >
-              {b.emoji}
+              <i className={`bi ${b.icon}`} />
             </span>
           );
         })}
@@ -906,9 +906,10 @@ function FeedbackView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, {
       <h2
         data-testid="question-feedback"
         style={fx(reveal(ctx.t, 0.2))}
-        className="mt-8 text-[56px] font-extrabold tracking-[-0.025em] text-[#141629]"
+        className="mt-8 inline-flex items-center gap-3 text-[56px] font-extrabold tracking-[-0.025em] text-[#141629]"
       >
-        {v.correct ? `🎉 ${v.heading}!` : `💡 ${v.heading}`}
+        <i className={`bi ${v.correct ? "bi-trophy-fill text-amber-500" : "bi-lightbulb-fill text-amber-500"}`} aria-hidden="true" />
+        <span>{v.correct ? `${v.heading}!` : v.heading}</span>
       </h2>
       <p style={fx(reveal(ctx.t, 0.45))} className="mt-5 max-w-[900px] text-[26px] leading-snug text-slate-600">
         {v.body}

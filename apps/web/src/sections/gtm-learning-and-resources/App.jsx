@@ -136,14 +136,11 @@ export default function GtmLearningAndResources() {
               </div>
             </Card>
 
-            <Card
-              className="livestream photo-card"
-              href="/ask"
-              style={{
-                background:
-                  "radial-gradient(circle at 80% 20%, rgba(197,224,0,0.28), transparent 52%), linear-gradient(135deg, #034533 0%, #035D44 58%, #07382C 100%)",
-              }}
-            >
+            <Card className="livestream photo-card" href="/ask">
+              <img
+                src="/images/landing/bento-tutor-photo.jpg"
+                alt="Friendly Indian educators smiling during an interactive live tutoring session"
+              />
               <div className="photo-content">
                 <Label>Live AI Tutor</Label>
                 <h3>Ask questions by voice or text with a live 2D &amp; 3D teaching board</h3>
@@ -165,17 +162,13 @@ export default function GtmLearningAndResources() {
               </div>
             </Card>
 
-            <Card
-              className="team photo-card"
-              href="/teacher"
-              style={{
-                background:
-                  "radial-gradient(circle at 25% 20%, rgba(251,146,60,0.45), transparent 55%), linear-gradient(135deg, #3B180B 0%, #7C2D12 58%, #2B1108 100%)",
-              }}
-            >
+            <Card className="team photo-card" href="/teacher">
+              <img
+                src="/images/landing/bento-educators-photo.jpg"
+                alt="Educators gathered together inside a sunlit school atrium"
+              />
               <div className="photo-content">
                 <Label>For Educators</Label>
-                <h3>Craft &amp; publish visual lessons</h3>
                 <ResourceLink>Teacher Studio</ResourceLink>
               </div>
             </Card>

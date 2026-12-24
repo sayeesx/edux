@@ -16,11 +16,11 @@ function CTA({ demo = false, small = false }) {
       className={`cta ${demo ? "demo" : ""} ${small ? "small" : ""}`}
       href={demo ? "/courses" : "/register"}
     >
-      {demo ? "Explore courses" : "Start learning free"}
+      <span>{demo ? "Explore courses" : "Start learning free"}</span>
       {!small && (
-        <span className="arrow">
-          <i>→</i>
-          <i>→</i>
+        <span className="arrow" aria-hidden="true">
+          <i className="bi bi-arrow-right" />
+          <i className="bi bi-arrow-right" />
         </span>
       )}
     </Link>
@@ -74,10 +74,16 @@ export default function HeroAndNavigation() {
 
   return (
     <div id="hero">
-      <img
-        className="hero-video hero-ambient-img"
-        src="/images/landing/hero-world.jpg"
-        alt="Playful 3D claymation learning meadow with fraction blocks, magnifying lens, planet, and stairs"
+      <video
+        className="hero-video hero-video-live"
+        src="/videos/landing/hero-world.webm"
+        poster="/images/landing/hero-world.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-label="Animated 3D learning world with glass fraction blocks, magnifying lens, windmill, and turquoise slide"
       />
       <div className="hero-scrim" aria-hidden="true" />
       <header onMouseLeave={leave}>
@@ -141,7 +147,7 @@ export default function HeroAndNavigation() {
               onClick={() => setMobile(!mobile)}
               aria-label="Toggle menu"
             >
-              {mobile ? "×" : "☰"}
+              <i className={`bi ${mobile ? "bi-x-lg" : "bi-list"}`} aria-hidden="true" />
             </button>
           </div>
         </nav>
@@ -157,8 +163,11 @@ export default function HeroAndNavigation() {
                     <h3>{panel.groups[i]}</h3>
                     {links.map((l) => (
                       <Link href={l.url} key={l.title} onClick={() => setActive(null)}>
-                        <span className="menu-icon" style={{ background: l.bg || "#f4f3f0" }}>
-                          <span style={{ fontSize: 16, lineHeight: 1 }}>{l.icon}</span>
+                        <span
+                          className="menu-icon"
+                          style={{ background: l.bg || "#f4f3f0", color: l.fg || "#1b1a18" }}
+                        >
+                          <i className={`bi ${l.bi || "bi-circle"}`} style={{ fontSize: 16 }} />
                         </span>
                         <span>{l.title}</span>
                       </Link>
@@ -238,7 +247,7 @@ export default function HeroAndNavigation() {
         >
           <div className="search-dialog" role="dialog" aria-label="Search EduX">
             <div className="search-top">
-              <span>⌕</span>
+              <span><i className="bi bi-search" aria-hidden="true" /></span>
               <input
                 ref={input}
                 role="combobox"
@@ -261,7 +270,8 @@ export default function HeroAndNavigation() {
                     className={mode === m ? "selected" : ""}
                     onClick={() => setMode(m)}
                   >
-                    {m === "Search" ? "⌕" : "✧"} {m}
+                    <i className={`bi ${m === "Search" ? "bi-search" : "bi-stars"}`} aria-hidden="true" style={{ marginRight: 4 }} />
+                    {m}
                   </button>
                 ))}
               </div>
@@ -295,7 +305,7 @@ export default function HeroAndNavigation() {
                   {results.map((l, i) => (
                     <Link key={l.url + i} href={l.url} onClick={() => setSearch(false)}>
                       <small>EduX</small>
-                      <p>⌂ {l.title}</p>
+                      <p><i className="bi bi-house-door" aria-hidden="true" style={{ marginRight: 6 }} />{l.title}</p>
                       <small>Open {l.title} in EduX</small>
                     </Link>
                   ))}

@@ -1030,9 +1030,10 @@ export function SceneLessonPlayer({
               type="button"
               aria-label="Switch teacher voice"
               onClick={() => setVoiceGender((g) => (g === "female" ? "male" : "female"))}
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-white/15 bg-white/[0.04] px-2 text-[11px] font-medium text-slate-200 hover:bg-white/10"
+              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.04] px-2.5 text-[11px] font-medium text-slate-200 hover:bg-white/10"
             >
-              {voiceGender === "female" ? "👩‍🏫 Female" : "👨‍🏫 Male"}
+              <i className={`bi ${voiceGender === "female" ? "bi-person-standing-dress" : "bi-person-standing"}`} />
+              {voiceGender === "female" ? "Female" : "Male"}
             </button>
             <button
               type="button"

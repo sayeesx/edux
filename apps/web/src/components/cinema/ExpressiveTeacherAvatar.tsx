@@ -13,32 +13,32 @@ export type TeacherMood =
 
 export function deriveTeacherMood(visual: StageVisual, holding: boolean): {
   mood: TeacherMood;
-  reactionEmoji: string;
+  reactionIcon: string;
   reactionLabel: string;
 } {
   if (visual.kind === "feedback") {
     if (visual.correct) {
-      return { mood: "celebrating", reactionEmoji: "🎉", reactionLabel: "Awesome!" };
+      return { mood: "celebrating", reactionIcon: "bi-stars", reactionLabel: "Awesome!" };
     }
-    return { mood: "encouraging", reactionEmoji: "💡", reactionLabel: "Nice try!" };
+    return { mood: "encouraging", reactionIcon: "bi-lightbulb-fill", reactionLabel: "Nice try!" };
   }
   if (visual.kind === "choice" || visual.kind === "quiz") {
     return {
       mood: "thinking",
-      reactionEmoji: holding ? "👇" : "🤔",
+      reactionIcon: holding ? "bi-hand-index-thumb-fill" : "bi-question-circle-fill",
       reactionLabel: holding ? "Your turn!" : "Think!",
     };
   }
   if (visual.kind === "model3d" || visual.kind === "spotlight" || visual.kind === "simulation") {
-    return { mood: "amazed", reactionEmoji: "🔍", reactionLabel: "Look closely!" };
+    return { mood: "amazed", reactionIcon: "bi-zoom-in", reactionLabel: "Look closely!" };
   }
   if (visual.kind === "title") {
-    return { mood: "welcoming", reactionEmoji: "👋", reactionLabel: "Let's go!" };
+    return { mood: "welcoming", reactionIcon: "bi-hand-thumbs-up-fill", reactionLabel: "Let's go!" };
   }
   if (visual.kind === "recap") {
-    return { mood: "celebrating", reactionEmoji: "🏆", reactionLabel: "Recap!" };
+    return { mood: "celebrating", reactionIcon: "bi-trophy-fill", reactionLabel: "Recap!" };
   }
-  return { mood: "explaining", reactionEmoji: "✨", reactionLabel: "Watch!" };
+  return { mood: "explaining", reactionIcon: "bi-play-circle-fill", reactionLabel: "Watch!" };
 }
 
 export function ExpressiveTeacherAvatar({
@@ -54,7 +54,7 @@ export function ExpressiveTeacherAvatar({
   t: number;
   voice?: "female" | "male";
 }) {
-  const { mood, reactionEmoji, reactionLabel } = deriveTeacherMood(visual, holding);
+  const { mood, reactionIcon, reactionLabel } = deriveTeacherMood(visual, holding);
 
   // Natural blinking every ~3.4 seconds
   const blinkPhase = t % 3.4;
@@ -98,9 +98,9 @@ export function ExpressiveTeacherAvatar({
       {/* Live expression reaction pill (hidden on compact mobile viewports so it never covers choice cards) */}
       <div
         data-testid="teacher-expression-badge"
-        className="mb-1 hidden items-center gap-1 rounded-full border border-white/15 bg-[#09090B]/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-tight text-white shadow-md backdrop-blur-sm sm:inline-flex"
+        className="mb-1 hidden items-center gap-1.5 rounded-full border border-white/15 bg-[#09090B]/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-tight text-white shadow-md backdrop-blur-sm sm:inline-flex"
       >
-        <span aria-hidden="true">{reactionEmoji}</span>
+        <i className={`bi ${reactionIcon} text-[#FACC15]`} aria-hidden="true" />
         <span>{reactionLabel}</span>
       </div>
 

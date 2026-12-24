@@ -24,38 +24,38 @@ export function CourseThumbnail({
   let bg = "#09090B";
   let accent = "#10B981";
   let secondary = "#34D399";
-  let emoji = "📘";
+  let iconClass = "bi-book-fill";
   let motif: "fractions" | "geometry" | "numbers" | "water" | "plants" | "general" = "general";
 
   if (/(fraction|decimal|ഭിന്ന)/.test(t)) {
     bg = "#0F172A";
     accent = "#F59E0B";
     secondary = "#FDE68A";
-    emoji = "🧮";
+    iconClass = "bi-calculator-fill";
     motif = "fractions";
   } else if (/(geometry|area|perimeter|solid|3d|ജ്യാമിത)/.test(t)) {
     bg = "#18181B";
     accent = "#6366F1";
     secondary = "#A5B4FC";
-    emoji = "📐";
+    iconClass = "bi-compass-fill";
     motif = "geometry";
   } else if (/(factor|multiple|prime|number|math)/.test(t)) {
     bg = "#111827";
     accent = "#EC4899";
     secondary = "#F9A8D4";
-    emoji = "🔢";
+    iconClass = "bi-123";
     motif = "numbers";
   } else if (/(water|science|cbse-sci)/.test(t)) {
     bg = "#042F2E";
     accent = "#14B8A6";
     secondary = "#99F6E4";
-    emoji = "💧";
+    iconClass = "bi-droplet-fill";
     motif = "water";
   } else if (/(plant|photo|bsci|kerala)/.test(t)) {
     bg = "#052E16";
     accent = "#22C55E";
     secondary = "#86EFAC";
-    emoji = "🌱";
+    iconClass = "bi-tree-fill";
     motif = "plants";
   }
 
@@ -180,9 +180,9 @@ export function CourseThumbnail({
           <div className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white/25 bg-black/45 text-xl backdrop-blur-xs"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white/25 bg-black/45 text-lg text-white backdrop-blur-xs"
             >
-              {emoji}
+              <i className={`bi ${iconClass}`} style={{ color: secondary }} />
             </span>
             <span className="rounded-md bg-white/12 px-2 py-0.5 font-mono text-[10px] font-medium text-white/90 backdrop-blur-xs">
               Interactive Video · 2D/3D

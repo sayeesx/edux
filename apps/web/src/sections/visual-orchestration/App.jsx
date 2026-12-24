@@ -6,7 +6,7 @@ import Link from "next/link";
 const highlights = [
   {
     name: "Everyday Examples",
-    badge: "🔀",
+    bi: "bi-shuffle",
     quote: (
       <>
         {" "}
@@ -17,7 +17,7 @@ const highlights = [
   },
   {
     name: "Tap to Zoom In",
-    badge: "🔍",
+    bi: "bi-zoom-in",
     quote: (
       <>
         {" "}
@@ -28,7 +28,7 @@ const highlights = [
   },
   {
     name: "Instant Resume",
-    badge: "⏱",
+    bi: "bi-clock-history",
     quote: (
       <>
         {" "}
@@ -88,7 +88,10 @@ function Highlights() {
                     : undefined,
               }}
             >
-              <span style={{ fontSize: 17, opacity: next[0] === id ? 1 : 0.4 }}>{c.badge}</span>
+              <i
+                className={`bi ${c.bi}`}
+                style={{ fontSize: 18, color: "#638a00", opacity: next[0] === id ? 1 : 0.4 }}
+              />
             </button>
           );
         })}
@@ -166,13 +169,16 @@ export default function VisualOrchestration() {
           </div>
         </div>
         <div className="media">
-          <div className="media-stage">
-            <img
-              src="/images/landing/pillar-interactive.jpg"
-              alt="Sculpted lime-green clay puzzle cube routing colorful marbles along branching paths"
-              className="ambient-motion"
-            />
-          </div>
+          <video
+            src="/videos/landing/pillar-interactive.webm"
+            poster="/images/landing/pillar-interactive.jpg"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-label="Animated glossy electric-lime 3D puzzle cube routing colorful glass spheres along ceramic chutes"
+          />
         </div>
       </section>
     </main>
