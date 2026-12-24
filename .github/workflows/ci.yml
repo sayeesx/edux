@@ -1,0 +1,49 @@
+name: EduX CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: edux
+          POSTGRES_PASSWORD: edux_dev_secret
+          POSTGRES_DB: edux_test
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Run Alembic migrations and Pytest suite
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql+psycopg://edux:edux_dev_secret@localhost:5434/edux_test
+          EDUX_SECRET_KEY: ci-test-secret-key-at-least-32-bytes-long-123456
+        run: |
+          uv sync --python 3.12
+          uv run alembic upgrade head
+          uv run pytest -v
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run build

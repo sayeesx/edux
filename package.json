@@ -1,0 +1,23 @@
+{
+  "name": "edux-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-oriented child-safe interactive AI learning platform",
+  "workspaces": [
+    "packages/*",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace @edux/web run dev",
+    "build": "npm --workspace @edux/schemas run build && npm --workspace @edux/lesson-engine run build && npm --workspace @edux/visual-engine run build && npm --workspace @edux/web run build",
+    "typecheck": "npm --workspace @edux/schemas run typecheck && npm --workspace @edux/lesson-engine run typecheck && npm --workspace @edux/visual-engine run typecheck && npm --workspace @edux/web run typecheck",
+    "test:unit": "npx vitest run",
+    "test:e2e": "npx playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

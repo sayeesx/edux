@@ -1,0 +1,1 @@
+"""EduX decoupled domain services."""

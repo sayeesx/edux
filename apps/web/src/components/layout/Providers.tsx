@@ -1,0 +1,54 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  apiFetch,
+  clearClientSessionTokens,
+  getStoredAccessToken,
+  readCookie,
+} from "@/lib/api";
+import { type AuthenticatedUser, useAppStore } from "@/store/useAppStore";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: 1,
+            refetchOnWindowFocus: false,
+          },
+        },
+      })
+  );
+
+  const { setUser, highContrast, largeTextMode } = useAppStore();
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((reg) => reg.update().catch(() => undefined))
+        .catch(() => undefined);
+    }
+
+    // Only query /auth/me when a session token or CSRF cookie indicator is present (zero 401 console noise)
+    const hasSessionIndicator = Boolean(getStoredAccessToken() || readCookie("edux_csrf"));
+    if (!hasSessionIndicator) return;
+
+    apiFetch<{ user: AuthenticatedUser }>("/api/v1/auth/me")
+      .then((res) => setUser(res.user))
+      .catch(() => {
+        clearClientSessionTokens();
+      });
+  }, [setUser]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.classList.toggle("edux-high-contrast", highContrast);
+    document.body.classList.toggle("edux-large-text", largeTextMode);
+  }, [highContrast, largeTextMode]);
+
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}

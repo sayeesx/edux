@@ -1,0 +1,72 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import type { LessonQuestion, LessonScene, VideoInteractionItem } from "@edux/schemas";
+import { apiFetch } from "@/lib/api";
+import { type LessonMeta, SceneLessonPlayer } from "@/components/lesson/SceneLessonPlayer";
+import { Button, Card } from "@/components/ui/Primitives";
+
+export default function StudentLessonPage() {
+  const params = useParams<{ lessonId: string }>();
+  const lessonId = params.lessonId;
+
+  const [bundle, setBundle] = useState<{
+    lesson: LessonMeta;
+    scenes: LessonScene[];
+    questions: LessonQuestion[];
+    video_interactions: VideoInteractionItem[];
+    progress: {
+      current_scene_index?: number;
+      completed_scene_ids?: string[];
+      completed_video_interaction_ids?: string[];
+      saved_answers?: Record<string, unknown>;
+      last_video_position_ms?: number;
+    } | null;
+  } | null>(null);
+  const [error, setError] = useState<string>("");
+
+  useEffect(() => {
+    if (!lessonId) return;
+    apiFetch<NonNullable<typeof bundle>>(`/api/v1/lessons/${lessonId}`)
+      .then(setBundle)
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load lesson."));
+  }, [lessonId]);
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-xl py-12">
+        <Card className="space-y-3 border-2 border-red-200 bg-red-50">
+          <p className="text-sm font-bold text-red-900">{error}</p>
+          <Link href="/student">
+            <Button variant="outline">Back to My Learning</Button>
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!bundle) {
+    return (
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0E17] text-slate-200">
+        <div className="space-y-2 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
+          <p className="text-sm font-semibold">Entering Interactive Classroom...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-[#0B0E17]">
+      <SceneLessonPlayer
+        lesson={bundle.lesson}
+        scenes={bundle.scenes}
+        questions={bundle.questions}
+        videoInteractions={bundle.video_interactions}
+        initialProgress={bundle.progress}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,976 @@
+"use client";
+
+/**
+ * Time-driven stage visuals. Each component renders a "frame" purely from the segment's local
+ * time `t`, so scrubbing and seeking reproduce the exact same picture — like a video — while every
+ * element stays live, clickable HTML.
+ */
+import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import katex from "katex";
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Home,
+  RotateCcw,
+  School,
+  Trees,
+  XCircle,
+  ZoomIn,
+} from "lucide-react";
+import type {
+  ApprovedDiagramId,
+  LessonQuestion,
+  VideoInteractionItem,
+} from "@edux/schemas";
+import { DIAGRAM_LIBRARY, SCENE_3D_LIBRARY } from "@edux/visual-engine";
+import {
+  PhotosynthesisMotionCanvas,
+  StatesOfMatterMotionCanvas,
+  WaterCycleMotionCanvas,
+} from "@/components/canvas/InteractiveDiagramLayer";
+import { QuestionCard } from "@/components/assessment/QuestionCard";
+import { InteractiveVideoPlayer } from "@/components/video/InteractiveVideoPlayer";
+import type { Lang, QuizResult, Segment, Selectable, StageVisual } from "./composition";
+
+const LazyThree3DLayer = dynamic(() => import("@/components/canvas/Three3DLayer"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[370px] items-center justify-center rounded-2xl bg-[#070B14] text-[18px] text-slate-300">
+      Loading 3D model...
+    </div>
+  ),
+});
+
+/* ---------------------------- animation math ---------------------------- */
+
+export const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+export const easeOut = (v: number): number => 1 - Math.pow(1 - clamp01(v), 3);
+export const easeInOut = (v: number): number => {
+  const x = clamp01(v);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+export const reveal = (t: number, at: number, dur = 0.5): number => easeOut((t - at) / dur);
+
+function fx(r: number, axis: "y" | "x" = "y", dist = 26): React.CSSProperties {
+  const off = (1 - r) * dist;
+  return {
+    opacity: r,
+    transform: axis === "y" ? `translateY(${off}px)` : `translateX(${-off}px)`,
+    filter: r < 0.98 ? `blur(${(1 - r) * 6}px)` : undefined,
+  };
+}
+
+/** Evenly distribute n reveals across the spoken part of a segment. */
+function staggerTimes(n: number, speech: number, startAt = 0.8): number[] {
+  const span = Math.max(0.6 * n, speech * 0.88 - startAt);
+  const gap = n > 0 ? Math.max(0.45, span / n) : 0;
+  return Array.from({ length: n }, (_, i) => startAt + i * gap);
+}
+
+const L = (lang: Lang, en: string, ml: string): string => (lang === "ml" ? ml : en);
+
+/* ------------------------------ context ------------------------------ */
+
+export interface StageContext {
+  seg: Segment;
+  t: number;
+  holding: boolean;
+  lang: Lang;
+  lessonId: string;
+  isSample: boolean;
+  questions: LessonQuestion[];
+  choices: Record<string, string>;
+  quizResults: Record<string, QuizResult>;
+  videoInteractions: VideoInteractionItem[];
+  initialVideoPosMs: number;
+  completedVideoInteractionIds: string[];
+  onChoose: (variable: string, optionId: string) => void;
+  onSelect: (seg: Segment, item: Selectable, diagramId: ApprovedDiagramId | null) => void;
+  onAnswer: (q: LessonQuestion, payload: Record<string, unknown>) => Promise<void>;
+  onQuestionCompleted: (q: LessonQuestion, correct: boolean) => void;
+  onRetry: (questionId: string) => void;
+  onVideoDone: (segId: string) => void;
+  onVideoProgress: (posMs: number, viId?: string) => void;
+}
+
+/* --------------------------- diagram motion --------------------------- */
+
+function FractionMotion({ t }: { t: number }) {
+  const rows = [
+    { parts: 2, take: 1, color: "#141629", label: "1/2" },
+    { parts: 4, take: 2, color: "#0F766E", label: "2/4" },
+    { parts: 8, take: 4, color: "#4F46E5", label: "4/8" },
+  ];
+  return (
+    <div className="relative space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="pointer-events-none absolute bottom-6 left-1/2 top-6 z-10 border-l-[3px] border-dashed border-amber-500/80" />
+      {rows.map((row, ri) => {
+        const rowStart = 0.4 + ri * 1.3;
+        return (
+          <div key={row.label} className="flex items-center gap-4" style={fx(reveal(t, rowStart - 0.3))}>
+            <div className="w-[70px] font-mono text-[24px] font-bold text-slate-900">{row.label}</div>
+            <div className="grid flex-1 gap-2" style={{ gridTemplateColumns: `repeat(${row.parts}, 1fr)` }}>
+              {Array.from({ length: row.parts }).map((_, i) => {
+                const fill = i < row.take ? reveal(t, rowStart + i * 0.3, 0.35) : 0;
+                return (
+                  <div key={i} className="relative h-[58px] overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                    <div
+                      className="absolute inset-y-0 left-0"
+                      style={{ width: `${fill * 100}%`, backgroundColor: row.color }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function NodeGraphMotion({
+  diagramId,
+  t,
+  activeId,
+  lang,
+}: {
+  diagramId: ApprovedDiagramId;
+  t: number;
+  activeId: string | null;
+  lang: Lang;
+}) {
+  const def = DIAGRAM_LIBRARY[diagramId];
+  const nodeMap = new Map(def.nodes.map((n) => [n.id, n]));
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+      <svg viewBox="0 0 880 455" className="block h-auto w-full">
+        {def.edges.map((edge, i) => {
+          const a = nodeMap.get(edge.from);
+          const b = nodeMap.get(edge.to);
+          if (!a || !b) return null;
+          const x1 = a.x + a.width / 2;
+          const y1 = a.y + a.height / 2;
+          const x2 = b.x + b.width / 2;
+          const y2 = b.y + b.height / 2;
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          const p = reveal(t, 0.6 + i * 0.35, 0.6);
+          return (
+            <line
+              key={`${edge.from}-${edge.to}`}
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke="#94A3B8"
+              strokeWidth={3}
+              strokeDasharray={len}
+              strokeDashoffset={len * (1 - p)}
+            />
+          );
+        })}
+        {def.nodes.map((n, i) => {
+          const r = reveal(t, 0.2 + i * 0.25, 0.45);
+          const active = activeId === n.id;
+          return (
+            <g key={n.id} style={{ opacity: r }} transform={`translate(0 ${(1 - r) * 16})`}>
+              {active && (
+                <rect
+                  x={n.x - 6}
+                  y={n.y - 6}
+                  width={n.width + 12}
+                  height={n.height + 12}
+                  rx={18}
+                  fill="none"
+                  stroke="#F59E0B"
+                  strokeWidth={4}
+                />
+              )}
+              <rect x={n.x} y={n.y} width={n.width} height={n.height} rx={14} fill={n.color} />
+              <text
+                x={n.x + n.width / 2}
+                y={n.y + n.height / 2 + 6}
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontSize={16}
+                fontWeight={700}
+              >
+                {lang === "ml" ? n.labelMl : n.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+function DiagramMotion({
+  diagramId,
+  t,
+  activeId,
+  lang,
+}: {
+  diagramId: ApprovedDiagramId;
+  t: number;
+  activeId: string | null;
+  lang: Lang;
+}) {
+  if (diagramId === "water-cycle") {
+    return <WaterCycleMotionCanvas temperatureC={26 + 12 * Math.sin(t * 0.45)} activeNodeId={activeId} />;
+  }
+  if (diagramId === "photosynthesis") {
+    return <PhotosynthesisMotionCanvas sunlightPct={30 + 65 * clamp01(t / 5)} />;
+  }
+  if (diagramId === "states-of-matter") {
+    const cycle = (t % 12) / 12;
+    return <StatesOfMatterMotionCanvas tempC={-10 + 130 * cycle} />;
+  }
+  if (diagramId === "fraction-bars") {
+    return <FractionMotion t={t} />;
+  }
+  return <NodeGraphMotion diagramId={diagramId} t={t} activeId={activeId} lang={lang} />;
+}
+
+/* ------------------------------- visuals ------------------------------- */
+
+function Heading({ text, t, align = "left" }: { text: string; t: number; align?: "left" | "center" }) {
+  return (
+    <h2
+      style={fx(reveal(t, 0.05, 0.55))}
+      className={`text-[46px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#141629] ${
+        align === "center" ? "text-center" : ""
+      }`}
+    >
+      {text}
+    </h2>
+  );
+}
+
+function pickTopicEmoji(text: string): string {
+  const s = text.toLowerCase();
+  if (/(water|rain|cloud|monsoon|evapor|ജല|മഴ)/.test(s)) return "💧";
+  if (/(fraction|half|quarter|decimal|rupee|ഭിന്ന|ദശാംശ)/.test(s)) return "🧮";
+  if (/(perimeter|area|cube|cylinder|cone|solid|geometry|3d|ചുറ്റളവ്|പരപ്പളവ്|ജ്യാമിത|സമചതുര)/.test(s)) return "📐";
+  if (/(factor|multiple|prime|lcm|ഘടക|ഗുണിത)/.test(s)) return "🔢";
+  if (/(plant|photo|leaf|സസ്യ|പ്രകാശ)/.test(s)) return "🌱";
+  if (/(solar|planet|earth|space|സൗര|ഗ്രഹ)/.test(s)) return "🪐";
+  return "✨";
+}
+
+function TitleView({ v, t }: { v: Extract<StageVisual, { kind: "title" }>; t: number }) {
+  const words = v.headline.split(/\s+/).filter(Boolean);
+  const topicEmoji = pickTopicEmoji(`${v.headline} ${v.sub}`);
+  const badgeR = reveal(t, 0.02, 0.45);
+  return (
+    <div className="flex h-full flex-col items-center justify-center px-[120px] text-center">
+      <div
+        style={{ ...fx(badgeR), transform: `scale(${0.75 + 0.25 * badgeR})` }}
+        className="mb-5 flex h-[78px] w-[78px] items-center justify-center rounded-3xl border-2 border-[#141629]/15 bg-white text-[42px] shadow-md"
+      >
+        {topicEmoji}
+      </div>
+      <div
+        style={fx(reveal(t, 0.05))}
+        className="mb-6 rounded-full border border-emerald-900/15 bg-white/85 px-5 py-2 text-[18px] font-semibold text-emerald-900 shadow-xs"
+      >
+        ✨ {v.eyebrow}
+      </div>
+      <h1 className="text-[64px] font-extrabold leading-[1.07] tracking-[-0.03em] text-[#141629]">
+        {words.map((w, i) => (
+          <span
+            key={`${w}-${i}`}
+            className="inline-block"
+            style={{ ...fx(reveal(t, 0.18 + i * 0.07, 0.45)), marginRight: "0.24em" }}
+          >
+            {w}
+          </span>
+        ))}
+      </h1>
+      {v.sub && (
+        <p
+          style={fx(reveal(t, 0.45 + words.length * 0.07))}
+          className="mt-7 max-w-[860px] text-[25px] leading-snug text-slate-600"
+        >
+          {v.sub}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function TableView({
+  v,
+  t,
+  speech,
+}: {
+  v: Extract<StageVisual, { kind: "table" }>;
+  t: number;
+  speech: number;
+}) {
+  const times = staggerTimes(v.rows.length, speech, 1.0);
+  let activeRow = -1;
+  times.forEach((at, i) => {
+    if (t >= at && t < speech + 0.4) activeRow = i;
+  });
+  const big = v.rows.length <= 4;
+  return (
+    <div className="flex h-full flex-col items-center px-[140px] pt-[70px]">
+      <Heading text={v.heading} t={t} align="center" />
+      <div
+        style={fx(reveal(t, 0.45, 0.6))}
+        className="mt-[70px] w-full overflow-hidden rounded-[20px] bg-white shadow-[0_18px_50px_rgba(15,23,42,0.10)]"
+      >
+        <div className="grid grid-cols-2 bg-[#12A06B] text-white">
+          <div className="border-r border-white/25 px-7 py-4 text-[26px] font-bold">{v.head[0]}</div>
+          <div className="px-7 py-4 text-[26px] font-bold">{v.head[1]}</div>
+        </div>
+        {v.rows.map((row, i) => {
+          const r = reveal(t, times[i] ?? 0, 0.5);
+          return (
+            <div
+              key={`${row[0]}-${i}`}
+              style={fx(r, "x", 40)}
+              className={`grid grid-cols-2 border-t border-slate-100 transition-colors duration-300 ${
+                activeRow === i ? "bg-emerald-50" : "bg-white"
+              }`}
+            >
+              <div className={`flex items-center gap-3 px-7 py-4 font-medium text-[#141629] ${big ? "text-[26px]" : "text-[21px]"}`}>
+                {activeRow === i && <span aria-hidden="true">👉</span>}
+                <span>{row[0]}</span>
+              </div>
+              <div className={`px-7 py-4 font-semibold text-[#141629] ${big ? "text-[26px]" : "text-[21px]"}`}>
+                {row[1]}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function BulletsView({
+  v,
+  t,
+  speech,
+}: {
+  v: Extract<StageVisual, { kind: "bullets" }>;
+  t: number;
+  speech: number;
+}) {
+  const times = staggerTimes(v.items.length, speech, 0.9);
+  return (
+    <div className="flex h-full flex-col px-[130px] pt-[90px]">
+      <Heading text={v.heading} t={t} />
+      <div className="mt-12 space-y-6">
+        {v.items.map((item, i) => {
+          const r = reveal(t, times[i] ?? 0, 0.55);
+          return (
+            <div key={`${item}-${i}`} style={fx(r)} className="flex items-start gap-5">
+              <span className="mt-1 flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#141629] font-mono text-[18px] font-bold text-white">
+                {i + 1}
+              </span>
+              <p className="text-[29px] leading-[1.35] text-slate-800">{item}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function StepsView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "steps" }> }) {
+  const { t, seg } = ctx;
+  const times = staggerTimes(v.steps.length, seg.speechSec, 0.9);
+  const lineP = clamp01((t - 0.8) / Math.max(1, seg.speechSec * 0.85));
+  return (
+    <div className="flex h-full flex-col px-[90px] pt-[80px]">
+      <Heading text={v.heading} t={t} />
+      <div className="relative mt-16">
+        <div className="absolute left-[40px] right-[40px] top-[34px] h-[4px] rounded-full bg-slate-200">
+          <div className="h-full rounded-full bg-teal-600" style={{ width: `${lineP * 100}%` }} />
+        </div>
+        <div className="relative grid gap-6" style={{ gridTemplateColumns: `repeat(${v.steps.length}, 1fr)` }}>
+          {v.steps.map((s, i) => {
+            const r = reveal(t, times[i] ?? 0, 0.55);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                data-testid={`select-element-${s.id}`}
+                onClick={() => ctx.onSelect(seg, s, null)}
+                style={fx(r)}
+                className="group flex flex-col items-start text-left"
+              >
+                <span className="flex h-[70px] w-[70px] items-center justify-center rounded-full border-4 border-[#F7FBF9] bg-[#141629] font-mono text-[24px] font-bold text-white shadow-md transition-transform group-hover:scale-105">
+                  {i + 1}
+                </span>
+                <span className="mt-5 text-[26px] font-bold leading-tight text-[#141629]">{s.label}</span>
+                <span className="mt-2 text-[19px] leading-snug text-slate-600">{s.detail}</span>
+                <span className="mt-3 inline-flex items-center gap-1.5 text-[16px] font-semibold text-teal-700 opacity-0 transition-opacity group-hover:opacity-100">
+                  <ZoomIn className="h-4 w-4" />
+                  {L(ctx.lang, "Zoom in", "കൂടുതൽ അറിയാം")}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CompareView({
+  v,
+  t,
+}: {
+  v: Extract<StageVisual, { kind: "compare" }>;
+  t: number;
+}) {
+  return (
+    <div className="flex h-full flex-col px-[110px] pt-[80px]">
+      <Heading text={v.heading} t={t} />
+      <div className="mt-12 grid grid-cols-2 gap-8">
+        {[
+          { emoji: "✅", title: v.leftTitle, points: v.leftPoints, tone: "border-emerald-400 bg-white", dot: "bg-emerald-600", at: 0.5, axis: "x" as const },
+          { emoji: "⚠️", title: v.rightTitle, points: v.rightPoints, tone: "border-amber-400 bg-white", dot: "bg-amber-500", at: 1.2, axis: "x" as const },
+        ].map((col) => (
+          <div key={col.title} style={fx(reveal(t, col.at, 0.6), col.axis, 50)} className={`rounded-3xl border-2 p-8 shadow-sm ${col.tone}`}>
+            <div className="flex items-center gap-3 text-[29px] font-extrabold text-[#141629]">
+              <span aria-hidden="true">{col.emoji}</span>
+              <span>{col.title}</span>
+            </div>
+            <ul className="mt-5 space-y-4">
+              {col.points.map((p, i) => (
+                <li key={`${p}-${i}`} style={fx(reveal(t, col.at + 0.5 + i * 0.5))} className="flex items-start gap-3 text-[23px] leading-snug text-slate-700">
+                  <span className={`mt-3 h-2.5 w-2.5 shrink-0 rounded-full ${col.dot}`} />
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FormulaView({
+  v,
+  t,
+  speech,
+}: {
+  v: Extract<StageVisual, { kind: "formula" }>;
+  t: number;
+  speech: number;
+}) {
+  const html = useMemo(() => {
+    try {
+      return katex.renderToString(v.latex, { throwOnError: false, displayMode: true, trust: false, strict: "ignore" });
+    } catch {
+      return "";
+    }
+  }, [v.latex]);
+  const times = staggerTimes(v.steps.length, speech, 1.6);
+  return (
+    <div className="flex h-full flex-col px-[130px] pt-[80px]">
+      <Heading text={v.heading} t={t} />
+      <div
+        style={fx(reveal(t, 0.5, 0.7))}
+        className="mt-10 rounded-3xl border border-slate-200 bg-white px-10 py-6 text-[44px] text-[#141629] shadow-sm"
+      >
+        {html ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <pre className="font-mono">{v.latex}</pre>}
+      </div>
+      <ol className="mt-8 space-y-4">
+        {v.steps.map((s, i) => (
+          <li key={`${s}-${i}`} style={fx(reveal(t, times[i] ?? 0))} className="flex items-start gap-4 text-[25px] leading-snug text-slate-700">
+            <span className="font-mono font-bold text-teal-700">0{i + 1}</span>
+            {s}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function ExploreView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "explore" }> }) {
+  const { t, seg } = ctx;
+  const n = v.selectables.length;
+  const progress = clamp01((t - 0.6) / Math.max(1, seg.speechSec));
+  const focusIdx = n > 0 ? Math.min(n - 1, Math.floor(progress * n)) : -1;
+  const focusId = focusIdx >= 0 ? v.selectables[focusIdx]?.id ?? null : null;
+  return (
+    <div className="flex h-full flex-col px-[64px] pt-[48px]">
+      <Heading text={v.heading} t={t} />
+      <div className="mt-7 flex gap-8">
+        <div className="w-[800px] shrink-0" style={fx(reveal(t, 0.25, 0.6))}>
+          <DiagramMotion diagramId={v.diagramId} t={t} activeId={focusId} lang={ctx.lang} />
+        </div>
+        <div className="flex-1 space-y-3">
+          <div style={fx(reveal(t, 0.4))} className="flex items-center gap-2 text-[15px] font-bold uppercase tracking-[0.12em] text-slate-500">
+            <ZoomIn className="h-4 w-4" />
+            {L(ctx.lang, "Tap to zoom in", "തൊട്ടാൽ കൂടുതൽ")}
+          </div>
+          {v.selectables.slice(0, 6).map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              data-testid={`select-element-${s.id}`}
+              onClick={() => ctx.onSelect(seg, s, v.diagramId)}
+              style={fx(reveal(t, 0.55 + i * 0.12))}
+              className={`flex w-full items-center justify-between rounded-2xl border px-5 py-3.5 text-left text-[20px] font-semibold transition-colors ${
+                focusIdx === i
+                  ? "border-[#141629] bg-[#141629] text-white"
+                  : "border-slate-200 bg-white/90 text-slate-800 hover:border-slate-400"
+              }`}
+            >
+              <span className="truncate">{s.label}</span>
+              <ArrowRight className="h-5 w-5 shrink-0 opacity-60" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SimulationView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "simulation" }> }) {
+  const { t, seg } = ctx;
+  const [override, setOverride] = useState<number | null>(null);
+  const auto = v.min + (v.max - v.min) * easeInOut((t - 0.8) / Math.max(2, seg.speechSec - 0.5));
+  const value = Math.round(override ?? auto);
+  const match = v.thresholds.find((th) => value <= th.max) ?? v.thresholds[v.thresholds.length - 1];
+  return (
+    <div className="flex h-full flex-col px-[64px] pt-[48px]">
+      <Heading text={v.heading} t={t} />
+      <div className="mt-7 flex gap-8">
+        <div className="w-[760px] shrink-0" style={fx(reveal(t, 0.3, 0.6))}>
+          <StatesOfMatterMotionCanvas tempC={value} />
+        </div>
+        <div className="flex-1 space-y-5" style={fx(reveal(t, 0.6))}>
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="text-[16px] font-bold uppercase tracking-[0.12em] text-slate-500">{v.paramLabel}</div>
+            <div className="mt-1 font-mono text-[64px] font-bold leading-none text-[#141629]">
+              {value}
+              <span className="text-[32px] text-slate-400">{v.unit}</span>
+            </div>
+            <input
+              type="range"
+              aria-label={v.paramLabel}
+              min={v.min}
+              max={v.max}
+              value={value}
+              onChange={(e) => setOverride(Number(e.target.value))}
+              className="mt-5 w-full accent-teal-700"
+            />
+            {override === null && (
+              <div className="mt-2 text-[15px] text-slate-500">{L(ctx.lang, "Drag to take control", "നിയന്ത്രിക്കാൻ വലിക്കൂ")}</div>
+            )}
+          </div>
+          {match && (
+            <div className="rounded-3xl bg-[#141629] p-6 text-white">
+              <div className="text-[28px] font-extrabold">{match.state}</div>
+              <div className="mt-2 text-[19px] leading-snug text-slate-300">{match.note}</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Model3DView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "model3d" }> }) {
+  const asset = SCENE_3D_LIBRARY[v.assetId];
+  return (
+    <div className="flex h-full flex-col px-[90px] pt-[36px]">
+      <div style={fx(reveal(ctx.t, 0.05))} className="mb-4 text-[34px] font-extrabold text-[#141629]">
+        {v.heading}
+      </div>
+      <div style={fx(reveal(ctx.t, 0.3, 0.6))} className="text-[16px]">
+        <LazyThree3DLayer
+          key={v.assetId}
+          asset={asset}
+          focusPartId={null}
+          initialHiddenParts={[]}
+          initialShowLabels
+          language={ctx.lang}
+        />
+      </div>
+    </div>
+  );
+}
+
+const ICONS = { home: Home, school: School, outdoors: Trees } as const;
+const CHOICE_EMOJIS = { home: "🏠", school: "🏫", outdoors: "🌴" } as const;
+
+function ChoiceView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "choice" }> }) {
+  const chosen = ctx.choices[v.variable];
+  return (
+    <div className="flex h-full flex-col items-center px-[110px] pt-[80px]">
+      <div style={fx(reveal(ctx.t, 0.02))} className="mb-3 rounded-full bg-amber-100 px-4 py-1 text-[16px] font-bold text-amber-900">
+        🤔 {L(ctx.lang, "Your Turn — Pick One!", "നിങ്ങളുടെ ഊഴം — ഒന്ന് തിരഞ്ഞെടുക്കൂ!")}
+      </div>
+      <Heading text={v.heading} t={ctx.t} align="center" />
+      <div className="mt-12 grid w-full grid-cols-3 gap-7">
+        {v.options.map((o, i) => {
+          const Icon = ICONS[o.icon];
+          const active = chosen === o.id;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              data-testid={`choice-${o.id}`}
+              onClick={() => ctx.onChoose(v.variable, o.id)}
+              style={fx(reveal(ctx.t, 0.45 + i * 0.16, 0.5))}
+              className={`flex min-h-[250px] flex-col items-start justify-between rounded-[28px] border-2 p-8 text-left transition-all ${
+                active
+                  ? "border-[#141629] bg-[#141629] text-white shadow-xl"
+                  : "border-slate-200 bg-white/95 text-[#141629] hover:-translate-y-1.5 hover:border-slate-900 hover:shadow-lg"
+              }`}
+            >
+              <div className="flex w-full items-center justify-between">
+                <span className={`flex h-[64px] w-[64px] items-center justify-center rounded-2xl text-[34px] ${active ? "bg-white/15" : "bg-emerald-50"}`}>
+                  <span aria-hidden="true">{CHOICE_EMOJIS[o.icon]}</span>
+                </span>
+                <Icon className={`h-6 w-6 ${active ? "text-emerald-300" : "text-slate-300"}`} />
+              </div>
+              <span>
+                <span className="block text-[28px] font-extrabold leading-tight">{o.label}</span>
+                <span className={`mt-2 block text-[19px] ${active ? "text-slate-300" : "text-slate-500"}`}>{o.hint}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {ctx.holding && !chosen && (
+        <div className="mt-9 animate-pulse rounded-full bg-amber-500/15 px-5 py-2 text-[18px] font-semibold text-amber-900">
+          👇 {L(ctx.lang, "The lesson is waiting for your answer", "ക്ലാസ് നിങ്ങളുടെ ഉത്തരത്തിനായി കാത്തിരിക്കുന്നു")}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }) {
+  const q = ctx.questions.find((qq) => qq.id === questionId);
+  const result = ctx.quizResults[questionId];
+  const [selected, setSelected] = useState<string>("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [hint, setHint] = useState(false);
+
+  useEffect(() => {
+    if (!result) setSelected("");
+  }, [result]);
+
+  if (!q) return null;
+  const isChoiceType = q.question_type === "mcq" || q.question_type === "true_false";
+  const options =
+    q.options.length > 0
+      ? q.options
+      : [
+          { id: "true", label: L(ctx.lang, "True", "ശരി") },
+          { id: "false", label: L(ctx.lang, "False", "തെറ്റ്") },
+        ];
+
+  const answer = async (optId: string) => {
+    if (busy || result) return;
+    setSelected(optId);
+    setBusy(true);
+    setError("");
+    try {
+      await ctx.onAnswer(
+        q,
+        q.question_type === "true_false" ? { value: optId === "true" } : { selected_id: optId }
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not check your answer.");
+      setSelected("");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex h-full flex-col px-[110px] pt-[70px]">
+      <div style={fx(reveal(ctx.t, 0.05))} className="text-[16px] font-bold uppercase tracking-[0.14em] text-teal-700">
+        🎯 {L(ctx.lang, "Quick check", "ചെറിയ ചോദ്യം")}
+      </div>
+      <h2 style={fx(reveal(ctx.t, 0.2, 0.6))} className="mt-3 text-[38px] font-extrabold leading-[1.15] tracking-[-0.015em] text-[#141629]">
+        {q.prompt_text}
+      </h2>
+
+      {isChoiceType ? (
+        <div className={`mt-10 grid gap-5 ${options.length > 2 ? "grid-cols-2" : "grid-cols-2"}`}>
+          {options.map((o, i) => {
+            const isSel = selected === o.id;
+            const state = result && isSel ? (result.correct ? "right" : "wrong") : isSel ? "pending" : "idle";
+            return (
+              <button
+                key={o.id}
+                type="button"
+                disabled={Boolean(result) || busy}
+                onClick={() => void answer(o.id)}
+                style={fx(reveal(ctx.t, 0.7 + i * 0.15))}
+                className={`flex items-center gap-5 rounded-[22px] border-2 px-6 py-5 text-left text-[23px] font-semibold transition-all ${
+                  state === "right"
+                    ? "border-emerald-500 bg-emerald-50 text-emerald-950"
+                    : state === "wrong"
+                    ? "border-amber-500 bg-amber-50 text-amber-950"
+                    : state === "pending"
+                    ? "border-[#141629] bg-slate-50 text-[#141629]"
+                    : "border-slate-200 bg-white/90 text-slate-800 hover:border-slate-400"
+                } disabled:cursor-default`}
+              >
+                <span className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-[#141629] font-mono text-[18px] font-bold text-white">
+                  {String.fromCharCode(65 + i)}
+                </span>
+                <span className="leading-snug">{o.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-6 w-[860px]" style={{ zoom: 1.35 }}>
+          <QuestionCard
+            question={q}
+            lessonId={ctx.lessonId}
+            sceneId={q.scene_id ?? undefined}
+            onCompleted={(ok) => ctx.onQuestionCompleted(q, ok)}
+          />
+        </div>
+      )}
+
+      <div className="mt-7 flex items-center gap-4">
+        {result && isChoiceType && (
+          <div
+            data-testid="question-feedback"
+            className={`rounded-2xl px-5 py-3 text-[20px] font-bold ${
+              result.correct ? "bg-emerald-600 text-white" : "bg-amber-500 text-white"
+            }`}
+          >
+            {result.correct ? L(ctx.lang, "Correct", "ശരിയാണ്") : L(ctx.lang, "Not quite", "ശരിയായില്ല")}
+          </div>
+        )}
+        {!result && q.hints.length > 0 && isChoiceType && (
+          <button
+            type="button"
+            onClick={() => setHint(true)}
+            className="rounded-2xl border border-slate-300 bg-white px-5 py-3 text-[18px] font-semibold text-slate-700 hover:border-slate-500"
+          >
+            {L(ctx.lang, "Need a hint?", "സൂചന വേണോ?")}
+          </button>
+        )}
+        {hint && !result && <p className="text-[19px] text-slate-600">{q.hints[0]}</p>}
+        {error && <p className="text-[18px] font-semibold text-red-700">{error}</p>}
+        {ctx.holding && !result && (
+          <span className="animate-pulse text-[17px] font-semibold text-amber-800">
+            {L(ctx.lang, "The lesson is waiting for your answer", "ക്ലാസ് നിങ്ങളുടെ ഉത്തരത്തിനായി കാത്തിരിക്കുന്നു")}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FeedbackView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "feedback" }> }) {
+  const r = reveal(ctx.t, 0.05, 0.5);
+  const celebBurst = v.correct
+    ? [
+        { emoji: "🎉", x: -165, y: -55, delay: 0.05 },
+        { emoji: "🌟", x: 160, y: -60, delay: 0.12 },
+        { emoji: "👏", x: -195, y: 40, delay: 0.18 },
+        { emoji: "✨", x: 190, y: 35, delay: 0.24 },
+      ]
+    : [{ emoji: "💡", x: 140, y: -45, delay: 0.1 }];
+  return (
+    <div
+      data-testid="quiz-feedback-segment"
+      className="relative flex h-full flex-col items-center justify-center px-[160px] text-center"
+    >
+      <div className="relative flex items-center justify-center">
+        {celebBurst.map((b) => {
+          const br = reveal(ctx.t, b.delay, 0.55);
+          const floatY = Math.sin(ctx.t * 4 + b.x) * 8;
+          return (
+            <span
+              key={b.emoji + b.x}
+              aria-hidden="true"
+              className="pointer-events-none absolute text-[44px]"
+              style={{
+                opacity: br,
+                transform: `translate(${(b.x * br).toFixed(1)}px, ${(b.y * br + floatY).toFixed(1)}px) scale(${0.6 + 0.4 * br})`,
+              }}
+            >
+              {b.emoji}
+            </span>
+          );
+        })}
+        <div
+          style={{ opacity: r, transform: `scale(${0.7 + 0.3 * r})` }}
+          className={`flex h-[112px] w-[112px] items-center justify-center rounded-full shadow-lg ${
+            v.correct ? "bg-emerald-600" : "bg-amber-500"
+          }`}
+        >
+          {v.correct ? <CheckCircle2 className="h-14 w-14 text-white" /> : <XCircle className="h-14 w-14 text-white" />}
+        </div>
+      </div>
+      <h2
+        data-testid="question-feedback"
+        style={fx(reveal(ctx.t, 0.2))}
+        className="mt-8 text-[56px] font-extrabold tracking-[-0.025em] text-[#141629]"
+      >
+        {v.correct ? `🎉 ${v.heading}!` : `💡 ${v.heading}`}
+      </h2>
+      <p style={fx(reveal(ctx.t, 0.45))} className="mt-5 max-w-[900px] text-[26px] leading-snug text-slate-600">
+        {v.body}
+      </p>
+      {!v.correct && (
+        <button
+          type="button"
+          data-testid="retry-question-btn"
+          onClick={() => ctx.onRetry(v.questionId)}
+          style={fx(reveal(ctx.t, 0.75))}
+          className="mt-9 inline-flex items-center gap-2.5 rounded-2xl bg-[#141629] px-7 py-4 text-[20px] font-bold text-white hover:bg-slate-800"
+        >
+          <RotateCcw className="h-5 w-5" />
+          {L(ctx.lang, "Try again", "വീണ്ടും ശ്രമിക്കൂ")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function SpotlightView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "spotlight" }> }) {
+  const hasCanvas = v.diagramId !== null;
+  const words = v.body.split(/\s+/).filter(Boolean);
+  const progress = clamp01((ctx.t - 0.8) / Math.max(1, ctx.seg.speechSec - 0.6));
+  const shown = Math.ceil(words.length * progress);
+  return (
+    <div data-testid="spotlight-visual" className="flex h-full items-center gap-12 px-[90px]">
+      <div className={hasCanvas ? "w-[520px] shrink-0" : "flex-1"}>
+        <div style={fx(reveal(ctx.t, 0.05))} className="inline-flex items-center gap-2 rounded-full bg-[#141629] px-4 py-1.5 text-[15px] font-bold uppercase tracking-[0.14em] text-white">
+          <ZoomIn className="h-4 w-4" />
+          {L(ctx.lang, "Zooming in", "കൂടുതൽ അടുത്ത്")}
+        </div>
+        <h2 style={fx(reveal(ctx.t, 0.2, 0.6))} className="mt-6 text-[58px] font-extrabold leading-[1.05] tracking-[-0.02em] text-[#141629]">
+          {v.label}
+        </h2>
+        <p className="mt-6 text-[27px] leading-[1.4] text-slate-700">
+          {words.map((w, i) => (
+            <span key={`${w}-${i}`} style={{ opacity: i < shown ? 1 : 0.18, transition: "opacity 0.2s" }}>
+              {w}{" "}
+            </span>
+          ))}
+        </p>
+      </div>
+      {hasCanvas && v.diagramId && (
+        <div className="flex-1" style={fx(reveal(ctx.t, 0.4, 0.7))}>
+          <DiagramMotion diagramId={v.diagramId} t={ctx.t} activeId={v.focusId} lang={ctx.lang} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function VideoView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "video" }> }) {
+  return (
+    <div className="relative flex h-full flex-col items-center px-[60px] pt-[24px]">
+      <div className="w-[880px] text-[16px]">
+        <InteractiveVideoPlayer
+          lessonId={ctx.lessonId}
+          mediaAssetId={v.mediaAssetId}
+          durationMs={v.durationMs}
+          chapters={v.chapters}
+          interactions={ctx.videoInteractions}
+          questions={ctx.questions}
+          initialPositionMs={ctx.initialVideoPosMs}
+          initialCompletedInteractionIds={ctx.completedVideoInteractionIds}
+          isProceduralSample={ctx.isSample}
+          onSyncVideoProgress={ctx.onVideoProgress}
+        />
+      </div>
+      <button
+        type="button"
+        data-testid="continue-after-video"
+        onClick={() => ctx.onVideoDone(ctx.seg.id)}
+        className="absolute right-[40px] top-[30px] inline-flex items-center gap-2 rounded-2xl bg-[#141629] px-6 py-3.5 text-[19px] font-bold text-white shadow-lg hover:bg-slate-800"
+      >
+        {L(ctx.lang, "Continue lesson", "ക്ലാസ് തുടരുക")}
+        <ArrowRight className="h-5 w-5" />
+      </button>
+    </div>
+  );
+}
+
+function RecapView({
+  v,
+  t,
+  speech,
+}: {
+  v: Extract<StageVisual, { kind: "recap" }>;
+  t: number;
+  speech: number;
+}) {
+  const times = staggerTimes(v.items.length, speech, 0.8);
+  return (
+    <div className="flex h-full flex-col px-[130px] pt-[90px]">
+      <Heading text={v.heading} t={t} />
+      <div className="mt-12 space-y-5">
+        {v.items.map((item, i) => {
+          const r = reveal(t, times[i] ?? 0, 0.5);
+          return (
+            <div key={`${item}-${i}`} style={fx(r)} className="flex items-start gap-5 rounded-2xl bg-white/85 px-6 py-5 shadow-sm">
+              <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white" style={{ transform: `scale(${0.6 + 0.4 * r})` }}>
+                <Check className="h-5 w-5" />
+              </span>
+              <p className="text-[25px] leading-snug text-slate-800">{item}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------ dispatcher ------------------------------ */
+
+export function StageVisualView({ ctx }: { ctx: StageContext }) {
+  const v = ctx.seg.visual;
+  const speech = ctx.seg.speechSec;
+  switch (v.kind) {
+    case "title":
+      return <TitleView v={v} t={ctx.t} />;
+    case "table":
+      return <TableView v={v} t={ctx.t} speech={speech} />;
+    case "bullets":
+      return <BulletsView v={v} t={ctx.t} speech={speech} />;
+    case "steps":
+      return <StepsView ctx={ctx} v={v} />;
+    case "compare":
+      return <CompareView v={v} t={ctx.t} />;
+    case "formula":
+      return <FormulaView v={v} t={ctx.t} speech={speech} />;
+    case "explore":
+      return <ExploreView ctx={ctx} v={v} />;
+    case "simulation":
+      return <SimulationView ctx={ctx} v={v} />;
+    case "model3d":
+      return <Model3DView ctx={ctx} v={v} />;
+    case "choice":
+      return <ChoiceView ctx={ctx} v={v} />;
+    case "quiz":
+      return <QuizView ctx={ctx} questionId={v.questionId} />;
+    case "feedback":
+      return <FeedbackView ctx={ctx} v={v} />;
+    case "spotlight":
+      return <SpotlightView ctx={ctx} v={v} />;
+    case "video":
+      return <VideoView ctx={ctx} v={v} />;
+    case "recap":
+      return <RecapView v={v} t={ctx.t} speech={speech} />;
+  }
+}

@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: edux_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-edux}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-edux_dev_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-edux}
+    ports:
+      - "${EDUX_POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - edux_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-edux} -d ${POSTGRES_DB:-edux}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: edux_minio
+    profiles: ["storage"]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-edux_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-edux_minio_secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - edux_miniodata:/data
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.api
+    container_name: edux_api
+    profiles: ["full"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://edux:edux_dev_secret@postgres:5432/edux
+      EDUX_ENV: production
+      EDUX_SECRET_KEY: ${EDUX_SECRET_KEY:-replace_with_strong_production_secret_key_64_chars}
+      EDUX_CORS_ORIGINS: http://localhost:3100
+    ports:
+      - "8000:8000"
+    volumes:
+      - edux_storage:/app/storage_data
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.web
+    container_name: edux_web
+    profiles: ["full"]
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_WS_BASE_URL: ws://localhost:8000
+      PORT: 3100
+    ports:
+      - "3100:3100"
+
+volumes:
+  edux_pgdata:
+  edux_miniodata:
+  edux_storage:
