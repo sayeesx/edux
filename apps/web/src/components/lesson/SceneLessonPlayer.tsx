@@ -15,17 +15,21 @@ import {
   ArrowLeft,
   Captions,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   FileText,
   Globe,
   ListOrdered,
   Loader2,
   Maximize2,
   MessageSquare,
+  MessageSquarePlus,
   PanelRight,
   Pause,
   Play,
+  Sparkles,
   UserRound,
   Volume2,
   VolumeX,
@@ -135,6 +139,10 @@ export function SceneLessonPlayer({
   const [rightTab, setRightTab] = useState<"transcript" | "classes" | "tutor">("transcript");
   const [filter, setFilter] = useState<"everything" | "commands">("everything");
   const [following, setFollowing] = useState(true);
+  const [moduleOpen, setModuleOpen] = useState(true);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [feedbackSent, setFeedbackSent] = useState(false);
   const [completedSceneIds, setCompletedSceneIds] = useState<string[]>(
     initialProgress?.completed_scene_ids ?? []
   );
@@ -526,17 +534,18 @@ export function SceneLessonPlayer({
 
   const goToScene = useCallback(
     async (idx: number) => {
-      const target = segmentsRef.current.find((s) => s.sceneIndex === idx);
-      if (!target) return;
+      const initialTarget = segmentsRef.current.find((s) => s.sceneIndex === idx);
+      if (!initialTarget) return;
       const currentScene = active ? scenes[active.sceneIndex] : undefined;
       lastSceneRef.current = idx;
-      anchorRef.current = { id: target.id, local: 0.02 };
-      seek(target.start + 0.02);
       if (currentScene && idx > (active?.sceneIndex ?? 0)) {
         await persistProgress(idx, currentScene.id);
       } else {
         await persistProgress(idx);
       }
+      const target = segmentsRef.current.find((s) => s.sceneIndex === idx) ?? initialTarget;
+      anchorRef.current = { id: target.id, local: 0.02 };
+      seek(target.start + 0.02);
     },
     [active, scenes, persistProgress, seek]
   );
@@ -636,17 +645,27 @@ export function SceneLessonPlayer({
   const commandCount = segments.filter((s) => s.kind !== "narration").length;
   const bgX = 30 + 12 * Math.sin(t / 7);
   const bgY = 35 + 10 * Math.cos(t / 9);
+  const stageBg =
+    active.visual.kind === "title"
+      ? `radial-gradient(circle at ${100 - bgX}% ${bgY}%, rgba(91,76,240,0.48) 0%, transparent 48%), radial-gradient(circle at ${bgX}% ${88 - bgY / 3}%, rgba(14,116,144,0.42) 0%, transparent 46%), linear-gradient(135deg, #0D1022 0%, #151436 52%, #0B1628 100%)`
+      : active.visual.kind === "compare" || active.visual.kind === "bullets"
+      ? `radial-gradient(circle at ${bgX}% ${82 - bgY / 2}%, #FFE0CE 0%, transparent 52%), radial-gradient(circle at ${100 - bgX}% ${bgY}%, #FFEAD8 0%, transparent 46%), linear-gradient(135deg, #FFF7F2 0%, #FFF2EA 100%)`
+      : active.visual.kind === "choice"
+      ? `radial-gradient(circle at ${bgX}% ${bgY}%, #FEF3C7 0%, transparent 52%), radial-gradient(circle at ${100 - bgX}% 84%, #DCFCE7 0%, transparent 48%), linear-gradient(135deg, #FFFDF5 0%, #FEFCE8 52%, #F3FBF7 100%)`
+      : active.visual.kind === "steps" || active.visual.kind === "formula"
+      ? `radial-gradient(circle at ${bgX}% ${bgY}%, #DCEBFF 0%, transparent 50%), radial-gradient(circle at ${100 - bgX}% 82%, #E5F0FF 0%, transparent 48%), linear-gradient(135deg, #F6FAFF 0%, #EEF4FF 100%)`
+      : `radial-gradient(circle at ${bgX}% ${bgY}%, #D1FAE5 0%, transparent 50%), radial-gradient(circle at ${100 - bgX}% ${85 - bgY / 3}%, #CFFAFE 0%, transparent 48%), linear-gradient(135deg, #F2FCF7 0%, #F7FDFB 50%, #ECFAFE 100%)`;
 
   return (
     <div ref={rootRef} className="flex min-h-screen flex-col bg-[#0A0B10] text-slate-100 lg:h-screen lg:overflow-hidden">
-      {/* ---------------------------------- Header ---------------------------------- */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-2.5">
+      {/* ---------------------------------- Header (57px Eduzere Dark Bar) ---------------------------------- */}
+      <header className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0F1118] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
           {!previewMode && (
             <Link
               href="/student"
               aria-label="Back to dashboard"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-white"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/[0.06] hover:text-white"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -671,10 +690,21 @@ export function SceneLessonPlayer({
           {syncNotice && <span className="text-[11px] text-emerald-400">{syncNotice}</span>}
           <button
             type="button"
+            onClick={() => {
+              setFeedbackOpen((o) => !o);
+              setFeedbackSent(false);
+            }}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-teal-400/50 bg-teal-500/15 px-3 text-xs font-semibold text-slate-100 transition-colors hover:bg-teal-500/25"
+          >
+            <MessageSquarePlus className="h-3.5 w-3.5 text-teal-300" />
+            Feedback
+          </button>
+          <button
+            type="button"
             onClick={() => setShowTeacher((s) => !s)}
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
               showTeacher
-                ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200"
+                ? "border-[#5B4CF0]/60 bg-[#5B4CF0]/20 text-indigo-100"
                 : "border-white/10 text-slate-400 hover:text-white"
             }`}
           >
@@ -723,16 +753,62 @@ export function SceneLessonPlayer({
             <PanelRight className="h-4 w-4" />
           </button>
         </div>
+
+        {/* Quick Feedback Popover */}
+        {feedbackOpen && (
+          <div className="absolute right-4 top-14 z-50 w-72 rounded-xl border border-white/15 bg-[#161923] p-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-white">Class Feedback</span>
+              <button
+                type="button"
+                aria-label="Close feedback"
+                onClick={() => setFeedbackOpen(false)}
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            {feedbackSent ? (
+              <p className="mt-3 text-xs font-medium text-emerald-400">
+                Thank you! Your feedback helps improve this class.
+              </p>
+            ) : (
+              <form
+                className="mt-3 space-y-2.5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setFeedbackSent(true);
+                  setFeedbackText("");
+                }}
+              >
+                <textarea
+                  rows={3}
+                  required
+                  value={feedbackText}
+                  onChange={(e) => setFeedbackText(e.target.value)}
+                  placeholder="Was anything unclear or awesome in this scene?"
+                  className="w-full rounded-lg border border-white/15 bg-black/40 p-2 text-xs text-white placeholder:text-slate-500 focus:border-teal-400 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="w-full rounded-lg bg-[#5B4CF0] py-1.5 text-xs font-semibold text-white hover:bg-[#4B3CE0]"
+                >
+                  Send Feedback
+                </button>
+              </form>
+            )}
+          </div>
+        )}
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* ------------------------------ Video frame column ------------------------------ */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-black">
           <div ref={frameRef} className="relative aspect-video w-full overflow-hidden bg-black lg:aspect-auto lg:flex-1">
-            {/* Scaled 1280x720 HTML stage */}
+            {/* Scaled 1280x720 HTML stage with dynamic Eduzere per-slide atmospheric theme */}
             <div
               data-testid="cinema-stage"
-              className="absolute overflow-hidden"
+              className="absolute overflow-hidden transition-[background] duration-500"
               style={{
                 left: stageLeft,
                 top: stageTop,
@@ -740,7 +816,7 @@ export function SceneLessonPlayer({
                 height: STAGE_H,
                 transform: `scale(${scale})`,
                 transformOrigin: "top left",
-                background: `radial-gradient(circle at ${bgX}% ${bgY}%, #C9F7E3 0%, transparent 48%), radial-gradient(circle at ${100 - bgX}% ${85 - bgY / 3}%, #CDEFFC 0%, transparent 46%), linear-gradient(135deg, #F3FBF7 0%, #F7FAFA 50%, #EEF8FB 100%)`,
+                background: stageBg,
               }}
             >
               <div
@@ -752,20 +828,10 @@ export function SceneLessonPlayer({
               </div>
             </div>
 
-            {/* Overlays aligned to the visible stage box */}
+            {/* Subtle Voice Sync pill aligned to stage box */}
             <div className="pointer-events-none absolute" style={stageBox}>
-              {showCaptions && started && caption.words.length > 0 && (
-                <div className="absolute bottom-[3%] left-1/2 max-w-[86%] -translate-x-1/2 rounded-xl bg-[#14151C]/90 px-[1.4%] py-[0.8%] text-center font-semibold leading-snug text-white shadow-lg" style={{ fontSize: Math.max(11, 22 * scale * 1.05) }}>
-                  {caption.words.map((w, i) => (
-                    <span key={`${w}-${i}`} className={i === caption.activeIdx ? "text-[#FACC15]" : i < caption.activeIdx ? "text-white" : "text-white/80"}>
-                      {w}{" "}
-                    </span>
-                  ))}
-                </div>
-              )}
-
               {audio.buffering && (
-                <div className="absolute bottom-[12%] right-[3%] flex items-center gap-2 rounded-full bg-[#14151C]/80 px-3.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+                <div className="absolute bottom-[4%] right-[3%] flex items-center gap-2 rounded-full bg-[#14151C]/80 px-3.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-300" />
                   Syncing voice
                 </div>
@@ -796,54 +862,109 @@ export function SceneLessonPlayer({
                     setSidebarOpen(true);
                     setRightTab("tutor");
                   }}
-                  className="relative z-10 -mt-3 inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-1 text-[11px] font-bold text-white shadow-lg hover:bg-indigo-500"
+                  className="relative z-10 -mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#6355F5] to-[#7B66FF] px-3.5 py-1 text-[11px] font-bold text-white shadow-[0_6px_18px_rgba(99,85,245,0.48)] transition-transform hover:scale-105 hover:brightness-110"
                 >
-                  <MessageSquare className="h-3 w-3" />
+                  <Sparkles className="h-3 w-3" />
                   Ask me
                 </button>
               </motion.div>
             )}
 
-            {/* Poster / start overlay */}
+            {/* Centered glowing indigo Start / Play overlay (exact Eduzere style) */}
             {!started && (
-              <div className="absolute inset-0 z-30 flex items-center justify-center bg-gradient-to-t from-black/70 via-black/30 to-black/10">
-                <div className="text-center">
-                  <button
-                    type="button"
-                    data-testid="start-lesson-btn"
-                    onClick={togglePlay}
-                    aria-label="Start lesson"
-                    className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white text-[#141629] shadow-2xl transition-transform hover:scale-105"
-                  >
-                    <Play className="ml-1 h-9 w-9" />
-                  </button>
-                  <div className="mt-4 text-lg font-bold text-white drop-shadow">{lesson.title}</div>
-                  <div className="mt-1 text-xs text-slate-300">
-                    {formatClock(total)} · {sceneTotal} scenes · interactive
+              <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/25">
+                <button
+                  type="button"
+                  data-testid="start-lesson-btn"
+                  onClick={togglePlay}
+                  aria-label="Start lesson"
+                  className="flex h-[74px] w-[74px] items-center justify-center rounded-full bg-[#6355F5] text-white shadow-[0_0_40px_rgba(99,85,245,0.65)] transition-transform hover:scale-105"
+                >
+                  <Play className="ml-1 h-8 w-8 fill-current" />
+                </button>
+              </div>
+            )}
+
+            {/* Eduzere Floating Ask-Me Glass Card + Interactive 2D/3D Tutor Board */}
+            {rightTab === "tutor" && (
+              <div className="absolute inset-0 z-40 grid gap-3 overflow-y-auto bg-[#0B0D14]/88 p-3 backdrop-blur-md lg:grid-cols-12 lg:p-5">
+                <div className="rounded-2xl bg-[#F7F8FC] p-3 text-slate-900 shadow-2xl lg:col-span-7">
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#101426]">
+                      <Sparkles className="h-3.5 w-3.5 text-[#5B4CF0]" />
+                      Live 2D / 3D Teaching Board
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="close-tutor-board-btn"
+                      onClick={() => {
+                        setRightTab("transcript");
+                        setPlaying(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5B4CF0] px-4 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#4B3CE0]"
+                    >
+                      <Play className="h-3 w-3 fill-current" />
+                      Continue
+                    </button>
+                  </div>
+                  <TeachingCanvas />
+                </div>
+
+                {/* Floating Dark Translucent Ask-Me Card */}
+                <div className="flex flex-col rounded-2xl border border-white/15 bg-[#232735]/95 p-3.5 text-white shadow-2xl lg:col-span-5">
+                  <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#5B4CF0] text-xs font-bold">
+                        AI
+                      </span>
+                      <div>
+                        <div className="text-xs font-semibold text-white">Ask me</div>
+                        <div className="text-[10px] text-slate-400">Paused · Context synced</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setRightTab("transcript")}
+                      className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                      aria-label="Close Ask me"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="min-h-0 flex-1 overflow-y-auto">
+                    <LiveTutorPanel
+                      lessonId={lesson.id}
+                      currentSceneId={active.sceneId}
+                      darkTheme
+                      onSpeakingChange={setTutorSpeaking}
+                    />
                   </div>
                 </div>
               </div>
             )}
-
-            {/* Tutor board (live 2D/3D canvas used by the AI tutor) */}
-            {rightTab === "tutor" && (
-              <div className="absolute inset-0 z-40 overflow-y-auto bg-[#F7F6F1] p-3 text-slate-900 lg:p-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="text-sm font-bold">Tutor board</div>
-                  <button
-                    type="button"
-                    data-testid="close-tutor-board-btn"
-                    onClick={() => setRightTab("transcript")}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                    Back to lesson
-                  </button>
-                </div>
-                <TeachingCanvas />
-              </div>
-            )}
           </div>
+
+          {/* Below-Stage Letterbox Karaoke Captions (Exact Eduzere pill placement — zero slide overlap!) */}
+          {showCaptions && started && caption.words.length > 0 && (
+            <div className="flex min-h-[44px] items-center justify-center bg-black px-5 py-1.5 text-center">
+              <div className="max-w-3xl rounded-lg bg-[#12141D] px-4 py-1.5 text-[15px] font-semibold leading-snug text-white shadow-md">
+                {caption.words.map((w, i) => (
+                  <span
+                    key={`${w}-${i}`}
+                    className={
+                      i === caption.activeIdx
+                        ? "text-[#FACC15]"
+                        : i < caption.activeIdx
+                        ? "text-white"
+                        : "text-white/85"
+                    }
+                  >
+                    {w}{" "}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* ------------------------------ Transport bar ------------------------------ */}
           <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.06] bg-[#0A0B10] px-4 py-2.5 text-xs">
@@ -950,28 +1071,27 @@ export function SceneLessonPlayer({
           </div>
         </div>
 
-        {/* ------------------------------ Right rail ------------------------------ */}
+        {/* ------------------------------ Right rail (Eduzere 380-420px dark rail) ------------------------------ */}
         {sidebarOpen && (
-          <aside className="flex min-h-0 w-full shrink-0 flex-col border-t border-white/[0.07] bg-[#0F1117] lg:w-[380px] lg:border-l lg:border-t-0">
-            <div className="grid grid-cols-3 border-b border-white/[0.07] text-xs font-semibold">
+          <aside className="flex min-h-0 w-full shrink-0 flex-col border-t border-white/[0.08] bg-[#0F1118] lg:w-[390px] xl:w-[410px] lg:border-l lg:border-t-0">
+            <div className="grid grid-cols-2 border-b border-white/[0.08] text-xs font-semibold">
               {(
                 [
                   { id: "transcript", label: "Transcript", icon: FileText },
                   { id: "classes", label: "Classes", icon: ListOrdered },
-                  { id: "tutor", label: "Ask", icon: MessageSquare },
                 ] as const
               ).map((tab) => {
                 const Icon = tab.icon;
+                const activeTab = rightTab === tab.id || (rightTab === "tutor" && tab.id === "transcript");
                 return (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => {
-                      if (tab.id === "tutor") setPlaying(false);
-                      setRightTab(tab.id);
-                    }}
-                    className={`flex items-center justify-center gap-1.5 border-b-2 py-3 transition-colors ${
-                      rightTab === tab.id ? "border-indigo-400 text-white" : "border-transparent text-slate-400 hover:text-slate-200"
+                    onClick={() => setRightTab(tab.id)}
+                    className={`flex items-center justify-center gap-1.5 border-b-2 py-3.5 transition-colors ${
+                      activeTab
+                        ? "border-[#5B4CF0] text-white"
+                        : "border-transparent text-slate-400 hover:text-slate-200"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -981,7 +1101,7 @@ export function SceneLessonPlayer({
               })}
             </div>
 
-            {rightTab === "transcript" && (
+            {(rightTab === "transcript" || rightTab === "tutor") && (
               <div className="flex min-h-0 flex-1 flex-col">
                 <div className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs">
                   <div className="flex items-center gap-1 rounded-lg bg-white/[0.04] p-0.5">
@@ -1034,7 +1154,7 @@ export function SceneLessonPlayer({
                           }}
                           className={`mb-1.5 w-full rounded-xl px-3.5 py-2.5 text-left text-[13.5px] leading-relaxed transition-colors ${
                             isActive
-                              ? "border-l-[3px] border-indigo-400 bg-indigo-950/70 font-medium text-white"
+                              ? "border border-[#5B4CF0]/60 bg-[#211E46] font-medium text-white shadow-[0_4px_16px_rgba(91,76,240,0.18)]"
                               : isPast
                               ? "text-slate-300 hover:bg-white/[0.03]"
                               : "text-slate-500 hover:bg-white/[0.03] hover:text-slate-300"
@@ -1050,47 +1170,79 @@ export function SceneLessonPlayer({
             )}
 
             {rightTab === "classes" && (
-              <div className="flex-1 space-y-2 overflow-y-auto p-4">
-                {scenes.map((sc, idx) => {
-                  const done = completedSceneIds.includes(sc.id);
-                  const isCur = idx === active.sceneIndex;
-                  const first = segments.find((s) => s.sceneIndex === idx);
-                  return (
-                    <button
-                      key={sc.id}
-                      type="button"
-                      data-testid="chapter-item"
-                      onClick={() => {
-                        setStarted(true);
-                        void goToScene(idx);
-                      }}
-                      className={`flex w-full items-center justify-between rounded-xl border p-3 text-left text-xs transition-colors ${
-                        isCur ? "border-indigo-400/60 bg-indigo-950/50 text-white" : "border-white/[0.06] text-slate-300 hover:border-white/20"
-                      }`}
-                    >
-                      <div>
-                        <div className="font-semibold">
-                          {idx + 1}. {sc.title}
-                        </div>
-                        <div className="mt-0.5 font-mono text-[11px] text-slate-500">
-                          {first ? formatClock(first.start) : "0:00"}
-                        </div>
+              <div className="flex-1 space-y-3 overflow-y-auto p-4">
+                <div className="rounded-xl border border-white/[0.08] bg-white/[0.02]">
+                  <button
+                    type="button"
+                    onClick={() => setModuleOpen((o) => !o)}
+                    className="flex w-full items-center justify-between px-3.5 py-3 text-left"
+                  >
+                    <div>
+                      <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        MODULE 1
                       </div>
-                      {done && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                      <div className="mt-0.5 text-xs font-bold text-white">{lesson.title}</div>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-slate-400">
+                      <span className="font-mono">{scenes.length}</span>
+                      {moduleOpen ? (
+                        <ChevronUp className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" />
+                      )}
+                    </div>
+                  </button>
 
-            {rightTab === "tutor" && (
-              <div className="flex-1 overflow-y-auto p-3">
-                <LiveTutorPanel
-                  lessonId={lesson.id}
-                  currentSceneId={active.sceneId}
-                  darkTheme
-                  onSpeakingChange={setTutorSpeaking}
-                />
+                  {moduleOpen && (
+                    <div className="space-y-1 border-t border-white/[0.06] p-2">
+                      {scenes.map((sc, idx) => {
+                        const done = completedSceneIds.includes(sc.id);
+                        const isCur = idx === active.sceneIndex;
+                        const first = segments.find((s) => s.sceneIndex === idx);
+                        return (
+                          <button
+                            key={sc.id}
+                            type="button"
+                            data-testid="chapter-item"
+                            onClick={() => {
+                              setStarted(true);
+                              void goToScene(idx);
+                            }}
+                            className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs transition-colors ${
+                              isCur
+                                ? "bg-[#5B4CF0]/25 text-white"
+                                : "text-slate-300 hover:bg-white/[0.04]"
+                            }`}
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span
+                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                                  isCur
+                                    ? "bg-[#5B4CF0] text-white"
+                                    : done
+                                    ? "bg-emerald-500/20 text-emerald-400"
+                                    : "bg-white/[0.08] text-slate-400"
+                                }`}
+                              >
+                                {isCur ? (
+                                  <Play className="ml-0.5 h-3 w-3 fill-current" />
+                                ) : done ? (
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                ) : (
+                                  idx + 1
+                                )}
+                              </span>
+                              <span className="truncate font-medium">{sc.title}</span>
+                            </div>
+                            <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                              {first ? formatClock(first.start) : "0:00"}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </aside>

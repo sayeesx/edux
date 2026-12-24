@@ -160,6 +160,60 @@ def list_courses(
     return {"courses": out}
 
 
+@router.get("/courses/{course_id}")
+def get_course_detail(
+    course_id: str,
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    co = db.scalar(select(Course).where(Course.id == course_id))
+    if not co:
+        raise HTTPException(status_code=404, detail="Course not found.")
+    curr = db.scalar(select(Curriculum).where(Curriculum.id == co.curriculum_id))
+    subj = db.scalar(select(Subject).where(Subject.id == co.subject_id))
+    course_lessons = db.scalars(
+        select(Lesson)
+        .where(Lesson.course_id == co.id, Lesson.status == "published")
+        .order_by(Lesson.created_at)
+    ).all()
+    objectives: list[str] = []
+    for les in course_lessons:
+        for obj in les.learning_objectives_json or []:
+            if obj not in objectives:
+                objectives.append(obj)
+    return {
+        "course": {
+            "id": co.id,
+            "curriculum_code": curr.code if curr else "",
+            "subject_id": co.subject_id,
+            "subject_code": subj.code if subj else "",
+            "subject_name_en": subj.name_en if subj else "",
+            "subject_name_ml": subj.name_ml if subj else "",
+            "grade": co.grade,
+            "title_en": co.title_en,
+            "title_ml": co.title_ml,
+            "description": co.description,
+            "status": co.status,
+            "lesson_count": len(course_lessons),
+            "total_minutes": sum(l.estimated_minutes for l in course_lessons),
+            "learning_objectives": objectives[:8],
+            "lessons": [
+                {
+                    "id": l.id,
+                    "title": l.title,
+                    "title_ml": l.title_ml,
+                    "summary": l.summary,
+                    "language": l.language,
+                    "grade": l.grade,
+                    "difficulty": l.difficulty,
+                    "estimated_minutes": l.estimated_minutes,
+                    "learning_objectives": l.learning_objectives_json,
+                }
+                for l in course_lessons
+            ],
+        }
+    }
+
+
 @router.post("/courses", status_code=status.HTTP_201_CREATED)
 def create_course(
     payload: CreateCourseRequest,

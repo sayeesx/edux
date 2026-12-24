@@ -107,10 +107,10 @@ export function ExpressiveTeacherAvatar({
       <div
         className={`relative rounded-[18px] p-0.5 transition-shadow duration-300 sm:rounded-[22px] sm:p-1 ${
           mood === "celebrating"
-            ? "shadow-[0_0_0_6px_rgba(16,185,129,0.35)]"
+            ? "shadow-[0_0_0_5px_rgba(16,185,129,0.28),0_0_0_10px_rgba(16,185,129,0.12)]"
             : speakingNow
-            ? "shadow-[0_0_0_5px_rgba(99,102,241,0.38)]"
-            : "shadow-lg"
+            ? "shadow-[0_0_0_4px_rgba(116,96,255,0.34),0_0_0_10px_rgba(116,96,255,0.14)]"
+            : "shadow-[0_8px_24px_rgba(15,23,42,0.22)]"
         }`}
         style={{ background: ringGrad }}
       >

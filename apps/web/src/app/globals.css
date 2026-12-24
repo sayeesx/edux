@@ -4,12 +4,19 @@
 
 :root {
   color-scheme: light;
+  --bg: #f5f6fa;
+  --panel: #ffffff;
+  --panel2: #f0f2f7;
+  --line: rgba(15, 23, 42, 0.09);
+  --ink: #101426;
+  --mute: #5d6378;
+  --accent: #5b4cf0;
 }
 
 html,
 body {
-  background-color: #FAFAFA;
-  color: #09090B;
+  background-color: var(--bg);
+  color: var(--ink);
   font-family: var(--font-geist-sans), var(--font-malayalam), ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;

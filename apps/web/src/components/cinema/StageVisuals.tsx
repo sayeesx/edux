@@ -53,12 +53,11 @@ export const easeInOut = (v: number): number => {
 };
 export const reveal = (t: number, at: number, dur = 0.5): number => easeOut((t - at) / dur);
 
-function fx(r: number, axis: "y" | "x" = "y", dist = 26): React.CSSProperties {
+function fx(r: number, axis: "y" | "x" = "y", dist = 20): React.CSSProperties {
   const off = (1 - r) * dist;
   return {
     opacity: r,
     transform: axis === "y" ? `translateY(${off}px)` : `translateX(${-off}px)`,
-    filter: r < 0.98 ? `blur(${(1 - r) * 6}px)` : undefined,
   };
 }
 
@@ -263,40 +262,48 @@ function pickTopicEmoji(text: string): string {
 function TitleView({ v, t }: { v: Extract<StageVisual, { kind: "title" }>; t: number }) {
   const words = v.headline.split(/\s+/).filter(Boolean);
   const topicEmoji = pickTopicEmoji(`${v.headline} ${v.sub}`);
-  const badgeR = reveal(t, 0.02, 0.45);
+  const subParts = v.sub.split(/[—–:]/).map((s) => s.trim()).filter(Boolean);
+  const hasTwoParts = subParts.length >= 2;
+  const highlightText = hasTwoParts ? subParts[0]! : v.eyebrow;
+  const pillText = hasTwoParts ? subParts[1]! : v.sub || v.eyebrow;
+  const pillR = reveal(t, 0.48, 0.45);
   return (
-    <div className="flex h-full flex-col items-center justify-center px-[120px] text-center">
-      <div
-        style={{ ...fx(badgeR), transform: `scale(${0.75 + 0.25 * badgeR})` }}
-        className="mb-5 flex h-[78px] w-[78px] items-center justify-center rounded-3xl border-2 border-[#141629]/15 bg-white text-[42px] shadow-md"
-      >
-        {topicEmoji}
-      </div>
-      <div
-        style={fx(reveal(t, 0.05))}
-        className="mb-6 rounded-full border border-emerald-900/15 bg-white/85 px-5 py-2 text-[18px] font-semibold text-emerald-900 shadow-xs"
-      >
-        ✨ {v.eyebrow}
-      </div>
-      <h1 className="text-[64px] font-extrabold leading-[1.07] tracking-[-0.03em] text-[#141629]">
+    <div className="flex h-full flex-col items-center justify-center px-[110px] text-center">
+      {/* Bold white headline on dark indigo Eduzere hero stage */}
+      <h1 className="text-[62px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white drop-shadow-sm">
         {words.map((w, i) => (
           <span
             key={`${w}-${i}`}
             className="inline-block"
-            style={{ ...fx(reveal(t, 0.18 + i * 0.07, 0.45)), marginRight: "0.24em" }}
+            style={{ ...fx(reveal(t, 0.08 + i * 0.06, 0.42)), marginRight: "0.22em" }}
           >
             {w}
           </span>
         ))}
       </h1>
-      {v.sub && (
-        <p
-          style={fx(reveal(t, 0.45 + words.length * 0.07))}
-          className="mt-7 max-w-[860px] text-[25px] leading-snug text-slate-600"
-        >
-          {v.sub}
-        </p>
-      )}
+
+      {/* Signature Eduzere golden-yellow highlight pill */}
+      <div
+        style={{ ...fx(reveal(t, 0.34, 0.45)), transform: `scale(${0.92 + 0.08 * reveal(t, 0.34, 0.45)})` }}
+        className="mt-7 inline-flex items-center rounded-[20px] bg-[#FACC15] px-8 py-3.5 shadow-[0_12px_36px_rgba(250,204,21,0.32)]"
+      >
+        <span className="text-[32px] font-extrabold tracking-[-0.02em] text-white underline decoration-white/90 decoration-[3px] underline-offset-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]">
+          {highlightText.slice(0, 44)}
+        </span>
+      </div>
+
+      {/* Signature frosted glass pill with topic emoji */}
+      <div
+        style={fx(pillR)}
+        className="mt-7 inline-flex max-w-[820px] items-center gap-4 rounded-[20px] border border-white/15 bg-white/[0.09] px-8 py-4 backdrop-blur-md"
+      >
+        <span className="text-[32px] leading-none" aria-hidden="true">
+          {topicEmoji}
+        </span>
+        <span className="truncate text-[26px] font-bold tracking-[-0.015em] text-white">
+          {pillText.slice(0, 62)}
+        </span>
+      </div>
     </div>
   );
 }
@@ -310,9 +317,9 @@ function TableView({
   t: number;
   speech: number;
 }) {
-  const times = staggerTimes(v.rows.length, speech, 1.0);
+  const speakTimes = staggerTimes(v.rows.length, speech, 0.9);
   let activeRow = -1;
-  times.forEach((at, i) => {
+  speakTimes.forEach((at, i) => {
     if (t >= at && t < speech + 0.4) activeRow = i;
   });
   const big = v.rows.length <= 4;
@@ -320,28 +327,27 @@ function TableView({
     <div className="flex h-full flex-col items-center px-[140px] pt-[70px]">
       <Heading text={v.heading} t={t} align="center" />
       <div
-        style={fx(reveal(t, 0.45, 0.6))}
-        className="mt-[70px] w-full overflow-hidden rounded-[20px] bg-white shadow-[0_18px_50px_rgba(15,23,42,0.10)]"
+        style={fx(reveal(t, 0.14, 0.38))}
+        className="mt-[56px] w-full overflow-hidden rounded-[18px] bg-white shadow-[0_14px_42px_rgba(15,23,42,0.08)]"
       >
-        <div className="grid grid-cols-2 bg-[#12A06B] text-white">
-          <div className="border-r border-white/25 px-7 py-4 text-[26px] font-bold">{v.head[0]}</div>
-          <div className="px-7 py-4 text-[26px] font-bold">{v.head[1]}</div>
+        <div className="grid grid-cols-2 bg-[#119B6A] text-white">
+          <div className="px-7 py-4 text-[25px] font-bold tracking-[-0.01em]">{v.head[0]}</div>
+          <div className="px-7 py-4 text-[25px] font-bold tracking-[-0.01em]">{v.head[1]}</div>
         </div>
         {v.rows.map((row, i) => {
-          const r = reveal(t, times[i] ?? 0, 0.5);
+          const r = reveal(t, 0.22 + i * 0.12, 0.34);
           return (
             <div
               key={`${row[0]}-${i}`}
-              style={fx(r, "x", 40)}
+              style={fx(r, "x", 24)}
               className={`grid grid-cols-2 border-t border-slate-100 transition-colors duration-300 ${
-                activeRow === i ? "bg-emerald-50" : "bg-white"
+                activeRow === i ? "bg-emerald-50/85" : "bg-white"
               }`}
             >
-              <div className={`flex items-center gap-3 px-7 py-4 font-medium text-[#141629] ${big ? "text-[26px]" : "text-[21px]"}`}>
-                {activeRow === i && <span aria-hidden="true">👉</span>}
+              <div className={`flex items-center gap-3 px-7 py-4 font-semibold text-[#141629] ${big ? "text-[25px]" : "text-[21px]"}`}>
                 <span>{row[0]}</span>
               </div>
-              <div className={`px-7 py-4 font-semibold text-[#141629] ${big ? "text-[26px]" : "text-[21px]"}`}>
+              <div className={`px-7 py-4 font-semibold text-[#141629] ${big ? "text-[25px]" : "text-[21px]"}`}>
                 {row[1]}
               </div>
             </div>
@@ -361,7 +367,55 @@ function BulletsView({
   t: number;
   speech: number;
 }) {
-  const times = staggerTimes(v.items.length, speech, 0.9);
+  const times = staggerTimes(v.items.length, speech, 0.65);
+  let activeIdx = -1;
+  times.forEach((at, i) => {
+    if (t >= at && t < speech + 0.4) activeIdx = i;
+  });
+  const useFlowCards = v.items.length >= 2 && v.items.length <= 3;
+  if (useFlowCards) {
+    const emojis = ["💡", "⚡", "🎯"];
+    return (
+      <div className="flex h-full flex-col items-center justify-center px-[84px]">
+        <Heading text={v.heading} t={t} align="center" />
+        <div className="mt-14 flex w-full items-center justify-center gap-5">
+          {v.items.map((item, i) => {
+            const r = reveal(t, 0.18 + i * 0.16, 0.38);
+            const isActive = activeIdx === i;
+            return (
+              <React.Fragment key={`${item}-${i}`}>
+                <div
+                  style={fx(r)}
+                  className={`relative flex min-h-[220px] flex-1 flex-col items-center justify-center rounded-[26px] bg-white px-7 py-8 text-center transition-all duration-300 ${
+                    isActive
+                      ? "shadow-[0_22px_54px_rgba(239,68,68,0.16)] ring-2 ring-[#EF4444]/35"
+                      : "shadow-[0_18px_48px_rgba(16,20,38,0.09)]"
+                  }`}
+                >
+                  <span className="absolute -top-4 left-1/2 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full bg-[#EF4444] font-mono text-[16px] font-bold text-white shadow">
+                    {i + 1}
+                  </span>
+                  <span className="mb-3 text-[40px]" aria-hidden="true">
+                    {emojis[i % emojis.length]}
+                  </span>
+                  <p className="text-[22px] font-semibold leading-snug text-[#141629]">{item}</p>
+                </div>
+                {i < v.items.length - 1 && (
+                  <span
+                    style={{ opacity: reveal(t, 0.28 + i * 0.16, 0.3) }}
+                    className="shrink-0 text-[30px] font-bold text-[#EF4444]"
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex h-full flex-col px-[130px] pt-[90px]">
       <Heading text={v.heading} t={t} />
@@ -384,39 +438,70 @@ function BulletsView({
 
 function StepsView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "steps" }> }) {
   const { t, seg } = ctx;
-  const times = staggerTimes(v.steps.length, seg.speechSec, 0.9);
-  const lineP = clamp01((t - 0.8) / Math.max(1, seg.speechSec * 0.85));
+  const times = staggerTimes(v.steps.length, seg.speechSec, 0.65);
+  const lineP = clamp01((t - 0.5) / Math.max(1, seg.speechSec * 0.85));
   return (
-    <div className="flex h-full flex-col px-[90px] pt-[80px]">
-      <Heading text={v.heading} t={t} />
-      <div className="relative mt-16">
-        <div className="absolute left-[40px] right-[40px] top-[34px] h-[4px] rounded-full bg-slate-200">
-          <div className="h-full rounded-full bg-teal-600" style={{ width: `${lineP * 100}%` }} />
-        </div>
-        <div className="relative grid gap-6" style={{ gridTemplateColumns: `repeat(${v.steps.length}, 1fr)` }}>
-          {v.steps.map((s, i) => {
-            const r = reveal(t, times[i] ?? 0, 0.55);
-            return (
-              <button
-                key={s.id}
-                type="button"
-                data-testid={`select-element-${s.id}`}
-                onClick={() => ctx.onSelect(seg, s, null)}
-                style={fx(r)}
-                className="group flex flex-col items-start text-left"
-              >
-                <span className="flex h-[70px] w-[70px] items-center justify-center rounded-full border-4 border-[#F7FBF9] bg-[#141629] font-mono text-[24px] font-bold text-white shadow-md transition-transform group-hover:scale-105">
-                  {i + 1}
-                </span>
-                <span className="mt-5 text-[26px] font-bold leading-tight text-[#141629]">{s.label}</span>
-                <span className="mt-2 text-[19px] leading-snug text-slate-600">{s.detail}</span>
-                <span className="mt-3 inline-flex items-center gap-1.5 text-[16px] font-semibold text-teal-700 opacity-0 transition-opacity group-hover:opacity-100">
-                  <ZoomIn className="h-4 w-4" />
-                  {L(ctx.lang, "Zoom in", "കൂടുതൽ അറിയാം")}
-                </span>
-              </button>
-            );
-          })}
+    <div className="flex h-full flex-col items-center px-[84px] pt-[74px]">
+      <Heading text={v.heading} t={t} align="center" />
+      {/* Signature Eduzere alternating blue path timeline */}
+      <div className="relative mt-24 flex w-full flex-1 items-center">
+        <div className="relative w-full">
+          <div className="h-[5px] w-full rounded-full bg-[#3B82F6]/20">
+            <div
+              className="h-full rounded-full bg-[#3B82F6]"
+              style={{ width: `${Math.max(8, lineP * 100)}%` }}
+            />
+          </div>
+          <div
+            className="absolute inset-x-0 top-1/2 grid -translate-y-1/2"
+            style={{ gridTemplateColumns: `repeat(${v.steps.length}, 1fr)` }}
+          >
+            {v.steps.map((s, i) => {
+              const r = reveal(t, times[i] ?? 0, 0.5);
+              const above = i % 2 === 0;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  data-testid={`select-element-${s.id}`}
+                  onClick={() => ctx.onSelect(seg, s, null)}
+                  style={{ opacity: r }}
+                  className="group relative flex flex-col items-center text-center"
+                >
+                  <div
+                    className={`absolute flex w-[240px] flex-col items-center transition-transform group-hover:scale-105 ${
+                      above ? "bottom-[28px]" : "top-[28px]"
+                    }`}
+                  >
+                    {above && (
+                      <>
+                        <span className="text-[22px] font-bold leading-tight text-[#141629]">
+                          {s.label}
+                        </span>
+                        <span className="mt-1 font-mono text-[22px] font-extrabold text-[#3B82F6]">
+                          {i + 1}
+                        </span>
+                      </>
+                    )}
+                    {!above && (
+                      <>
+                        <span className="font-mono text-[22px] font-extrabold text-[#3B82F6]">
+                          {i + 1}
+                        </span>
+                        <span className="mt-1 text-[22px] font-bold leading-tight text-[#141629]">
+                          {s.label}
+                        </span>
+                      </>
+                    )}
+                    <span className="mt-1 line-clamp-2 text-[15px] text-slate-600">
+                      {s.detail}
+                    </span>
+                  </div>
+                  <span className="h-[22px] w-[22px] rounded-full border-[4px] border-[#3B82F6] bg-white shadow-sm transition-transform group-hover:scale-125" />
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

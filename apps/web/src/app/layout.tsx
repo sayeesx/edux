@@ -3,7 +3,7 @@ import { Geist, Geist_Mono, Noto_Sans_Malayalam } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
-import { TopNav } from "@/components/layout/TopNav";
+import { AppShell } from "@/components/layout/AppShell";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -27,14 +27,14 @@ const notoMalayalam = Noto_Sans_Malayalam({
 });
 
 export const metadata: Metadata = {
-  title: "EduX — Interactive Visual Learning",
+  title: "EduX — Interactive Video Learning",
   description:
-    "Interactive 2D/3D simulations, Mathematics & Science courses, and on-device bilingual voice teaching for CBSE and Kerala State curricula.",
+    "Interactive HTML-as-video classes, Mathematics & Science courses, 2D/3D labs, and local Indic Tiny TTS in Indian English and Malayalam.",
   manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090B",
+  themeColor: "#0F1118",
   width: "device-width",
   initialScale: 1,
 };
@@ -49,10 +49,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${notoMalayalam.variable}`}
     >
-      <body className="min-h-screen bg-[#FAFAFA] font-sans text-zinc-950 antialiased selection:bg-zinc-900 selection:text-white">
+      <body className="min-h-screen bg-[#F5F6FA] font-sans text-[#101426] antialiased selection:bg-[#5B4CF0] selection:text-white">
         <Providers>
-          <TopNav />
-          <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">{children}</main>
+          <AppShell>{children}</AppShell>
         </Providers>
       </body>
     </html>

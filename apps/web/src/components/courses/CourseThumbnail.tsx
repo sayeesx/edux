@@ -9,6 +9,7 @@ export function CourseThumbnail({
   grade,
   language,
   compact = false,
+  eduzereStyle = false,
 }: {
   title: string;
   subjectCode: string;
@@ -16,6 +17,7 @@ export function CourseThumbnail({
   grade: number;
   language?: string;
   compact?: boolean;
+  eduzereStyle?: boolean;
 }) {
   const t = `${title} ${subjectCode}`.toLowerCase();
 
@@ -57,12 +59,24 @@ export function CourseThumbnail({
     motif = "plants";
   }
 
+  const categoryPill = subjectCode.includes("MATH")
+    ? language === "ml"
+      ? "Malayalam Maths"
+      : "Mathematics"
+    : language === "ml"
+    ? "School tuition"
+    : "Science";
+
   return (
     <div
-      className={`relative w-full overflow-hidden border-b-2 border-zinc-950 ${
-        compact ? "h-28" : "h-36"
-      }`}
-      style={{ backgroundColor: bg }}
+      className={`relative w-full overflow-hidden ${
+        eduzereStyle ? "border-b border-[#0F172A]/[0.08]" : "border-b-2 border-zinc-950"
+      } ${compact ? "h-32" : "h-40"}`}
+      style={{
+        background: eduzereStyle
+          ? `radial-gradient(circle at 75% 25%, ${accent}44 0%, transparent 52%), linear-gradient(135deg, ${bg} 0%, #1B184B 100%)`
+          : bg,
+      }}
     >
       {/* Brutalist dot-grid backdrop */}
       <svg
@@ -151,26 +165,30 @@ export function CourseThumbnail({
       {/* Overlay Tags */}
       <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-black/55 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-xs">
-            {curriculumCode === "KERALA_STATE" ? "Kerala SCERT" : "CBSE"} · Class {grade}
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/45 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+            {eduzereStyle
+              ? categoryPill
+              : `${curriculumCode === "KERALA_STATE" ? "Kerala SCERT" : "CBSE"} · Class ${grade}`}
           </span>
           {language === "ml" && (
-            <span className="rounded-md bg-emerald-400 px-2 py-0.5 text-[10px] font-bold text-zinc-950">
+            <span className="rounded-full bg-emerald-400 px-2.5 py-0.5 text-[10px] font-bold text-zinc-950">
               മലയാളം
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white/25 bg-black/45 text-xl backdrop-blur-xs"
-          >
-            {emoji}
-          </span>
-          <span className="rounded-md bg-white/12 px-2 py-0.5 font-mono text-[10px] font-medium text-white/90 backdrop-blur-xs">
-            Interactive Video · 2D/3D
-          </span>
-        </div>
+        {!eduzereStyle && (
+          <div className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white/25 bg-black/45 text-xl backdrop-blur-xs"
+            >
+              {emoji}
+            </span>
+            <span className="rounded-md bg-white/12 px-2 py-0.5 font-mono text-[10px] font-medium text-white/90 backdrop-blur-xs">
+              Interactive Video · 2D/3D
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
