@@ -108,13 +108,13 @@ export default function GtmLearningAndResources() {
             <Card className="claude" href="/courses">
               <div className="feature-image">
                 <img
-                  src="https://assets.21st.dev/42nd/studio/587eb46dd7563c3f35354535d5f6c995e6aa3d7b221050e769622219bbce8ca1/assets/hire.avif"
-                  alt="Colorful 3D geometry and fraction visual blocks"
+                  src="/images/landing/bento-maths.jpg"
+                  alt="Colorful 3D clay rainbow and geometric fraction blocks"
                 />
               </div>
               <div className="intro">
                 <Label>CBSE Class 5 Maths</Label>
-                <h3>Fractions &amp; Decimals Mastery with Live Fraction Bars</h3>
+                <h3>Fractions &amp; Decimals Mastery with Live Visual Bars</h3>
                 <ResourceLink>Start course</ResourceLink>
               </div>
             </Card>
@@ -123,15 +123,15 @@ export default function GtmLearningAndResources() {
               <div className="university-content">
                 <h3>Get started with EduX</h3>
                 <p>
-                  Jump into CBSE &amp; Kerala SCERT Maths and Science courses with local English
+                  Jump into CBSE &amp; Kerala SCERT Maths and Science courses with clear English
                   &amp; Malayalam voice narration.
                 </p>
                 <ResourceLink>Browse Course Library</ResourceLink>
               </div>
               <div className="university-image">
                 <img
-                  src="https://assets.21st.dev/42nd/studio/587eb46dd7563c3f35354535d5f6c995e6aa3d7b221050e769622219bbce8ca1/assets/university.avif"
-                  alt="Colorful hills and learning pathway"
+                  src="/images/landing/bento-pathway.jpg"
+                  alt="Sunny miniature clay hills with a stone pathway to a colorful pavilion"
                 />
               </div>
             </Card>
@@ -141,12 +141,12 @@ export default function GtmLearningAndResources() {
               href="/ask"
               style={{
                 background:
-                  "radial-gradient(circle at 80% 20%, rgba(91,76,240,0.65), transparent 55%), linear-gradient(135deg, #0D1022 0%, #1B1848 55%, #0B253A 100%)",
+                  "radial-gradient(circle at 80% 20%, rgba(197,224,0,0.28), transparent 52%), linear-gradient(135deg, #034533 0%, #035D44 58%, #07382C 100%)",
               }}
             >
               <div className="photo-content">
                 <Label>Live AI Tutor</Label>
-                <h3>Ask questions by voice or text with a synced 2D/3D teaching board</h3>
+                <h3>Ask questions by voice or text with a live 2D &amp; 3D teaching board</h3>
                 <ResourceLink>Open Ask AI</ResourceLink>
               </div>
             </Card>
@@ -154,8 +154,8 @@ export default function GtmLearningAndResources() {
             <Card className="engineering" href="/courses">
               <div className="square-image">
                 <img
-                  src="https://assets.21st.dev/42nd/studio/587eb46dd7563c3f35354535d5f6c995e6aa3d7b221050e769622219bbce8ca1/assets/engineering.avif"
-                  alt="Interactive science and geometry toolkit"
+                  src="/images/landing/bento-3dlab.jpg"
+                  alt="Handmade terracotta clay explorer backpack with compass and 3D blocks"
                 />
               </div>
               <div className="engineering-content">
@@ -165,13 +165,17 @@ export default function GtmLearningAndResources() {
               </div>
             </Card>
 
-            <Card className="team photo-card" href="/teacher">
-              <img
-                src="https://assets.21st.dev/42nd/studio/587eb46dd7563c3f35354535d5f6c995e6aa3d7b221050e769622219bbce8ca1/assets/team.avif"
-                alt="Educators collaborating in Teacher Studio"
-              />
+            <Card
+              className="team photo-card"
+              href="/teacher"
+              style={{
+                background:
+                  "radial-gradient(circle at 25% 20%, rgba(251,146,60,0.45), transparent 55%), linear-gradient(135deg, #3B180B 0%, #7C2D12 58%, #2B1108 100%)",
+              }}
+            >
               <div className="photo-content">
                 <Label>For Educators</Label>
+                <h3>Craft &amp; publish visual lessons</h3>
                 <ResourceLink>Teacher Studio</ResourceLink>
               </div>
             </Card>
@@ -179,8 +183,8 @@ export default function GtmLearningAndResources() {
             <Card className="hire" href="/courses">
               <div className="feature-image">
                 <img
-                  src="https://assets.21st.dev/42nd/studio/587eb46dd7563c3f35354535d5f6c995e6aa3d7b221050e769622219bbce8ca1/assets/university.avif"
-                  alt="Kerala SCERT Malayalam interactive maths"
+                  src="/images/landing/edux-learn-showcase.jpg"
+                  alt="Kerala SCERT Malayalam interactive maths class on a tablet"
                 />
               </div>
               <div className="intro">

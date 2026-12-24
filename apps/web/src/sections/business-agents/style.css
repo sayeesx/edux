@@ -1,6 +1,11 @@
-/* Scoped section stylesheet for business-agents */
-@font-face{font-family:Roobert;src:url('https://assets.21st.dev/42nd/studio/19792cc2cd502e8d44d7462dbb4a2332a548dbb03a8a31cba42387848b7139cd/assets/roobert.woff2') format('woff2');font-weight:100 900;font-display:swap}
 
+@keyframes business-agents-kenburns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.04) translate3d(0, -1%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+/* Scoped section stylesheet for business-agents */
 .business-agents-root {
   isolation: isolate;
   position: relative;
@@ -23,7 +28,7 @@
 
 @scope (.business-agents-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#381005;font-family:Roobert, var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif }
+:scope { margin:0;background:#fff;color:#381005;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif }
 button, a { -webkit-tap-highlight-color:transparent }
 main { max-width:1280px;width:calc(100% - 160px);margin:0 auto }
 .business-agents { display:grid;grid-template-columns:1fr 1fr;background:#fff3ed;border-radius:48px 48px 0 0;padding-bottom:48px;overflow:hidden }
@@ -92,5 +97,47 @@ h1 { font-feature-settings:'ss01','ss03','ss10','ss11','ss12' }
 
 main { margin-top: -48px; position: relative; z-index: 2; }
 .business-agents { padding-bottom: 64px; }
+
+
+
+.ambient-stage, .media-stage {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #eee9df;
+}
+.media-stage {
+  height: min(75vh, 720px);
+}
+.ambient-motion {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: business-agents-kenburns 16s ease-in-out infinite;
+}
+.home-reps_media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.video-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.robot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 }

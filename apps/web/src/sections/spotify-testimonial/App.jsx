@@ -16,7 +16,7 @@ export default function SpotifyTestimonial() {
       <section className="spotify-testimonial" aria-label="EduX Learning Spotlight">
         <div className="testimonial-content">
           <div className="quote-logo">
-            <span className="edux-quote-pill">EduX Pedagogy · CBSE &amp; Kerala SCERT</span>
+            <span className="edux-quote-pill">EduX Learning · CBSE &amp; Kerala SCERT</span>
           </div>
           <p className="quote">
             “When a child can pause a class, tap a fraction bar, and ask why in Malayalam or English
@@ -25,14 +25,14 @@ export default function SpotifyTestimonial() {
           <p className="attribution">
             <strong>Built for Ages 8–12</strong>
             <br />
-            <span>Interactive Visual Teaching · Zero Cloud Voice Limits</span>
+            <span>English &amp; Malayalam · Interactive Visual Learning</span>
           </p>
           <WatchVideo />
         </div>
         <div className="mobile-portrait">
           <img
-            src="https://assets.21st.dev/42nd/studio/91b9af214c1bf43236da625b358b7ce5d7bde5b60af99997ec750ab7b7f80ffa/assets/portrait.webp"
-            alt="EduX interactive pedagogy"
+            src="/images/landing/spotlight-family.jpg"
+            alt="Mother and child smiling together while learning with an interactive tablet lesson"
           />
         </div>
         <WatchVideo mobile />

@@ -3,7 +3,7 @@
     "title": "Courses",
     "links": [
       { "text": "Fractions & Decimals", "href": "/courses" },
-      { "text": "Geometry & 3D Solids", "href": "/courses" },
+      { "text": "Geometry & 3D Shapes", "href": "/courses" },
       { "text": "Factors, Multiples & Primes", "href": "/courses" },
       { "text": "Water Cycle & Science", "href": "/courses" },
       { "text": "Kerala SCERT മലയാളം", "href": "/courses" }
@@ -14,27 +14,27 @@
     "links": [
       { "text": "Student Dashboard", "href": "/student" },
       { "text": "Ask AI Tutor", "href": "/ask" },
-      { "text": "2D & 3D Teaching Canvas", "href": "/ask" },
-      { "text": "HTML-as-Video Classes", "href": "/courses" },
-      { "text": "Indic Tiny Local TTS", "href": "/courses" }
+      { "text": "2D & 3D Discovery Lab", "href": "/ask" },
+      { "text": "Interactive Classes", "href": "/courses" },
+      { "text": "Bilingual Voice Tutor", "href": "/courses" }
     ]
   },
   {
     "title": "Educators",
     "links": [
       { "text": "Teacher Studio", "href": "/teacher" },
-      { "text": "AI Lesson Generator", "href": "/teacher" },
+      { "text": "AI Lesson Drafts", "href": "/teacher" },
       { "text": "Interactive Video Editor", "href": "/teacher" },
-      { "text": "Admin CMS Portal", "href": "/admin" }
+      { "text": "School Content Hub", "href": "/admin" }
     ]
   },
   {
     "title": "Families",
     "links": [
       { "text": "Parent Dashboard", "href": "/parent" },
-      { "text": "Mastery Evidence", "href": "/parent" },
+      { "text": "Learning Progress", "href": "/parent" },
       { "text": "Microphone Controls", "href": "/parent" },
-      { "text": "DPDP Consent & Deletion", "href": "/parent" }
+      { "text": "Safety & Privacy", "href": "/parent" }
     ]
   },
   {
@@ -42,7 +42,7 @@
     "links": [
       { "text": "Create Free Account", "href": "/register" },
       { "text": "Sign In", "href": "/login" },
-      { "text": "Explore Catalog", "href": "/courses" },
+      { "text": "Browse Courses", "href": "/courses" },
       { "text": "Ask AI Now", "href": "/ask" }
     ]
   }

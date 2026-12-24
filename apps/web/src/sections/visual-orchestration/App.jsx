@@ -5,34 +5,35 @@ import Link from "next/link";
 
 const highlights = [
   {
-    name: "Branching Stories",
+    name: "Everyday Examples",
     badge: "🔀",
     quote: (
       <>
         {" "}
-        let every student pick Home, School, or Outdoors — rewriting the next slide&apos;s example
-        table live.
+        let every student pick Home, School, or Outdoors — tailoring the class to stories they
+        recognize immediately.
       </>
     ),
   },
   {
-    name: "Tap-to-Zoom",
+    name: "Tap to Zoom In",
     badge: "🔍",
     quote: (
       <>
         {" "}
-        turns any part of a diagram into a live interactive detour without breaking the video
-        timeline.
+        turns any diagram part into a closer guided explanation without losing your place in the
+        lesson.
       </>
     ),
   },
   {
-    name: "Exact Resume",
+    name: "Instant Resume",
     badge: "⏱",
     quote: (
       <>
         {" "}
-        persists every completed scene and quiz attempt to PostgreSQL so reloads resume cleanly.
+        remembers every completed step and quiz answer so children pick up right where they left
+        off.
       </>
     ),
   },
@@ -65,7 +66,7 @@ function Highlights() {
 
   return (
     <div className="customers">
-      <div className={`logos ${moving !== null ? "moving" : ""}`} aria-label="Cinema highlights">
+      <div className={`logos ${moving !== null ? "moving" : ""}`} aria-label="Interactive class highlights">
         {highlights.map((c, id) => {
           const from = order.indexOf(id);
           const to = next.indexOf(id);
@@ -110,20 +111,20 @@ export default function VisualOrchestration() {
       <section className="orchestration" aria-labelledby="orch-title">
         <div className="content">
           <div className="intro">
-            <div className="pills" aria-label="Interactive Video">
+            <div className="pills" aria-label="Interactive Classes">
               <i />
               <i />
-              <span>CINEMA ENGINE</span>
+              <span>INTERACTIVE</span>
               <i />
             </div>
             <h1 id="orch-title">
-              HTML that plays like
+              Lessons that come alive
               <br />
-              <em>interactive video</em>
+              <em>as you tap</em>
             </h1>
             <p className="description">
-              One authoritative playback clock drives animated slides, word-synced captions, 3D
-              models, branching everyday examples, and server-graded quick checks on one canvas.
+              Clear voice narration, read-along captions, clickable diagrams, 3D models, and quick
+              check-in questions — all flowing together inside one calm classroom.
             </p>
           </div>
           <div className="bottom">
@@ -159,22 +160,19 @@ export default function VisualOrchestration() {
                 </span>
               </Link>
               <Link className="explore" href="/teacher">
-                Explore video editor
+                Explore Teacher Studio
               </Link>
             </div>
           </div>
         </div>
         <div className="media">
-          <video
-            src="https://assets.21st.dev/42nd/studio/773be59b37a1bb06834532512c72059a0f26ac6aa231d7cb0de0c8e89a386282/assets/orchestration.webm"
-            poster="https://assets.21st.dev/42nd/studio/773be59b37a1bb06834532512c72059a0f26ac6aa231d7cb0de0c8e89a386282/assets/orchestration-poster.avif"
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            aria-label="Animated green puzzle cube routing colorful balls through branching paths"
-          />
+          <div className="media-stage">
+            <img
+              src="/images/landing/pillar-interactive.jpg"
+              alt="Sculpted lime-green clay puzzle cube routing colorful marbles along branching paths"
+              className="ambient-motion"
+            />
+          </div>
         </div>
       </section>
     </main>

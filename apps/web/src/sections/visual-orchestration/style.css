@@ -1,5 +1,11 @@
+
+@keyframes visual-orchestration-kenburns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.04) translate3d(0, -1%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
 /* Scoped section stylesheet for visual-orchestration */
-@font-face{font-family:Roobert;src:url('https://assets.21st.dev/42nd/studio/773be59b37a1bb06834532512c72059a0f26ac6aa231d7cb0de0c8e89a386282/assets/roobert.woff2') format('woff2');font-weight:300 900;font-display:swap}
 @keyframes visual-orchestration-promote{0%{transform:translateX(0) scale(1)}25%{transform:translateX(0) scale(.8)}70%{transform:translateX(calc(var(--dx) - 10.8px)) scale(.8)}100%{transform:translateX(var(--dx)) scale(1)}}
 @keyframes visual-orchestration-promote{0%{transform:translateX(0) scale(1);z-index:0}25%{transform:translateX(0) scale(.8);z-index:0}59%{z-index:0}60%{z-index:4}70%{transform:translateX(calc(var(--dx) - 10.8px)) scale(.8);z-index:4}100%{transform:translateX(var(--dx)) scale(1);z-index:4}}
 
@@ -25,7 +31,7 @@
 
 @scope (.visual-orchestration-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#102b03;font-family:Roobert, var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif }
+:scope { margin:0;background:#fff;color:#102b03;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif }
 button, a { -webkit-tap-highlight-color:transparent }
 main { max-width:1440px;margin:auto;padding:0 80px }
 .orchestration { background:#fcfee2;border-radius:48px 48px 0 0;display:grid;grid-template-columns:1fr 1fr;min-height:0 }
@@ -95,5 +101,47 @@ h1 { font-feature-settings:'ss01','ss03','ss10','ss11','ss12';font-variation-set
 
 main { margin-top: -48px; position: relative; z-index: 3; }
 .orchestration { padding-bottom: 64px; }
+
+
+
+.ambient-stage, .media-stage {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #eee9df;
+}
+.media-stage {
+  height: min(75vh, 720px);
+}
+.ambient-motion {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: visual-orchestration-kenburns 16s ease-in-out infinite;
+}
+.home-reps_media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.video-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.robot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 }

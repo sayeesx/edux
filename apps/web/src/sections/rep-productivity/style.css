@@ -1,6 +1,11 @@
-/* Scoped section stylesheet for rep-productivity */
-@font-face{font-family:Roobert;src:url('https://assets.21st.dev/42nd/studio/89742c33c9649a93aa235ae4074d42ed46bc0cdcb6e8c358bc258f23c1ce425c/assets/roobert.woff2') format('woff2');font-weight:100 900;font-display:swap}
 
+@keyframes rep-productivity-kenburns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.04) translate3d(0, -1%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+/* Scoped section stylesheet for rep-productivity */
 .rep-productivity-root {
   isolation: isolate;
   position: relative;
@@ -23,7 +28,7 @@
 
 @scope (.rep-productivity-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#1b1a18;font-family:Roobert, var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif;font-size:16px;line-height:1.5 }
+:scope { margin:0;background:#fff;color:#1b1a18;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif;font-size:16px;line-height:1.5 }
 button, a { -webkit-tap-highlight-color:transparent }
 p, h1 { margin:0 }
 .section_home-reps { padding-bottom:64px }
@@ -89,5 +94,47 @@ h1 { grid-row:2;font-size:36px;letter-spacing:-1.44px;max-width:460px }
 h1 { font-feature-settings:'ss01','ss03','ss10','ss11','ss12';font-variation-settings:'wght' 530 }
 .company-logo { box-shadow:inset 0 0 0 2px #f4f3f0;overflow:hidden }
 .home-reps_top { align-items:start }
+
+
+
+.ambient-stage, .media-stage {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #eee9df;
+}
+.media-stage {
+  height: min(75vh, 720px);
+}
+.ambient-motion {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: rep-productivity-kenburns 16s ease-in-out infinite;
+}
+.home-reps_media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.video-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.robot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 }

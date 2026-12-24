@@ -3,6 +3,9 @@ const nextConfig = {
   transpilePackages: ["@edux/schemas", "@edux/lesson-engine", "@edux/visual-engine", "three"],
   reactStrictMode: true,
   poweredByHeader: false,
+  images: {
+    unoptimized: true,
+  },
   webpack: (config) => {
     config.externals = [...(config.externals || []), { canvas: "canvas" }];
     config.resolve.fallback = { ...(config.resolve.fallback || {}), canvas: false };

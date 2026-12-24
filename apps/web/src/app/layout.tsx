@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Malayalam } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Malayalam, Plus_Jakarta_Sans } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
@@ -9,6 +9,13 @@ const geistSans = Geist({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const jakartaDisplay = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -27,14 +34,14 @@ const notoMalayalam = Noto_Sans_Malayalam({
 });
 
 export const metadata: Metadata = {
-  title: "EduX — Interactive Video Learning",
+  title: "EduX — Interactive AI Learning for Kids",
   description:
-    "Interactive HTML-as-video classes, Mathematics & Science courses, 2D/3D labs, and local Indic Tiny TTS in Indian English and Malayalam.",
+    "Visual Mathematics & Science courses, interactive 2D/3D discovery labs, and a friendly bilingual AI teacher in English and Malayalam.",
   manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0F1118",
+  themeColor: "#035D44",
   width: "device-width",
   initialScale: 1,
 };
@@ -47,9 +54,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoMalayalam.variable}`}
+      className={`${geistSans.variable} ${jakartaDisplay.variable} ${geistMono.variable} ${notoMalayalam.variable}`}
     >
-      <body className="min-h-screen bg-[#F5F6FA] font-sans text-[#101426] antialiased selection:bg-[#5B4CF0] selection:text-white">
+      <body className="min-h-screen bg-[#F7F6F2] font-sans text-[#1B1A18] antialiased selection:bg-[#035D44] selection:text-white">
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

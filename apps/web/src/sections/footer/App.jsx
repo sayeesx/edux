@@ -44,15 +44,10 @@ export default function Footer() {
         <div className="footer_stack">
           <div className="footer_spacer" />
           <div className="footer_video">
-            <video
-              src="https://assets.21st.dev/42nd/studio/b814f666d59af6d947fcfdce70cf77e83d90a4091893cf56f62b461ef2fa01f6/assets/footer.mp4"
-              poster="https://assets.21st.dev/42nd/studio/b814f666d59af6d947fcfdce70cf77e83d90a4091893cf56f62b461ef2fa01f6/assets/footer.avif"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-label="Colorful clay hills and rolling rainbow spheres"
+            <img
+              src="/images/landing/footer-hills.jpg"
+              alt="Playful handmade clay hills, blue slide, rainbow arch, and valley of colorful clay spheres"
+              className="footer-ambient-img"
             />
           </div>
           <div className="footer_wrapper">
@@ -86,7 +81,7 @@ export default function Footer() {
                 <div className="footer_credit">
                   <div>© 2026 EduX Interactive AI Learning Platform</div>
                   <div className="credit-art">
-                    CBSE &amp; Kerala SCERT · Local Indic Tiny TTS · Child-Safe by Design
+                    CBSE &amp; Kerala SCERT · English &amp; മലയാളം · Child-Safe by Design
                   </div>
                 </div>
                 <div className="social_list">

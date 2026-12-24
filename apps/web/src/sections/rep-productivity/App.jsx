@@ -7,17 +7,17 @@ const roles = [
   {
     name: "Students",
     badge: "🎒",
-    text: "learn visually through interactive 2D/3D video classes, earn genuine achievements, and ask questions in English or Malayalam anytime.",
+    text: "learn visually through interactive 2D and 3D classes, earn real achievements, and ask questions in English or Malayalam anytime.",
   },
   {
     name: "Teachers",
     badge: "👩‍🏫",
-    text: "draft multi-scene lessons with AI, fine-tune interactive videos on a timeline, and track real classroom assessment progress.",
+    text: "draft visual lessons with AI, add interactive moments to class videos, and see which concepts students truly grasp.",
   },
   {
     name: "Parents",
     badge: "🏠",
-    text: "review measured mastery evidence, configure daily limits and microphone permissions, and retain full DPDP data control.",
+    text: "view honest progress reports, set daily study limits and microphone controls, and stay fully in charge of child privacy.",
   },
 ];
 
@@ -163,25 +163,13 @@ function Arrow() {
 }
 
 export default function RepProductivity() {
-  const video = useRef(null);
-  useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) v.play().catch(() => {});
-      else v.pause();
-    });
-    observer.observe(v);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div>
-      <section className="section_home-reps" aria-label="Connected learning infrastructure">
+      <section className="section_home-reps" aria-label="Connected learning ecosystem">
         <div className="container">
           <div className="home-reps_content">
             <div className="home-reps_top">
-              <div className="eyebrow">ONE CONNECTED LEARNING ENGINE</div>
+              <div className="eyebrow">BUILT FOR THE WHOLE FAMILY</div>
               <h1>
                 One platform uniting <span>students, teachers &amp; parents</span>
               </h1>
@@ -199,24 +187,18 @@ export default function RepProductivity() {
                 </Link>
               </div>
               <p className="description">
-                Visual courses, real-time bilingual voice tutoring, teacher authoring, and
-                privacy-first parent oversight — all powered by one reliable relational engine.
+                Visual courses, friendly bilingual voice tutoring, teacher authoring, and
+                privacy-first parent oversight — all working together in one place.
               </p>
               <div className="customer">
                 <RoleQuotes />
               </div>
             </div>
             <div className="home-reps_media">
-              <video
-                ref={video}
-                src="https://assets.21st.dev/42nd/studio/89742c33c9649a93aa235ae4074d42ed46bc0cdcb6e8c358bc258f23c1ce425c/assets/reps.webm"
-                poster="https://assets.21st.dev/42nd/studio/89742c33c9649a93aa235ae4074d42ed46bc0cdcb6e8c358bc258f23c1ce425c/assets/reps-poster.avif"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                aria-label="Animated clay machines connecting curriculum, AI tutor, visual engine, and publishing"
+              <img
+                src="/images/landing/pillar-connected.jpg"
+                alt="Four handmade clay learning stations linked by colorful marble tracks"
+                className="ambient-motion"
               />
             </div>
           </div>

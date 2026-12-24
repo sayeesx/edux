@@ -1,6 +1,4 @@
 /* Scoped section stylesheet for gtm-learning-and-resources */
-@font-face{font-family:Roobert;src:url('https://assets.21st.dev/42nd/studio/587eb46dd7563c3f35354535d5f6c995e6aa3d7b221050e769622219bbce8ca1/assets/roobert.woff2') format('woff2');font-weight:300 900;font-style:normal;font-display:swap}
-
 .gtm-learning-and-resources-root {
   isolation: isolate;
   position: relative;
@@ -23,7 +21,7 @@
 
 @scope (.gtm-learning-and-resources-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:white;color:#000;font-family:Roobert, var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif;font-size:16px;line-height:24px }
+:scope { margin:0;background:white;color:#000;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif;font-size:16px;line-height:24px }
 h2, h3, p { margin:0 }
 a { color:inherit;text-decoration:none }
 .resources { position:relative;padding:64px 0 96px;background:linear-gradient(#fff0 35%,#fff) }

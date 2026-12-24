@@ -2,90 +2,31 @@
   {
     "key": "learn",
     "groups": [
-      "Student experience",
-      "Interactive Labs",
+      "For Students",
+      "Popular Subjects",
       "Curricula",
       "Languages"
     ],
     "links": [
-      {
-        "title": "Student Dashboard",
-        "url": "/student",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-0.webp"
-      },
-      {
-        "title": "Course Library",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-1.avif"
-      },
-      {
-        "title": "Ask AI Tutor",
-        "url": "/ask",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-2.png"
-      },
-      {
-        "title": "HTML-as-Video Classes",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-3.avif"
-      },
-      {
-        "title": "Fractions & Decimals",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-4.avif"
-      },
-      {
-        "title": "Geometry & 3D Solids",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-5.avif"
-      },
-      {
-        "title": "Water Cycle & Science",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-6.png"
-      },
-      {
-        "title": "2D & 3D Teaching Canvas",
-        "url": "/ask",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-7.png"
-      },
-      {
-        "title": "CBSE Class 4–8",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-8.png"
-      },
-      {
-        "title": "Kerala State SCERT",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-9.png"
-      },
-      {
-        "title": "Adaptive Assessments",
-        "url": "/student",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-10.png"
-      },
-      {
-        "title": "Indian English Voice",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-11.png"
-      },
-      {
-        "title": "Malayalam (മലയാളം)",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-12.webp"
-      },
-      {
-        "title": "Offline Indic Tiny TTS",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-13.png"
-      },
-      {
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-14.avif"
-      }
+      { "title": "Student Dashboard", "url": "/student", "icon": "🎒", "bg": "#E6F4EF" },
+      { "title": "Course Library", "url": "/courses", "icon": "📚", "bg": "#F0F8FF" },
+      { "title": "Ask AI Tutor", "url": "/ask", "icon": "✨", "bg": "#FFF3ED" },
+      { "title": "Interactive Classes", "url": "/courses", "icon": "🎬", "bg": "#FCFEE2" },
+      { "title": "Fractions & Decimals", "url": "/courses", "icon": "½", "bg": "#F0F8FF" },
+      { "title": "Geometry & 3D Shapes", "url": "/courses", "icon": "🧊", "bg": "#FFF0FA" },
+      { "title": "Water Cycle & Science", "url": "/courses", "icon": "💧", "bg": "#E6F4EF" },
+      { "title": "2D & 3D Discovery Lab", "url": "/ask", "icon": "🔬", "bg": "#FFF3ED" },
+      { "title": "CBSE Class 4–8", "url": "/courses", "icon": "📘", "bg": "#F0F8FF" },
+      { "title": "Kerala State SCERT", "url": "/courses", "icon": "🌴", "bg": "#E6F4EF" },
+      { "title": "Smart Practice Checks", "url": "/student", "icon": "🎯", "bg": "#FCFEE2" },
+      { "title": "Indian English Voice", "url": "/courses", "icon": "🎙", "bg": "#FFF3ED" },
+      { "title": "Malayalam (മലയാളം)", "url": "/courses", "icon": "മ", "bg": "#E6F4EF" },
+      { "title": "Read-Along Captions", "url": "/courses", "icon": "💬", "bg": "#F0F8FF" },
+      { "url": "/courses", "img": "/images/landing/bento-maths.jpg" }
     ],
     "ad": {
-      "label": "New: Interactive Maths & 3D Lab",
-      "title": "Live HTML-as-video classes with branching everyday examples"
+      "label": "Featured: Maths & 3D Discovery",
+      "title": "Visual lessons that adapt to every child's pace"
     }
   },
   {
@@ -94,97 +35,30 @@
       "AI Teaching",
       "For Teachers",
       "For Parents",
-      "Admin & Safety"
+      "Getting Started"
     ],
     "links": [
-      {
-        "title": "Live Bilingual Tutor",
-        "url": "/ask",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-15.avif"
-      },
-      {
-        "title": "Safe Visual Actions",
-        "url": "/ask",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-16.webp"
-      },
-      {
-        "title": "Scene Lesson Engine",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-17.webp"
-      },
-      {
-        "title": "Expressive Teacher PiP",
-        "url": "/courses",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-18.avif"
-      },
-      {
-        "title": "Teacher Dashboard",
-        "url": "/teacher",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-1.avif"
-      },
-      {
-        "title": "AI Lesson Generator",
-        "url": "/teacher",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-2.png"
-      },
-      {
-        "title": "Video Timeline Editor",
-        "url": "/teacher",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-4.avif"
-      },
-      {
-        "title": "Review & Publishing",
-        "url": "/teacher",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-5.avif"
-      },
-      {
-        "title": "Parent Dashboard",
-        "url": "/parent",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-6.png"
-      },
-      {
-        "title": "Mic & Session Controls",
-        "url": "/parent",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-8.png"
-      },
-      {
-        "title": "DPDP Consent & Deletion",
-        "url": "/parent",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-9.png"
-      },
-      {
-        "title": "Admin CMS Portal",
-        "url": "/admin",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-10.png"
-      },
-      {
-        "title": "RBAC & Audit Logs",
-        "url": "/admin",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-11.png"
-      },
-      {
-        "title": "Create Free Account",
-        "url": "/register",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-12.webp"
-      },
-      {
-        "title": "Sign In",
-        "url": "/login",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-13.png"
-      },
-      {
-        "title": "Voice Synthesis Test",
-        "url": "/admin",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-0.webp"
-      },
-      {
-        "url": "/teacher",
-        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-14.avif"
-      }
+      { "title": "Personal Bilingual Tutor", "url": "/ask", "icon": "🤖", "bg": "#FFF3ED" },
+      { "title": "Guided Visual Board", "url": "/ask", "icon": "🎨", "bg": "#F0F8FF" },
+      { "title": "Step-by-Step Classes", "url": "/courses", "icon": "🧩", "bg": "#FCFEE2" },
+      { "title": "Expressive AI Teacher", "url": "/courses", "icon": "👩‍🏫", "bg": "#FFF0FA" },
+      { "title": "Teacher Workspace", "url": "/teacher", "icon": "📝", "bg": "#E6F4EF" },
+      { "title": "AI Lesson Drafts", "url": "/teacher", "icon": "⚡", "bg": "#FCFEE2" },
+      { "title": "Interactive Video Studio", "url": "/teacher", "icon": "🎞", "bg": "#FFF3ED" },
+      { "title": "Review & Publish", "url": "/teacher", "icon": "✅", "bg": "#E6F4EF" },
+      { "title": "Parent Dashboard", "url": "/parent", "icon": "👨‍👩‍👧", "bg": "#F0F8FF" },
+      { "title": "Time & Mic Controls", "url": "/parent", "icon": "🛡", "bg": "#E6F4EF" },
+      { "title": "Real Mastery Progress", "url": "/parent", "icon": "📈", "bg": "#FCFEE2" },
+      { "title": "School Content Hub", "url": "/admin", "icon": "🏫", "bg": "#FFF0FA" },
+      { "title": "Create Free Account", "url": "/register", "icon": "🚀", "bg": "#E6F4EF" },
+      { "title": "Sign In", "url": "/login", "icon": "🔑", "bg": "#F4F3F0" },
+      { "title": "Browse Courses", "url": "/courses", "icon": "📖", "bg": "#F0F8FF" },
+      { "title": "Try Ask AI", "url": "/ask", "icon": "💡", "bg": "#FFF3ED" },
+      { "url": "/teacher", "img": "/images/landing/bento-pathway.jpg" }
     ],
     "ad": {
-      "label": "Teacher Studio + Admin CMS",
-      "title": "Generate, review & publish multi-scene classes in minutes"
+      "label": "Teacher Studio & Family Safety",
+      "title": "Create visual lessons and track real learning progress"
     }
   }
 ]

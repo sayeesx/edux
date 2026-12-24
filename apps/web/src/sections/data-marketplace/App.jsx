@@ -9,18 +9,18 @@ const highlights = [
     badge: "½",
     quote: (
       <>
-        3 interactive CBSE classes with visual fraction bars, Indian rupee decimals, and graded
-        quick checks.
+        3 visual CBSE classes with interactive fraction bars, everyday rupee problems, and quick
+        practice checks.
       </>
     ),
   },
   {
-    name: "Geometry & 3D Lab",
+    name: "Geometry & 3D Shapes",
     badge: "🧊",
     quote: (
       <>
-        Rotate 3D cubes, cylinders, and spheres directly inside the video stage while mastering
-        perimeter vs area.
+        Rotate 3D cubes, cylinders, and spheres directly inside each class while mastering
+        perimeter and area.
       </>
     ),
   },
@@ -29,7 +29,7 @@ const highlights = [
     badge: "മ",
     quote: (
       <>
-        Native Malayalam Maths &amp; Science courses voiced locally on your PC with Indic Tiny TTS.
+        Native Malayalam Maths &amp; Science courses spoken clearly with read-along captions.
       </>
     ),
   },
@@ -58,32 +58,34 @@ function CurriculumStories() {
     busy.current = true;
     const next = [id, ...previous.filter((v) => v !== id)];
     setActive(id);
-    const animations = previous.map((v, index) => {
-      const target = next.indexOf(v);
-      const dx = (target - index) * 32;
-      const node = refs.current[v];
-      if (!node) return null;
-      if (v !== id) {
-        return node.animate([{ transform: "translateX(0)" }, { transform: `translateX(${dx}px)` }], {
-          duration: 800,
-          easing: "cubic-bezier(.87,0,.13,1)",
-          fill: "forwards",
-        });
-      }
-      node.style.zIndex = 0;
-      setTimeout(() => {
-        if (alive.current && node) node.style.zIndex = 4;
-      }, 480);
-      return node.animate(
-        [
-          { transform: "translateX(0) scale(1)", offset: 0 },
-          { transform: `translateX(${dx * 0.06}px) scale(.8)`, offset: 0.25 },
-          { transform: `translateX(${dx - 10.8}px) scale(.8)`, offset: 0.7 },
-          { transform: `translateX(${dx}px) scale(1)`, offset: 1 },
-        ],
-        { duration: 800, easing: "cubic-bezier(.87,0,.13,1)", fill: "forwards" }
-      );
-    }).filter(Boolean);
+    const animations = previous
+      .map((v, index) => {
+        const target = next.indexOf(v);
+        const dx = (target - index) * 32;
+        const node = refs.current[v];
+        if (!node) return null;
+        if (v !== id) {
+          return node.animate([{ transform: "translateX(0)" }, { transform: `translateX(${dx}px)` }], {
+            duration: 800,
+            easing: "cubic-bezier(.87,0,.13,1)",
+            fill: "forwards",
+          });
+        }
+        node.style.zIndex = 0;
+        setTimeout(() => {
+          if (alive.current && node) node.style.zIndex = 4;
+        }, 480);
+        return node.animate(
+          [
+            { transform: "translateX(0) scale(1)", offset: 0 },
+            { transform: `translateX(${dx * 0.06}px) scale(.8)`, offset: 0.25 },
+            { transform: `translateX(${dx - 10.8}px) scale(.8)`, offset: 0.7 },
+            { transform: `translateX(${dx}px) scale(1)`, offset: 1 },
+          ],
+          { duration: 800, easing: "cubic-bezier(.87,0,.13,1)", fill: "forwards" }
+        );
+      })
+      .filter(Boolean);
 
     Promise.all(animations.map((a) => a.finished)).then(() => {
       if (!alive.current) return;
@@ -156,9 +158,9 @@ export default function DataMarketplace() {
               Structured courses for <span>CBSE &amp; Kerala SCERT</span>
             </h1>
             <p className="description">
-              Explore visual Mathematics &amp; Science courses designed for ages 8–12 in English
-              and Malayalam. Tap any diagram to zoom in, switch examples to match your life, and
-              build lasting conceptual clarity.
+              Explore visual Mathematics &amp; Science courses crafted for ages 8–12 in English and
+              Malayalam. Tap any diagram to zoom in, switch examples to match your life, and learn
+              at your own pace.
             </p>
           </div>
           <div className="bottom">
@@ -182,16 +184,13 @@ export default function DataMarketplace() {
           </div>
         </div>
         <div className="visual">
-          <video
-            src="https://assets.21st.dev/42nd/studio/9e0be2107ed68475e9c965d588c0d4faf3b60c92920f771a70358cad5976817e/assets/data.webm"
-            poster="https://assets.21st.dev/42nd/studio/9e0be2107ed68475e9c965d588c0d4faf3b60c92920f771a70358cad5976817e/assets/data-poster.avif"
-            autoPlay
-            muted
-            playsInline
-            loop
-            preload="auto"
-            aria-label="Animated blue magnifying glass enlarging colorful spheres on a track"
-          />
+          <div className="ambient-stage">
+            <img
+              src="/images/landing/pillar-courses.jpg"
+              alt="Blue clay magnifying glass inspecting colorful fraction pieces on warm sand"
+              className="ambient-motion"
+            />
+          </div>
         </div>
       </section>
     </main>

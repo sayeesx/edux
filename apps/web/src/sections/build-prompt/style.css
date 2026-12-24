@@ -1,6 +1,4 @@
 /* Scoped section stylesheet for build-prompt */
-@font-face{font-family:Roobert;src:url('https://assets.21st.dev/42nd/studio/37f15f9a1781197ff5f1d22f409fedf8b525acaee521b039ebc7a548b330d363/assets/roobert-vf.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
-
 .build-prompt-root {
   isolation: isolate;
   position: relative;
@@ -23,7 +21,7 @@
 
 @scope (.build-prompt-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#000;font-family:Roobert, var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif;font-size:16px;line-height:1.5;font-feature-settings:"ss03","ss10","ss11","ss12";-webkit-font-smoothing:antialiased }
+:scope { margin:0;background:#fff;color:#000;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif;font-size:16px;line-height:1.5;font-feature-settings:"ss03","ss10","ss11","ss12";-webkit-font-smoothing:antialiased }
 button, textarea { font:inherit }
 button { cursor:pointer }
 .build-section { position:relative;padding:48px 0;width:100%; }

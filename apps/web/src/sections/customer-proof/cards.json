@@ -6,7 +6,7 @@
     "tall": 1,
     "type": "only-logo",
     "brand": "CBSE NCERT",
-    "color": "#5B4CF0"
+    "color": "#395AFA"
   },
   {
     "row": 2,
@@ -14,9 +14,9 @@
     "span": 2,
     "tall": 2,
     "type": "base",
-    "brand": "HTML-as-Video",
-    "color": "#059669",
-    "quote": "Every scene plays like a crisp animated video, yet every diagram, bar, and quiz card is live clickable HTML.",
+    "brand": "Interactive Classes",
+    "color": "#035D44",
+    "quote": "Every class feels like an animated lesson, yet children can tap any diagram, bar, or quiz card right on the screen.",
     "href": "/courses"
   },
   {
@@ -34,9 +34,9 @@
     "span": 3,
     "tall": 1,
     "type": "horizontal-quote",
-    "brand": "Indic Tiny TTS",
+    "brand": "Natural Voice",
     "color": "#2563EB",
-    "quote": "Natural Indian English and Malayalam narration synthesized locally on your PC — zero cloud voice quota limits.",
+    "quote": "Warm Indian English and Malayalam spoken explanations with word-by-word read-along captions.",
     "href": "/courses"
   },
   {
@@ -45,7 +45,7 @@
     "span": 1,
     "tall": 1,
     "type": "only-logo",
-    "brand": "3D Labs",
+    "brand": "3D Discovery",
     "color": "#7C3AED"
   },
   {
@@ -55,9 +55,9 @@
     "tall": 1,
     "type": "horizontal-stat",
     "brand": "Maths Mastery",
-    "color": "#EA580C",
+    "color": "#B53D0A",
     "stat": "4+",
-    "label": "INTERACTIVE\nMATHS COURSES",
+    "label": "VISUAL MATHS\nCOURSES",
     "href": "/courses"
   },
   {
@@ -75,8 +75,8 @@
     "span": 1,
     "tall": 1,
     "type": "only-logo",
-    "brand": "2D Canvas",
-    "color": "#DB2777"
+    "brand": "2D Diagrams",
+    "color": "#CC089E"
   },
   {
     "row": 1,
@@ -85,7 +85,7 @@
     "tall": 2,
     "type": "vertical-stat",
     "brand": "Bilingual",
-    "color": "#4F46E5",
+    "color": "#395AFA",
     "stat": "EN + ML",
     "label": "LIVE VOICE &\nCAPTIONS",
     "href": "/courses"
@@ -96,7 +96,7 @@
     "span": 1,
     "tall": 1,
     "type": "only-logo",
-    "brand": "PWA Ready",
+    "brand": "Mobile Ready",
     "color": "#0284C7"
   },
   {
@@ -105,7 +105,7 @@
     "span": 2,
     "tall": 1,
     "type": "only-logo",
-    "brand": "DPDP Child-Safe",
+    "brand": "Child-Safe Design",
     "color": "#16A34A"
   },
   {
@@ -115,10 +115,10 @@
     "tall": 2,
     "type": "base",
     "brand": "Live AI Tutor",
-    "color": "#111827",
+    "color": "#1B1A18",
     "headline": "Ask anytime",
-    "sub": "CONTEXT-SYNCED TEACHING BOARD",
-    "quote": "Pause any class, ask in voice or text, watch the tutor draw 2D/3D visuals, and resume right where you left off.",
+    "sub": "PERSONAL TEACHING BOARD",
+    "quote": "Pause any class, ask by voice or text, watch the tutor sketch on the 2D/3D board, and continue smoothly.",
     "href": "/ask"
   },
   {
@@ -129,7 +129,7 @@
     "type": "horizontal-quote",
     "brand": "Teacher Studio",
     "color": "#D97706",
-    "quote": "Generate structured multi-scene lesson drafts with AI, edit every slide, attach video hotspots, and publish safely.",
+    "quote": "Draft structured visual lessons with AI, customize every slide, add video check-ins, and publish to your class.",
     "href": "/teacher"
   },
   {
@@ -138,10 +138,10 @@
     "span": 3,
     "tall": 1,
     "type": "horizontal-stat",
-    "brand": "Admin CMS",
-    "color": "#0F172A",
-    "stat": "RBAC",
-    "label": "COURSES, QUIZZES\n& AUDIT LOGS",
+    "brand": "School Hub",
+    "color": "#1B1A18",
+    "stat": "100%",
+    "label": "TEACHER-REVIEWED\nCURRICULUM",
     "href": "/admin"
   },
   {
@@ -151,7 +151,7 @@
     "tall": 1,
     "type": "only-logo",
     "brand": "Fractions",
-    "color": "#2563EB"
+    "color": "#395AFA"
   },
   {
     "row": 3,
@@ -160,7 +160,7 @@
     "tall": 1,
     "type": "only-logo",
     "brand": "Parent Controls",
-    "color": "#059669"
+    "color": "#035D44"
   },
   {
     "row": 1,
@@ -177,10 +177,10 @@
     "span": 2,
     "tall": 1,
     "type": "horizontal-stat",
-    "brand": "Safe Actions",
+    "brand": "Guided Visuals",
     "color": "#0D9488",
-    "stat": "100%",
-    "label": "SERVER-VALIDATED\nAI VISUALS",
+    "stat": "SAFE",
+    "label": "CURATED 2D & 3D\nDEMONSTRATIONS",
     "href": "/ask"
   },
   {
@@ -190,9 +190,9 @@
     "tall": 1,
     "type": "horizontal-stat",
     "brand": "Mastery",
-    "color": "#4F46E5",
+    "color": "#395AFA",
     "stat": "REAL",
-    "label": "ASSESSMENT\nEVIDENCE",
+    "label": "LEARNING\nPROGRESS",
     "href": "/parent"
   },
   {
@@ -201,9 +201,9 @@
     "span": 2,
     "tall": 2,
     "type": "base",
-    "brand": "Branching Scenes",
+    "brand": "Personal Examples",
     "color": "#B53D0A",
-    "quote": "Students choose Home, School, or Outdoors — and the video class adapts its examples to their everyday world.",
+    "quote": "Students choose Home, School, or Outdoors — and the class adapts its examples to their everyday world.",
     "href": "/courses"
   },
   {
@@ -212,7 +212,7 @@
     "span": 2,
     "tall": 1,
     "type": "only-logo",
-    "brand": "PostgreSQL Sync",
+    "brand": "Instant Resume",
     "color": "#0284C7"
   }
 ]

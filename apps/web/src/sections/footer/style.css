@@ -1,5 +1,4 @@
 /* Scoped section stylesheet for footer */
-@font-face{font-family:Roobert;src:url('https://assets.21st.dev/42nd/studio/b814f666d59af6d947fcfdce70cf77e83d90a4091893cf56f62b461ef2fa01f6/assets/roobert.woff2') format('woff2');font-weight:300 900;font-display:swap}
 @keyframes footer-bouncy{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
 
 .footer-root {
@@ -24,7 +23,7 @@
 
 @scope (.footer-root) {
 * { box-sizing:border-box }
-:scope { margin:0;color:#000;font-family:Roobert, var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif;font-size:16px;line-height:1.5;font-feature-settings:'ss03' 1,'ss10' 1,'ss11' 1,'ss12' 1;-webkit-font-smoothing:antialiased }
+:scope { margin:0;color:#000;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif;font-size:16px;line-height:1.5;font-feature-settings:'ss03' 1,'ss10' 1,'ss11' 1,'ss12' 1;-webkit-font-smoothing:antialiased }
 a { color:inherit;text-decoration:none }
 h2, h3 { font-feature-settings:'ss01' 1,'ss03' 1,'ss10' 1,'ss11' 1,'ss12' 1 }
 .section_footer { position:relative;overflow:clip;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#fff,#fffdf9 15%) }
@@ -94,5 +93,16 @@ a:focus-visible { outline:2px solid #6660ff;outline-offset:4px }
 
 .footer-brand-edux { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; letter-spacing: -0.04em; color: #101426; }
 .footer-brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #035d44; color: #c5e000; font-size: 13px; font-weight: 800; }
+
+
+
+.footer_video img.footer-ambient-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  background: white;
+  display: block;
+}
 
 }

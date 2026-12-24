@@ -74,16 +74,12 @@ export default function HeroAndNavigation() {
 
   return (
     <div id="hero">
-      <video
-        className="hero-video"
-        src="https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/hero.mp4"
-        poster="https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/poster.avif"
-        autoPlay
-        muted
-        loop
-        playsInline
-        aria-label="Animated 3D learning world on rolling green hills"
+      <img
+        className="hero-video hero-ambient-img"
+        src="/images/landing/hero-world.jpg"
+        alt="Playful 3D claymation learning meadow with fraction blocks, magnifying lens, planet, and stairs"
       />
+      <div className="hero-scrim" aria-hidden="true" />
       <header onMouseLeave={leave}>
         <nav onMouseEnter={() => clearTimeout(timer.current)}>
           <Link className="brand-edux" href="/">
@@ -161,8 +157,8 @@ export default function HeroAndNavigation() {
                     <h3>{panel.groups[i]}</h3>
                     {links.map((l) => (
                       <Link href={l.url} key={l.title} onClick={() => setActive(null)}>
-                        <span className="menu-icon">
-                          <img src={l.img} alt="" />
+                        <span className="menu-icon" style={{ background: l.bg || "#f4f3f0" }}>
+                          <span style={{ fontSize: 16, lineHeight: 1 }}>{l.icon}</span>
                         </span>
                         <span>{l.title}</span>
                       </Link>
@@ -172,17 +168,7 @@ export default function HeroAndNavigation() {
               })}
             </div>
             <Link className="menu-ad" href={panel.links.at(-1).url} onClick={() => setActive(null)}>
-              {active === "platform" ? (
-                <video
-                  src="https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-video.webm"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                />
-              ) : (
-                <img src={panel.links.at(-1).img} alt="" />
-              )}
+              <img src={panel.links.at(-1).img} alt="" />
               <div>
                 <h3>{panel.ad.label}</h3>
                 <p>{panel.ad.title}</p>
@@ -200,7 +186,7 @@ export default function HeroAndNavigation() {
               Ask AI Tutor
             </Link>
             <Link href="/student" onClick={() => setMobile(false)}>
-              Student Portal
+              Student Dashboard
             </Link>
             <Link href="/teacher" onClick={() => setMobile(false)}>
               Teacher Studio

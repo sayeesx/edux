@@ -4,13 +4,31 @@
 
 :root {
   color-scheme: light;
-  --bg: #f5f6fa;
-  --panel: #ffffff;
-  --panel2: #f0f2f7;
-  --line: rgba(15, 23, 42, 0.09);
-  --ink: #101426;
-  --mute: #5d6378;
-  --accent: #5b4cf0;
+  --bg: #f7f6f2;
+  --panel: #fefdfb;
+  --panel2: #f4f3f0;
+  --line: #e6e3dc;
+  --ink: #1b1a18;
+  --mute: #6b6860;
+  --accent: #035d44;
+  --accent-lime: #c5e000;
+  --accent-cobalt: #395afa;
+}
+
+/* Hide scrollbars cleanly across the entire platform while keeping smooth scroll */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html,
@@ -30,7 +48,7 @@ pre,
 }
 
 body.edux-high-contrast {
-  background-color: #FFFFFF;
+  background-color: #ffffff;
   color: #000000;
 }
 

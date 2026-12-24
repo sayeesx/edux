@@ -5,22 +5,22 @@ import Link from "next/link";
 
 const highlights = [
   {
-    name: "Local Indic Voice",
+    name: "Natural Bilingual Voice",
     badge: "🎙",
     quote:
-      "speaks natural Indian English and Malayalam directly from your PC via Indic Tiny TTS — with Female & Male voice modes.",
+      "speaks clear Indian English and Malayalam with warm Female and Male teacher voices.",
   },
   {
-    name: "Safe Visual Actions",
+    name: "Live Visual Board",
     badge: "🎨",
     quote:
-      "draws diagrams, highlights formulas, and rotates 3D models through server-validated JSON actions — never raw untrusted scripts.",
+      "sketches diagrams, writes step-by-step formulas, and rotates 3D models right alongside every explanation.",
   },
   {
-    name: "Patient Pedagogy",
+    name: "Patient Teacher",
     badge: "💡",
     quote:
-      "asks one question at a time, checks reasoning, offers gentle hints before answers, and never invents syllabus facts.",
+      "asks one question at a time, spots misunderstandings early, and gives helpful hints before revealing answers.",
   },
 ];
 
@@ -140,12 +140,11 @@ export default function BusinessAgents() {
               <span>AI TUTOR</span>
             </div>
             <h1 id="agents-title">
-              Meet a personal tutor who <span>knows your exact scene</span>
+              Meet a personal tutor who <span>knows your lesson</span>
             </h1>
             <p className="description">
               Tap Ask me at any moment during a class. Speak naturally, interrupt mid-sentence,
-              watch the AI manipulate 2D diagrams and 3D models live, and resume right where you
-              paused.
+              watch visual explanations come alive on the board, and resume right where you paused.
             </p>
           </div>
           <div className="bottom">
@@ -170,13 +169,10 @@ export default function BusinessAgents() {
         </div>
         <div className="visual-panel">
           <div className="robot">
-            <video
-              src="https://assets.21st.dev/42nd/studio/19792cc2cd502e8d44d7462dbb4a2332a548dbb03a8a31cba42387848b7139cd/assets/agents.webm"
-              autoPlay
-              loop
-              muted
-              playsInline
-              aria-label="Animated retro clay robot with colorful eyes"
+            <img
+              src="/images/landing/pillar-tutor.jpg"
+              alt="Friendly handmade clay AI teacher robot with warm smiling eyes and speech bubbles"
+              className="ambient-motion"
             />
           </div>
         </div>

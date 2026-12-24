@@ -8,19 +8,19 @@ const highlights = {
     name: "AI Lesson Studio",
     badge: "✨",
     quote:
-      "turns any CBSE or Kerala SCERT topic into structured multi-scene drafts with diagrams and answer keys — published only after teacher review.",
+      "turns any CBSE or Kerala SCERT topic into structured visual lesson drafts with diagrams and practice checks — published only after teacher approval.",
   },
   admin: {
-    name: "Admin CMS",
-    badge: "🛡",
+    name: "School Content Hub",
+    badge: "🏫",
     quote:
-      "gives administrators role-gated control over courses, subjects, chapters, multi-scene lessons, users, audit logs, and voice testing.",
+      "lets educators organize courses, subjects, chapters, multi-scene lessons, and student classrooms in one calm workspace.",
   },
   parent: {
-    name: "Parent Controls",
+    name: "Parent Peace of Mind",
     badge: "👨‍👩‍👧",
     quote:
-      "provides verifiable DPDP parental consent, daily session limits, microphone toggles, real assessment evidence, and one-click data deletion.",
+      "gives parents daily time limits, microphone controls, genuine learning reports, and full privacy control over child accounts.",
   },
 };
 
@@ -37,23 +37,23 @@ export default function PlayActivation() {
       <section className="activation" aria-label="Teacher studio and publishing">
         <div className="copy">
           <div className="introduction">
-            <div className="tag" aria-label="Publishing">
+            <div className="tag" aria-label="For Educators">
               <i />
               <i />
               <i />
-              <span>PUBLISHING</span>
+              <span>EDUCATORS</span>
             </div>
             <h1>
-              Author &amp; publish lessons <em>as fast as you teach</em>
+              Create &amp; share lessons <em>as fast as you teach</em>
             </h1>
             <p className="description">
-              Generate structured lesson drafts with AI, edit every scene visually, attach
-              timestamped video hotspots, and manage every course with strict role-based security.
+              Draft structured visual lessons with AI, customize every slide, add interactive
+              check-ins to videos, and guide every student with clarity and safety.
             </p>
           </div>
           <div className="bottom">
             <div className="customer">
-              <div className="logos" aria-label="Platform governance highlights">
+              <div className="logos" aria-label="Educator and family highlights">
                 {Object.entries(highlights).map(([id, c]) => (
                   <button
                     key={id}
@@ -105,15 +105,10 @@ export default function PlayActivation() {
         </div>
         <div className="visual">
           <div className="video-frame">
-            <video
-              src="https://assets.21st.dev/42nd/studio/6206812edc002133865e4097d4025b940fdd2b5600b11befc110921494510e88/assets/execution.webm"
-              poster="https://assets.21st.dev/42nd/studio/6206812edc002133865e4097d4025b940fdd2b5600b11befc110921494510e88/assets/execution.avif"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-label="Pink clay wheel sorting interactive publishing blocks"
+            <img
+              src="/images/landing/pillar-studio.jpg"
+              alt="Playful magenta clay wheel with pencil, book, and star cups"
+              className="ambient-motion"
             />
           </div>
         </div>

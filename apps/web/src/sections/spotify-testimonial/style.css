@@ -1,6 +1,4 @@
 /* Scoped section stylesheet for spotify-testimonial */
-@font-face{font-family:'Sana Sans';src:url('https://assets.21st.dev/42nd/studio/91b9af214c1bf43236da625b358b7ce5d7bde5b60af99997ec750ab7b7f80ffa/assets/sana-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
-
 .spotify-testimonial-root {
   isolation: isolate;
   position: relative;
@@ -24,10 +22,10 @@
 @scope (.spotify-testimonial-root) {
 * { box-sizing:border-box }
 :scope { margin:0;width:100%;min-height:100% }
-:scope { background:#fff;color:#090909;font-family:'Sana Sans', var(--font-geist-sans), var(--font-malayalam), sans-serif;font-size:16px;line-height:140%;letter-spacing:-.01em;font-variation-settings:'wght' 400,'opsz' 14,'ital' 0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility }
+:scope { background:#fff;color:#090909;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), sans-serif;font-size:16px;line-height:140%;letter-spacing:-.01em;font-variation-settings:'wght' 400,'opsz' 14,'ital' 0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility }
 p { margin:0 }
 .testimonial-section { display:flow-root;overflow:hidden }
-.spotify-testimonial { margin:32px;border-radius:16px;overflow:hidden;padding:96px 0;background-image:url('https://assets.21st.dev/42nd/studio/91b9af214c1bf43236da625b358b7ce5d7bde5b60af99997ec750ab7b7f80ffa/assets/portrait.webp');background-position:66% 50%;background-size:cover }
+.spotify-testimonial { margin:32px;border-radius:16px;overflow:hidden;padding:96px 0;background-image: linear-gradient(90deg, rgba(20,14,10,0.84) 0%, rgba(20,14,10,0.52) 48%, rgba(20,14,10,0.12) 100%), url('/images/landing/spotlight-family.jpg');background-position:66% 50%;background-size:cover }
 .testimonial-content { max-width:685px;width:calc(100% - 64px);margin-left:clamp(32px,calc(-110.5px + 15vw),122px);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center }
 .quote-logo { margin-bottom:40px;line-height:22.4px }
 .quote-logo img { display:inline;vertical-align:baseline }

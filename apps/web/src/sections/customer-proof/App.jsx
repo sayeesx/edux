@@ -94,13 +94,7 @@ export default function CustomerProof() {
     <div>
       <section className="customer-proof">
         <div className="backdrop">
-          <video
-            src="https://assets.21st.dev/42nd/studio/c7d6a88fba6a2607f4dd0d59444aff41f5efe8618510ce40d022a081a5d0f12c/assets/hero.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-          />
+          <div className="backdrop-emerald" />
           <div className="backdrop-fade" />
         </div>
         <div className="proof-panel">
