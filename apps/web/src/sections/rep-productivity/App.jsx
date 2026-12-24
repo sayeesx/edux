@@ -196,15 +196,9 @@ export default function RepProductivity() {
               </div>
             </div>
             <div className="home-reps_media">
-              <video
-                src="/videos/landing/pillar-connected.webm"
-                poster="/images/landing/pillar-connected.jpg"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                aria-label="Animated 3D studio diorama linking magnifying lens, AI tutor robot, kinetic puzzle cube, and spinning wheel"
+              <img
+                src="/images/landing/pillar-connected.jpg"
+                alt="3D studio diorama linking magnifying lens, AI tutor robot, carved puzzle cube, and spinning wheel"
               />
             </div>
           </div>

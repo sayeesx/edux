@@ -2,15 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Mic,
-  MicOff,
-  ShieldCheck,
-  Trash2,
-  UserPlus,
-  Clock,
-  Activity,
-} from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Badge, Button, Card } from "@/components/ui/Primitives";
 
@@ -58,13 +49,12 @@ export default function ParentDashboardPage() {
   const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
   const [activityDetail, setActivityDetail] = useState<ChildActivityDetail | null>(null);
 
-  // Add Child Form
   const [showAddForm, setShowAddForm] = useState(false);
   const [childName, setChildName] = useState("");
   const [childUsername, setChildUsername] = useState("");
   const [childPassword, setChildPassword] = useState("");
   const [childGrade, setChildGrade] = useState(5);
-  const [childAge, setChildAge] = useState(10);
+  const [childAge] = useState(10);
   const [childCurr, setChildCurr] = useState<"CBSE" | "KERALA_STATE">("CBSE");
   const [childLang, setChildLang] = useState<"en" | "ml">("en");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -161,198 +151,227 @@ export default function ParentDashboardPage() {
   const activeChild = children.find((c) => c.student_id === selectedChildId) ?? null;
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border-2 border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-7">
+      {/* Clay University Family & Privacy Header */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Badge tone="teal">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Parent Monitoring & DPDP Privacy Controls
-            </Badge>
-            <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
-              Family Learning & Child Safety Portal
-            </h1>
-            <p className="text-sm text-slate-600">
-              Review measured study progress, manage microphone & AI tutor permissions, set daily limits, or delete child records anytime.
+            <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#057A4B]">
+              <i className="bi bi-shield-check" aria-hidden="true" />
+              Parent Monitoring &amp; DPDP Privacy Controls
             </p>
+            <h1 className="mt-0.5 text-[26px] font-bold tracking-[-0.03em] text-[#141413] sm:text-[32px]">
+              Family Learning &amp; Child Safety
+            </h1>
           </div>
           <Button onClick={() => setShowAddForm((s) => !s)} data-testid="add-child-toggle-btn">
-            <UserPlus className="h-4 w-4" />
+            <i className={`bi ${showAddForm ? "bi-x-lg" : "bi-person-plus-fill"}`} aria-hidden="true" />
             {showAddForm ? "Close Form" : "Add Child Profile"}
           </Button>
         </div>
 
         {banner && (
-          <div className="mt-4 rounded-xl border border-teal-300 bg-teal-50 px-4 py-2 text-xs font-bold text-teal-950">
+          <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2.5 text-xs font-semibold text-[#065F46]">
             {banner}
           </div>
         )}
       </section>
 
       {showAddForm && (
-        <Card className="border-2 border-teal-300">
-          <h2 className="text-base font-extrabold text-slate-900">
-            Create Parent-Managed Child Profile
-          </h2>
-          <form onSubmit={handleAddChild} className="mt-3 grid gap-3 sm:grid-cols-3">
-            <input
-              type="text"
-              required
-              placeholder="Child Display Name"
-              value={childName}
-              onChange={(e) => setChildName(e.target.value)}
-              className="min-h-[42px] rounded-lg border border-slate-300 px-3 text-sm"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Child Username"
-              value={childUsername}
-              onChange={(e) => setChildUsername(e.target.value)}
-              className="min-h-[42px] rounded-lg border border-slate-300 px-3 text-sm"
-            />
-            <input
-              type="password"
-              required
-              minLength={6}
-              placeholder="Child Password (min 6 chars)"
-              value={childPassword}
-              onChange={(e) => setChildPassword(e.target.value)}
-              className="min-h-[42px] rounded-lg border border-slate-300 px-3 text-sm"
-            />
-            <select
-              value={childCurr}
-              onChange={(e) => setChildCurr(e.target.value as "CBSE" | "KERALA_STATE")}
-              className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
-            >
-              <option value="CBSE">CBSE</option>
-              <option value="KERALA_STATE">Kerala State</option>
-            </select>
-            <select
-              value={childGrade}
-              onChange={(e) => setChildGrade(Number(e.target.value))}
-              className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
-            >
-              {[3, 4, 5, 6, 7, 8].map((g) => (
-                <option key={g} value={g}>
-                  Class {g}
-                </option>
-              ))}
-            </select>
-            <select
-              value={childLang}
-              onChange={(e) => setChildLang(e.target.value as "en" | "ml")}
-              className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
-            >
-              <option value="en">English</option>
-              <option value="ml">മലയാളം</option>
-            </select>
-            <div className="sm:col-span-3">
-              <Button type="submit" data-testid="submit-create-child-btn">
-                Authorize & Create Child Account
-              </Button>
-            </div>
-          </form>
-        </Card>
+        <div className="overflow-hidden rounded-[22px] bg-[#057A4B] p-[5px]">
+          <div className="rounded-[17px] bg-white p-5">
+            <h2 className="text-[17px] font-bold text-[#141413]">
+              Create Parent-Managed Child Profile
+            </h2>
+            <p className="mt-1 text-xs text-[#6E6C66]">
+              Verifiable parental consent is recorded automatically and can be adjusted or revoked
+              anytime.
+            </p>
+            <form onSubmit={handleAddChild} className="mt-4 grid gap-3 sm:grid-cols-3">
+              <input
+                type="text"
+                required
+                placeholder="Child Display Name"
+                value={childName}
+                onChange={(e) => setChildName(e.target.value)}
+                className="h-11 rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] px-3 text-sm focus:border-[#141413] focus:bg-white focus:outline-none"
+              />
+              <input
+                type="text"
+                required
+                placeholder="Child Username"
+                value={childUsername}
+                onChange={(e) => setChildUsername(e.target.value)}
+                className="h-11 rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] px-3 text-sm focus:border-[#141413] focus:bg-white focus:outline-none"
+              />
+              <input
+                type="password"
+                required
+                minLength={6}
+                placeholder="Child Password (min 6 chars)"
+                value={childPassword}
+                onChange={(e) => setChildPassword(e.target.value)}
+                className="h-11 rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] px-3 text-sm focus:border-[#141413] focus:bg-white focus:outline-none"
+              />
+              <select
+                value={childCurr}
+                onChange={(e) => setChildCurr(e.target.value as "CBSE" | "KERALA_STATE")}
+                className="h-11 rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
+              >
+                <option value="CBSE">CBSE</option>
+                <option value="KERALA_STATE">Kerala State</option>
+              </select>
+              <select
+                value={childGrade}
+                onChange={(e) => setChildGrade(Number(e.target.value))}
+                className="h-11 rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
+              >
+                {[3, 4, 5, 6, 7, 8].map((g) => (
+                  <option key={g} value={g}>
+                    Class {g}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={childLang}
+                onChange={(e) => setChildLang(e.target.value as "en" | "ml")}
+                className="h-11 rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
+              >
+                <option value="en">English</option>
+                <option value="ml">മലയാളം</option>
+              </select>
+              <div className="sm:col-span-3">
+                <Button type="submit" data-testid="submit-create-child-btn">
+                  Authorize &amp; Create Child Account
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
 
       {children.length === 0 ? (
-        <Card>
+        <Card className="py-8 text-center text-sm text-[#575550]">
           No child profiles linked yet. Click &ldquo;Add Child Profile&rdquo; above to create one.
         </Card>
       ) : (
         <>
-          {/* Child Selector Pills */}
-          <div className="flex flex-wrap gap-2">
+          <div className="edux-thin-scroll flex items-center gap-2 overflow-x-auto pb-1">
             {children.map((c) => (
               <button
                 key={c.student_id}
                 type="button"
                 onClick={() => setSelectedChildId(c.student_id)}
-                className={`min-h-[44px] rounded-xl border-2 px-4 py-2 text-sm font-bold ${
+                className={`shrink-0 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                   selectedChildId === c.student_id
-                    ? "border-brand bg-brand text-white"
-                    : "border-slate-200 bg-white text-slate-800"
+                    ? "border-[#141413] bg-[#141413] text-white"
+                    : "border-[#E6E4DF] bg-white text-[#3F3E3A] hover:bg-[#FAF9F6]"
                 }`}
               >
-                {c.display_name} (@{c.username} • Class {c.grade})
+                {c.display_name} (@{c.username} · Class {c.grade})
               </button>
             ))}
           </div>
 
           {activeChild && (
-            <div className="grid gap-4 lg:grid-cols-12">
-              {/* Measured Activity Column */}
-              <div className="space-y-4 lg:col-span-7">
-                <Card className="space-y-3">
-                  <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900">
-                    <Activity className="h-5 w-5 text-brand" />
-                    Measured Learning Activity — {activeChild.display_name}
-                  </h2>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-lg border border-slate-200 bg-paper p-3">
-                      <div className="text-xs font-bold text-slate-500">Completed Lessons</div>
-                      <div className="mt-1 text-xl font-extrabold text-brand">
-                        {activeChild.measured_summary.completed_lessons}
-                      </div>
+            <div className="grid gap-5 lg:grid-cols-12">
+              {/* Left Column: Measured Learning Activity (Cobalt Frame) */}
+              <div className="lg:col-span-7">
+                <div className="overflow-hidden rounded-[22px] bg-[#0052CC] p-[5px]">
+                  <div className="flex items-center justify-between px-4 py-3 text-white">
+                    <div>
+                      <div className="text-xs font-medium text-white/80">Measured Activity</div>
+                      <h2 className="text-[19px] font-bold tracking-[-0.02em]">
+                        {activeChild.display_name}&apos;s Real Progress
+                      </h2>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-paper p-3">
-                      <div className="text-xs font-bold text-slate-500">Measured Study Time</div>
-                      <div className="mt-1 text-xl font-extrabold text-slate-900">
-                        {activeChild.measured_summary.total_study_minutes} mins
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-slate-200 bg-paper p-3">
-                      <div className="text-xs font-bold text-slate-500">Question Accuracy</div>
-                      <div className="mt-1 text-xl font-extrabold text-slate-900">
-                        {activeChild.measured_summary.measured_accuracy_pct !== null
-                          ? `${activeChild.measured_summary.measured_accuracy_pct}%`
-                          : "No attempts yet"}
-                      </div>
-                    </div>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#0052CC]">
+                      <i className="bi bi-activity text-[16px]" aria-hidden="true" />
+                    </span>
                   </div>
 
-                  {activityDetail && (
-                    <div className="space-y-2 pt-2">
-                      <div className="text-xs font-bold uppercase text-slate-500">
-                        Lesson History ({activityDetail.lessons_activity.length}) • Tutor Sessions:{" "}
-                        {activityDetail.tutor_sessions_count}
-                      </div>
-                      {activityDetail.lessons_activity.map((la) => (
-                        <div
-                          key={la.lesson_id}
-                          className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
-                        >
-                          <span className="font-semibold text-slate-800">{la.lesson_title}</span>
-                          <Badge tone={la.status === "completed" ? "emerald" : "amber"}>
-                            {la.completion_pct}% ({la.status})
-                          </Badge>
+                  <div className="space-y-4 rounded-[17px] bg-white p-4 sm:p-5">
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
+                        <div className="text-[11px] font-semibold text-[#6E6C66]">
+                          Completed Lessons
                         </div>
-                      ))}
+                        <div className="mt-1 font-mono text-2xl font-bold text-[#057A4B]">
+                          {activeChild.measured_summary.completed_lessons}
+                        </div>
+                      </div>
+                      <div className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
+                        <div className="text-[11px] font-semibold text-[#6E6C66]">
+                          Measured Study Time
+                        </div>
+                        <div className="mt-1 font-mono text-2xl font-bold text-[#141413]">
+                          {activeChild.measured_summary.total_study_minutes}m
+                        </div>
+                      </div>
+                      <div className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
+                        <div className="text-[11px] font-semibold text-[#6E6C66]">
+                          Question Accuracy
+                        </div>
+                        <div className="mt-1 font-mono text-2xl font-bold text-[#0052CC]">
+                          {activeChild.measured_summary.measured_accuracy_pct !== null
+                            ? `${activeChild.measured_summary.measured_accuracy_pct}%`
+                            : "—"}
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </Card>
+
+                    {activityDetail && (
+                      <div className="space-y-2 pt-1">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7A7872]">
+                          Lesson History ({activityDetail.lessons_activity.length}) · Tutor Sessions:{" "}
+                          {activityDetail.tutor_sessions_count}
+                        </div>
+                        {activityDetail.lessons_activity.length === 0 ? (
+                          <p className="text-xs text-[#6E6C66]">
+                            No completed lessons recorded yet for this profile.
+                          </p>
+                        ) : (
+                          activityDetail.lessons_activity.map((la) => (
+                            <div
+                              key={la.lesson_id}
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] px-3.5 py-2.5 text-xs"
+                            >
+                              <span className="font-semibold text-[#141413]">
+                                {la.lesson_title}
+                              </span>
+                              <Badge tone={la.status === "completed" ? "emerald" : "amber"}>
+                                {la.completion_pct}% ({la.status})
+                              </Badge>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              {/* Privacy, Consent, Microphone & Deletion Controls */}
-              <div className="space-y-4 lg:col-span-5">
-                <Card className="space-y-4">
-                  <h2 className="text-base font-extrabold text-slate-900">
-                    Safety, Consent & Session Controls
+              {/* Right Column: Safety, Consent & Erasure */}
+              <div className="lg:col-span-5">
+                <Card className="space-y-3.5">
+                  <h2 className="text-[17px] font-bold text-[#141413]">
+                    Safety, Consent &amp; Session Controls
                   </h2>
 
-                  {/* Microphone Access Switch */}
-                  <div className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
-                    <div>
-                      <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                        {activeChild.microphone_allowed ? (
-                          <Mic className="h-4 w-4 text-brand" />
-                        ) : (
-                          <MicOff className="h-4 w-4 text-slate-500" />
-                        )}
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-sm font-bold text-[#141413]">
+                        <i
+                          className={`bi ${
+                            activeChild.microphone_allowed
+                              ? "bi-mic-fill text-[#057A4B]"
+                              : "bi-mic-mute-fill text-[#7A7872]"
+                          }`}
+                          aria-hidden="true"
+                        />
                         Voice Microphone Access
                       </div>
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-[#6E6C66]">
                         Ephemeral speech recognition (no audio stored)
                       </p>
                     </div>
@@ -372,11 +391,10 @@ export default function ParentDashboardPage() {
                     </Button>
                   </div>
 
-                  {/* AI Tutor Access Switch */}
-                  <div className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
-                    <div>
-                      <div className="text-sm font-bold text-slate-900">AI Tutor Access</div>
-                      <p className="text-xs text-slate-600">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-[#141413]">AI Tutor Access</div>
+                      <p className="text-xs text-[#6E6C66]">
                         Context-aware moderated Socratic AI tutor
                       </p>
                     </div>
@@ -395,12 +413,11 @@ export default function ParentDashboardPage() {
                     </Button>
                   </div>
 
-                  {/* Daily Study Session Limit */}
-                  <div className="rounded-lg border border-slate-200 p-3">
-                    <label className="flex items-center justify-between text-xs font-bold text-slate-800">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-4 w-4 text-brand" />
-                        Daily Session Limit (Minutes)
+                  <div className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
+                    <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[#141413]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <i className="bi bi-clock text-[#0052CC]" aria-hidden="true" />
+                        Daily Session Limit
                       </span>
                       <select
                         value={activeChild.daily_limit_minutes}
@@ -409,7 +426,7 @@ export default function ParentDashboardPage() {
                             daily_limit_minutes: Number(e.target.value),
                           })
                         }
-                        className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                        className="rounded-lg border border-[#DFDDD6] bg-white px-2.5 py-1 text-xs font-semibold"
                       >
                         {[30, 45, 60, 90, 120].map((m) => (
                           <option key={m} value={m}>
@@ -420,10 +437,12 @@ export default function ParentDashboardPage() {
                     </label>
                   </div>
 
-                  {/* Language Preference */}
-                  <div className="rounded-lg border border-slate-200 p-3">
-                    <label className="flex items-center justify-between text-xs font-bold text-slate-800">
-                      <span>Child Learning Language</span>
+                  <div className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
+                    <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[#141413]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <i className="bi bi-translate text-[#057A4B]" aria-hidden="true" />
+                        Child Learning Language
+                      </span>
                       <select
                         value={activeChild.preferred_language}
                         onChange={(e) =>
@@ -431,7 +450,7 @@ export default function ParentDashboardPage() {
                             preferred_language: e.target.value,
                           })
                         }
-                        className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                        className="rounded-lg border border-[#DFDDD6] bg-white px-2.5 py-1 text-xs font-semibold"
                       >
                         <option value="en">English</option>
                         <option value="ml">മലയാളം (Malayalam)</option>
@@ -440,15 +459,16 @@ export default function ParentDashboardPage() {
                   </div>
 
                   {/* DPDP Right to Erasure */}
-                  <div className="rounded-xl border-2 border-red-200 bg-red-50/50 p-3">
-                    <div className="text-xs font-bold text-red-950">
-                      Parent-Controlled Account & Data Deletion
+                  <div className="rounded-xl border border-red-200 bg-red-50/70 p-3.5">
+                    <div className="text-xs font-bold text-red-900">
+                      Parent-Controlled Account &amp; Data Deletion
                     </div>
-                    <p className="mt-1 text-xs text-red-900">
-                      Permanently erases this child account, assessment attempts, progress, and tutor transcripts.
+                    <p className="mt-1 text-xs text-red-800/90">
+                      Permanently erases this child account, assessment attempts, progress, and
+                      tutor transcripts.
                     </p>
                     {confirmDeleteId === activeChild.student_id ? (
-                      <div className="mt-2 flex gap-2">
+                      <div className="mt-2.5 flex flex-wrap gap-2">
                         <Button
                           size="sm"
                           variant="danger"
@@ -469,12 +489,12 @@ export default function ParentDashboardPage() {
                       <Button
                         size="sm"
                         variant="danger"
-                        className="mt-2"
+                        className="mt-2.5"
                         data-testid="request-delete-child-btn"
                         onClick={() => setConfirmDeleteId(activeChild.student_id)}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete Child Account & Data
+                        <i className="bi bi-trash3-fill" aria-hidden="true" />
+                        Delete Child Account &amp; Data
                       </Button>
                     )}
                   </div>

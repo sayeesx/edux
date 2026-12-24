@@ -214,11 +214,19 @@ h1 { font-variation-settings:"wght" 530;font-feature-settings:"ss01","ss03","ss1
 header { position: fixed !important; top: 0; left: 2.5%; right: 2.5%; z-index: 60 !important; }
 header nav { box-shadow: 0 6px 24px rgba(16, 20, 38, 0.08); }
 @media (max-width: 760px) {
-  .hero-video { left: 0 !important; width: 100% !important; height: 650px !important; object-fit: cover; object-position: center; }
-  .hero-content { top: 500px; }
-  .hero-right { width: 100%; }
-  .hero-right > p { width: 100%; font-size: 20px; line-height: 26px; }
-  .hero-buttons { flex-wrap: wrap; }
+  #hero { height: 760px; min-height: 760px; }
+  .hero-video { left: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; object-position: center 22%; }
+  header { left: 12px; right: 12px; }
+  nav { height: 52px; border-radius: 0 0 18px 18px; padding: 0 14px; gap: 10px; }
+  .hero-content { top: auto; bottom: 44px; left: 18px; right: 18px; display: block; }
+  h1 { font-size: 40px; line-height: 42px; letter-spacing: -1.6px; width: 100%; }
+  .hero-right { width: 100%; padding-top: 14px; }
+  .hero-right > p { width: 100%; font-size: 16.5px; line-height: 22px; margin-bottom: 16px; }
+  .hero-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-buttons .cta, .hero-buttons .cta:first-child, .hero-buttons .cta.demo { height: 42px; font-size: 15px; padding: 0 16px; }
+  .cli { margin-top: 12px; }
+  .cli-trigger { font-size: 12px; flex-wrap: wrap; gap: 6px; }
+  .mobile-menu { box-shadow: 0 18px 42px rgba(20, 20, 19, 0.16); border: 1px solid #e6e4df; }
 }
 
 

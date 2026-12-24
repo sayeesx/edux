@@ -5,6 +5,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
 import { AppShell } from "@/components/layout/AppShell";
+import { CustomScrollbar } from "@/components/ui/CustomScrollbar";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -59,6 +60,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[#F7F6F2] font-sans text-[#1B1A18] antialiased selection:bg-[#035D44] selection:text-white">
         <Providers>
+          <CustomScrollbar />
           <AppShell>{children}</AppShell>
         </Providers>
       </body>

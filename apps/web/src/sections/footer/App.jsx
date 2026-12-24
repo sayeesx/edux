@@ -44,15 +44,9 @@ export default function Footer() {
         <div className="footer_stack">
           <div className="footer_spacer" />
           <div className="footer_video">
-            <video
-              src="/videos/landing/footer-hills.webm"
-              poster="/images/landing/footer-hills.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-label="Animated 3D emerald hills with glossy blue slide, rainbow arch, and candy-colored sphere valley"
+            <img
+              src="/images/landing/footer-hills.jpg"
+              alt="3D emerald hills with glossy cobalt slide, rainbow arch, and colorful sphere valley"
             />
           </div>
           <div className="footer_wrapper">

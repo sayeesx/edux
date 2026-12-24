@@ -74,16 +74,10 @@ export default function HeroAndNavigation() {
 
   return (
     <div id="hero">
-      <video
+      <img
         className="hero-video hero-video-live"
-        src="/videos/landing/hero-world.webm"
-        poster="/images/landing/hero-world.jpg"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-label="Animated 3D learning world with glass fraction blocks, magnifying lens, windmill, and turquoise slide"
+        src="/images/landing/hero-world.jpg"
+        alt="3D learning landscape with smooth glossy fraction funnel, crystal magnifying lens, windmill, cobalt spiral, and ascending steps"
       />
       <div className="hero-scrim" aria-hidden="true" />
       <header onMouseLeave={leave}>

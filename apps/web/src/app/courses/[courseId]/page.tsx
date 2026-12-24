@@ -88,62 +88,65 @@ export default function CourseDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Emerald Forest Hero Banner matching EduX Main Landing Page */}
-      <section
-        className="relative overflow-hidden rounded-[24px] p-7 text-white md:p-10"
-        style={{
-          background:
-            "radial-gradient(circle at 82% 24%, rgba(197,224,0,0.28) 0%, transparent 48%), radial-gradient(circle at 18% 85%, rgba(16,185,129,0.28) 0%, transparent 46%), linear-gradient(135deg, #034533 0%, #035D44 55%, #07382C 100%)",
-        }}
-      >
-        <Link
-          href="/courses"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80 hover:text-white"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Courses
-        </Link>
-
-        <div className="mt-5 flex flex-wrap gap-2">
-          <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-white">
-            {course.subject_name_en}
-          </span>
-          <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-white">
-            {course.curriculum_code === "KERALA_STATE" ? "Kerala SCERT" : "CBSE"} · Class {course.grade}
-          </span>
+      {/* Clay University Cobalt-Framed Course Detail Hero */}
+      <section className="overflow-hidden rounded-[22px] bg-[#0052CC] p-[5px]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-white sm:px-6">
+          <Link
+            href="/courses"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            All courses
+          </Link>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-semibold">
+              {course.subject_name_en}
+            </span>
+            <span className="rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-semibold">
+              {course.curriculum_code === "KERALA_STATE" ? "Kerala SCERT" : "CBSE"} · Class {course.grade}
+            </span>
+          </div>
         </div>
 
-        <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-[1.12] tracking-[-0.03em] sm:text-[40px]">
-          {language === "ml" && course.title_ml ? course.title_ml : course.title_en}
-        </h1>
-        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/85">
-          {course.description}
-        </p>
+        <div className="grid items-center gap-6 rounded-[17px] bg-white p-5 sm:p-7 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <h1 className="text-[26px] font-bold leading-[1.12] tracking-[-0.03em] text-[#141413] sm:text-[36px]">
+              {language === "ml" && course.title_ml ? course.title_ml : course.title_en}
+            </h1>
+            <p className="text-[14.5px] leading-relaxed text-[#575550]">{course.description}</p>
 
-        <div className="mt-6 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#C5E000] text-sm font-extrabold text-[#1B1A18]">
-            EX
-          </span>
-          <div>
-            <div className="text-sm font-semibold text-white">EduX AI Teacher</div>
-            <div className="text-xs text-white/75">
-              Natural Bilingual Voice · Interactive 2D &amp; 3D Labs
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              {firstLesson && (
+                <button
+                  type="button"
+                  onClick={() => launchLesson(firstLesson.id)}
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#141413] px-5 text-sm font-semibold text-white hover:bg-[#2C2B28]"
+                >
+                  <Play className="h-4 w-4 fill-current text-[#C5E000]" />
+                  Start the course
+                </button>
+              )}
+              <div className="flex items-center gap-2 text-xs text-[#6E6C66]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#035D44] text-[11px] font-bold text-[#C5E000]">
+                  EX
+                </span>
+                <span>EduX AI Teacher · English &amp; മലയാളം</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {firstLesson && (
-          <div className="mt-7">
-            <button
-              type="button"
-              onClick={() => launchLesson(firstLesson.id)}
-              className="inline-flex h-12 items-center gap-2.5 rounded-xl bg-[#C5E000] px-6 text-sm font-semibold text-[#1B1A18] shadow-lg transition-transform hover:scale-[1.01] hover:brightness-105"
-            >
-              <Play className="h-4 w-4 fill-current text-[#1B1A18]" />
-              Start the course
-            </button>
+          <div className="overflow-hidden rounded-[14px] lg:col-span-5">
+            <img
+              src={
+                course.subject_code.includes("MATH")
+                  ? "/images/dashboard/course-fractions.jpg"
+                  : "/images/dashboard/course-science.jpg"
+              }
+              alt={course.title_en}
+              className="aspect-[4/3] w-full object-cover"
+            />
           </div>
-        )}
+        </div>
       </section>
 
       {/* 4-Column Unified Stats Strip */}

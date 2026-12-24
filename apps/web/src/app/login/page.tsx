@@ -43,72 +43,72 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md py-10">
-      <Card className="p-6">
-        <div className="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-          EduX Account
+    <div className="mx-auto max-w-md py-6 sm:py-10">
+      <div className="overflow-hidden rounded-[22px] bg-[#6E2CF4] p-[5px]">
+        <div className="px-5 py-3.5 text-white">
+          <div className="text-xs font-medium text-white/80">EduX Account</div>
+          <h1 className="text-[22px] font-bold tracking-[-0.03em]">Sign in to EduX</h1>
         </div>
-        <h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-zinc-950">
-          Sign in to EduX
-        </h1>
-        <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
-          Students sign in with their username; parents and teachers can use username or email.
-        </p>
+        <div className="rounded-[17px] bg-white p-5 sm:p-6">
+          <p className="text-xs leading-relaxed text-[#575550]">
+            Students sign in with their username; parents and teachers can use username or email.
+          </p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="login-identifier" className="block text-xs font-medium text-zinc-700">
-              Username or Email
-            </label>
-            <input
-              id="login-identifier"
-              type="text"
-              required
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              className="mt-1.5 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="login-password" className="block text-xs font-medium text-zinc-700">
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none"
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-              {error}
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <div>
+              <label htmlFor="login-identifier" className="block text-xs font-semibold text-[#141413]">
+                Username or Email
+              </label>
+              <input
+                id="login-identifier"
+                type="text"
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] px-3.5 text-sm text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+              />
             </div>
-          )}
 
-          <Button type="submit" size="lg" className="w-full" disabled={loading}>
-            <LogIn className="h-4 w-4" />
-            {loading ? "Signing In..." : "Sign In"}
-          </Button>
-        </form>
+            <div>
+              <label htmlFor="login-password" className="block text-xs font-semibold text-[#141413]">
+                Password
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] px-3.5 text-sm text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+              />
+            </div>
 
-        <div className="mt-5 rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-[11px] text-zinc-600">
-          <span className="font-mono font-semibold text-zinc-900">Admin CMS (Dev):</span>{" "}
-          username <code className="rounded bg-white px-1 py-0.5 font-mono text-zinc-900">admin</code> · password{" "}
-          <code className="rounded bg-white px-1 py-0.5 font-mono text-zinc-900">AdminEduX123!</code>
+            {error && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                {error}
+              </div>
+            )}
+
+            <Button type="submit" size="lg" className="w-full" disabled={loading}>
+              <LogIn className="h-4 w-4" />
+              {loading ? "Signing In..." : "Sign In"}
+            </Button>
+          </form>
+
+          <div className="mt-5 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3 text-[11px] text-[#575550]">
+            <span className="font-mono font-semibold text-[#141413]">Admin CMS (Dev):</span>{" "}
+            username <code className="rounded bg-white px-1 py-0.5 font-mono text-[#141413]">admin</code> · password{" "}
+            <code className="rounded bg-white px-1 py-0.5 font-mono text-[#141413]">AdminEduX123!</code>
+          </div>
+
+          <p className="mt-4 text-center text-xs text-[#575550]">
+            New to EduX?{" "}
+            <Link href="/register" className="font-semibold text-[#6E2CF4] underline underline-offset-4">
+              Create an account
+            </Link>
+          </p>
         </div>
-
-        <p className="mt-4 text-center text-xs text-zinc-600">
-          New to EduX?{" "}
-          <Link href="/register" className="font-medium text-zinc-950 underline underline-offset-4">
-            Create an account
-          </Link>
-        </p>
-      </Card>
+      </div>
     </div>
   );
 }

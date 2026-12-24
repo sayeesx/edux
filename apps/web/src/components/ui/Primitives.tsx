@@ -22,27 +22,27 @@ export function Button({
 }: ButtonProps) {
   const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
     primary:
-      "bg-[#1B1A18] text-[#FEFDFB] hover:bg-[#32302C] active:scale-[0.99] shadow-[0_1px_2px_rgba(27,26,24,0.10)]",
+      "bg-[#141413] text-white hover:bg-[#2E2D2A] active:scale-[0.99] shadow-[0_1px_2px_rgba(20,20,19,0.12)]",
     secondary:
-      "bg-[#035D44] text-white hover:bg-[#024B37] active:scale-[0.99] shadow-[0_1px_2px_rgba(3,93,68,0.14)]",
+      "bg-[#0052CC] text-white hover:bg-[#0041A8] active:scale-[0.99] shadow-[0_1px_2px_rgba(0,82,204,0.16)]",
     outline:
-      "bg-[#FEFDFB] text-[#1B1A18] border border-[#E6E3DC] hover:bg-[#F4F3F0] hover:border-[#D4CFC4]",
+      "bg-white text-[#141413] border border-[#E2E0DA] hover:bg-[#FAF9F6] hover:border-[#CFCBC2]",
     danger:
       "bg-red-600 text-white hover:bg-red-700 active:scale-[0.99]",
-    ghost: "bg-transparent text-[#6B6860] hover:text-[#1B1A18] hover:bg-[#F4F3F0]",
+    ghost: "bg-transparent text-[#6E6C66] hover:text-[#141413] hover:bg-[#F3F2EE]",
     amber:
-      "bg-[#B53D0A] text-white hover:bg-[#933108] active:scale-[0.99]",
+      "bg-[#9C3D0E] text-white hover:bg-[#7E310B] active:scale-[0.99]",
   };
   const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {
-    sm: "min-h-[34px] px-3 py-1.5 text-xs font-medium",
-    md: "min-h-[40px] px-4 py-2 text-sm font-medium",
-    lg: "min-h-[44px] px-5 py-2.5 text-sm font-medium",
+    sm: "min-h-[34px] px-3 py-1.5 text-xs font-semibold",
+    md: "min-h-[40px] px-4 py-2 text-[13.5px] font-semibold",
+    lg: "min-h-[44px] px-5 py-2.5 text-sm font-semibold",
   };
   return (
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl tracking-[-0.01em] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035D44] focus-visible:ring-offset-2 disabled:opacity-45 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2 rounded-xl tracking-[-0.01em] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 disabled:opacity-45 disabled:pointer-events-none",
         variants[variant],
         sizes[size],
         className
@@ -59,7 +59,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[20px] border border-[#E6E3DC] bg-[#FEFDFB] p-5 shadow-[0_2px_8px_rgba(27,26,24,0.03)]",
+        "rounded-2xl border border-[#E6E4DF] bg-white p-4 sm:p-5",
         className
       )}
       {...props}
@@ -75,12 +75,12 @@ export function Badge({
   tone?: "teal" | "amber" | "slate" | "emerald" | "red" | "blue";
 }) {
   const tones = {
-    teal: "bg-[#E6F4EF] text-[#035D44] border-[#C1E4D8]",
-    amber: "bg-[#FFF3ED] text-[#B53D0A] border-[#F9D0BC]",
-    slate: "bg-[#F4F3F0] text-[#55534E] border-[#E6E3DC]",
-    emerald: "bg-[#FCFEE2] text-[#4E5A00] border-[#E1E98C]",
-    red: "bg-red-50 text-red-800 border-red-200/80",
-    blue: "bg-[#F0F8FF] text-[#395AFA] border-[#CBE0FE]",
+    teal: "bg-[#E6F4EF] text-[#057A4B] border-[#C1E4D8]",
+    amber: "bg-[#FFF3EB] text-[#9C3D0E] border-[#F8D0B5]",
+    slate: "bg-[#F5F4F0] text-[#55534E] border-[#E6E4DF]",
+    emerald: "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]",
+    red: "bg-red-50 text-red-700 border-red-200",
+    blue: "bg-[#EEF4FF] text-[#0052CC] border-[#C7DCFF]",
   };
   return (
     <span
@@ -105,9 +105,9 @@ export function ProgressBar({
   return (
     <div className="w-full">
       {label && (
-        <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-[#6B6860]">
+        <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-[#6E6C66]">
           <span>{label}</span>
-          <span className="font-mono font-medium tabular-nums text-[#1B1A18]">{clamped}%</span>
+          <span className="font-mono font-semibold tabular-nums text-[#141413]">{clamped}%</span>
         </div>
       )}
       <div
@@ -115,10 +115,10 @@ export function ProgressBar({
         aria-valuenow={clamped}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECE9E2]"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECEAE4]"
       >
         <div
-          className="h-full rounded-full bg-[#035D44] transition-all duration-300 ease-out"
+          className="h-full rounded-full bg-[#0052CC] transition-all duration-300 ease-out"
           style={{ width: `${clamped}%` }}
         />
       </div>

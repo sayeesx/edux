@@ -109,16 +109,20 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto max-w-xl py-6">
-      <Card className="border-2 border-zinc-950 p-6 shadow-[5px_5px_0px_0px_#09090B]">
-        <h1 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950">
-          Create Your EduX Account
-        </h1>
-        <p className="mt-1 text-xs text-zinc-600">
+    <div className="mx-auto max-w-xl py-4 sm:py-6">
+      <div className="overflow-hidden rounded-[22px] bg-[#0052CC] p-[5px]">
+        <div className="px-5 py-3.5 text-white">
+          <div className="text-xs font-medium text-white/80">EduX Onboarding</div>
+          <h1 className="text-[22px] font-bold tracking-[-0.03em] sm:text-[26px]">
+            Create Your EduX Account
+          </h1>
+        </div>
+        <div className="rounded-[17px] bg-white p-5 sm:p-6">
+        <p className="text-xs leading-relaxed text-[#575550]">
           Choose your role below. Student accounts require parent authorization and collect zero personal child email addresses.
         </p>
 
-        <div className="mt-4 grid grid-cols-4 gap-2" role="tablist" aria-label="Account role">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Account role">
           {(["student", "parent", "teacher", "admin"] as const).map((r) => (
             <button
               key={r}
@@ -130,10 +134,10 @@ export default function RegisterPage() {
                 setTab(r);
                 setError("");
               }}
-              className={`min-h-[40px] rounded-lg border text-xs font-semibold capitalize transition-all ${
+              className={`min-h-[40px] rounded-xl border text-xs font-semibold capitalize transition-all ${
                 tab === r
-                  ? "border-zinc-950 bg-zinc-950 text-white shadow-[2px_2px_0px_0px_#10B981]"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-800 hover:border-zinc-950"
+                  ? "border-[#141413] bg-[#141413] text-white"
+                  : "border-[#E6E4DF] bg-[#FAF9F6] text-[#3F3E3A] hover:border-[#141413]"
               }`}
             >
               {r}
@@ -362,13 +366,14 @@ export default function RegisterPage() {
           </Button>
         </form>
 
-        <p className="mt-4 text-center text-sm text-slate-600">
+        <p className="mt-4 text-center text-sm text-[#575550]">
           Already registered?{" "}
-          <Link href="/login" className="font-bold text-brand underline">
+          <Link href="/login" className="font-bold text-[#0052CC] underline">
             Sign in
           </Link>
         </p>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

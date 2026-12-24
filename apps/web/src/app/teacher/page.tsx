@@ -3,19 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  BarChart3,
-  Copy,
-  Edit3,
-  FolderPlus,
-  PlusCircle,
-  Layers,
-  Users,
-  Video,
-  CheckCircle2,
-  Archive,
-  HelpCircle,
-} from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Badge, Button, Card } from "@/components/ui/Primitives";
 
@@ -74,7 +61,6 @@ export default function TeacherWorkspacePage() {
   >([]);
   const [analytics, setAnalytics] = useState<TeacherAnalytics | null>(null);
 
-  // AI Lesson Generator Form State
   const [genTopic, setGenTopic] = useState("");
   const [genCurr, setGenCurr] = useState<"CBSE" | "KERALA_STATE">("CBSE");
   const [genGrade, setGenGrade] = useState(5);
@@ -89,7 +75,6 @@ export default function TeacherWorkspacePage() {
   const [pipelineReport, setPipelineReport] = useState<Array<{ step: number; name: string; status: string }>>([]);
   const [generatedLessonId, setGeneratedLessonId] = useState<string | null>(null);
 
-  // Classroom & Course Creation State
   const [newClassName, setNewClassName] = useState("");
   const [newClassGrade, setNewClassGrade] = useState(5);
   const [newCourseTitle, setNewCourseTitle] = useState("");
@@ -209,12 +194,12 @@ export default function TeacherWorkspacePage() {
 
   const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCourseTitle.trim() || !genSubjectId) return;
+    if (!newCourseTitle.trim() || !effectiveSubjectId) return;
     await apiFetch("/api/v1/catalog/courses", {
       method: "POST",
       body: JSON.stringify({
         curriculum_code: genCurr,
-        subject_id: genSubjectId,
+        subject_id: effectiveSubjectId,
         grade: genGrade,
         title_en: newCourseTitle.trim(),
       }),
@@ -224,93 +209,116 @@ export default function TeacherWorkspacePage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header & Metrics */}
-      <section className="rounded-2xl border-2 border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-7">
+      {/* Clay University Teacher Studio Hero */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Badge tone="teal">Teacher Authoring & Classroom Workspace</Badge>
-            <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
-              Teacher Content Studio & Analytics
-            </h1>
-            <p className="text-sm text-slate-600">
-              Generate AI lesson drafts, edit structured scenes, build timestamped interactive videos, and review student mastery evidence.
+            <p className="text-[12.5px] font-medium text-[#7A7872]">
+              Teacher Authoring &amp; Classroom Workspace
             </p>
+            <h1 className="mt-0.5 text-[26px] font-bold tracking-[-0.03em] text-[#141413] sm:text-[32px]">
+              Teacher Content Studio
+            </h1>
           </div>
+
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => setActiveTab("ai_generator")} data-testid="open-ai-generator-btn">
-              <Layers className="h-4 w-4" />
+              <i className="bi bi-stars" aria-hidden="true" />
               AI Lesson Studio
             </Button>
             <Link href="/teacher/studio/new">
               <Button variant="outline">
-                <PlusCircle className="h-4 w-4" />
+                <i className="bi bi-plus-lg" aria-hidden="true" />
                 Blank Lesson Editor
               </Button>
             </Link>
           </div>
         </div>
 
-        {analytics && (
-          <div className="mt-5 grid gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-paper p-3.5">
-              <div className="text-xs font-bold text-slate-500">Authored Lessons</div>
-              <div className="mt-1 text-2xl font-extrabold text-slate-900">
-                {analytics.authored_lessons_total}
+        {/* Colored-Frame Teacher Action Bento + Metrics */}
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="flex flex-col overflow-hidden rounded-[22px] bg-[#6E2CF4] p-[5px] lg:col-span-7">
+            <div className="grid flex-1 items-center gap-4 rounded-[17px] bg-white p-4 sm:grid-cols-12 sm:p-5">
+              <div className="space-y-2.5 sm:col-span-7">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6E2CF4]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#6E2CF4]" />
+                  Teacher Review Workflow
+                </span>
+                <h2 className="text-[20px] font-bold leading-snug tracking-[-0.025em] text-[#141413]">
+                  Draft multi-scene classes in minutes
+                </h2>
+                <p className="text-[13px] leading-relaxed text-[#575550]">
+                  Every AI-generated lesson is saved as an editable draft with verified scenes,
+                  approved 2D/3D assets, and answer keys — published only after your approval.
+                </p>
               </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-paper p-3.5">
-              <div className="text-xs font-bold text-slate-500">Published Lessons</div>
-              <div className="mt-1 text-2xl font-extrabold text-brand">
-                {analytics.published_lessons_total}
-              </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-paper p-3.5">
-              <div className="text-xs font-bold text-slate-500">Active Classes</div>
-              <div className="mt-1 text-2xl font-extrabold text-slate-900">
-                {analytics.classes_total}
-              </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-paper p-3.5">
-              <div className="text-xs font-bold text-slate-500">Enrolled Students</div>
-              <div className="mt-1 text-2xl font-extrabold text-slate-900">
-                {analytics.enrolled_students_total}
+              <div className="overflow-hidden rounded-[14px] sm:col-span-5">
+                <img
+                  src="/images/dashboard/course-science.jpg"
+                  alt="Teacher Studio authoring workspace"
+                  className="aspect-[4/3] w-full object-cover"
+                />
               </div>
             </div>
           </div>
-        )}
+
+          {analytics && (
+            <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+              {[
+                { label: "Authored Lessons", val: analytics.authored_lessons_total, accent: "#141413", bi: "bi-file-earmark-text" },
+                { label: "Published Live", val: analytics.published_lessons_total, accent: "#057A4B", bi: "bi-check-circle-fill" },
+                { label: "Active Classes", val: analytics.classes_total, accent: "#0052CC", bi: "bi-people-fill" },
+                { label: "Enrolled Students", val: analytics.enrolled_students_total, accent: "#C8007B", bi: "bi-mortarboard-fill" },
+              ].map((m) => (
+                <div
+                  key={m.label}
+                  className="flex flex-col justify-between rounded-2xl border border-[#E6E4DF] bg-[#FAF9F6] p-4"
+                >
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#6E6C66]">
+                    <span>{m.label}</span>
+                    <i className={`bi ${m.bi}`} style={{ color: m.accent }} aria-hidden="true" />
+                  </div>
+                  <div
+                    className="mt-2 font-mono text-[26px] font-bold tracking-tight"
+                    style={{ color: m.accent }}
+                  >
+                    {m.val}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
-      {/* Workspace Section Tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Clean Horizontal Pill Tabs */}
+      <div className="edux-thin-scroll flex items-center gap-2 overflow-x-auto pb-1">
         {[
-          { id: "lessons", label: "My Lessons & Publishing", icon: Edit3 },
-          { id: "ai_generator", label: "Lesson Generator", icon: Layers },
-          { id: "classes", label: "Classes & Courses", icon: Users },
-          { id: "question_bank", label: "Question Bank", icon: HelpCircle },
-          { id: "analytics", label: "Measured Analytics", icon: BarChart3 },
-        ].map((t) => {
-          const Icon = t.icon;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id as typeof activeTab)}
-              className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border-2 px-3.5 py-2 text-xs font-bold ${
-                activeTab === t.id
-                  ? "border-brand bg-brand text-white"
-                  : "border-slate-200 bg-white text-slate-800"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {t.label}
-            </button>
-          );
-        })}
+          { id: "lessons", label: "My Lessons & Publishing", bi: "bi-pencil-square" },
+          { id: "ai_generator", label: "Lesson Generator", bi: "bi-stars" },
+          { id: "classes", label: "Classes & Courses", bi: "bi-people" },
+          { id: "question_bank", label: "Question Bank", bi: "bi-question-circle" },
+          { id: "analytics", label: "Measured Analytics", bi: "bi-bar-chart-line" },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setActiveTab(t.id as typeof activeTab)}
+            className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+              activeTab === t.id
+                ? "border-[#141413] bg-[#141413] text-white"
+                : "border-[#E6E4DF] bg-white text-[#575550] hover:bg-[#FAF9F6] hover:text-[#141413]"
+            }`}
+          >
+            <i className={`bi ${t.bi}`} aria-hidden="true" />
+            {t.label}
+          </button>
+        ))}
       </div>
 
       {statusMsg && (
-        <div className="rounded-xl border border-teal-300 bg-teal-50 px-4 py-2.5 text-sm font-semibold text-teal-900">
+        <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2.5 text-sm font-semibold text-[#065F46]">
           {statusMsg}
         </div>
       )}
@@ -319,9 +327,10 @@ export default function TeacherWorkspacePage() {
       {activeTab === "lessons" && (
         <div className="space-y-3">
           {myLessons.length === 0 ? (
-            <Card className="space-y-3 text-center">
-              <p className="text-sm text-slate-700">
-                You have not authored any lessons yet. Use the AI Lesson Studio or Blank Lesson Editor to create your first structured lesson.
+            <Card className="space-y-3 py-8 text-center">
+              <p className="text-sm text-[#575550]">
+                You have not authored any lessons yet. Use the AI Lesson Studio or Blank Lesson
+                Editor to create your first structured lesson.
               </p>
               <Button onClick={() => setActiveTab("ai_generator")}>
                 Generate Structured Lesson with AI
@@ -332,10 +341,10 @@ export default function TeacherWorkspacePage() {
               <Card
                 key={les.id}
                 data-testid={`teacher-lesson-row-${les.id}`}
-                className="flex flex-wrap items-center justify-between gap-4"
+                className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
               >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Badge
                       tone={
                         les.status === "published"
@@ -347,29 +356,29 @@ export default function TeacherWorkspacePage() {
                     >
                       {les.status.toUpperCase()}
                     </Badge>
-                    <Badge tone="teal">
-                      {les.curriculum_code} • Grade {les.grade} • v{les.current_version_number}
+                    <Badge tone="blue">
+                      {les.curriculum_code} · Grade {les.grade} · v{les.current_version_number}
                     </Badge>
-                    <span className="text-xs text-slate-500">{les.subject_name_en}</span>
+                    <span className="text-xs text-[#6E6C66]">{les.subject_name_en}</span>
                   </div>
-                  <h3 className="mt-1 text-base font-bold text-slate-900">{les.title}</h3>
+                  <h3 className="mt-1.5 text-[16px] font-bold text-[#141413]">{les.title}</h3>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <Link href={`/teacher/studio/${les.id}`}>
                     <Button size="sm" variant="outline">
-                      <Edit3 className="h-4 w-4" />
-                      Edit & Preview
+                      <i className="bi bi-pencil" aria-hidden="true" />
+                      Edit &amp; Preview
                     </Button>
                   </Link>
                   <Link href={`/teacher/video/${les.id}`}>
                     <Button size="sm" variant="outline">
-                      <Video className="h-4 w-4" />
+                      <i className="bi bi-camera-video" aria-hidden="true" />
                       Video Timeline
                     </Button>
                   </Link>
                   <Button size="sm" variant="outline" onClick={() => void handleDuplicate(les.id)}>
-                    <Copy className="h-4 w-4" />
+                    <i className="bi bi-copy" aria-hidden="true" />
                     Duplicate
                   </Button>
                   {les.status !== "published" ? (
@@ -378,8 +387,8 @@ export default function TeacherWorkspacePage() {
                       onClick={() => void handleStatusChange(les.id, "published")}
                       data-testid={`publish-lesson-btn-${les.id}`}
                     >
-                      <CheckCircle2 className="h-4 w-4" />
-                      Approve & Publish
+                      <i className="bi bi-check-circle" aria-hidden="true" />
+                      Approve &amp; Publish
                     </Button>
                   ) : (
                     <Button
@@ -394,9 +403,10 @@ export default function TeacherWorkspacePage() {
                     <Button
                       size="sm"
                       variant="ghost"
+                      aria-label="Archive lesson"
                       onClick={() => void handleStatusChange(les.id, "archived")}
                     >
-                      <Archive className="h-4 w-4" />
+                      <i className="bi bi-archive" aria-hidden="true" />
                     </Button>
                   )}
                 </div>
@@ -406,20 +416,21 @@ export default function TeacherWorkspacePage() {
         </div>
       )}
 
-      {/* TAB 2: 14-Step AI Lesson Generation Studio */}
+      {/* TAB 2: AI Lesson Generation Studio */}
       {activeTab === "ai_generator" && (
-        <div className="grid gap-4 lg:grid-cols-12">
+        <div className="grid gap-5 lg:grid-cols-12">
           <Card className="lg:col-span-7">
-            <h2 className="text-lg font-extrabold text-slate-900">
+            <h2 className="text-[18px] font-bold text-[#141413]">
               AI Structured Lesson Generator
             </h2>
-            <p className="mt-1 text-xs text-slate-600">
-              Generates multi-scene visual lessons with approved 2D/3D assets, quiz questions, and answer keys. Always saved as an editable DRAFT requiring explicit teacher approval before students can see it.
+            <p className="mt-1 text-xs leading-relaxed text-[#6E6C66]">
+              Generates multi-scene visual lessons with approved 2D/3D assets, quiz questions, and
+              answer keys. Always saved as an editable DRAFT requiring explicit teacher approval.
             </p>
 
-            <form onSubmit={handleGenerateAILesson} className="mt-4 space-y-3">
+            <form onSubmit={handleGenerateAILesson} className="mt-4 space-y-3.5">
               <div>
-                <label htmlFor="ai-topic" className="block text-xs font-bold text-slate-800">
+                <label htmlFor="ai-topic" className="block text-xs font-semibold text-[#141413]">
                   Lesson Topic
                 </label>
                 <input
@@ -429,34 +440,34 @@ export default function TeacherWorkspacePage() {
                   placeholder="e.g., Monsoon Clouds and Condensation"
                   value={genTopic}
                   onChange={(e) => setGenTopic(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-slate-300 px-3 text-sm"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] px-3.5 text-sm focus:border-[#141413] focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label htmlFor="ai-curr" className="block text-xs font-bold text-slate-800">
+                  <label htmlFor="ai-curr" className="block text-xs font-semibold text-[#141413]">
                     Curriculum
                   </label>
                   <select
                     id="ai-curr"
                     value={genCurr}
                     onChange={(e) => setGenCurr(e.target.value as "CBSE" | "KERALA_STATE")}
-                    className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 text-sm"
+                    className="mt-1 h-11 w-full rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
                   >
                     <option value="CBSE">CBSE</option>
                     <option value="KERALA_STATE">Kerala State</option>
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="ai-grade" className="block text-xs font-bold text-slate-800">
+                  <label htmlFor="ai-grade" className="block text-xs font-semibold text-[#141413]">
                     Grade
                   </label>
                   <select
                     id="ai-grade"
                     value={genGrade}
                     onChange={(e) => setGenGrade(Number(e.target.value))}
-                    className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 text-sm"
+                    className="mt-1 h-11 w-full rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
                   >
                     {[3, 4, 5, 6, 7, 8].map((g) => (
                       <option key={g} value={g}>
@@ -466,14 +477,14 @@ export default function TeacherWorkspacePage() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="ai-lang" className="block text-xs font-bold text-slate-800">
+                  <label htmlFor="ai-lang" className="block text-xs font-semibold text-[#141413]">
                     Language
                   </label>
                   <select
                     id="ai-lang"
                     value={genLang}
                     onChange={(e) => setGenLang(e.target.value as "en" | "ml")}
-                    className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 text-sm"
+                    className="mt-1 h-11 w-full rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
                   >
                     <option value="en">English</option>
                     <option value="ml">മലയാളം (Malayalam)</option>
@@ -482,15 +493,15 @@ export default function TeacherWorkspacePage() {
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="sm:col-span-1">
-                  <label htmlFor="ai-subject" className="block text-xs font-bold text-slate-800">
+                <div>
+                  <label htmlFor="ai-subject" className="block text-xs font-semibold text-[#141413]">
                     Subject
                   </label>
                   <select
                     id="ai-subject"
                     value={genSubjectId}
                     onChange={(e) => setGenSubjectId(e.target.value)}
-                    className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 text-sm"
+                    className="mt-1 h-11 w-full rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
                   >
                     {subjects.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -500,7 +511,7 @@ export default function TeacherWorkspacePage() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="ai-diff" className="block text-xs font-bold text-slate-800">
+                  <label htmlFor="ai-diff" className="block text-xs font-semibold text-[#141413]">
                     Difficulty
                   </label>
                   <select
@@ -509,7 +520,7 @@ export default function TeacherWorkspacePage() {
                     onChange={(e) =>
                       setGenDifficulty(e.target.value as "foundation" | "standard" | "challenge")
                     }
-                    className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 text-sm"
+                    className="mt-1 h-11 w-full rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
                   >
                     <option value="foundation">Foundation</option>
                     <option value="standard">Standard</option>
@@ -517,7 +528,7 @@ export default function TeacherWorkspacePage() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="ai-dur" className="block text-xs font-bold text-slate-800">
+                  <label htmlFor="ai-dur" className="block text-xs font-semibold text-[#141413]">
                     Duration (mins)
                   </label>
                   <input
@@ -527,13 +538,13 @@ export default function TeacherWorkspacePage() {
                     max={60}
                     value={genDuration}
                     onChange={(e) => setGenDuration(Number(e.target.value))}
-                    className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-slate-300 px-3 text-sm"
+                    className="mt-1 h-11 w-full rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] px-3 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="ai-obj" className="block text-xs font-bold text-slate-800">
+                <label htmlFor="ai-obj" className="block text-xs font-semibold text-[#141413]">
                   Learning Objectives (one per line)
                 </label>
                 <textarea
@@ -541,7 +552,7 @@ export default function TeacherWorkspacePage() {
                   rows={3}
                   value={genObjectivesText}
                   onChange={(e) => setGenObjectivesText(e.target.value)}
-                  className="mt-1 w-full rounded-lg border-2 border-slate-300 p-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] p-3 text-sm focus:border-[#141413] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -551,7 +562,7 @@ export default function TeacherWorkspacePage() {
                 className="w-full"
                 disabled={generating || !effectiveSubjectId}
               >
-                <Layers className="h-4 w-4" />
+                <i className="bi bi-stars" aria-hidden="true" />
                 {generating
                   ? "Generating & Validating Lesson Draft..."
                   : !effectiveSubjectId
@@ -561,22 +572,23 @@ export default function TeacherWorkspacePage() {
             </form>
           </Card>
 
-          <Card className="space-y-3 lg:col-span-5">
-            <h3 className="text-base font-bold text-slate-900">
-              Validation & Review Pipeline Status
+          <Card className="space-y-3 bg-[#FAF9F6] lg:col-span-5">
+            <h3 className="text-[16px] font-bold text-[#141413]">
+              Validation &amp; Review Pipeline Status
             </h3>
             {pipelineReport.length === 0 ? (
-              <p className="text-xs text-slate-600">
-                Submit the generator form to run curriculum grounding, scene generation, 2D/3D asset matching, answer key creation, and schema verification.
+              <p className="text-xs leading-relaxed text-[#6E6C66]">
+                Submit the generator form to run curriculum grounding, scene generation, 2D/3D asset
+                matching, answer key creation, and schema verification.
               </p>
             ) : (
               <div className="space-y-2">
                 {pipelineReport.map((st) => (
                   <div
                     key={st.step}
-                    className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs"
+                    className="flex items-center justify-between rounded-xl border border-[#A7F3D0] bg-white px-3 py-2 text-xs"
                   >
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-[#141413]">
                       {st.step}. {st.name.replace(/_/g, " ")}
                     </span>
                     <Badge tone="emerald">{st.status}</Badge>
@@ -587,7 +599,7 @@ export default function TeacherWorkspacePage() {
                   <div className="pt-2">
                     <Link href={`/teacher/studio/${generatedLessonId}`}>
                       <Button className="w-full" data-testid="review-generated-draft-btn">
-                        Open Draft in Lesson Studio to Edit & Approve
+                        Open Draft in Lesson Studio to Edit &amp; Approve
                       </Button>
                     </Link>
                   </div>
@@ -600,21 +612,23 @@ export default function TeacherWorkspacePage() {
 
       {/* TAB 3: Classes & Courses */}
       {activeTab === "classes" && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card className="space-y-3">
-            <h3 className="text-base font-bold text-slate-900">Create Classroom & Invite Code</h3>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Card className="space-y-3.5">
+            <h3 className="text-[16px] font-bold text-[#141413]">
+              Create Classroom &amp; Invite Code
+            </h3>
             <form onSubmit={handleCreateClass} className="flex flex-wrap gap-2">
               <input
                 type="text"
                 placeholder="e.g. Class 5-A Science"
                 value={newClassName}
                 onChange={(e) => setNewClassName(e.target.value)}
-                className="min-h-[42px] flex-1 rounded-lg border-2 border-slate-300 px-3 text-sm"
+                className="h-10 min-w-[160px] flex-1 rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] px-3 text-sm"
               />
               <select
                 value={newClassGrade}
                 onChange={(e) => setNewClassGrade(Number(e.target.value))}
-                className="min-h-[42px] rounded-lg border-2 border-slate-300 bg-white px-2.5 text-sm"
+                className="h-10 rounded-xl border border-[#DFDDD6] bg-white px-2.5 text-sm"
               >
                 {[3, 4, 5, 6, 7, 8].map((g) => (
                   <option key={g} value={g}>
@@ -625,17 +639,17 @@ export default function TeacherWorkspacePage() {
               <Button type="submit">Create Class</Button>
             </form>
 
-            <div className="space-y-2 pt-2">
+            <div className="space-y-2 pt-1">
               {classes.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3 text-xs"
                 >
                   <div>
-                    <div className="font-bold text-slate-900">
+                    <div className="font-bold text-[#141413]">
                       {c.name} (Grade {c.grade})
                     </div>
-                    <div className="text-slate-600">{c.student_count} enrolled students</div>
+                    <div className="text-[#6E6C66]">{c.student_count} enrolled students</div>
                   </div>
                   <Badge tone="teal">Invite: {c.invite_code}</Badge>
                 </div>
@@ -643,18 +657,18 @@ export default function TeacherWorkspacePage() {
             </div>
           </Card>
 
-          <Card className="space-y-3">
-            <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <FolderPlus className="h-5 w-5 text-brand" />
+          <Card className="space-y-3.5">
+            <h3 className="flex items-center gap-2 text-[16px] font-bold text-[#141413]">
+              <i className="bi bi-folder-plus text-[#0052CC]" aria-hidden="true" />
               Create Course Unit
             </h3>
-            <form onSubmit={handleCreateCourse} className="space-y-2.5">
+            <form onSubmit={handleCreateCourse} className="space-y-3">
               <input
                 type="text"
                 placeholder="Course Title (e.g., Monsoon Ecology & Water)"
                 value={newCourseTitle}
                 onChange={(e) => setNewCourseTitle(e.target.value)}
-                className="min-h-[42px] w-full rounded-lg border-2 border-slate-300 px-3 text-sm"
+                className="h-10 w-full rounded-xl border border-[#DFDDD6] bg-[#FAF9F6] px-3 text-sm"
               />
               <Button type="submit" variant="outline">
                 Publish Course Unit
@@ -667,16 +681,16 @@ export default function TeacherWorkspacePage() {
       {/* TAB 4: Question Bank */}
       {activeTab === "question_bank" && (
         <Card className="space-y-3">
-          <h3 className="text-base font-bold text-slate-900">
-            Curriculum & Teacher Question Bank ({questionBank.length})
+          <h3 className="text-[16px] font-bold text-[#141413]">
+            Curriculum &amp; Teacher Question Bank ({questionBank.length})
           </h3>
           <div className="space-y-2">
             {questionBank.map((q) => (
               <div
                 key={q.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3 text-xs"
               >
-                <span className="font-semibold text-slate-900">{q.prompt_text}</span>
+                <span className="font-semibold text-[#141413]">{q.prompt_text}</span>
                 <div className="flex items-center gap-1.5">
                   <Badge tone="teal">{q.concept_tag}</Badge>
                   <Badge tone="slate">{q.question_type}</Badge>
@@ -689,18 +703,18 @@ export default function TeacherWorkspacePage() {
 
       {/* TAB 5: Measured Lesson & Student Analytics */}
       {activeTab === "analytics" && analytics && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2">
           <Card className="space-y-3">
-            <h3 className="text-base font-bold text-slate-900">Lesson Engagement & Accuracy</h3>
+            <h3 className="text-[16px] font-bold text-[#141413]">Lesson Engagement &amp; Accuracy</h3>
             {analytics.lesson_metrics.length === 0 ? (
-              <p className="text-xs text-slate-600">No authored lessons yet.</p>
+              <p className="text-xs text-[#6E6C66]">No authored lessons yet.</p>
             ) : (
               analytics.lesson_metrics.map((m) => (
-                <div key={m.lesson_id} className="rounded-lg border border-slate-200 p-3 text-xs">
-                  <div className="font-bold text-slate-900">
-                    {m.title} (v{m.version} • {m.status})
+                <div key={m.lesson_id} className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5 text-xs">
+                  <div className="font-bold text-[#141413]">
+                    {m.title} (v{m.version} · {m.status})
                   </div>
-                  <div className="mt-1 flex flex-wrap gap-3 text-slate-600">
+                  <div className="mt-1.5 flex flex-wrap gap-3 text-[#6E6C66]">
                     <span>Started: {m.learners_started}</span>
                     <span>Completed: {m.learners_completed}</span>
                     <span>Attempts: {m.question_attempts}</span>
@@ -714,22 +728,23 @@ export default function TeacherWorkspacePage() {
           </Card>
 
           <Card className="space-y-3">
-            <h3 className="text-base font-bold text-slate-900">Enrolled Student Learning Evidence</h3>
+            <h3 className="text-[16px] font-bold text-[#141413]">Enrolled Student Learning Evidence</h3>
             {analytics.student_summaries.length === 0 ? (
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-[#6E6C66]">
                 Share a classroom invite code with students to monitor their concept mastery here.
               </p>
             ) : (
               analytics.student_summaries.map((st) => (
-                <div key={st.student_id} className="rounded-lg border border-slate-200 p-3 text-xs">
-                  <div className="font-bold text-slate-900">
+                <div key={st.student_id} className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5 text-xs">
+                  <div className="font-bold text-[#141413]">
                     {st.display_name} ({st.class_name})
                   </div>
-                  <div className="mt-1 text-slate-600">
-                    Completed Lessons: {st.completed_lessons} • Concepts Assessed: {st.concepts_tracked}
+                  <div className="mt-1 text-[#6E6C66]">
+                    Completed Lessons: {st.completed_lessons} · Concepts Assessed:{" "}
+                    {st.concepts_tracked}
                   </div>
                   {st.needs_practice_concepts.length > 0 && (
-                    <div className="mt-1 text-amber-800">
+                    <div className="mt-1 text-[#9C3D0E]">
                       Needs Practice: {st.needs_practice_concepts.join(", ")}
                     </div>
                   )}
