@@ -44,51 +44,30 @@ export default function HeroAndNavigation() {
   useEffect(() => {
     const vid = heroVideoRef.current;
     if (!vid) return;
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const pauseAtStart = () => {
-      vid.pause();
-      if (vid.readyState >= 1) vid.currentTime = 0;
-    };
-    const syncMotion = () => {
-      if (mq?.matches) {
-        pauseAtStart();
-      } else {
-        vid.muted = true;
-        vid.play?.().catch(() => {});
-      }
-    };
-    const onLoadedMetadata = () => {
-      if (mq?.matches) pauseAtStart();
-    };
-    const onPlay = () => {
-      if (mq?.matches) pauseAtStart();
+    const ensurePlay = () => {
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.play?.().catch(() => {});
     };
     const onLastSourceError = () => {
       setVideoFailed(true);
     };
-    const lastSource = lastSourceRef.current;
-    // Check immediately and on loadstart/error/abort in case both sources failed before listener attach
-    const checkNoSource = () => {
-      if (vid.networkState === HTMLMediaElement.NETWORK_NO_SOURCE && vid.readyState === 0) {
+    const onVideoError = () => {
+      if (vid.error || vid.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
         setVideoFailed(true);
       }
     };
-    syncMotion();
-    vid.addEventListener("loadedmetadata", onLoadedMetadata);
-    vid.addEventListener("play", onPlay);
-    vid.addEventListener("emptied", checkNoSource);
+    const lastSource = lastSourceRef.current;
+    ensurePlay();
+    vid.addEventListener("loadeddata", ensurePlay);
+    vid.addEventListener("canplay", ensurePlay);
+    vid.addEventListener("error", onVideoError);
     lastSource?.addEventListener("error", onLastSourceError);
-    const noSourceTimer = window.setTimeout(checkNoSource, 1200);
-    if (mq?.addEventListener) mq.addEventListener("change", syncMotion);
-    else mq?.addListener?.(syncMotion);
     return () => {
-      window.clearTimeout(noSourceTimer);
-      vid.removeEventListener("loadedmetadata", onLoadedMetadata);
-      vid.removeEventListener("play", onPlay);
-      vid.removeEventListener("emptied", checkNoSource);
+      vid.removeEventListener("loadeddata", ensurePlay);
+      vid.removeEventListener("canplay", ensurePlay);
+      vid.removeEventListener("error", onVideoError);
       lastSource?.removeEventListener("error", onLastSourceError);
-      if (mq?.removeEventListener) mq.removeEventListener("change", syncMotion);
-      else mq?.removeListener?.(syncMotion);
     };
   }, []);
 
@@ -139,6 +118,7 @@ export default function HeroAndNavigation() {
           ref={heroVideoRef}
           className="hero-video hero-video-live"
           poster="/images/landing/hero-world.jpg"
+          autoPlay
           muted
           loop
           playsInline
