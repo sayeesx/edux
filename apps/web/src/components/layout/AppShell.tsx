@@ -198,11 +198,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => void toggleLanguage()}
-            aria-label="Switch language between English and Malayalam"
+            aria-label="Toggle curriculum track"
             className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E5E3DD] bg-white px-2 text-xs font-medium text-[#141413] hover:bg-[#F3F2EE]"
           >
             <i className="bi bi-translate text-[#035D44]" aria-hidden="true" />
-            {language === "en" ? "മലയാളം" : "English"}
+            {language === "en" ? "CBSE" : "SCERT"}
           </button>
           <button
             type="button"
@@ -329,7 +329,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E6E4DF] bg-[#FAF9F6] px-2.5 text-xs font-medium text-[#141413] hover:bg-[#F0EFEA] lg:hidden"
           >
             <i className="bi bi-translate text-[#035D44]" aria-hidden="true" />
-            {language === "en" ? "മലയാളം" : "EN"}
+            {language === "en" ? "CBSE" : "SCERT"}
           </button>
 
           {user ? (

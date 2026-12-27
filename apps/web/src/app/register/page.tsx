@@ -224,7 +224,7 @@ export default function RegisterPage() {
                 className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-slate-300 bg-white px-3 text-sm"
               >
                 <option value="en">English</option>
-                <option value="ml">മലയാളം (Malayalam)</option>
+                <option value="ml">English (SCERT)</option>
               </select>
             </div>
           </div>

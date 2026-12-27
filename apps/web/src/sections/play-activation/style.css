@@ -28,7 +28,7 @@
 
 @scope (.play-activation-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;font-family:var(--font-display), var(--font-malayalam), sans-serif;color:#46022f }
+:scope { margin:0;background:#fff;font-family:var(--font-display), sans-serif;color:#46022f }
 button, a { -webkit-tap-highlight-color:transparent }
 main { padding:0 0 48px }
 .activation { max-width:1280px;width:calc(100% - 160px);margin:0 auto;background:#fff0fa;border-radius:48px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;min-height:calc(min(75vh,720px) + 48px) }

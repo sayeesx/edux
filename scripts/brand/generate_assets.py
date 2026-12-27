@@ -139,10 +139,10 @@ def main() -> None:
       </div>
       <div>
         <h1>Make learning feel like magic</h1>
-        <p>Interactive 2D/3D classes and a friendly bilingual AI teacher crafted for ages 8–12.</p>
+        <p>Interactive 2D/3D classes and a friendly AI teacher crafted for ages 8–12.</p>
         <div class="pills">
           <span class="pill solid">CBSE &amp; Kerala SCERT</span>
-          <span class="pill">English &amp; മലയാളം</span>
+          <span class="pill">Interactive 2D &amp; 3D</span>
           <span class="pill">Child-Safe AI</span>
         </div>
       </div>

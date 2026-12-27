@@ -21,7 +21,7 @@
 
 @scope (.build-prompt-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#000;font-family:var(--font-display), var(--font-malayalam), sans-serif;font-size:16px;line-height:1.5;font-feature-settings:"ss03","ss10","ss11","ss12";-webkit-font-smoothing:antialiased }
+:scope { margin:0;background:#fff;color:#000;font-family:var(--font-display), sans-serif;font-size:16px;line-height:1.5;font-feature-settings:"ss03","ss10","ss11","ss12";-webkit-font-smoothing:antialiased }
 button, textarea { font:inherit }
 button { cursor:pointer }
 .build-section { position:relative;padding:48px 0;width:100%; }

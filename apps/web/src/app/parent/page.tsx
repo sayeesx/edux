@@ -238,7 +238,7 @@ export default function ParentDashboardPage() {
                 className="h-11 rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
               >
                 <option value="en">English</option>
-                <option value="ml">മലയാളം</option>
+                <option value="ml">SCERT Track</option>
               </select>
               <div className="sm:col-span-3">
                 <Button type="submit" data-testid="submit-create-child-btn">
@@ -453,7 +453,7 @@ export default function ParentDashboardPage() {
                         className="rounded-lg border border-[#DFDDD6] bg-white px-2.5 py-1 text-xs font-semibold"
                       >
                         <option value="en">English</option>
-                        <option value="ml">മലയാളം (Malayalam)</option>
+                        <option value="ml">SCERT Track</option>
                       </select>
                     </label>
                   </div>

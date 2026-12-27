@@ -12,7 +12,7 @@ const examples = [
 const presets = [
   ["Maths & Fractions", "Explain how to add 1/2 and 1/4 visually step by step"],
   ["Science & 3D Lab", "Walk me through evaporation, condensation, and precipitation in the water cycle"],
-  ["മലയാളം പാഠങ്ങൾ", "ഭിന്നസംഖ്യകൾ (Fractions) ലളിതമായി മലയാളത്തിൽ വിശദീകരിക്കാമോ?"],
+  ["Geometry & Solids", "Show me cubes, cylinders, and spheres with area and volume examples"],
 ];
 
 function Arrow() {

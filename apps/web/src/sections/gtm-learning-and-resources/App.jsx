@@ -109,7 +109,7 @@ export default function GtmLearningAndResources() {
               <div className="feature-image">
                 <img
                   src="/images/landing/bento-maths.jpg"
-                  alt="Colorful 3D clay rainbow and geometric fraction blocks"
+                  alt="Glossy 3D fraction pie wedges, fraction bars, and yellow sphere on a soft butter-cream backdrop"
                 />
               </div>
               <div className="intro">
@@ -124,7 +124,7 @@ export default function GtmLearningAndResources() {
                 <h3>Get started with EduX</h3>
                 <p>
                   Jump into CBSE &amp; Kerala SCERT Maths and Science courses with clear English
-                  &amp; Malayalam voice narration.
+                  voice narration.
                 </p>
                 <ResourceLink>Browse Course Library</ResourceLink>
               </div>
@@ -152,7 +152,7 @@ export default function GtmLearningAndResources() {
               <div className="square-image">
                 <img
                   src="/images/landing/bento-3dlab.jpg"
-                  alt="Realistic woven terracotta canvas explorer backpack holding a frosted-acrylic cube, cream sphere, and cobalt ceramic cylinder"
+                  alt="Glossy 3D geometric solids including a cobalt cube, mint cylinder, yellow sphere, pink cone, and rainbow arches"
                 />
               </div>
               <div className="engineering-content">
@@ -177,13 +177,13 @@ export default function GtmLearningAndResources() {
               <div className="feature-image">
                 <img
                   src="/images/landing/edux-learn-showcase.jpg"
-                  alt="Kerala SCERT Malayalam interactive maths class on a tablet"
+                  alt="Kerala SCERT interactive maths class on a tablet"
                 />
               </div>
               <div className="intro">
-                <Label>Kerala SCERT · മലയാളം</Label>
-                <h3>അഞ്ചാം ക്ലാസ് ഗണിതം: ഭിന്നസംഖ്യകളും ചുറ്റളവും</h3>
-                <ResourceLink>പഠനം തുടങ്ങാം</ResourceLink>
+                <Label>Kerala SCERT · Class 5</Label>
+                <h3>Class 5 Maths: Fractions, Area &amp; Perimeter</h3>
+                <ResourceLink>Start learning</ResourceLink>
               </div>
             </Card>
           </div>

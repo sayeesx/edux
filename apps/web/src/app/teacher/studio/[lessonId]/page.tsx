@@ -415,7 +415,7 @@ export default function TeacherLessonStudioPage() {
                     className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-slate-300 bg-white px-2.5 text-sm"
                   >
                     <option value="en">English</option>
-                    <option value="ml">മലയാളം</option>
+                    <option value="ml">SCERT</option>
                   </select>
                 </div>
               </div>

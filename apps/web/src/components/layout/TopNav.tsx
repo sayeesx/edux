@@ -76,7 +76,7 @@ export function TopNav() {
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950"
           >
             <Globe className="h-3.5 w-3.5 text-zinc-500" />
-            {language === "en" ? "മലയാളം" : "English"}
+            {language === "en" ? "CBSE" : "SCERT"}
           </button>
 
           <button

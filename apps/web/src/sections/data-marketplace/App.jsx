@@ -25,11 +25,11 @@ const highlights = [
     ),
   },
   {
-    name: "Kerala SCERT മലയാളം",
+    name: "Kerala SCERT",
     bi: "bi-translate",
     quote: (
       <>
-        Native Malayalam Maths &amp; Science courses spoken clearly with read-along captions.
+        Structured Kerala State Maths &amp; Science courses spoken clearly with read-along captions.
       </>
     ),
   },
@@ -178,9 +178,9 @@ export default function DataMarketplace() {
               Structured courses for <span>CBSE &amp; Kerala SCERT</span>
             </h1>
             <p className="description">
-              Explore visual Mathematics &amp; Science courses crafted for ages 8–12 in English and
-              Malayalam. Tap any diagram to zoom in, switch examples to match your life, and learn
-              at your own pace.
+              Explore visual Mathematics &amp; Science courses crafted for ages 8–12 with clear
+              voice narration. Tap any diagram to zoom in, switch examples to match your life, and
+              learn at your own pace.
             </p>
           </div>
           <div className="bottom">

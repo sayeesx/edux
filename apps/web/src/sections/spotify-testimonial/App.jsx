@@ -19,13 +19,13 @@ export default function SpotifyTestimonial() {
             <span className="edux-quote-pill">EduX Learning · CBSE &amp; Kerala SCERT</span>
           </div>
           <p className="quote">
-            “When a child can pause a class, tap a fraction bar, and ask why in Malayalam or English
+            “When a child can pause a class, tap a fraction bar, and ask why
             — understanding clicks in seconds.”
           </p>
           <p className="attribution">
             <strong>Built for Ages 8–12</strong>
             <br />
-            <span>English &amp; Malayalam · Interactive Visual Learning</span>
+            <span>CBSE &amp; Kerala SCERT · Interactive Visual Learning</span>
           </p>
           <WatchVideo />
         </div>

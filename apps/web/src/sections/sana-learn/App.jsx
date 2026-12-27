@@ -12,7 +12,7 @@ const features = [
   },
   {
     title: "Learn",
-    description: "A bilingual AI tutor anytime",
+    description: "A friendly AI tutor anytime",
     bi: "bi-mic-fill",
     tint: "rgba(14, 165, 233, 0.22)",
     color: "#0369a1",
@@ -71,7 +71,7 @@ export default function SanaLearn() {
             alt="Polished EduX Learn course dashboard displaying interactive Fractions, 3D Geometry Solids, Water Cycle, and AI Tutor course cards"
           />
           <Link className="compact-pill" href="/courses">
-            CBSE &amp; Kerala SCERT · English &amp; മലയാളം <i className="bi bi-arrow-right" />
+            CBSE &amp; Kerala SCERT · Interactive 2D &amp; 3D <i className="bi bi-arrow-right" />
           </Link>
         </div>
       </section>

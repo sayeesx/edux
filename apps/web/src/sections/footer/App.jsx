@@ -33,7 +33,7 @@ export default function Footer() {
       <footer className="section_footer">
         <div className="footer-action_intro">
           <h2>Turn curiosity into mastery today</h2>
-          <p>Free for students, parents, and teachers. CBSE &amp; Kerala SCERT in English &amp; Malayalam.</p>
+          <p>Free for students, parents, and teachers. CBSE &amp; Kerala SCERT with interactive 2D &amp; 3D labs.</p>
           <div className="actions">
             <Action href="/register">Start learning free</Action>
             <Action secondary href="/courses">
@@ -49,7 +49,6 @@ export default function Footer() {
               src="/images/landing/footer-hills.jpg"
               alt="3D emerald hills with glossy cobalt slide, rainbow arch, and colorful sphere valley"
             />
-            <div className="footer_bg_bottom_fill" aria-hidden="true" />
           </div>
           <div className="footer_wrapper">
             <div className="footer_content">
@@ -82,7 +81,7 @@ export default function Footer() {
                 <div className="footer_credit">
                   <div>© 2026 EduX Interactive AI Learning Platform</div>
                   <div className="credit-art">
-                    CBSE &amp; Kerala SCERT · English &amp; മലയാളം · Child-Safe by Design
+                    CBSE &amp; Kerala SCERT · Interactive 2D &amp; 3D · Child-Safe by Design
                   </div>
                 </div>
                 <div className="social_list">

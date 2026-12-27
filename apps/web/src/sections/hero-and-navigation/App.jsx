@@ -273,8 +273,8 @@ export default function HeroAndNavigation() {
         </h1>
         <div className="hero-right">
           <p>
-            An AI teacher that explains, animates, and adapts to every child — in English &amp;
-            Malayalam.
+            An AI teacher that explains, animates, and adapts to every child — with clear voice
+            &amp; interactive 3D visuals.
           </p>
           <div className="hero-buttons">
             <CTA />
@@ -364,7 +364,7 @@ export default function HeroAndNavigation() {
                   ))}
                   {!results.length && <p>Press Enter to ask the EduX AI Tutor directly.</p>}
                 </div>
-                <div className="powered">EduX Bilingual Search &amp; Tutor</div>
+                <div className="powered">EduX Search &amp; AI Tutor</div>
               </>
             )}
           </div>

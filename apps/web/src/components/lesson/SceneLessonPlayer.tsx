@@ -1055,7 +1055,7 @@ export function SceneLessonPlayer({
                 className="bg-transparent text-[11px] font-semibold text-indigo-100 focus:outline-none"
               >
                 <option value="en" className="bg-slate-900">English</option>
-                <option value="ml" className="bg-slate-900">മലയാളം</option>
+                <option value="ml" className="bg-slate-900">SCERT</option>
               </select>
             </div>
             <button

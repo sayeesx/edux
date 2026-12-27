@@ -31,7 +31,7 @@
 
 @scope (.visual-orchestration-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#102b03;font-family:var(--font-display), var(--font-malayalam), sans-serif }
+:scope { margin:0;background:#fff;color:#102b03;font-family:var(--font-display), sans-serif }
 button, a { -webkit-tap-highlight-color:transparent }
 main { max-width:1440px;margin:auto;padding:0 80px }
 .orchestration { background:#fcfee2;border-radius:48px 48px 0 0;display:grid;grid-template-columns:1fr 1fr;min-height:0 }

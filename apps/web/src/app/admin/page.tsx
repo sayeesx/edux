@@ -630,7 +630,7 @@ export default function AdminPortalPage() {
                 <input
                   value={cTitleMl}
                   onChange={(e) => setCTitleMl(e.target.value)}
-                  placeholder="മലയാളം തലക്കെട്ട്"
+                  placeholder="Course title"
                   className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-xs focus:border-zinc-950 focus:outline-none"
                 />
               </div>
@@ -728,7 +728,7 @@ export default function AdminPortalPage() {
                     className="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-2 text-xs"
                   >
                     <option value="en">English</option>
-                    <option value="ml">മലയാളം</option>
+                    <option value="ml">SCERT</option>
                   </select>
                 </div>
                 <div>
@@ -1199,7 +1199,7 @@ export default function AdminPortalPage() {
                     const next = e.target.value as "en" | "ml";
                     setTtsLang(next);
                     if (next === "ml") {
-                      setTtsText("നമസ്കാരം! ഇന്ന് നമ്മൾ ഭിന്നസംഖ്യകളും 3D രൂപങ്ങളും പഠിക്കാം.");
+                      setTtsText("Hello! Today we will learn fractions and 3D shapes together.");
                     } else {
                       setTtsText("Welcome to EduX! One half plus one quarter equals three quarters.");
                     }
@@ -1207,7 +1207,7 @@ export default function AdminPortalPage() {
                   className="h-9 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-medium"
                 >
                   <option value="en">Indian English</option>
-                  <option value="ml">Malayalam (മലയാളം)</option>
+                  <option value="ml">English (SCERT)</option>
                 </select>
                 <select
                   value={ttsVoice}

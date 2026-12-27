@@ -7,7 +7,7 @@ const roles = [
   {
     name: "Students",
     bi: "bi-backpack2-fill",
-    text: "learn visually through interactive 2D and 3D classes, earn real achievements, and ask questions in English or Malayalam anytime.",
+    text: "learn visually through interactive 2D and 3D classes, earn real achievements, and ask questions anytime.",
   },
   {
     name: "Teachers",
@@ -102,7 +102,6 @@ export default function RepProductivity() {
         <div className="container">
           <div className="home-reps_content">
             <div className="home-reps_top">
-              <div className="eyebrow">BUILT FOR THE WHOLE FAMILY</div>
               <h1>
                 One platform uniting <span>students, teachers &amp; parents</span>
               </h1>
@@ -120,7 +119,7 @@ export default function RepProductivity() {
                 </Link>
               </div>
               <p className="description">
-                Visual courses, friendly bilingual voice tutoring, teacher authoring, and
+                Visual courses, friendly AI voice tutoring, teacher authoring, and
                 privacy-first parent oversight — all working together in one place.
               </p>
               <div className="customer">

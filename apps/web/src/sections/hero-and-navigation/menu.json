@@ -20,7 +20,7 @@
       { "title": "Kerala State SCERT", "url": "/courses", "bi": "bi-award-fill", "bg": "#E6F4EF", "fg": "#035D44" },
       { "title": "Smart Practice Checks", "url": "/student", "bi": "bi-bullseye", "bg": "#F6FCD4", "fg": "#5E7A00" },
       { "title": "Indian English Voice", "url": "/courses", "bi": "bi-mic-fill", "bg": "#FFF1E6", "fg": "#D94E0A" },
-      { "title": "Malayalam (മലയാളം)", "url": "/courses", "bi": "bi-translate", "bg": "#E6F4EF", "fg": "#035D44" },
+      { "title": "Kerala SCERT", "url": "/courses", "bi": "bi-award-fill", "bg": "#E6F4EF", "fg": "#035D44" },
       { "title": "Read-Along Captions", "url": "/courses", "bi": "bi-badge-cc-fill", "bg": "#EBF3FF", "fg": "#1668FF" },
       { "url": "/courses", "img": "/images/landing/bento-maths.jpg" }
     ],
@@ -38,7 +38,7 @@
       "Getting Started"
     ],
     "links": [
-      { "title": "Personal Bilingual Tutor", "url": "/ask", "bi": "bi-robot", "bg": "#FFF1E6", "fg": "#D94E0A" },
+      { "title": "Personal AI Tutor", "url": "/ask", "bi": "bi-robot", "bg": "#FFF1E6", "fg": "#D94E0A" },
       { "title": "Guided Visual Board", "url": "/ask", "bi": "bi-easel2-fill", "bg": "#EBF3FF", "fg": "#1668FF" },
       { "title": "Step-by-Step Classes", "url": "/courses", "bi": "bi-layers-fill", "bg": "#F6FCD4", "fg": "#5E7A00" },
       { "title": "Expressive AI Teacher", "url": "/courses", "bi": "bi-person-video3", "bg": "#FFEBF7", "fg": "#CC089E" },

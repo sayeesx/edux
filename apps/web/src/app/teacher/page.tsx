@@ -487,7 +487,7 @@ export default function TeacherWorkspacePage() {
                     className="mt-1 h-11 w-full rounded-xl border border-[#DFDDD6] bg-white px-3 text-sm"
                   >
                     <option value="en">English</option>
-                    <option value="ml">മലയാളം (Malayalam)</option>
+                    <option value="ml">English (SCERT)</option>
                   </select>
                 </div>
               </div>

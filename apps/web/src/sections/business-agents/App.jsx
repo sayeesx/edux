@@ -5,10 +5,10 @@ import Link from "next/link";
 
 const highlights = [
   {
-    name: "Natural Bilingual Voice",
+    name: "Natural Voice Teacher",
     bi: "bi-mic-fill",
     quote:
-      "speaks clear Indian English and Malayalam with warm Female and Male teacher voices.",
+      "speaks clear Indian English with warm Female and Male teacher voices.",
   },
   {
     name: "Live Visual Board",

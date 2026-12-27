@@ -55,7 +55,7 @@ export default function CoursesIndexPage() {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search Maths, Science, മലയാളം..."
+            placeholder="Search Maths, Science, Geometry..."
             className="h-10 w-full rounded-xl border border-[#E6E4DF] bg-[#FAF9F6] pl-9 pr-4 text-sm text-[#141413] placeholder:text-[#8A8882] focus:border-[#141413] focus:bg-white focus:outline-none"
           />
         </div>
@@ -67,7 +67,7 @@ export default function CoursesIndexPage() {
             { id: "ALL", label: "All Courses", bi: "bi-grid-fill" },
             { id: "MATHS", label: "Mathematics", bi: "bi-calculator-fill" },
             { id: "SCIENCE", label: "Science", bi: "bi-compass-fill" },
-            { id: "MALAYALAM", label: "മലയാളം SCERT", bi: "bi-translate" },
+            { id: "MALAYALAM", label: "Kerala SCERT", bi: "bi-award-fill" },
           ] as const
         ).map((tab) => (
           <button

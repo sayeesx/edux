@@ -578,7 +578,7 @@ export function LiveTutorPanel({
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder={
                   language === "ml"
-                    ? "സംശയം ഇവിടെ ചോദിക്കൂ..."
+                    ? "Ask a question..."
                     : "Ask a question..."
                 }
                 aria-label="Ask AI Tutor"

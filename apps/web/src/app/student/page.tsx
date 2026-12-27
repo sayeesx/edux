@@ -181,7 +181,7 @@ export default function StudentDashboardPage() {
             </p>
             <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-[-0.03em] text-[#141413] sm:text-[32px]">
               {language === "ml"
-                ? "ഇന്ന് എന്താണ് പഠിക്കാൻ ആഗ്രഹിക്കുന്നത്?"
+                ? "What would you like to learn today?"
                 : "What are you looking to explore today?"}
             </h1>
           </div>
@@ -338,7 +338,7 @@ export default function StudentDashboardPage() {
                   Ask EduX AI Anything
                 </h3>
                 <p className="mt-1.5 text-[14px] leading-relaxed text-[#575550]">
-                  Speak or type doubts in English or മലയാളം. Your personal teacher draws live
+                  Speak or type doubts in English. Your personal teacher draws live
                   diagrams, gives step-by-step hints, and adapts to your pace.
                 </p>
               </div>
@@ -558,7 +558,7 @@ export default function StudentDashboardPage() {
                       />
                       {language === "ml" ? les.subject_name_ml : les.subject_name_en}
                     </Badge>
-                    {les.language === "ml" && <Badge tone="blue">മലയാളം</Badge>}
+                    {les.language === "ml" && <Badge tone="blue">SCERT</Badge>}
                   </div>
 
                   <h3 className="text-[16px] font-bold tracking-[-0.02em] text-[#141413]">

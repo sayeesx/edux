@@ -22,7 +22,7 @@
 @scope (.spotify-testimonial-root) {
 * { box-sizing:border-box }
 :scope { margin:0;width:100%;min-height:100% }
-:scope { background:#fff;color:#090909;font-family:var(--font-display), var(--font-malayalam), sans-serif;font-size:16px;line-height:140%;letter-spacing:-.01em;font-variation-settings:'wght' 400,'opsz' 14,'ital' 0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility }
+:scope { background:#fff;color:#090909;font-family:var(--font-display), sans-serif;font-size:16px;line-height:140%;letter-spacing:-.01em;font-variation-settings:'wght' 400,'opsz' 14,'ital' 0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility }
 p { margin:0 }
 .testimonial-section { display:flow-root;overflow:hidden }
 .spotify-testimonial { margin:32px;border-radius:16px;overflow:hidden;padding:96px 0;background-image: linear-gradient(90deg, rgba(20,14,10,0.84) 0%, rgba(20,14,10,0.52) 48%, rgba(20,14,10,0.12) 100%), url('/images/landing/spotlight-family.jpg');background-position:66% 50%;background-size:cover }

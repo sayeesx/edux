@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Noto_Sans_Malayalam, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist, Plus_Jakarta_Sans } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
@@ -21,13 +21,6 @@ const jakartaDisplay = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const notoMalayalam = Noto_Sans_Malayalam({
-  subsets: ["malayalam"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-malayalam",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://edux-web.vercel.app"),
   title: {
@@ -35,14 +28,13 @@ export const metadata: Metadata = {
     template: "%s · EduX",
   },
   description:
-    "Visual Mathematics & Science courses, interactive 2D/3D discovery labs, and a friendly bilingual AI teacher in English and Malayalam.",
+    "Visual Mathematics & Science courses, interactive 2D/3D discovery labs, and a friendly AI teacher for CBSE & Kerala SCERT.",
   applicationName: "EduX",
   keywords: [
     "EduX",
     "AI learning for kids",
     "CBSE",
     "Kerala SCERT",
-    "Malayalam",
     "interactive math",
     "interactive science",
   ],
@@ -97,7 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jakartaDisplay.variable} ${geistSans.variable} ${notoMalayalam.variable}`}
+      className={`${jakartaDisplay.variable} ${geistSans.variable}`}
     >
       <body className="min-h-screen bg-[#F7F6F2] font-sans text-[#1B1A18] antialiased selection:bg-[#035D44] selection:text-white">
         <Providers>

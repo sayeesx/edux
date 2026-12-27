@@ -172,7 +172,7 @@ export function CourseThumbnail({
           </span>
           {language === "ml" && (
             <span className="rounded-full bg-emerald-400 px-2.5 py-0.5 text-[10px] font-bold text-zinc-950">
-              മലയാളം
+              SCERT
             </span>
           )}
         </div>

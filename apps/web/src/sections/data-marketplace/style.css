@@ -28,7 +28,7 @@
 
 @scope (.data-marketplace-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#001433;font-family:var(--font-display), var(--font-malayalam), sans-serif }
+:scope { margin:0;background:#fff;color:#001433;font-family:var(--font-display), sans-serif }
 main { padding:64px 0 0 }
 .marketplace { width:calc(100% - 160px);max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;background:#f0f8ff;border-radius:48px 48px 0 0;min-height:768px;overflow:hidden }
 .copy { padding:48px 0 64px 48px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;min-width:0 }

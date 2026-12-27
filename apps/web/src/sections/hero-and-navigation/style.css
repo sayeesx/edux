@@ -31,7 +31,7 @@
 
 @scope (.hero-and-navigation-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#006950;font-family:var(--font-display), var(--font-malayalam), sans-serif }
+:scope { margin:0;background:#006950;font-family:var(--font-display), sans-serif }
 button, input, a { -webkit-tap-highlight-color:transparent }
 button, a { font-family:inherit }
 button { cursor:pointer }
@@ -101,7 +101,7 @@ h1 { font-size:88px;line-height:88px;letter-spacing:-3.52px;font-weight:575;marg
 .brand-popover button:hover { background:#efeee9 }
 .hamburger { display:none }
 .mobile-menu { display:none }
-.search-overlay { position:fixed;inset:0;z-index:100;backdrop-filter:blur(4px);background:#28444b60;display:flex;justify-content:center;align-items:flex-start;padding-top:180px;color:#364152;font-family:var(--font-display), var(--font-malayalam), sans-serif }
+.search-overlay { position:fixed;inset:0;z-index:100;backdrop-filter:blur(4px);background:#28444b60;display:flex;justify-content:center;align-items:flex-start;padding-top:180px;color:#364152;font-family:var(--font-display), sans-serif }
 .search-dialog { width:720px;max-width:95vw;background:white;border-radius:5px;box-shadow:0 8px 20px #0002;padding:16px 20px;max-height:calc(100vh - 235px);overflow:hidden;animation:hero-and-navigation-reveal .15s ease }
 .search-top { display:flex;align-items:center;gap:12px;margin-bottom:18px }
 .search-top>span { color:#98a2b3;font-size:27px }
@@ -223,7 +223,7 @@ header nav { box-shadow: 0 6px 24px rgba(16, 20, 38, 0.08); }
   .hero-video { left: 0 !important; top: 46px !important; width: 100% !important; height: 335px !important; object-fit: cover; object-position: center 40%; }
   header { left: 12px; right: 12px; }
   nav { height: 52px; border-radius: 0 0 18px 18px; padding: 0 14px; gap: 10px; }
-  .hero-content { top: auto; bottom: 38px; left: 18px; right: 18px; display: block; }
+  .hero-content { top: 326px; bottom: auto; left: 18px; right: 18px; display: block; }
   h1 { font-size: 40px; line-height: 42px; letter-spacing: -1.6px; width: 100%; }
   .hero-right { width: 100%; padding-top: 14px; }
   .hero-right > p { width: 100%; font-size: 16.5px; line-height: 22px; margin-bottom: 16px; }

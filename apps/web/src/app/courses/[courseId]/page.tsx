@@ -130,7 +130,7 @@ export default function CourseDetailPage() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#035D44] text-[11px] font-bold text-[#C5E000]">
                   EX
                 </span>
-                <span>EduX AI Teacher · English &amp; മലയാളം</span>
+                <span>EduX AI Teacher · English</span>
               </div>
             </div>
           </div>
@@ -169,8 +169,8 @@ export default function CourseDetailPage() {
           },
           {
             icon: Globe,
-            title: isMl ? "മലയാളം" : "English",
-            sub: "EN ↔ മലയാളം live voice",
+            title: "English",
+            sub: "Clear live voice",
           },
         ].map((stat) => {
           const Icon = stat.icon;
@@ -270,7 +270,7 @@ export default function CourseDetailPage() {
               </li>
               <li className="flex items-center gap-2">
                 <Volume2 className="h-3.5 w-3.5 text-[#035D44]" />
-                Natural Indian English &amp; മലയാളം voice
+                Natural Indian English voice
               </li>
               <li className="flex items-center gap-2">
                 <Sparkles className="h-3.5 w-3.5 text-[#035D44]" />

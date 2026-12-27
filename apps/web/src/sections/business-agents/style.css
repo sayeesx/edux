@@ -28,7 +28,7 @@
 
 @scope (.business-agents-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#381005;font-family:var(--font-display), var(--font-malayalam), sans-serif }
+:scope { margin:0;background:#fff;color:#381005;font-family:var(--font-display), sans-serif }
 button, a { -webkit-tap-highlight-color:transparent }
 main { max-width:1280px;width:calc(100% - 160px);margin:0 auto }
 .business-agents { display:grid;grid-template-columns:1fr 1fr;background:#fff3ed;border-radius:48px 48px 0 0;padding-bottom:48px;overflow:hidden }
