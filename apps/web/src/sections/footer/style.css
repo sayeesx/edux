@@ -36,32 +36,33 @@ h2, h3 { font-feature-settings:'ss01' 1,'ss03' 1,'ss10' 1,'ss11' 1,'ss12' 1 }
 .arrow-track { position:relative;display:block;width:16px;height:16px;overflow:hidden }
 .arrow { display:flex;height:16px;transform:translateY(-100%);transition:transform .4s cubic-bezier(.165,.84,.44,1) }
 .btn:hover .arrow { transform:translateY(0) }
-.footer_stack { position:relative;display:flex;flex-direction:column;width:100%;z-index:2;background:#ffffff }
+.footer_stack { position:relative;display:flex;flex-direction:column;width:100%;z-index:2;background:#035d44 }
 .footer_spacer { height:min(685px,47.6vw);min-height:280px;padding-top:0;position:relative;z-index:10;pointer-events:none }
-.footer_video { position:absolute;inset:0;z-index:1;background:#f4f3f0;overflow:hidden }
+.footer_video { position:absolute;inset:0;z-index:1;background:#035d44;overflow:hidden }
 .footer_video::after { content:'';position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(to bottom,#ffffff 0%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:3 }
-.footer_video img.footer_bg_main { position:relative;z-index:2;width:100%;height:min(840px,58.5vw);min-height:420px;object-fit:cover;object-position:center top;background:#f4f3f0;display:block;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 88%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 88%,transparent 100%) }
+.footer_video img.footer_bg_main { position:relative;z-index:2;width:100%;height:min(840px,58.5vw);min-height:420px;object-fit:cover;object-position:center top;background:transparent;display:block;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%) }
 .footer_wrapper { position:relative;z-index:2;width:100%; }
-.footer_content { max-width:1280px;width:calc(100% - 80px);margin:auto;background:#f4f3f0;border-radius:48px 48px 0 0;padding:48px 48px 0;display:flex;flex-direction:column;gap:64px }
+.footer_content { max-width:1280px;width:calc(100% - 80px);margin:auto;background:#035d44;color:#fefdfb;border-radius:48px 48px 0 0;padding:48px 48px 0;display:flex;flex-direction:column;gap:64px;box-shadow:0 -1px 0 rgba(255,255,255,0.08) }
 .footer_grid { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:40px;row-gap:24px }
 .footer-list-wrap { display:flex;flex-direction:column;gap:16px;align-items:flex-start }
-.footer-list-wrap h3 { font-size:12px;line-height:1.1;font-weight:600;letter-spacing:1.44px;text-transform:uppercase;margin:0 }
+.footer-list-wrap h3 { font-size:12px;line-height:1.1;font-weight:600;letter-spacing:1.44px;text-transform:uppercase;margin:0;color:#c5e000 }
 .footer-list-wrap ul { display:flex;flex-direction:column;gap:10px;list-style:none;margin:0 0 20px;padding:0 }
 .footer-list-wrap li { font-size:16px;line-height:1.1 }
-.footer-link { font-size:14px;line-height:1.1;color:#55534e;transition:color .1s ease-out }
-.footer-link:hover { color:#000 }
+.footer-link { font-size:14px;line-height:1.1;color:rgba(254,253,251,0.82);transition:color .1s ease-out }
+.footer-link:hover { color:#ffffff }
 .group-legal { grid-column:5 }
 .jobs:after { content:'We are hiring!';padding:4px;margin-left:4px;border-radius:4px;color:#000;background:#ffb400;font-size:9.6px;display:inline-block;transition:transform 120ms ease-out }
 .jobs.third-hover:after { content:'Stop hovering, come join us!' }
 .jobs:hover:after { animation:footer-bouncy 150ms ease 2 }
-.footer_credit-bar { display:grid;grid-template-columns:1fr 1.75fr 1fr;gap:16px;align-items:center;border-top:1px solid #d1cdc780;padding:48px 0 }
+.footer_credit-bar { display:grid;grid-template-columns:1fr 1.75fr 1fr;gap:16px;align-items:center;border-top:1px solid rgba(255,255,255,0.16);padding:48px 0 }
 .footer_brand { width:auto }
-.footer-brand-edux img { width:30px;height:30px;display:block;flex-shrink:0 }
-.footer_credit { display:flex;flex-direction:column;align-items:center;gap:1.6px;text-align:center;font-size:16px;line-height:22.4px }
-.credit-art { font-weight:600 }
+.footer-brand-edux img, .footer-brand-edux svg { width:30px;height:30px;display:block;flex-shrink:0 }
+.footer_credit { display:flex;flex-direction:column;align-items:center;gap:1.6px;text-align:center;font-size:16px;line-height:22.4px;color:rgba(254,253,251,0.82) }
+.credit-art { font-weight:600;color:#fefdfb }
 .credit-art a { text-decoration:underline }
 .social_list { justify-self:end;display:flex;gap:8px }
-.social_link { display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:#d1cdc7 }
+.social_link { display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,0.14);transition:background .15s ease }
+.social_link:hover { background:rgba(255,255,255,0.24) }
 .social_icon { width:24px;height:24px }
 a:focus-visible { outline:2px solid #6660ff;outline-offset:4px }
 @media(min-width:1360px) {
@@ -93,7 +94,7 @@ a:focus-visible { outline:2px solid #6660ff;outline-offset:4px }
 .footer-list-wrap ul { max-width:100% }
 }
 
-.footer-brand-edux { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; letter-spacing: -0.04em; color: #101426; }
+.footer-brand-edux { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; letter-spacing: -0.04em; color: #ffffff; }
 .footer-brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #035d44; color: #c5e000; font-size: 13px; font-weight: 800; }
 
 

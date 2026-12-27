@@ -139,7 +139,8 @@ export default function GtmLearningAndResources() {
             <Card className="livestream photo-card" href="/ask">
               <img
                 src="/images/landing/bento-tutor-photo.jpg"
-                alt="Friendly Indian educators smiling during an interactive live tutoring session"
+                alt="Young Indian girl at her study desk asking questions by voice to the AI tutor on a laptop"
+                style={{ objectPosition: "64% 24%" }}
               />
               <div className="photo-content">
                 <Label>Live AI Tutor</Label>

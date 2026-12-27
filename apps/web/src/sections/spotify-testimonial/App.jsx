@@ -32,7 +32,7 @@ export default function SpotifyTestimonial() {
         <div className="mobile-portrait">
           <img
             src="/images/landing/spotlight-family.jpg"
-            alt="Mother and child smiling together while learning with an interactive tablet lesson"
+            alt="Child talking naturally to a tablet at a sunlit wooden desk with their smiling mother beside them"
           />
         </div>
         <WatchVideo mobile />

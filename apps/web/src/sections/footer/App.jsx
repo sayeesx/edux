@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EduxLogo } from "@/components/ui/EduxLogo";
 import groups from "./footer-data.json";
 
 function Arrow() {
@@ -74,7 +75,7 @@ export default function Footer() {
               <div className="footer_credit-bar">
                 <div className="footer_brand">
                   <Link href="/" className="footer-brand-edux">
-                    <img src="/icon.svg" alt="" width={30} height={30} style={{ display: "block", flexShrink: 0 }} />
+                    <EduxLogo size={30} tone="light" />
                     <span>EduX</span>
                   </Link>
                 </div>
@@ -86,16 +87,16 @@ export default function Footer() {
                 </div>
                 <div className="social_list">
                   <Link className="social_link" href="/courses" aria-label="Courses">
-                    <i className="bi bi-book-half" style={{ fontSize: 18, color: "#1b1a18" }} />
+                    <i className="bi bi-book-half" style={{ fontSize: 18, color: "#fefdfb" }} />
                   </Link>
                   <Link className="social_link" href="/ask" aria-label="Ask AI Tutor">
-                    <i className="bi bi-stars" style={{ fontSize: 18, color: "#1b1a18" }} />
+                    <i className="bi bi-stars" style={{ fontSize: 18, color: "#fefdfb" }} />
                   </Link>
                   <Link className="social_link" href="/teacher" aria-label="Teacher Studio">
-                    <i className="bi bi-mortarboard-fill" style={{ fontSize: 18, color: "#1b1a18" }} />
+                    <i className="bi bi-mortarboard-fill" style={{ fontSize: 18, color: "#fefdfb" }} />
                   </Link>
                   <Link className="social_link" href="/parent" aria-label="Parent Dashboard">
-                    <i className="bi bi-shield-check" style={{ fontSize: 18, color: "#1b1a18" }} />
+                    <i className="bi bi-shield-check" style={{ fontSize: 18, color: "#fefdfb" }} />
                   </Link>
                 </div>
               </div>
