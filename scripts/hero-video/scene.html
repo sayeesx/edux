@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EduX Hero Video Renderer</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 1344px; height: 756px; overflow: hidden; background: transparent; }
+    canvas { display: block; width: 1344px; height: 756px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const W = 1344;
+const H = 756;
+const DURATION = 6.0;
+const SHAPE_COUNT = 6;
+const CYCLE = DURATION / SHAPE_COUNT; // 1.0s staggered evenly across 6.0s exact loop
+const BALL_BASE_R = 13.6; // scale 1.03 -> 14.0px radius (28px dia fits 30px U-mouth & spout!)
+
+// Convert pixel coords (origin top-left, +y down) -> Three.js world coords (+y up, center at W/2,H/2)
+const pxToW = (x, y, z = 0) => new THREE.Vector3(x - W / 2, H / 2 - y, z);
+
+function loadTexture(url, srgb = true) {
+  return new Promise((resolve, reject) => {
+    new THREE.TextureLoader().load(
+      url,
+      (tex) => {
+        tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        tex.needsUpdate = true;
+        resolve(tex);
+      },
+      undefined,
+      reject
+    );
+  });
+}
+
+function makeStarGeometry(outerR, innerR, depth, points = 5, bevel = 2.6) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (i * Math.PI) / points + Math.PI / 2;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: depth - bevel * 2,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 4,
+    curveSegments: 8,
+  });
+  geo.center();
+  return geo;
+}
+
+function makeTriPrismGeometry(radius, depth, bevel = 2.8) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 3; i++) {
+    const a = (i * 2 * Math.PI) / 3 + Math.PI / 2;
+    const x = Math.cos(a) * radius;
+    const y = Math.sin(a) * radius;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: depth - bevel * 2,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 4,
+    curveSegments: 6,
+  });
+  geo.center();
+  return geo;
+}
+
+function makeHexPrismGeometry(radius, depth, bevel = 2.8) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 + Math.PI / 6;
+    const x = Math.cos(a) * radius;
+    const y = Math.sin(a) * radius;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: depth - bevel * 2,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 4,
+    curveSegments: 6,
+  });
+  geo.center();
+  return geo;
+}
+
+function makeBladeGeometry(innerR, outerR, innerHW, outerHW, thickness = 3.6, bevel = 1.3) {
+  const s = new THREE.Shape();
+  const rCorner = 2.6;
+  // Clean slightly-tapered rounded-tip clay windmill blade extending along +Y (zero tip dog-ears!)
+  s.moveTo(-innerHW, innerR);
+  s.lineTo(-outerHW, outerR - rCorner);
+  s.quadraticCurveTo(-outerHW, outerR, -outerHW + rCorner, outerR);
+  s.lineTo(outerHW - rCorner, outerR);
+  s.quadraticCurveTo(outerHW, outerR, outerHW, outerR - rCorner);
+  s.lineTo(innerHW, innerR);
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: thickness,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 4,
+    curveSegments: 8,
+  });
+  geo.translate(0, 0, -thickness / 2);
+  return geo;
+}
+
+// Smooth cubic ease
+const smooth01 = (t) => {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+};
+
+// Piecewise grounded spring physics over normalized phase u in [0, 1) (period = 2.0s -> 3 jumps per 6.0s loop)
+// Returns exact target gap above GROUND_Y (gap=0 -> lowest coil FIRMLY TOUCHES the grass crest!)
+function evalSpringPose(u) {
+  // u=0.00 -> poised diagonal rest matching HEAD:hero-world.jpg (gap=20px above grass crest, stretch=1.0)
+  // u=0.00..0.17 -> anticipation crouch firmly onto grass (gap=0, compresses 0.72x, gently uprights)
+  // u=0.17..0.45 -> energetic launch upward off grass (gap peaks at 58px, stretches up to 1.24x)
+  // u=0.45..0.72 -> gravity fall straight back onto grass crest (gap -> 0)
+  // u=0.72..0.85 -> grounded landing impact squash (gap stays 0, compresses 0.70x, gently uprights!)
+  // u=0.85..1.00 -> elastic rebound & smooth settle back to rest pose (gap -> 20px, stretch -> 1.0)
+  let gap = 20.0; // px above GROUND_Y (always >= 0!)
+  let stretch = 1.0;
+  let tiltExtra = 0;
+  let twistZ = 0;
+
+  if (u < 0.17) {
+    const p = u / 0.17;
+    const s = Math.sin(p * Math.PI * 0.5);
+    gap = 20.0 * (1.0 - s);
+    stretch = 1.0 - 0.28 * s;
+    tiltExtra = 0.16 * s; // gently uprights onto grass crest instead of jabbing one sharp tip
+  } else if (u < 0.45) {
+    const p = (u - 0.17) / 0.28;
+    const arc = Math.sin(p * Math.PI * 0.5);
+    gap = 58.0 * arc;
+    const osc = Math.sin(p * Math.PI);
+    stretch = 0.72 + 0.40 * Math.pow(p, 0.45) * (1.0 - 0.16 * p) + 0.14 * osc;
+    if (stretch > 1.24) stretch = 1.24;
+    tiltExtra = 0.16 * (1.0 - smooth01(p * 1.4)) - 0.08 * osc;
+    twistZ = 0.18 * osc;
+  } else if (u < 0.72) {
+    const p = (u - 0.45) / 0.27;
+    const fall = p * p;
+    gap = 58.0 * (1.0 - fall);
+    stretch = 1.04 + 0.10 * Math.sin(p * Math.PI) - 0.16 * fall;
+    tiltExtra = -0.06 * Math.sin(p * Math.PI) + 0.16 * Math.pow(p, 1.8);
+    twistZ = -0.10 * Math.sin(p * Math.PI);
+  } else if (u < 0.85) {
+    const p = (u - 0.72) / 0.13;
+    const s = Math.sin(p * Math.PI);
+    gap = 0.0; // anchored firmly on the grass crest during entire impact squash!
+    stretch = 0.88 - 0.18 * s; // squishes smoothly down to 0.70x keeping open spiral loops!
+    tiltExtra = 0.16 + 0.06 * s;
+  } else {
+    const p = (u - 0.85) / 0.15;
+    const ease = smooth01(p);
+    const env = Math.pow(1.0 - p, 2);
+    gap = 20.0 * ease + 8.0 * Math.sin(p * Math.PI) * env;
+    stretch = 0.88 + 0.12 * ease + 0.14 * Math.sin(p * Math.PI * 1.4) * env;
+    tiltExtra = 0.16 * (1.0 - ease) - 0.05 * Math.sin(p * Math.PI * 1.5) * env;
+  }
+  return { gap: Math.max(0.0, gap), stretch, tiltExtra, twistZ };
+}
+
+// Smooth spline-ish curve builder for the helix so we preserve circular cross-section at all heights!
+const HELIX_PHASE = 2.18;
+function buildHelixFrame(helixRadius, height, turns, tubularSegs, radialSegs, tubeRadius, targetPosAttr, targetNormAttr) {
+  // Parametric helix centered at origin along Y
+  // Use exact analytical radial/Gram-Schmidt frame (constant-twist robust frame!)
+  const p = new THREE.Vector3();
+  const t = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const b = new THREE.Vector3();
+
+  let vi = 0;
+  for (let i = 0; i <= tubularSegs; i++) {
+    const s = i / tubularSegs;
+    const theta = s * turns * Math.PI * 2 + HELIX_PHASE;
+    const px = Math.cos(theta) * helixRadius;
+    const py = (s - 0.5) * height;
+    const pz = Math.sin(theta) * helixRadius;
+    p.set(px, py, pz);
+
+    const dxdt = -Math.sin(theta) * helixRadius * turns * Math.PI * 2;
+    const dydt = height;
+    const dzdt = Math.cos(theta) * helixRadius * turns * Math.PI * 2;
+    t.set(dxdt, dydt, dzdt).normalize();
+
+    // Radial-out normal works cleanly for helices (never flips!)
+    n.set(Math.cos(theta), 0, Math.sin(theta));
+    n.addScaledVector(t, -n.dot(t)).normalize();
+    b.crossVectors(t, n).normalize();
+
+    for (let j = 0; j <= radialSegs; j++) {
+      const phi = (j / radialSegs) * Math.PI * 2;
+      const cp = Math.cos(phi);
+      const sp = Math.sin(phi);
+      const nx = n.x * cp + b.x * sp;
+      const ny = n.y * cp + b.y * sp;
+      const nz = n.z * cp + b.z * sp;
+      targetPosAttr.setXYZ(vi, p.x + nx * tubeRadius, p.y + ny * tubeRadius, p.z + nz * tubeRadius);
+      targetNormAttr.setXYZ(vi, nx, ny, nz);
+      vi++;
+    }
+  }
+  targetPosAttr.needsUpdate = true;
+  targetNormAttr.needsUpdate = true;
+  // return endpoints so spherical rounded caps attach flush!
+  const endPts = [];
+  for (const s of [0, 1]) {
+    const theta = s * turns * Math.PI * 2 + HELIX_PHASE;
+    endPts.push(new THREE.Vector3(Math.cos(theta) * helixRadius, (s - 0.5) * height, Math.sin(theta) * helixRadius));
+  }
+  return endPts;
+}
+
+function createHelixMesh(mat, helixRadius, height, turns, tubularSegs = 160, radialSegs = 28, tubeRadius = 10.2) {
+  const geo = new THREE.BufferGeometry();
+  const vertCount = (tubularSegs + 1) * (radialSegs + 1);
+  const pos = new Float32Array(vertCount * 3);
+  const norm = new Float32Array(vertCount * 3);
+  const indices = [];
+  const row = radialSegs + 1;
+  for (let i = 0; i < tubularSegs; i++) {
+    for (let j = 0; j < radialSegs; j++) {
+      const a = i * row + j;
+      const b = (i + 1) * row + j;
+      const c = (i + 1) * row + (j + 1);
+      const d = i * row + (j + 1);
+      indices.push(a, d, b);
+      indices.push(b, d, c);
+    }
+  }
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(norm, 3));
+  geo.setIndex(indices);
+
+  const group = new THREE.Group();
+  const tube = new THREE.Mesh(geo, mat);
+  group.add(tube);
+
+  // Smooth rounded hemispherical end caps welded seamlessly flush with tube ends (no flat coin faces!)
+  const capGeo = new THREE.SphereGeometry(tubeRadius * 1.003, 28, 20);
+  const capStart = new THREE.Mesh(capGeo, mat);
+  const capEnd = new THREE.Mesh(capGeo, mat);
+  group.add(capStart, capEnd);
+
+  // Pre-allocated centerline sample points for exact world lowest/highest coil computation
+  const sampleCount = 72;
+  const centerline = Array.from({ length: sampleCount + 1 }, () => new THREE.Vector3());
+  const tmpV = new THREE.Vector3();
+
+  let curRadius = helixRadius;
+  let curHeight = height;
+
+  const update = (curR, curH) => {
+    curRadius = curR;
+    curHeight = curH;
+    const [p0, p1] = buildHelixFrame(
+      curR,
+      curH,
+      turns,
+      tubularSegs,
+      radialSegs,
+      tubeRadius,
+      geo.attributes.position,
+      geo.attributes.normal
+    );
+    capStart.position.copy(p0);
+    capEnd.position.copy(p1);
+    for (let i = 0; i <= sampleCount; i++) {
+      const s = i / sampleCount;
+      const theta = s * turns * Math.PI * 2 + HELIX_PHASE;
+      centerline[i].set(Math.cos(theta) * curR, (s - 0.5) * curH, Math.sin(theta) * curR);
+    }
+    geo.computeBoundingSphere();
+  };
+
+  // Compute exact rotated world offsets relative to spring group origin (in pixel coords: +y down)
+  const measureRotatedBoundsPx = (quat) => {
+    let minWorldY = Infinity; // Three.js +Y up -> lowest coil point!
+    let maxWorldY = -Infinity;
+    let lowestWorldX = 0;
+    for (let i = 0; i <= sampleCount; i++) {
+      tmpV.copy(centerline[i]).applyQuaternion(quat);
+      const lowY = tmpV.y - tubeRadius;
+      const highY = tmpV.y + tubeRadius;
+      if (lowY < minWorldY) {
+        minWorldY = lowY;
+        lowestWorldX = tmpV.x;
+      }
+      if (highY > maxWorldY) maxWorldY = highY;
+    }
+    return { minWorldY, maxWorldY, lowestWorldX };
+  };
+
+  update(helixRadius, height);
+  return { group, update, measureRotatedBoundsPx, tubeRadius };
+}
+
+// Soft elliptical ground shadow texture
+function makeShadowTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  g.addColorStop(0.0, "rgba(8, 34, 16, 0.72)");
+  g.addColorStop(0.42, "rgba(10, 40, 20, 0.38)");
+  g.addColorStop(0.76, "rgba(12, 46, 24, 0.11)");
+  g.addColorStop(1.0, "rgba(12, 46, 24, 0.0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.needsUpdate = true;
+  return t;
+}
+
+// Exact hill curve & trough-to-hill path (single source of truth shared with invariant checks!)
+// Cyan pencil stand baseplate (measured on HEAD:hero-world.jpg):
+//   front-right tip: (392, 432), front corner: (356, 444), bottom-left: (234, 430)
+// Blue mailbox bbox: x=[502, 569], y=[411, 505]
+// Ball rolls out exact center of open U-mouth at (402.0, 373.5) (r=14.0 -> x=[388..416], y=[359.5..387.5]),
+// clearing inner walls & crescent lip with zero sliver/bite, then clears pencil stand tip outside
+// and curves smoothly along sunlit green foreground grass slope off left edge (-56, 528)!
+const HILL_PATH = [
+  new THREE.Vector3(402.0, 373.5, 0),   // exact center of open U-mouth (r=14.0 -> x=[388..416], bottom=387.5)
+  new THREE.Vector3(404.0, 389.0, 8),   // clearing front U-lip smoothly onto slope
+  new THREE.Vector3(415.0, 414.0, 16),  // sunlit grass right outside pencil stand tip
+  new THREE.Vector3(423.0, 441.0, 22),  // >= 15px outside pencil stand tip (392, 432)!
+  new THREE.Vector3(400.0, 469.0, 26),  // cleanly in front of front corner (356, 444)!
+  new THREE.Vector3(342.0, 481.0, 28),
+  new THREE.Vector3(234.0, 490.0, 30),
+  new THREE.Vector3(104.0, 505.0, 32),
+  new THREE.Vector3(-56.0, 528.0, 34),
+];
+const hillCurve = new THREE.CatmullRomCurve3(HILL_PATH, false, "centripetal", 0.5);
+
+// Inside trough curve (strictly behind fg_trough_front.png exact near-wall ridge & curved crescent!)
+// At x=451: floor=381.0, r=14.0 -> cy=367.0 (top=353.0 gleams brightly above near lip y=363.9!)
+// At x=402: floor=387.5, r=14.0 -> cy=373.5 (100% inside open U-mouth x=[387..417], zero sliver/bite!)
+const TROUGH_BALL_START = new THREE.Vector2(451.0, 367.0);
+const TROUGH_BALL_END = new THREE.Vector2(402.0, 373.5);
+
+// Pencil stand baseplate & mailbox bounds in pixel space for clearance invariant checks
+const PENCIL_BASE_POLY = [
+  [234, 430],
+  [356, 444],
+  [392, 432],
+  [325, 405],
+];
+const MAILBOX_BOX = [502, 411, 569, 505];
+
+function distToBox(px, py, box) {
+  const dx = Math.max(box[0] - px, 0, px - box[2]);
+  const dy = Math.max(box[1] - py, 0, py - box[3]);
+  return Math.hypot(dx, dy);
+}
+
+function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const l2 = dx * dx + dy * dy;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2)) : 0;
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function minDistToPencilStand(px, py) {
+  let best = Infinity;
+  for (let i = 0; i < PENCIL_BASE_POLY.length; i++) {
+    const a = PENCIL_BASE_POLY[i];
+    const b = PENCIL_BASE_POLY[(i + 1) % PENCIL_BASE_POLY.length];
+    best = Math.min(best, pointToSegmentDist(px, py, a[0], a[1], b[0], b[1]));
+  }
+  return best;
+}
+
+async function init() {
+  const meta = await (await fetch("./.cache/meta.json")).json();
+  const [plateTex, funnelFgTex, troughFgTex, lensRingTex, lensMaskTex] = await Promise.all([
+    loadTexture("./.cache/plate_clean.png", true),
+    loadTexture("./.cache/fg_funnel_front.png", true),
+    loadTexture("./.cache/fg_trough_front.png", true),
+    loadTexture("./.cache/fg_lens_ring.png", true),
+    loadTexture("./.cache/lens_interior_mask.png", false),
+  ]);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+  renderer.setSize(W, H, false);
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.03;
+  document.body.appendChild(renderer.domElement);
+
+  // Environment reflections matched to studio sky dome
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  // Perspective camera straight-on so z=0 plane maps 1:1 to 1344x756 pixels!
+  const camZ = 1800;
+  const fov = (2 * Math.atan(H / 2 / camZ) * 180) / Math.PI;
+  const cam = new THREE.PerspectiveCamera(fov, W / H, 100, 4000);
+  cam.position.set(0, 0, camZ);
+  cam.lookAt(0, 0, 0);
+
+  // Render target helper (MSAA 4x on WebGL2 for razor-sharp 3D edges!)
+  const rtOpts = {
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    format: THREE.RGBAFormat,
+    type: THREE.UnsignedByteType,
+    samples: 4,
+    depthBuffer: true,
+  };
+  const rtWindmill = new THREE.WebGLRenderTarget(W, H, rtOpts);
+  const rtBackFlow = new THREE.WebGLRenderTarget(W, H, rtOpts);
+  const rtFront = new THREE.WebGLRenderTarget(W, H, rtOpts);
+
+  // Calibrated physically-correct Three.js r173 lighting matched to sunlit clay HEAD:hero-world.jpg
+  function addStudioLights(scene) {
+    const hemi = new THREE.HemisphereLight(0xf4f9ff, 0x5ca06c, 0.64);
+    scene.add(hemi);
+    const key = new THREE.DirectionalLight(0xfffcf2, 1.28);
+    key.position.set(-480, 740, 920);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xbbe6ff, 0.36);
+    fill.position.set(520, 260, 420);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xf0f8ff, 0.24);
+    rim.position.set(420, 520, -450);
+    scene.add(rim);
+    scene.environment = envTex;
+    scene.environmentIntensity = 0.30;
+  }
+
+  // --- SCENE 1: WINDMILL ---
+  const sceneWM = new THREE.Scene();
+  addStudioLights(sceneWM);
+  const wmPivot = new THREE.Group();
+  wmPivot.position.copy(pxToW(meta.windmill.hub_x, meta.windmill.hub_y, 0));
+  // Slight 3D yaw matching the angled nacelle/mast in HEAD:hero-world.jpg!
+  wmPivot.rotation.y = -0.14;
+  wmPivot.rotation.x = 0.04;
+  sceneWM.add(wmPivot);
+
+  const bladeMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color("#52c1bd"),
+    roughness: 0.65,
+    metalness: 0.0,
+    envMapIntensity: 0.14,
+  });
+  const hubMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color("#42aba7"),
+    roughness: 0.56,
+    metalness: 0.0,
+    envMapIntensity: 0.16,
+  });
+
+  const bladeGeo = makeBladeGeometry(
+    meta.windmill.blade_inner_r,
+    meta.windmill.blade_outer_r,
+    meta.windmill.blade_inner_w,
+    meta.windmill.blade_outer_w,
+    3.6,
+    1.3
+  );
+  const rotor = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const b = new THREE.Mesh(bladeGeo, bladeMat);
+    b.rotation.z = (i * Math.PI) / 2 + 0.75; // iconic X angle matching ref_grid_wm.png at t=0
+    rotor.add(b);
+  }
+  // Subtle angled teal nacelle strictly behind the hub (never pokes through front cap!)
+  const nacelleMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color("#3b9d99"),
+    roughness: 0.58,
+    metalness: 0.02,
+    envMapIntensity: 0.14,
+  });
+  const mastTopLocal = pxToW(meta.windmill.mast_cx ?? 717.85, 214.0, -14.0).sub(wmPivot.position);
+  mastTopLocal.applyQuaternion(wmPivot.quaternion.clone().invert());
+  const nacelleLen = Math.max(8.0, mastTopLocal.length() - 2.0);
+  const nacelle = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 9.0, nacelleLen, 28), nacelleMat);
+  nacelle.position.copy(mastTopLocal).multiplyScalar(0.60);
+  nacelle.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), mastTopLocal.clone().normalize());
+  wmPivot.add(nacelle);
+
+  // Smooth rounded hub collar & welded domed button cap (zero gap seam!)
+  const hubOuter = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 13.0, 9.6, 32), bladeMat);
+  hubOuter.rotation.x = Math.PI / 2;
+  hubOuter.position.z = 2.4;
+  rotor.add(hubOuter);
+  const hubCap = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 9.0, 10.6, 32), hubMat);
+  hubCap.rotation.x = Math.PI / 2;
+  hubCap.position.z = 3.2;
+  rotor.add(hubCap);
+  const hubDomed = new THREE.Mesh(new THREE.SphereGeometry(8.2, 28, 18), bladeMat);
+  hubDomed.scale.z = 0.28;
+  hubDomed.position.z = 7.6;
+  rotor.add(hubDomed);
+  wmPivot.add(rotor);
+
+  // --- SCENE 2: BACK FLOW (shapes entering funnel + balls inside trough) ---
+  const sceneBack = new THREE.Scene();
+  addStudioLights(sceneBack);
+
+  // --- SCENE 3: FRONT (exited rolling balls + jumpy cobalt spring + dynamic ground shadows) ---
+  const sceneFront = new THREE.Scene();
+  addStudioLights(sceneFront);
+
+  // Dynamic soft shadow sprite helper
+  const shadowTex = makeShadowTexture();
+  const shadowMatBase = () =>
+    new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+    });
+
+  // Vibrant cobalt glossy coil spring matching SRC meanRGB=(43,102,181), medHSV=(107,202,185),
+  // with wide open elliptical loops & plump rounded hemispherical end caps!
+  const springMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color("#106ff2"),
+    roughness: 0.22,
+    metalness: 0.02,
+    clearcoat: 0.78,
+    clearcoatRoughness: 0.20,
+    envMapIntensity: 0.42,
+  });
+  const springHelix = createHelixMesh(springMat, 43.0, 108.0, 2.44, 160, 28, 9.4);
+  const springGroup = new THREE.Group();
+  springGroup.add(springHelix.group);
+  sceneFront.add(springGroup);
+
+  // Grounded soft ambient shadow + tight contact AO oval directly under lowest touching coil!
+  const springShadow = new THREE.Mesh(new THREE.PlaneGeometry(126, 26), shadowMatBase());
+  springShadow.position.copy(pxToW(meta.spring.shadow_cx, meta.spring.ground_y + 0.5, -18));
+  sceneFront.add(springShadow);
+  const springContactShadow = new THREE.Mesh(new THREE.PlaneGeometry(54, 15), shadowMatBase());
+  springContactShadow.position.copy(pxToW(meta.spring.shadow_cx, meta.spring.ground_y + 0.5, -16));
+  sceneFront.add(springContactShadow);
+
+  // 6 distinct playful shapes -> matching glossy balls (100% color continuity!)
+  const SHAPE_DEFS = [
+    {
+      name: "magenta_cube",
+      shapeColor: "#e63fb8",
+      ballColor: "#eb4ac2",
+      geo: new RoundedBoxGeometry(37, 37, 37, 5, 5.4),
+      rotRate: [1.4, 1.9, 0.9],
+      rotInit: [0.45, 0.65, 0.2],
+    },
+    {
+      name: "coral_cube",
+      shapeColor: "#f3625c",
+      ballColor: "#f76d64",
+      geo: new RoundedBoxGeometry(36, 36, 36, 5, 5.1),
+      rotRate: [-1.3, 1.7, 1.1],
+      rotInit: [0.3, -0.5, 0.4],
+    },
+    {
+      name: "yellow_tri_prism",
+      shapeColor: "#f7c72e",
+      ballColor: "#fad03e",
+      geo: makeTriPrismGeometry(24.5, 24, 2.9),
+      rotRate: [1.5, -1.4, 1.0],
+      rotInit: [0.42, 0.35, 0.15],
+    },
+    {
+      name: "blue_star",
+      shapeColor: "#1d6ce8",
+      ballColor: "#2576f0",
+      geo: makeStarGeometry(25, 11.8, 19, 5, 2.7),
+      rotRate: [0.55, 0.72, -1.55], // stays mostly camera-facing so star reads cleanly!
+      rotInit: [0.18, 0.14, 0.08],
+    },
+    {
+      name: "violet_hex_prism",
+      shapeColor: "#8f52ec",
+      ballColor: "#995ff5",
+      geo: makeHexPrismGeometry(21.0, 21, 2.9),
+      rotRate: [-1.0, 1.4, 1.2],
+      rotInit: [0.36, -0.32, 0.20],
+    },
+    {
+      name: "rose_torus",
+      shapeColor: "#ff6694",
+      ballColor: "#ff729d",
+      geo: new THREE.TorusGeometry(15.5, 6.2, 20, 36),
+      rotRate: [0.85, 1.25, -1.1],
+      rotInit: [0.48, 0.22, 0.12],
+    },
+  ];
+
+  const items = SHAPE_DEFS.map((def, idx) => {
+    const sMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(def.shapeColor),
+      roughness: 0.36,
+      metalness: 0.0,
+      clearcoat: 0.36,
+      clearcoatRoughness: 0.28,
+      envMapIntensity: 0.28,
+    });
+    const bMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(def.ballColor),
+      roughness: 0.20,
+      metalness: 0.02,
+      clearcoat: 0.80,
+      clearcoatRoughness: 0.18,
+      envMapIntensity: 0.40,
+    });
+    const shapeMesh = new THREE.Mesh(def.geo, sMat);
+    shapeMesh.visible = false;
+    sceneBack.add(shapeMesh);
+
+    const ballBack = new THREE.Mesh(new THREE.SphereGeometry(BALL_BASE_R, 32, 26), bMat);
+    ballBack.visible = false;
+    sceneBack.add(ballBack);
+
+    const ballFront = new THREE.Mesh(new THREE.SphereGeometry(BALL_BASE_R, 32, 26), bMat);
+    ballFront.visible = false;
+    sceneFront.add(ballFront);
+
+    // Contact shadow for rolling ball on green grass
+    const bShadow = new THREE.Mesh(new THREE.PlaneGeometry(46, 15), shadowMatBase());
+    bShadow.visible = false;
+    sceneFront.add(bShadow);
+
+    // Soft interior bowl shadow inside funnel below falling shape
+    const fShadow = new THREE.Mesh(new THREE.PlaneGeometry(46, 14), shadowMatBase());
+    fShadow.visible = false;
+    sceneBack.add(fShadow);
+
+    return { def, idx, shapeMesh, ballBack, ballFront, bShadow, fShadow };
+  });
+
+  // --- FULLSCREEN GLSL COMPOSITOR WITH CONVEX LENS REFRACTION & FILM-GRAIN MATCH ---
+  const compScene = new THREE.Scene();
+  const compCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const compMat = new THREE.ShaderMaterial({
+    uniforms: {
+      tPlate: { value: plateTex },
+      tWindmill: { value: rtWindmill.texture },
+      tBackFlow: { value: rtBackFlow.texture },
+      tFront: { value: rtFront.texture },
+      tFunnelFg: { value: funnelFgTex },
+      tTroughFg: { value: troughFgTex },
+      tLensRing: { value: lensRingTex },
+      tLensMask: { value: lensMaskTex },
+      uRes: { value: new THREE.Vector2(W, H) },
+      uLensCenter: { value: new THREE.Vector2(meta.lens.inner_cx, meta.lens.inner_cy) },
+      uLensRadii: { value: new THREE.Vector2(meta.lens.inner_rx, meta.lens.inner_ry) },
+      uFrame: { value: 0.0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      varying vec2 vUv;
+      uniform sampler2D tPlate;
+      uniform sampler2D tWindmill;
+      uniform sampler2D tBackFlow;
+      uniform sampler2D tFront;
+      uniform sampler2D tFunnelFg;
+      uniform sampler2D tTroughFg;
+      uniform sampler2D tLensRing;
+      uniform sampler2D tLensMask;
+      uniform vec2 uRes;
+      uniform vec2 uLensCenter;
+      uniform vec2 uLensRadii;
+      uniform float uFrame;
+
+      // Subtle deterministic film grain matching source-plate.jpg sky grain (~1.05/255)
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      vec3 over(vec3 dst, vec4 src) {
+        return src.rgb + dst * (1.0 - src.a);
+      }
+
+      // Un-premultiply safe blend for straight vs premultiplied textures
+      vec3 overStraight(vec3 dst, vec4 src) {
+        return mix(dst, src.rgb, src.a);
+      }
+
+      void main() {
+        // Flip Y for pixel coordinates (origin top-left)
+        vec2 px = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y);
+        vec3 col = texture2D(tPlate, vUv).rgb;
+
+        // 1. Magnifying glass optical refraction of rotating windmill blades behind clear glass!
+        float lensA = texture2D(tLensMask, vUv).r;
+        vec2 rel = (px - uLensCenter) / uLensRadii;
+        float r2 = dot(rel, rel);
+        // Subtle convex magnification (~1.12x center, soft radial barrel pull near edge)
+        float mag = 1.0 / (1.12 + 0.06 * (1.0 - clamp(r2, 0.0, 1.0)));
+        vec2 refrPx = uLensCenter + (px - uLensCenter) * mag;
+        vec2 refrUv = vec2(refrPx.x / uRes.x, 1.0 - refrPx.y / uRes.y);
+
+        vec4 wmDirect = texture2D(tWindmill, vUv);
+        vec4 wmRefr = texture2D(tWindmill, clamp(refrUv, 0.0, 1.0));
+
+        // Un-premultiply MSAA WebGLRenderTarget samples so edges have ZERO dark fringe
+        vec3 wmRefrStraight = wmRefr.a > 0.001 ? clamp(wmRefr.rgb / wmRefr.a, 0.0, 1.0) : vec3(0.0);
+        vec3 refrTinted = mix(wmRefrStraight, vec3(0.76, 0.91, 0.98), 0.24);
+        // Outside glass: exact premultiplied over; inside glass: softened refracted blade behind glass
+        vec3 withWmDirect = over(col, wmDirect);
+        vec3 withWmLens = mix(col, refrTinted, wmRefr.a * 0.72);
+        // Preserve bright curved white specular highlight reflections of original glass lens on top!
+        float lumaPlate = dot(col, vec3(0.299, 0.587, 0.114));
+        float glare = smoothstep(0.84, 0.96, lumaPlate);
+        withWmLens = mix(withWmLens, col, glare * 0.65);
+
+        col = mix(withWmDirect, withWmLens, lensA);
+
+        // 2. Razor-sharp metallic chrome bezel ring of magnifying glass (0% blade bleed!)
+        vec4 ring = texture2D(tLensRing, vUv);
+        col = overStraight(col, ring);
+
+        // 3. BackFlow: shapes entering funnel + balls emerging from spout & rolling inside orange trough
+        vec4 backFlow = texture2D(tBackFlow, vUv);
+        col = over(col, backFlow);
+
+        // 4. Foreground porcelain funnel cone/front lip & exact near wall of orange trough
+        vec4 fgFunnel = texture2D(tFunnelFg, vUv);
+        col = overStraight(col, fgFunnel);
+        vec4 fgTrough = texture2D(tTroughFg, vUv);
+        col = overStraight(col, fgTrough);
+
+        // 5. Front layer: exited rolling hill balls + jumpy cobalt spring + dynamic ground shadows
+        vec4 front = texture2D(tFront, vUv);
+        col = over(col, front);
+
+        // Add subtle matched film grain ONLY to newly composited dynamic pixels
+        float dynMask = max(max(wmDirect.a, wmRefr.a * lensA), max(backFlow.a, front.a));
+        float g = (hash(px + fract(uFrame * 0.13) * 97.0) - 0.5) * (2.6 / 255.0);
+        col = clamp(col + g * dynMask, 0.0, 1.0);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), compMat);
+  compScene.add(quad);
+
+  // IMPORTANT: WebGLRenderTarget returns linear or sRGB? With ACESFilmicToneMapping + outputColorSpace=SRGBColorSpace,
+  // rendering into a WebGLRenderTarget outputs linear values in Three.js r155+ unless converted, OR sRGB on default framebuffer.
+  // So apply linear->sRGB inside our compositor? Let's double check colors visually on frame 0 and adjust cleanly:
+  // Actually `tPlate`, `tFunnelFg`, etc. have `SRGBColorSpace`, which WebGL decodes to linear automatically when sampling,
+  // and `renderer.render(compScene, compCam)` to screen encodes linear -> sRGB!
+  // Let's set compMat output encoding explicitly so colors match `source-plate.jpg` pixel-for-pixel!
+  compMat.fragmentShader = compMat.fragmentShader.replace(
+    "gl_FragColor = vec4(col, 1.0);",
+    "gl_FragColor = linearToOutputTexel(vec4(col, 1.0));"
+  );
+  // Note: because WebGLRenderTarget stores raw output WITHOUT toneMapping unless renderer encodes,
+  // wait: in Three.js r173, `renderer.render(scene, cam)` to a `WebGLRenderTarget` does NOT apply toneMapping or sRGB encoding!
+  // So our `wmDirect`, `backFlow`, `front` textures are pure linear HDR-clamped colors, matching decoded `tPlate` (linear)!
+  // Only our final blit `compScene -> screen` gets `linearToOutputTexel`! (And NO extra gamma doubling!)
+
+  let lastMetrics = {};
+
+  function setTime(t, frameIdx = 0) {
+    const tMod = ((t % DURATION) + DURATION) % DURATION;
+
+    // 1. Windmill rotor: +2 full smooth revolutions clockwise in 6.0s (20 RPM = 2.0°/frame)
+    rotor.rotation.z = -(tMod / DURATION) * Math.PI * 4.0;
+
+    // 2. Cobalt coil spring: 3 grounded energetic jumps across 6.0s (2.0s cycle, exact grass contact!)
+    const springCycleU = ((tMod / 2.0) % 1.0 + 1.0) % 1.0;
+    const sp = evalSpringPose(springCycleU);
+    // Match iconic open-loop diagonal clay angle measured on ref_grid_spring.png!
+    const baseTilt = meta.spring.tilt_rad ?? -0.52;
+    const rScaleSpring = 1.0 / Math.pow(Math.max(0.66, sp.stretch), 0.28);
+    const curCoilR = 43.0 * rScaleSpring;
+    const curCoilH = 108.0 * sp.stretch;
+    springHelix.update(curCoilR, curCoilH);
+
+    // Tilt axis forward (+0.56 rad X) so viewer sees wide open elliptical sky loops matching HEAD,
+    // and gently upright during crouch/landing so bottom coil plants cleanly onto the hill crest!
+    const crouchBlend = Math.max(0, 1.0 - sp.gap / 20.0);
+    springGroup.rotation.set(0.56 - 0.08 * crouchBlend, 0.14 + sp.twistZ * 0.26, baseTilt + sp.tiltExtra);
+    const bounds = springHelix.measureRotatedBoundsPx(springGroup.quaternion);
+
+    // Place spring strictly by its ACTUAL rotated lowest coil edge relative to GROUND_Y (zero float / zero sink!)
+    const groundY = meta.spring.ground_y ?? 369.0;
+    const targetLowestY = groundY - sp.gap; // px down
+    const targetLowestWorldY = H / 2 - targetLowestY;
+    const groupWorldY = targetLowestWorldY - bounds.minWorldY;
+    // Slight horizontal centering shift during crouch/landing so spring stays cleanly left of pink stair ball
+    const groupPxX = meta.spring.cx + 4.0 - 8.0 * crouchBlend;
+    const groupPxY = H / 2 - groupWorldY;
+    springGroup.position.copy(pxToW(groupPxX, groupPxY, 0));
+
+    const springTopY = H / 2 - (groupWorldY + bounds.maxWorldY);
+    const springBottomX = groupPxX + bounds.lowestWorldX;
+
+    // Grounded soft ambient shadow centered smoothly between actual touching coil & coil midpoint,
+    // plus tight dark contact AO oval strictly beneath springBottomX when near/on grass crest!
+    const airT = Math.min(1.0, sp.gap / 58.0);
+    const ambShadowX = springBottomX * (1.0 - 0.42 * airT) + groupPxX * (0.42 * airT);
+    const shScale = 1.0 + sp.gap * 0.008;
+    const shSquash = 1.0 + Math.max(0, 1.0 - sp.stretch) * 0.30;
+    springShadow.position.copy(pxToW(ambShadowX, groundY + 0.5, -18));
+    springShadow.scale.set(shScale * shSquash, 0.72 + 0.28 * (1.0 - airT), 1);
+    springShadow.material.opacity = Math.max(0.20, Math.min(0.68, 0.66 - airT * 0.42));
+
+    const contactAlpha = Math.max(0.0, 1.0 - sp.gap / 20.0);
+    springContactShadow.position.copy(pxToW(springBottomX, groundY + 0.5, -16));
+    springContactShadow.scale.set(0.85 + 0.32 * contactAlpha, 0.80 + 0.20 * contactAlpha, 1);
+    springContactShadow.material.opacity = 0.78 * contactAlpha * contactAlpha;
+
+    // 3. Shapes entering funnel -> concealed spout transform -> emerging glossy balls -> trough -> hill
+    let minPencilClear = Infinity;
+    let minMailboxClear = Infinity;
+    let activeBallsFront = 0;
+    let activeShapesFunnel = 0;
+    let activeBallsTrough = 0;
+    const funnelX = meta.funnel.cx;
+    const spoutX = meta.funnel.spout_cx ?? 452.5;
+    let handoffCheck = null;
+
+    for (const it of items) {
+      // Shift by +0.62s with CYCLE=1.0s & Stage A=2.15s so 2 shapes ALWAYS populate the funnel lively!
+      // At t=0.0s (poster): coral cube settles inside rim, yellow tri-prism tumbles at rim,
+      // magenta cube floats above, blue/violet balls gleam in trough & sunlit green hill!
+      const age = ((tMod + 0.62 + it.idx * CYCLE) % DURATION + DURATION) % DURATION;
+      const { shapeMesh, ballBack, ballFront, bShadow, fShadow, def } = it;
+      shapeMesh.visible = false;
+      ballBack.visible = false;
+      ballFront.visible = false;
+      bShadow.visible = false;
+      fShadow.visible = false;
+
+      if (age < 2.15) {
+        // Stage A: geometric shape descends cheerfully from above screen into open porcelain bowl
+        // Because CYCLE=1.0s and Stage A=2.15s, 2-3 shapes stay lively in/above funnel continuously!
+        const p = age / 2.15;
+        let yPx;
+        let swayX;
+        let scale = 1.0;
+        const laneOff = (it.idx % 2 === 0 ? -1 : 1) * 16.0;
+        if (p < 0.36) {
+          // Brisk playful drop from y=-50 down to right above porcelain rim (y=194)
+          const q = p / 0.36;
+          yPx = -50.0 + (194.0 - -50.0) * Math.pow(q, 1.06);
+          swayX = laneOff * 0.7 + Math.sin(q * Math.PI * 1.1 + it.idx * 1.55) * 16.0;
+        } else if (p < 0.87) {
+          // Lingers playfully right at/above rim settling into the white bowl (y=194->228)
+          const q = (p - 0.36) / 0.51;
+          yPx = 194.0 + (228.0 - 194.0) * q;
+          swayX = (laneOff * 0.7 + Math.sin(1.1 * Math.PI + it.idx * 1.55) * 16.0) * (1.0 - 0.72 * q);
+          scale = 1.0 - 0.10 * q;
+        } else {
+          // Drops smoothly down into funnel throat behind fg_funnel_front.png (y=228->276)
+          const q = (p - 0.87) / 0.13;
+          yPx = 228.0 + (276.0 - 228.0) * (q * q);
+          swayX = (laneOff * 0.2) * (1.0 - q);
+          scale = 0.90 - 0.12 * q;
+        }
+        const xPx = funnelX + swayX;
+        shapeMesh.visible = true;
+        // Alternate z slightly so simultaneous shapes in bowl never z-fight each other!
+        shapeMesh.position.copy(pxToW(xPx, yPx, -5 - (it.idx % 3) * 4));
+        shapeMesh.scale.setScalar(scale);
+        shapeMesh.rotation.set(
+          def.rotInit[0] + age * def.rotRate[0],
+          def.rotInit[1] + age * def.rotRate[1],
+          def.rotInit[2] + age * def.rotRate[2]
+        );
+        activeShapesFunnel++;
+        if (yPx > 140 && yPx < 244) {
+          const prox = smooth01((yPx - 140) / 85);
+          fShadow.visible = true;
+          fShadow.position.copy(pxToW(funnelX + swayX * 0.55 + 6, 224, -18));
+          fShadow.scale.set(0.70 + 0.32 * prox, 0.72 + 0.22 * prox, 1);
+          fShadow.material.opacity = 0.24 * prox;
+        }
+      } else if (age < 2.28) {
+        // Stage B: concealed transformation inside porcelain cone/spout (zero sliver peeking out!)
+      } else if (age < 2.58) {
+        // Stage C: glossy ball emerges smoothly from inside 30px white spout & drops cleanly onto trough floor!
+        const p = (age - 2.28) / 0.30;
+        // Start center at y=307 (scale=0.94 -> r=12.8px, bottom=319.8 < angled spout bottom 323..334!)
+        const xPx = spoutX + (TROUGH_BALL_START.x - spoutX) * p;
+        const yPx = 307.0 + (TROUGH_BALL_START.y - 307.0) * (p * p * (1.20 - 0.20 * p));
+        const sc = 0.94 + (1.03 - 0.94) * smooth01(p * 1.4);
+        ballBack.visible = true;
+        ballBack.position.copy(pxToW(xPx, yPx, 0));
+        ballBack.scale.setScalar(sc);
+        activeBallsTrough++;
+      } else if (age < 3.12 - 1e-6) {
+        // Stage D: rolls smoothly down the orange U-groove behind fg_trough_front.png exact crescent!
+        // At x=451 -> top 10.9px gleams brightly above lip; at x=402 -> 100% clear inside U-mouth x=[388..416]!
+        const p = (age - 2.58) / 0.54;
+        const ease = 0.22 * p + 0.78 * (p * p);
+        const xPx = TROUGH_BALL_START.x + (TROUGH_BALL_END.x - TROUGH_BALL_START.x) * ease;
+        const bounce = p < 0.26 ? Math.abs(Math.sin((p / 0.26) * Math.PI)) * 4.5 : 0;
+        const yPx = TROUGH_BALL_START.y + (TROUGH_BALL_END.y - TROUGH_BALL_START.y) * ease - bounce;
+        ballBack.visible = true;
+        ballBack.position.copy(pxToW(xPx, yPx, 0));
+        ballBack.scale.setScalar(1.03); // exact match to Stage E handoff (r=14.0px)!
+        activeBallsTrough++;
+      } else if (age < 5.12) {
+        // Stage E: seamless zero-pop handoff at (402.0, 373.5, r=14.0) -> rolls off open mouth onto green hill
+        // cleanly IN FRONT of pencil stand & left of mailbox, growing subtly in perspective!
+        const p = (age - 3.12) / 2.00;
+        const pos = hillCurve.getPointAt(Math.min(1, p));
+        const hop = p < 0.16 ? Math.sin(Math.min(1, p / 0.16) * Math.PI) * 1.8 : 0;
+        const rScale = 1.03 + 0.34 * Math.pow(p, 0.85); // r=14.0px -> 18.6px matching clay foreground!
+        const ballR = BALL_BASE_R * rScale;
+
+        ballFront.visible = true;
+        ballFront.position.copy(pxToW(pos.x, pos.y - hop, pos.z));
+        ballFront.scale.setScalar(rScale);
+        ballFront.rotation.z = p * Math.PI * 5.6;
+
+        // Soft dark-green contact shadow directly under rolling ball on grass!
+        bShadow.visible = true;
+        const shOffset = 0.88 * ballR;
+        bShadow.position.copy(pxToW(pos.x + 2.6, pos.y + shOffset, pos.z - 5));
+        bShadow.scale.set(rScale * 1.04, rScale * 0.86, 1);
+        bShadow.material.opacity = 0.64 * (hop > 0 ? 0.84 : 1.0);
+
+        activeBallsFront++;
+        if (pos.x > 200 && pos.x < 460 && pos.y > 395) {
+          minPencilClear = Math.min(minPencilClear, minDistToPencilStand(pos.x, pos.y) - ballR);
+        }
+        minMailboxClear = Math.min(minMailboxClear, distToBox(pos.x, pos.y, MAILBOX_BOX) - ballR);
+        if (p < 0.02) {
+          handoffCheck = { x: pos.x, y: pos.y, r: ballR, err: Math.hypot(pos.x - TROUGH_BALL_END.x, pos.y - TROUGH_BALL_END.y) };
+        }
+      }
+    }
+
+    // Render all 3 passes + composite
+    renderer.setRenderTarget(rtWindmill);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(sceneWM, cam);
+
+    renderer.setRenderTarget(rtBackFlow);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(sceneBack, cam);
+
+    renderer.setRenderTarget(rtFront);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(sceneFront, cam);
+
+    compMat.uniforms.uFrame.value = frameIdx;
+    renderer.setRenderTarget(null);
+    renderer.clear();
+    renderer.render(compScene, compCam);
+
+    lastMetrics = {
+      t: tMod,
+      frameIdx,
+      rotorAngleRad: rotor.rotation.z,
+      springGapPx: sp.gap,
+      springStretch: sp.stretch,
+      springCurH: curCoilH,
+      springLowestY: targetLowestY,
+      springTopY,
+      springBottomX,
+      springShadowX: ambShadowX,
+      springContactShadowX: springBottomX,
+      handoffCheck,
+      minPencilClear: Number.isFinite(minPencilClear) ? minPencilClear : null,
+      minMailboxClear: Number.isFinite(minMailboxClear) ? minMailboxClear : null,
+      activeShapesFunnel,
+      activeBallsTrough,
+      activeBallsFront,
+    };
+    return lastMetrics;
+  }
+
+  window.__HERO_READY__ = true;
+  window.__HERO_SET_TIME__ = setTime;
+  window.__HERO_VERIFY__ = () => lastMetrics;
+  setTime(0, 0);
+}
+
+init().catch((err) => {
+  console.error("Hero scene init error:", err);
+  window.__HERO_ERROR__ = String(err);
+});
+</script>
+</body>
+</html>

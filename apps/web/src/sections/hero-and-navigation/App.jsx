@@ -35,8 +35,62 @@ export default function HeroAndNavigation() {
   const [mode, setMode] = useState("Search");
   const [tab, setTab] = useState("All");
   const [mobile, setMobile] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const timer = useRef();
   const input = useRef();
+  const heroVideoRef = useRef(null);
+  const lastSourceRef = useRef(null);
+
+  useEffect(() => {
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const pauseAtStart = () => {
+      vid.pause();
+      if (vid.readyState >= 1) vid.currentTime = 0;
+    };
+    const syncMotion = () => {
+      if (mq?.matches) {
+        pauseAtStart();
+      } else {
+        vid.muted = true;
+        vid.play?.().catch(() => {});
+      }
+    };
+    const onLoadedMetadata = () => {
+      if (mq?.matches) pauseAtStart();
+    };
+    const onPlay = () => {
+      if (mq?.matches) pauseAtStart();
+    };
+    const onLastSourceError = () => {
+      setVideoFailed(true);
+    };
+    const lastSource = lastSourceRef.current;
+    // Check immediately and on loadstart/error/abort in case both sources failed before listener attach
+    const checkNoSource = () => {
+      if (vid.networkState === HTMLMediaElement.NETWORK_NO_SOURCE && vid.readyState === 0) {
+        setVideoFailed(true);
+      }
+    };
+    syncMotion();
+    vid.addEventListener("loadedmetadata", onLoadedMetadata);
+    vid.addEventListener("play", onPlay);
+    vid.addEventListener("emptied", checkNoSource);
+    lastSource?.addEventListener("error", onLastSourceError);
+    const noSourceTimer = window.setTimeout(checkNoSource, 1200);
+    if (mq?.addEventListener) mq.addEventListener("change", syncMotion);
+    else mq?.addListener?.(syncMotion);
+    return () => {
+      window.clearTimeout(noSourceTimer);
+      vid.removeEventListener("loadedmetadata", onLoadedMetadata);
+      vid.removeEventListener("play", onPlay);
+      vid.removeEventListener("emptied", checkNoSource);
+      lastSource?.removeEventListener("error", onLastSourceError);
+      if (mq?.removeEventListener) mq.removeEventListener("change", syncMotion);
+      else mq?.removeListener?.(syncMotion);
+    };
+  }, []);
 
   useEffect(() => {
     const key = (e) => {
@@ -74,11 +128,38 @@ export default function HeroAndNavigation() {
 
   return (
     <div id="hero">
-      <img
-        className="hero-video hero-video-live"
-        src="/images/landing/hero-world.jpg"
-        alt="3D learning landscape with smooth glossy fraction funnel, crystal magnifying lens, windmill, cobalt spiral, and ascending steps"
-      />
+      {videoFailed ? (
+        <img
+          className="hero-video hero-video-live"
+          src="/images/landing/hero-world.jpg"
+          alt="EduX learning landscape with rotating windmill, cobalt coil spring, white funnel turning geometric shapes into glossy balls along an orange trough, magnifying glass, pencil stand, mailbox, and ascending steps"
+        />
+      ) : (
+        <video
+          ref={heroVideoRef}
+          className="hero-video hero-video-live"
+          poster="/images/landing/hero-world.jpg"
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-label="Fixed-camera looping 3D animation of the EduX learning landscape with rotating windmill fans, a jumpy cobalt coil spring, and geometric shapes going through a white funnel and coming out as glossy balls along an orange trough"
+        >
+          <source src="/videos/landing/hero-world.webm" type="video/webm" />
+          <source
+            ref={lastSourceRef}
+            src="/videos/landing/hero-world.mp4"
+            type="video/mp4"
+            onError={() => setVideoFailed(true)}
+          />
+          <img
+            className="hero-video hero-video-live"
+            src="/images/landing/hero-world.jpg"
+            alt="EduX learning landscape"
+          />
+        </video>
+      )}
       <div className="hero-scrim" aria-hidden="true" />
       <header onMouseLeave={leave}>
         <nav onMouseEnter={() => clearTimeout(timer.current)}>
