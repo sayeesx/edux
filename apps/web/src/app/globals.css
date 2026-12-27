@@ -53,16 +53,20 @@ html,
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-geist-sans), var(--font-malayalam), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display), var(--font-malayalam), sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Use Geist strictly for numbers, stats, counters, and numeric code */
+.font-num,
+.font-mono,
+.tabular-nums,
 code,
-pre,
-.font-mono {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+pre {
+  font-family: var(--font-geist-sans), var(--font-display), sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 body.edux-high-contrast {

@@ -31,7 +31,7 @@
 
 @scope (.visual-orchestration-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#102b03;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif }
+:scope { margin:0;background:#fff;color:#102b03;font-family:var(--font-display), var(--font-malayalam), sans-serif }
 button, a { -webkit-tap-highlight-color:transparent }
 main { max-width:1440px;margin:auto;padding:0 80px }
 .orchestration { background:#fcfee2;border-radius:48px 48px 0 0;display:grid;grid-template-columns:1fr 1fr;min-height:0 }
@@ -60,7 +60,7 @@ h1 em { font-style:normal;color:olive }
 .trial { background:olive;color:white }
 .explore { background:white;color:#102b03 }
 .actions a:hover { box-shadow:inset 0 0 0 1px currentColor }
-.arrow-window { position:relative;display:block;width:16px;height:16px;overflow:hidden;font-family:Arial,sans-serif;font-size:20px;line-height:16px }
+.arrow-window { position:relative;display:block;width:16px;height:16px;overflow:hidden;font-family:inherit;font-size:20px;line-height:16px }
 .arrow-window span { display:block;position:absolute;transition:transform .45s cubic-bezier(.625,.05,0,1) }
 .arrow-window span:first-child { transform:translateY(0) }
 .arrow-window span:last-child { transform:translateY(16px) }
@@ -79,15 +79,16 @@ h1 { font-size:38px;line-height:40px;letter-spacing:-1.5px }
 .description { max-width:calc(100% - 20px) }
 }
 @media(max-width:700px) {
-main { padding:0 16px }
-.orchestration { grid-template-columns:1fr;border-radius:32px 32px 0 0 }
-.content { padding:32px 24px;gap:48px }
-h1 { font-size:38px;line-height:40px }
-.description { max-width:100% }
-.media { padding:0 16px 16px }
-.media video { height:auto;aspect-ratio: .9 }
-.actions { gap:8px }
-.actions a { font-size:14px;padding:8px 12px }
+main { padding:0 12px }
+.orchestration { grid-template-columns:1fr;border-radius:28px 28px 0 0;padding-bottom:64px;overflow:hidden }
+.content { padding:28px 20px 24px;gap:28px;min-width:0 }
+h1 { width:100%;font-size:32px;line-height:36px;letter-spacing:-1.1px }
+.description { max-width:100%;width:100%;font-size:15px;line-height:21px }
+.media { padding:0 16px 16px;min-width:0 }
+.media video { height:auto;aspect-ratio:1/1;border-radius:20px }
+.actions { gap:8px;flex-wrap:wrap }
+.actions a { font-size:14px;padding:8px 14px }
+.customers { width:100%;max-width:100% }
 }
 :scope { font-feature-settings:'ss03','ss10','ss11','ss12' }
 h1 { font-feature-settings:'ss01','ss03','ss10','ss11','ss12';font-variation-settings:'wght' 530 }

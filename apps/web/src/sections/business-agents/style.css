@@ -28,11 +28,11 @@
 
 @scope (.business-agents-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;color:#381005;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif }
+:scope { margin:0;background:#fff;color:#381005;font-family:var(--font-display), var(--font-malayalam), sans-serif }
 button, a { -webkit-tap-highlight-color:transparent }
 main { max-width:1280px;width:calc(100% - 160px);margin:0 auto }
 .business-agents { display:grid;grid-template-columns:1fr 1fr;background:#fff3ed;border-radius:48px 48px 0 0;padding-bottom:48px;overflow:hidden }
-.copy-panel { padding:48px 0 64px 48px;display:flex;flex-direction:column;justify-content:space-between;gap:32px }
+.copy-panel { padding:48px 0 64px 48px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;min-width:0 }
 .tag { position:relative;height:32px;width:136px;margin-bottom:16px }
 .tag i { position:absolute;top:0;width:68px;height:32px;background:#fcc9ab;border:1px solid #fff3ed;border-radius:100px;left:0 }
 .tag i:nth-child(2) { left:68px }
@@ -64,7 +64,7 @@ strong { font-weight:700 }
 .arrow-track svg:first-child { transform:translateY(-100%) }
 .button:hover .arrow-track svg { transform:translateY(100%) }
 .button:hover .arrow-track svg:first-child { transform:translateY(0) }
-.visual-panel { padding:24px }
+.visual-panel { padding:24px;min-width:0 }
 .robot { height:75vh;max-height:720px;border-radius:24px;overflow:hidden;background:#eee7d8;position:relative }
 .robot video { width:100%;height:100%;object-fit:cover;display:block }
 @media(min-width:1600px) {
@@ -79,15 +79,16 @@ h1 { font-size:40px;line-height:42px }
 .visual-panel { padding:20px }
 }
 @media(max-width:760px) {
-main { width:calc(100% - 32px) }
-.business-agents { grid-template-columns:1fr;border-radius:32px 32px 0 0;padding-bottom:0 }
-.copy-panel { padding:32px 24px;gap:72px }
-h1 { font-size:38px;line-height:40px;letter-spacing:-1.4px }
-.description { padding:0 }
-.visual-panel { padding:0 16px 16px }
-.robot { height:100vw;max-height:600px }
-.actions { flex-wrap:wrap }
-.stories { padding:0 }
+main { width:calc(100% - 24px) }
+.business-agents { grid-template-columns:1fr;border-radius:28px 28px 0 0;padding-bottom:64px }
+.copy-panel { padding:28px 20px 24px;gap:28px;min-width:0 }
+h1 { width:100%;font-size:32px;line-height:36px;letter-spacing:-1.1px }
+.description { width:100%;padding:0;font-size:15px;line-height:21px }
+.visual-panel { padding:0 16px 16px;min-width:0 }
+.robot { height:auto;max-height:none;aspect-ratio:1/1;border-radius:20px }
+.actions { flex-wrap:wrap;gap:8px;width:100% }
+.button { font-size:14px;padding:8px 14px }
+.stories { padding:0;width:100%;max-width:100% }
 }
 :scope { font-feature-settings:'ss01','ss03','ss10','ss11','ss12';-webkit-font-smoothing:antialiased }
 .primary:hover { background:#b53d0a }

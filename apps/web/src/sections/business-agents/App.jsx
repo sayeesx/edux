@@ -129,6 +129,25 @@ function TutorStories() {
 }
 
 export default function BusinessAgents() {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    const ensurePlay = () => {
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.play?.().catch(() => {});
+    };
+    ensurePlay();
+    vid.addEventListener("loadeddata", ensurePlay);
+    vid.addEventListener("canplay", ensurePlay);
+    return () => {
+      vid.removeEventListener("loadeddata", ensurePlay);
+      vid.removeEventListener("canplay", ensurePlay);
+    };
+  }, []);
+
   return (
     <main>
       <section className="business-agents" aria-labelledby="agents-title">
@@ -171,6 +190,7 @@ export default function BusinessAgents() {
         <div className="visual-panel">
           <div className="robot">
             <video
+              ref={videoRef}
               src="/videos/landing/pillar-tutor.webm"
               poster="/images/landing/pillar-tutor.jpg"
               autoPlay
@@ -178,6 +198,7 @@ export default function BusinessAgents() {
               muted
               playsInline
               preload="auto"
+              disablePictureInPicture
               aria-label="Animated glossy 3D AI tutor robot with glowing color-changing eyes and rolling spheres"
             />
           </div>

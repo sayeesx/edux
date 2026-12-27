@@ -21,7 +21,7 @@
 
 @scope (.sana-learn-root) {
 * { box-sizing:border-box }
-:scope { margin:0;color:#090909;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), sans-serif;font-size:16px;line-height:1.4;letter-spacing:-.16px;font-variation-settings:'ital' 0,'opsz' 14,'wght' 400 }
+:scope { margin:0;color:#090909;font-family:var(--font-display), var(--font-malayalam), sans-serif;font-size:16px;line-height:1.4;letter-spacing:-.16px;font-variation-settings:'ital' 0,'opsz' 14,'wght' 400 }
 a { color:inherit;text-decoration:none }
 p, h1 { margin:0 }
 .learn-section { background:#efefed;text-align:center;overflow:hidden;padding:64px 75px 0 }

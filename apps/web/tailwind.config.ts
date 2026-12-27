@@ -6,18 +6,24 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: [
-          "var(--font-geist-sans)",
+          "var(--font-display)",
           "var(--font-malayalam)",
-          "ui-sans-serif",
-          "system-ui",
+          "sans-serif",
+        ],
+        display: [
+          "var(--font-display)",
+          "var(--font-malayalam)",
+          "sans-serif",
+        ],
+        num: [
+          "var(--font-geist-sans)",
+          "var(--font-display)",
           "sans-serif",
         ],
         mono: [
-          "var(--font-geist-mono)",
-          "ui-monospace",
-          "SFMono-Regular",
-          "Menlo",
-          "monospace",
+          "var(--font-geist-sans)",
+          "var(--font-display)",
+          "sans-serif",
         ],
       },
       colors: {

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Malayalam, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist, Noto_Sans_Malayalam, Plus_Jakarta_Sans } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
@@ -18,13 +18,6 @@ const jakartaDisplay = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-display",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -104,7 +97,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${jakartaDisplay.variable} ${geistMono.variable} ${notoMalayalam.variable}`}
+      className={`${jakartaDisplay.variable} ${geistSans.variable} ${notoMalayalam.variable}`}
     >
       <body className="min-h-screen bg-[#F7F6F2] font-sans text-[#1B1A18] antialiased selection:bg-[#035D44] selection:text-white">
         <Providers>

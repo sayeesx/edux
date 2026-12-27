@@ -62,7 +62,7 @@ export function TopNav() {
           <EduxLogo size={26} />
           <div className="flex items-center gap-2">
             <span className="text-[15px] font-semibold tracking-[-0.025em]">EduX</span>
-            <span className="hidden rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-500 sm:inline">
+            <span className="hidden rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 sm:inline">
               CBSE · SCERT
             </span>
           </div>

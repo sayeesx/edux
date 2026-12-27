@@ -67,8 +67,8 @@ export default function SanaLearn() {
         <div className="compact-showcase-frame">
           <img
             className="compact-product-photo"
-            src="/images/landing/edux-learn-showcase.jpg"
-            alt="EduX Learn tablet displaying colorful fraction bars and water cycle visuals on school notebooks"
+            src="/images/landing/edux-learn-dashboard.jpg"
+            alt="Polished EduX Learn course dashboard displaying interactive Fractions, 3D Geometry Solids, Water Cycle, and AI Tutor course cards"
           />
           <Link className="compact-pill" href="/courses">
             CBSE &amp; Kerala SCERT · English &amp; മലയാളം <i className="bi bi-arrow-right" />

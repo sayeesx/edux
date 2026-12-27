@@ -28,7 +28,7 @@
 
 @scope (.play-activation-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#fff;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif;color:#46022f }
+:scope { margin:0;background:#fff;font-family:var(--font-display), var(--font-malayalam), sans-serif;color:#46022f }
 button, a { -webkit-tap-highlight-color:transparent }
 main { padding:0 0 48px }
 .activation { max-width:1280px;width:calc(100% - 160px);margin:0 auto;background:#fff0fa;border-radius:48px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;min-height:calc(min(75vh,720px) + 48px) }
@@ -75,15 +75,15 @@ h1 { font-size:42px;line-height:44px }
 .bottom { gap:24px }
 }
 @media(max-width:767px) {
-.activation { width:calc(100% - 32px);border-radius:32px;grid-template-columns:1fr }
-.copy { padding:32px 24px;gap:56px }
-h1 { font-size:38px;line-height:40px;letter-spacing:-1.5px }
-.visual { padding:0 16px 16px }
-.video-frame { height:520px;min-height:0 }
-.customer { max-width:400px }
-.description { padding-right:0 }
-.button { font-size:14px }
-.bottom { gap:28px }
+.activation { width:calc(100% - 24px);border-radius:28px;grid-template-columns:1fr;padding-bottom:16px }
+.copy { padding:28px 20px 24px;gap:28px;min-width:0 }
+h1 { font-size:32px;line-height:36px;letter-spacing:-1.1px;max-width:100% }
+.visual { padding:0 16px 12px;min-width:0 }
+.video-frame { height:auto;aspect-ratio:1/1;min-height:0;border-radius:20px }
+.customer { max-width:100%;width:100% }
+.description { padding-right:0;max-width:100%;font-size:15px;line-height:21px }
+.button { font-size:14px;padding:8px 14px }
+.bottom { gap:24px }
 }
 h1 { font-variation-settings:"wght" 530 }
 strong { font-weight:700 }

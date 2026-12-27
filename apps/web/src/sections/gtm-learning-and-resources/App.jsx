@@ -152,7 +152,7 @@ export default function GtmLearningAndResources() {
               <div className="square-image">
                 <img
                   src="/images/landing/bento-3dlab.jpg"
-                  alt="Handmade terracotta clay explorer backpack with compass and 3D blocks"
+                  alt="Realistic woven terracotta canvas explorer backpack holding a frosted-acrylic cube, cream sphere, and cobalt ceramic cylinder"
                 />
               </div>
               <div className="engineering-content">

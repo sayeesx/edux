@@ -102,7 +102,7 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-5 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3 text-[11px] text-[#575550]">
-            <span className="font-mono font-semibold text-[#141413]">Admin CMS (Dev):</span>{" "}
+            <span className="font-semibold text-[#141413]">Admin CMS (Dev):</span>{" "}
             username <code className="rounded bg-white px-1 py-0.5 font-mono text-[#141413]">admin</code> · password{" "}
             <code className="rounded bg-white px-1 py-0.5 font-mono text-[#141413]">AdminEduX123!</code>
           </div>

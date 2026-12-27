@@ -31,7 +31,7 @@
 
 @scope (.hero-and-navigation-root) {
 * { box-sizing:border-box }
-:scope { margin:0;background:#006950;font-family:var(--font-display), var(--font-geist-sans), var(--font-malayalam), Arial, sans-serif }
+:scope { margin:0;background:#006950;font-family:var(--font-display), var(--font-malayalam), sans-serif }
 button, input, a { -webkit-tap-highlight-color:transparent }
 button, a { font-family:inherit }
 button { cursor:pointer }
@@ -101,11 +101,11 @@ h1 { font-size:88px;line-height:88px;letter-spacing:-3.52px;font-weight:575;marg
 .brand-popover button:hover { background:#efeee9 }
 .hamburger { display:none }
 .mobile-menu { display:none }
-.search-overlay { position:fixed;inset:0;z-index:100;backdrop-filter:blur(4px);background:#28444b60;display:flex;justify-content:center;align-items:flex-start;padding-top:180px;color:#364152;font-family:Arial,sans-serif }
+.search-overlay { position:fixed;inset:0;z-index:100;backdrop-filter:blur(4px);background:#28444b60;display:flex;justify-content:center;align-items:flex-start;padding-top:180px;color:#364152;font-family:var(--font-display), var(--font-malayalam), sans-serif }
 .search-dialog { width:720px;max-width:95vw;background:white;border-radius:5px;box-shadow:0 8px 20px #0002;padding:16px 20px;max-height:calc(100vh - 235px);overflow:hidden;animation:hero-and-navigation-reveal .15s ease }
 .search-top { display:flex;align-items:center;gap:12px;margin-bottom:18px }
 .search-top>span { color:#98a2b3;font-size:27px }
-.search-top input { border:0;outline:0;flex:1;min-width:0;font:16px Arial;color:#344054 }
+.search-top input { border:0;outline:0;flex:1;min-width:0;font-size:16px;font-family:inherit;color:#344054 }
 .search-top input::placeholder { color:#98a2b3 }
 .search-top>div { background:#f8f9fb;padding:3px;border-radius:6px;display:flex }
 .search-top button { font-size:12px;padding:6px 8px;font-weight:600;color:#667085;border-radius:4px }
