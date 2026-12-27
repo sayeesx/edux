@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EduX Pillar Connected Diorama Renderer</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 1280px; height: 576px; overflow: hidden; background: #c9c8c4; }
+    canvas { display: block; width: 1280px; height: 576px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const W = 1280;
+const H = 576;
+const DURATION = 6.0;
+const TWO_PI = Math.PI * 2;
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const smooth01 = (v) => {
+  const c = clamp01(v);
+  return c * c * (3 - 2 * c);
+};
+const easeQuintic = (p) => {
+  const c = clamp01(p);
+  return c * c * c * (c * (c * 6 - 15) + 10);
+};
+
+function makeGrainTexture(baseHex, variance = 3.4, size = 512) {
+  const cv = document.createElement("canvas");
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext("2d");
+  const col = new THREE.Color(baseHex);
+  const br = Math.round(col.r * 255);
+  const bg = Math.round(col.g * 255);
+  const bb = Math.round(col.b * 255);
+  const img = ctx.createImageData(size, size);
+  let seed = 9001;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (rand() - 0.5) * variance * 2;
+    img.data[i] = Math.max(0, Math.min(255, br + n));
+    img.data[i + 1] = Math.max(0, Math.min(255, bg + n));
+    img.data[i + 2] = Math.max(0, Math.min(255, bb + n));
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 2);
+  return tex;
+}
+
+function makeTriangleShape(r) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 3; i++) {
+    const a = (i * TWO_PI) / 3 + Math.PI / 2;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) s.moveTo(x, y);
+    else s.lineTo(x, y);
+  }
+  s.closePath();
+  return s;
+}
+function makeRoundedSquareShape(half, rad = 0.06) {
+  const s = new THREE.Shape();
+  s.moveTo(-half + rad, -half);
+  s.lineTo(half - rad, -half);
+  s.quadraticCurveTo(half, -half, half, -half + rad);
+  s.lineTo(half, half - rad);
+  s.quadraticCurveTo(half, half, half - rad, half);
+  s.lineTo(-half + rad, half);
+  s.quadraticCurveTo(-half, half, -half, half - rad);
+  s.lineTo(-half, -half + rad);
+  s.quadraticCurveTo(-half, -half, -half + rad, -half);
+  return s;
+}
+function makeCircleShape(r) {
+  const s = new THREE.Shape();
+  s.absarc(0, 0, r, 0, TWO_PI, false);
+  return s;
+}
+function makePlusShape(armLen, armHalf) {
+  const s = new THREE.Shape();
+  s.moveTo(-armHalf, armLen); s.lineTo(armHalf, armLen); s.lineTo(armHalf, armHalf);
+  s.lineTo(armLen, armHalf); s.lineTo(armLen, -armHalf); s.lineTo(armHalf, -armHalf);
+  s.lineTo(armHalf, -armLen); s.lineTo(-armHalf, -armLen); s.lineTo(-armHalf, -armHalf);
+  s.lineTo(-armLen, -armHalf); s.lineTo(-armLen, armHalf); s.lineTo(-armHalf, armHalf);
+  s.closePath();
+  return s;
+}
+function makeStarShape(outerR, innerR, points = 4) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (i * Math.PI) / points + Math.PI / 2;
+    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  s.closePath();
+  return s;
+}
+
+try {
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+  });
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#c9c8c4");
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.48;
+
+  // Wide panoramic studio framing showcasing all 4 EduX pillar machines harmoniously!
+  const camera = new THREE.PerspectiveCamera(28, W / H, 0.1, 100);
+  camera.position.set(0, 3.85, 19.6);
+  camera.lookAt(0, 1.55, 0);
+
+  // Studio cyclorama
+  const floorTex = makeGrainTexture("#dcdbd7", 3.2, 512);
+  const wallTex = makeGrainTexture("#c9c8c4", 3.0, 512);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(56, 30),
+    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.18 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, 2);
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const backWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(56, 28),
+    new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.97, metalness: 0.0, envMapIntensity: 0.1 })
+  );
+  backWall.position.set(0, 10, -5.2);
+  backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  // Soft studio lights
+  scene.add(new THREE.HemisphereLight("#f8fbff", "#cfcec8", 0.96));
+
+  const keyLight = new THREE.DirectionalLight("#fffdf8", 1.85);
+  keyLight.position.set(6.5, 11.0, 7.5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1536, 1024);
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 32;
+  keyLight.shadow.camera.left = -11.5;
+  keyLight.shadow.camera.right = 11.5;
+  keyLight.shadow.camera.top = 7.5;
+  keyLight.shadow.camera.bottom = -6.0;
+  keyLight.shadow.bias = -0.00025;
+  keyLight.shadow.normalBias = 0.025;
+  keyLight.shadow.radius = 3.5;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight("#e4f2ff", 0.50);
+  fillLight.position.set(-8.0, 5.0, 5.0);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight("#ffffff", 0.58);
+  rimLight.position.set(0, 7.0, -7.0);
+  scene.add(rimLight);
+
+  // Shared Clay materials
+  const chromeMat = new THREE.MeshStandardMaterial({ color: "#dce3ee", metalness: 0.94, roughness: 0.15, envMapIntensity: 1.25 });
+  const cobaltMat = new THREE.MeshPhysicalMaterial({ color: "#0b4be0", roughness: 0.16, metalness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 0.85 });
+  const cobaltDarkMat = new THREE.MeshPhysicalMaterial({ color: "#0834a8", roughness: 0.22, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.12 });
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: "#f2f9ff", transparent: true, opacity: 0.24, roughness: 0.04, clearcoat: 1.0, depthWrite: false, envMapIntensity: 1.4 });
+  const liquidMat = new THREE.MeshPhysicalMaterial({ color: "#1b8ee0", emissive: "#083c6b", emissiveIntensity: 0.14, roughness: 0.07, transparent: true, opacity: 0.90, clearcoat: 1.0, side: THREE.DoubleSide });
+  const liquidSurfMat = new THREE.MeshPhysicalMaterial({ color: "#76d2ff", emissive: "#1a689e", emissiveIntensity: 0.18, roughness: 0.05, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
+
+  const creamMat = new THREE.MeshPhysicalMaterial({ color: "#ecebe6", roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.12 });
+  const orangeMat = new THREE.MeshPhysicalMaterial({ color: "#e8540c", roughness: 0.17, clearcoat: 1.0, clearcoatRoughness: 0.08 });
+  const screenMat = new THREE.MeshPhysicalMaterial({ color: "#111216", roughness: 0.12, clearcoat: 1.0, clearcoatRoughness: 0.05 });
+
+  const limeMat = new THREE.MeshPhysicalMaterial({ color: "#7fd11d", roughness: 0.16, clearcoat: 1.0, clearcoatRoughness: 0.08 });
+  const darkGreenMat = new THREE.MeshPhysicalMaterial({ color: "#1a5c10", roughness: 0.20, clearcoat: 0.92, clearcoatRoughness: 0.10 });
+  const midGreenMat = new THREE.MeshPhysicalMaterial({ color: "#4d9e12", roughness: 0.18, clearcoat: 0.95, clearcoatRoughness: 0.09 });
+
+  const magentaMat = new THREE.MeshPhysicalMaterial({ color: "#d4088e", roughness: 0.16, clearcoat: 1.0, clearcoatRoughness: 0.08 });
+  const blushMat = new THREE.MeshPhysicalMaterial({ color: "#f272b8", roughness: 0.20, clearcoat: 0.95, clearcoatRoughness: 0.10 });
+
+  const plateMat = new THREE.MeshPhysicalMaterial({ color: "#1b1c1f", roughness: 0.36, clearcoat: 0.45 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: "#f0efea", roughness: 0.88 });
+
+  // --- Subtle Clean Brushed-Chrome Floor Guide Track Connecting All 4 Machines (NO floating chutes, NO balls!) ---
+  const railPts = [
+    new THREE.Vector3(-5.9, 0.04, -0.2),
+    new THREE.Vector3(-2.1, 0.04, -0.85),
+    new THREE.Vector3( 1.9, 0.04,  0.35),
+    new THREE.Vector3( 5.8, 0.04, -0.25),
+  ];
+  const railCurve = new THREE.CatmullRomCurve3(railPts);
+  const railTube = new THREE.Mesh(new THREE.TubeGeometry(railCurve, 120, 0.09, 16, false), frameMat);
+  railTube.scale.y = 0.45;
+  railTube.receiveShadow = true;
+  scene.add(railTube);
+
+  const innerRail = new THREE.Mesh(new THREE.TubeGeometry(railCurve, 120, 0.038, 12, false), chromeMat);
+  innerRail.position.y = 0.02;
+  scene.add(innerRail);
+
+  // Two soft luminous pulse capsules gliding cleanly along the floor connector rail!
+  const pulseColors = ["#3aa8ff", "#ff66be"];
+  const railPulses = pulseColors.map((col) => {
+    const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.88 });
+    const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.46, 8, 16), mat);
+    scene.add(mesh);
+    return { mesh, mat };
+  });
+
+  // =========================================================================
+  // 1. LEFT: Cobalt Magnifying Glass & X-Turnstile (x = -5.9, z = -0.2)
+  // =========================================================================
+  const coursesGrp = new THREE.Group();
+  coursesGrp.position.set(-5.9, 0, -0.2);
+  coursesGrp.scale.setScalar(0.86);
+  scene.add(coursesGrp);
+
+  const place = (m, x, y, z, cast = false, recv = false) => {
+    m.position.set(x, y, z);
+    m.castShadow = cast;
+    m.receiveShadow = recv;
+    return m;
+  };
+
+  coursesGrp.add(place(new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.98, 0.05, 48), cobaltDarkMat), 0, 0.025, 0, true, true));
+  const cCone = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.94, 0.50, 48), cobaltMat);
+  cCone.position.y = 0.30; cCone.castShadow = true; cCone.receiveShadow = true;
+  coursesGrp.add(cCone);
+  const cCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.11, 48), chromeMat);
+  cCollar.position.y = 0.605; cCollar.castShadow = true;
+  coursesGrp.add(cCollar);
+
+  const cRotor = new THREE.Group();
+  cRotor.position.y = 0.91;
+  coursesGrp.add(cRotor);
+  const cHub = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.60, 0.50, 40), cobaltMat);
+  cHub.castShadow = true; cRotor.add(cHub);
+  const cArmGeo = new RoundedBoxGeometry(3.3, 0.42, 0.52, 5, 0.15);
+  const cArmA = new THREE.Mesh(cArmGeo, cobaltMat); cArmA.castShadow = true; cRotor.add(cArmA);
+  const cArmB = new THREE.Mesh(cArmGeo, cobaltMat); cArmB.rotation.y = Math.PI / 2; cArmB.castShadow = true; cRotor.add(cArmB);
+
+  const cAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.56, 32), chromeMat);
+  cAxle.position.y = 1.40; cAxle.castShadow = true; coursesGrp.add(cAxle);
+
+  const cPivot = new THREE.Group();
+  cPivot.position.set(0, 1.66, 0);
+  coursesGrp.add(cPivot);
+  cPivot.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.21, 28, 20), chromeMat), { castShadow: true }));
+  const cFerrule = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.18, 0.24, 32), chromeMat);
+  cFerrule.position.y = 0.20; cPivot.add(cFerrule);
+  const cNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.24, 32), cobaltMat);
+  cNeck.position.y = 0.42; cPivot.add(cNeck);
+
+  const LENS_R = 1.36, BEZEL_TUBE = 0.21, INNER_R = LENS_R - BEZEL_TUBE * 0.86, LQ_R = INNER_R - 0.015, CAV_Z = 0.125;
+  const cLensGrp = new THREE.Group();
+  cLensGrp.position.set(0, 1.88, 0);
+  cPivot.add(cLensGrp);
+  const cBezel = new THREE.Mesh(new THREE.TorusGeometry(LENS_R, BEZEL_TUBE, 32, 72), cobaltMat);
+  cBezel.castShadow = true; cLensGrp.add(cBezel);
+  cLensGrp.add(new THREE.Mesh(new THREE.TorusGeometry(INNER_R + 0.02, 0.04, 16, 72), chromeMat));
+  const cPane = new THREE.Mesh(new THREE.CircleGeometry(INNER_R + 0.025, 64), glassMat);
+  cPane.position.z = CAV_Z + 0.025; cPane.renderOrder = 5; cLensGrp.add(cPane);
+  const cGloss = new THREE.Mesh(
+    new THREE.TorusGeometry(INNER_R * 0.78, 0.032, 10, 40, 1.05),
+    new THREE.MeshBasicMaterial({ color: "#fff", transparent: true, opacity: 0.42, depthWrite: false })
+  );
+  cGloss.rotation.z = 2.02; cGloss.position.z = CAV_Z + 0.03; cGloss.renderOrder = 6; cLensGrp.add(cGloss);
+
+  const SEGS_X = 48;
+  const liqIdx = [];
+  for (let i = 0; i < SEGS_X; i++) {
+    const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+    liqIdx.push(a, c, b, b, c, d);
+  }
+  const fLiqGeo = new THREE.BufferGeometry();
+  fLiqGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((SEGS_X + 1) * 6), 3));
+  fLiqGeo.setIndex(liqIdx);
+  const bLiqGeo = fLiqGeo.clone();
+  const tLiqGeo = fLiqGeo.clone();
+  cLensGrp.add(new THREE.Mesh(bLiqGeo, liquidMat));
+  cLensGrp.add(new THREE.Mesh(fLiqGeo, liquidMat));
+  cLensGrp.add(new THREE.Mesh(tLiqGeo, liquidSurfMat));
+
+  function updateLiquid(tilt, wPhase, wAmp) {
+    const fp = fLiqGeo.attributes.position, bp = bLiqGeo.attributes.position, tp = tLiqGeo.attributes.position;
+    const xLim = LQ_R * 0.996;
+    for (let i = 0; i <= SEGS_X; i++) {
+      const x = -xLim + (i / SEGS_X) * 2 * xLim;
+      const nx = x / LQ_R;
+      const yBot = -Math.sqrt(Math.max(0, LQ_R * LQ_R - x * x));
+      let yTop = -0.14 + Math.tan(tilt) * x + wAmp * Math.sin(nx * Math.PI * 1.45 - wPhase) + 0.04 * Math.pow(Math.abs(nx), 6);
+      const yMax = Math.sqrt(Math.max(0.001, LQ_R * LQ_R - x * x)) - 0.04;
+      yTop = Math.max(-yMax, Math.min(yMax, yTop));
+      fp.setXYZ(i * 2, x, yTop, CAV_Z); fp.setXYZ(i * 2 + 1, x, yBot, CAV_Z);
+      bp.setXYZ(i * 2, x, yTop, -CAV_Z); bp.setXYZ(i * 2 + 1, x, yBot, -CAV_Z);
+      tp.setXYZ(i * 2, x, yTop, -CAV_Z); tp.setXYZ(i * 2 + 1, x, yTop, CAV_Z);
+    }
+    fp.needsUpdate = bp.needsUpdate = tp.needsUpdate = true;
+    fLiqGeo.computeVertexNormals(); bLiqGeo.computeVertexNormals(); tLiqGeo.computeVertexNormals();
+  }
+
+  // =========================================================================
+  // 2. CENTER-LEFT: Friendly AI Tutor Robot (x = -2.1, z = -0.85)
+  // =========================================================================
+  const tutorGrp = new THREE.Group();
+  tutorGrp.position.set(-2.1, 0, -0.85);
+  tutorGrp.rotation.y = 0.22;
+  tutorGrp.scale.setScalar(0.92);
+  scene.add(tutorGrp);
+
+  // Orange rounded base slab + cream flared torso
+  const tBase = new THREE.Mesh(new RoundedBoxGeometry(2.38, 0.44, 1.56, 6, 0.16), orangeMat);
+  tBase.position.y = 0.22; tBase.castShadow = true; tBase.receiveShadow = true;
+  tutorGrp.add(tBase);
+
+  const tTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 1.18, 0.90, 4), creamMat);
+  tTorso.rotation.y = Math.PI / 4;
+  tTorso.scale.set(1.08, 1.0, 0.72);
+  tTorso.position.y = 0.86; tTorso.castShadow = true; tTorso.receiveShadow = true;
+  tutorGrp.add(tTorso);
+
+  // Tactile console buttons on front torso
+  const tToggle = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.48, 0.14, 4, 0.07), orangeMat);
+  tToggle.position.set(-0.28, 0.78, 0.56); tToggle.rotation.z = 0.26; tToggle.castShadow = true;
+  tutorGrp.add(tToggle);
+
+  const tBtn1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 24), orangeMat);
+  tBtn1.rotation.x = Math.PI / 2; tBtn1.position.set(0.18, 0.88, 0.54);
+  tutorGrp.add(tBtn1);
+
+  const tBtn2 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.12, 24), magentaMat);
+  tBtn2.rotation.x = Math.PI / 2; tBtn2.position.set(0.38, 0.68, 0.55);
+  tutorGrp.add(tBtn2);
+
+  // Friendly nodding robot head!
+  const tHeadPivot = new THREE.Group();
+  tHeadPivot.position.set(0, 1.28, 0);
+  tutorGrp.add(tHeadPivot);
+
+  const tHead = new THREE.Mesh(new RoundedBoxGeometry(2.68, 2.28, 1.56, 7, 0.38), creamMat);
+  tHead.position.y = 1.08; tHead.castShadow = true; tHead.receiveShadow = true;
+  tHeadPivot.add(tHead);
+
+  // Orange rounded screen bezel
+  const tBezel = new THREE.Mesh(new RoundedBoxGeometry(1.94, 1.48, 0.24, 6, 0.22), orangeMat);
+  tBezel.position.set(0, 1.08, 0.70); tBezel.castShadow = true;
+  tHeadPivot.add(tBezel);
+
+  // Glossy black screen face
+  const tScreen = new THREE.Mesh(new RoundedBoxGeometry(1.56, 1.12, 0.12, 5, 0.14), screenMat);
+  tScreen.position.set(0, 1.08, 0.79);
+  tHeadPivot.add(tScreen);
+
+  // Expressive blinking cyan & magenta eyes!
+  const eyeLeft = new THREE.Mesh(new THREE.CircleGeometry(0.27, 36), new THREE.MeshBasicMaterial({ color: "#b6f2ff" }));
+  eyeLeft.position.set(-0.33, 1.08, 0.858);
+  tHeadPivot.add(eyeLeft);
+
+  const eyeRight = new THREE.Mesh(new THREE.CircleGeometry(0.27, 36), new THREE.MeshBasicMaterial({ color: "#ff5bb8" }));
+  eyeRight.position.set(0.33, 1.08, 0.858);
+  tHeadPivot.add(eyeRight);
+
+  // Orange dome cap + chrome antenna mast + gentle pulsing halo ring
+  const tDome = new THREE.Mesh(new THREE.SphereGeometry(0.46, 32, 20, 0, TWO_PI, 0, Math.PI * 0.5), orangeMat);
+  tDome.position.y = 2.20; tDome.castShadow = true;
+  tHeadPivot.add(tDome);
+
+  const tHalo = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.048, 16, 48), orangeMat);
+  tHalo.position.y = 2.66; tHalo.rotation.x = 0.25; tHalo.castShadow = true;
+  tHeadPivot.add(tHalo);
+
+  const tMast = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.58, 20), chromeMat);
+  tMast.position.y = 2.68;
+  tHeadPivot.add(tMast);
+
+  const tTip = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.14, 0.18, 4, 0.06), magentaMat);
+  tTip.position.y = 2.98;
+  tHeadPivot.add(tTip);
+
+  // =========================================================================
+  // 3. CENTER-RIGHT: Electric-Lime Interactive Cube (x = 1.9, z = 0.35)
+  // =========================================================================
+  const interGrp = new THREE.Group();
+  interGrp.position.set(1.9, 0, 0.35);
+  interGrp.scale.setScalar(0.84);
+  scene.add(interGrp);
+
+  interGrp.add(place(new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.95, 0.045, 48), darkGreenMat), 0, 0.0225, 0, true, true));
+  const iCone = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.90, 0.52, 48), darkGreenMat);
+  iCone.position.y = 0.305; iCone.castShadow = true; interGrp.add(iCone);
+  const iCollar = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.06, 16, 48), chromeMat);
+  iCollar.rotation.x = Math.PI / 2; iCollar.position.y = 0.575; interGrp.add(iCollar);
+  const iNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 0.28, 32), darkGreenMat);
+  iNeck.position.y = 0.68; interGrp.add(iNeck);
+  const iGimbal = new THREE.Mesh(new THREE.SphereGeometry(0.27, 28, 20), chromeMat);
+  iGimbal.position.y = 0.94; interGrp.add(iGimbal);
+
+  const CUBE_SIZE = 2.48, CUBE_HALF = 1.24;
+  const iPivot = new THREE.Group();
+  iPivot.position.set(0, 0.94, 0);
+  interGrp.add(iPivot);
+  const iOffset = new THREE.Group();
+  iOffset.position.set(0, 0.16 + CUBE_HALF, 0);
+  iPivot.add(iOffset);
+
+  const iFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.32, 0.20, 32), darkGreenMat);
+  iFlange.position.y = -CUBE_HALF - 0.04; iOffset.add(iFlange);
+  const iCube = new THREE.Mesh(new RoundedBoxGeometry(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE, 6, 0.30), limeMat);
+  iCube.castShadow = true; iCube.receiveShadow = true; iOffset.add(iCube);
+
+  const plusGeo = new THREE.ExtrudeGeometry(makePlusShape(0.84, 0.20), { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3 });
+  plusGeo.center();
+  const iPlus = new THREE.Mesh(plusGeo, midGreenMat);
+  iPlus.rotation.x = -Math.PI / 2; iPlus.position.y = CUBE_HALF + 0.105; iPlus.castShadow = true;
+  iOffset.add(iPlus);
+
+  const glyphConfigs = [
+    { shape: () => makeTriangleShape(0.28), color: "#ffda4d" },
+    { shape: () => makeCircleShape(0.23), color: "#ff6b4a" },
+    { shape: () => makeRoundedSquareShape(0.21, 0.05), color: "#4da6ff" },
+    { shape: () => makeStarShape(0.28, 0.12, 4), color: "#f5f5ef" },
+  ];
+  const iInlays = [];
+  for (let fi = 0; fi < 4; fi++) {
+    const fg = new THREE.Group(); fg.rotation.y = fi * (Math.PI * 0.5); iOffset.add(fg);
+    for (const sx of [-1, 1]) {
+      const pts = [];
+      for (let k = 0; k <= 20; k++) {
+        const s = k / 20;
+        pts.push(new THREE.Vector3(sx * (0.44 + smooth01(s) * 0.34), 0.90 - s * 1.80, CUBE_HALF - 0.015));
+      }
+      const gm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.088, 12, false), darkGreenMat);
+      gm.scale.set(1, 1, 0.52); gm.position.z = CUBE_HALF * 0.48 + 0.008; gm.castShadow = true; fg.add(gm);
+    }
+    const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.39, 0.06, 32), darkGreenMat);
+    housing.rotation.x = Math.PI / 2; housing.position.z = CUBE_HALF + 0.005; fg.add(housing);
+    const gGeo = new THREE.ExtrudeGeometry(glyphConfigs[fi].shape(), { depth: 0.075, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
+    gGeo.center();
+    const gMat = new THREE.MeshPhysicalMaterial({ color: glyphConfigs[fi].color, emissive: glyphConfigs[fi].color, emissiveIntensity: 0, roughness: 0.22, clearcoat: 0.9 });
+    const inlay = new THREE.Mesh(gGeo, gMat);
+    inlay.position.z = CUBE_HALF + 0.055; fg.add(inlay);
+    iInlays.push({ mesh: inlay, mat: gMat, restZ: CUBE_HALF + 0.055 });
+  }
+
+  // Three crisp matte-black geometric floor tiles in front of the cube
+  const fTiles = [];
+  const fTileSpecs = [
+    { x: -1.9, z: 1.5, r: -0.18, o: () => makeTriangleShape(0.62), i: () => makeTriangleShape(0.50) },
+    { x:  0.0, z: 2.05, r:  0.00, o: () => makeCircleShape(0.54),   i: () => makeCircleShape(0.44) },
+    { x:  1.9, z: 1.5, r:  0.18, o: () => makeRoundedSquareShape(0.50, 0.05), i: () => makeRoundedSquareShape(0.40, 0.04) },
+  ];
+  for (const sp of fTileSpecs) {
+    const g = new THREE.Group(); g.position.set(sp.x, 0, sp.z); g.rotation.y = sp.r; interGrp.add(g);
+    const fr = new THREE.Mesh(new THREE.ShapeGeometry(sp.o(), 36), frameMat);
+    fr.rotation.x = -Math.PI / 2; fr.position.y = 0.004; fr.receiveShadow = true; g.add(fr);
+    const pg = new THREE.ExtrudeGeometry(sp.i(), { depth: 0.06, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 2, curveSegments: 36 });
+    pg.rotateX(-Math.PI / 2);
+    const pr = new THREE.Mesh(pg, plateMat); pr.position.y = -0.052; pr.castShadow = true; pr.receiveShadow = true; g.add(pr);
+    fTiles.push({ pr, restY: -0.052 });
+  }
+
+  // =========================================================================
+  // 4. RIGHT: Magenta Kinetic 3-Arm Ferris Wheel (x = 5.8, z = -0.25)
+  // =========================================================================
+  const studioGrp = new THREE.Group();
+  studioGrp.position.set(5.8, 0, -0.25);
+  studioGrp.rotation.y = -0.18;
+  studioGrp.scale.setScalar(0.84);
+  scene.add(studioGrp);
+
+  studioGrp.add(place(new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.012, 1.56), frameMat), 0, 0.006, 0, false, true));
+  studioGrp.add(place(new THREE.Mesh(new THREE.BoxGeometry(4.84, 0.04, 1.32), plateMat), 0, 0.02, 0, false, true));
+
+  const S_AXLE_Y = 2.68, S_ARM_LEN = 1.78;
+  for (const zp of [-0.82, 0.82]) {
+    const lg = new THREE.Group(); lg.position.z = zp;
+    for (const s of [-1, 1]) {
+      const leg = new THREE.Mesh(new RoundedBoxGeometry(0.44, 2.74, 0.28, 4, 0.09), magentaMat);
+      leg.position.set(s * 0.48, 1.42, 0); leg.rotation.z = s * 0.28; leg.castShadow = true; lg.add(leg);
+      const ft = new THREE.Mesh(new RoundedBoxGeometry(0.60, 0.12, 0.34, 3, 0.04), magentaMat);
+      ft.position.set(s * 0.85, 0.10, 0); ft.castShadow = true; lg.add(ft);
+    }
+    const sad = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.28, 32), magentaMat);
+    sad.rotation.x = Math.PI / 2; sad.position.y = S_AXLE_Y; sad.castShadow = true; lg.add(sad);
+    studioGrp.add(lg);
+  }
+  const sAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 2.02, 32), chromeMat);
+  sAxle.rotation.x = Math.PI / 2; sAxle.position.y = S_AXLE_Y; studioGrp.add(sAxle);
+
+  const sRotor = new THREE.Group(); sRotor.position.y = S_AXLE_Y; studioGrp.add(sRotor);
+  const sHub = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, 0.46, 32), magentaMat);
+  sHub.rotation.x = Math.PI / 2; sRotor.add(sHub);
+
+  const sGondolas = [];
+  for (let i = 0; i < 3; i++) {
+    const ba = i * (TWO_PI / 3);
+    const ah = new THREE.Group(); ah.rotation.z = ba; sRotor.add(ah);
+    const spk = new THREE.Mesh(new RoundedBoxGeometry(0.24, S_ARM_LEN + 0.12, 0.24, 4, 0.08), magentaMat);
+    spk.position.y = S_ARM_LEN * 0.5; spk.castShadow = true; ah.add(spk);
+
+    const tp = new THREE.Group(); tp.position.y = S_ARM_LEN; ah.add(tp);
+    const gg = new THREE.Group(); tp.add(gg);
+    const bw = 1.18, bd = 1.00, bh = 0.94, t = 0.11;
+    gg.add(place(new THREE.Mesh(new RoundedBoxGeometry(bw, t, bd, 3, 0.04), magentaMat), 0, -bh * 0.5 + t * 0.5, 0, true));
+    gg.add(place(new THREE.Mesh(new RoundedBoxGeometry(bw - 0.08, bh, t, 3, 0.045), blushMat), 0, 0, bd * 0.5 - t * 0.5, true));
+    gg.add(place(new THREE.Mesh(new RoundedBoxGeometry(bw - 0.08, bh, t, 3, 0.045), blushMat), 0, 0, -bd * 0.5 + t * 0.5, true));
+    gg.add(place(new THREE.Mesh(new RoundedBoxGeometry(t, bh, bd - 0.04, 3, 0.045), magentaMat), -bw * 0.5 + t * 0.5, 0, 0, true));
+    gg.add(place(new THREE.Mesh(new RoundedBoxGeometry(t, bh, bd - 0.04, 3, 0.045), magentaMat), bw * 0.5 - t * 0.5, 0, 0, true));
+    for (const sz of [1, -1]) {
+      const rn = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.04, 12, 28), magentaMat);
+      rn.position.z = sz * (bd * 0.5 + 0.01); gg.add(rn);
+      const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.045, 24), chromeMat);
+      hb.rotation.x = Math.PI / 2; hb.position.z = sz * (bd * 0.5 + 0.025); gg.add(hb);
+    }
+    // Mini stacked lesson card tiles inside gondola (NO balls!)
+    const cards = ["#ffffff", "#ffd6ee", "#ffe680"].map((col, ci) => {
+      const m = new THREE.Mesh(new RoundedBoxGeometry(0.70 - ci * 0.06, 0.52 - ci * 0.04, 0.055, 2, 0.02), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.25, clearcoat: 0.6 }));
+      m.position.set((ci - 1) * 0.04, 0.02 + ci * 0.03, (ci - 1) * 0.12);
+      m.rotation.z = (ci - 1) * 0.06;
+      gg.add(m);
+      return { m, ry: m.position.y };
+    });
+    sGondolas.push({ tp, ba, cards });
+  }
+
+  function applyTime(t) {
+    const norm = ((t % DURATION) + DURATION) % DURATION;
+    const phase = (norm / DURATION) * TWO_PI;
+
+    // --- 1. Courses turnstile + sloshing liquid ---
+    const b4 = Math.floor(norm / 1.5), u4 = (norm - b4 * 1.5) / 1.5;
+    const f4 = u4 < 0.10 ? 0 : u4 > 0.80 ? 1 : easeQuintic((u4 - 0.10) / 0.70);
+    cRotor.rotation.y = (b4 + f4) * (Math.PI * 0.5);
+    cPivot.rotation.z = -0.055 * Math.sin(phase * 4 - 0.55);
+    updateLiquid(0.18 * Math.sin(phase * 4 - 1.15) - 0.04 * Math.sin(phase * 8), phase * 4, 0.048);
+
+    // --- 2. AI Tutor robot friendly nod + blink + halo pulse ---
+    tHeadPivot.rotation.z = 0.048 * Math.sin(phase * 2);
+    tHeadPivot.rotation.x = 0.032 * Math.sin(phase * 4 - 0.4);
+    tHalo.rotation.y = phase * 2;
+    tHalo.rotation.x = 0.25 + 0.08 * Math.sin(phase * 2);
+    // Double blink once around t=1.9s and t=4.9s
+    const blinkCycle = (norm % 3.0);
+    const blinkScale = (blinkCycle > 1.85 && blinkCycle < 2.02) ? Math.max(0.12, Math.abs((blinkCycle - 1.935) / 0.085)) : 1.0;
+    eyeLeft.scale.y = blinkScale;
+    eyeRight.scale.y = blinkScale;
+
+    // --- 3. Interactive cube tap + swivel + floor tiles ---
+    const press = (u4 >= 0.06 && u4 <= 0.30) ? Math.sin(((u4 - 0.06) / 0.24) * Math.PI) : 0;
+    iPlus.position.y = CUBE_HALF + 0.105 - press * 0.085;
+    const rf = u4 < 0.18 ? 0 : u4 > 0.82 ? 1 : easeQuintic((u4 - 0.18) / 0.64);
+    iPivot.rotation.set(0.055 * Math.sin(phase * 2) + press * 0.04, 0.58 + (b4 + rf) * (Math.PI * 0.5), 0.045 * Math.sin(phase * 4), "YXZ");
+    for (let k = 0; k < 4; k++) {
+      const pop = (k === (b4 + 1) % 4 && u4 >= 0.40 && u4 <= 0.88) ? Math.sin(((u4 - 0.40) / 0.48) * Math.PI) : 0;
+      iInlays[k].mesh.position.z = iInlays[k].restZ + pop * 0.065;
+      iInlays[k].mat.emissiveIntensity = pop * 0.35;
+    }
+    for (let k = 0; k < 3; k++) {
+      let lift = 0;
+      if (b4 < 3 && k === b4 && u4 >= 0.42 && u4 <= 0.90) lift = Math.sin(((u4 - 0.42) / 0.48) * Math.PI);
+      else if (b4 === 3) {
+        const st0 = 0.38 + k * 0.11;
+        if (u4 >= st0 && u4 <= st0 + 0.34) lift = Math.sin(((u4 - st0) / 0.34) * Math.PI) * 0.85;
+      }
+      fTiles[k].pr.position.y = fTiles[k].restY + lift * 0.20;
+    }
+
+    // --- 4. Studio Ferris wheel + upright self-leveling gondolas ---
+    const b3 = Math.floor(norm / 2.0), u3 = (norm - b3 * 2.0) / 2.0;
+    const f3 = u3 < 0.10 ? 0 : u3 > 0.80 ? 1 : easeQuintic((u3 - 0.10) / 0.70);
+    const wa = -(b3 + f3) * (TWO_PI / 3);
+    sRotor.rotation.z = wa;
+    const sway = 0.065 * Math.sin(phase * 3 - 0.9);
+    for (const gd of sGondolas) {
+      gd.tp.rotation.z = -(wa + gd.ba) + sway;
+      const topness = Math.pow(Math.max(0, Math.cos(wa + gd.ba)), 3.0);
+      gd.cards.forEach((c, ci) => { c.m.position.y = c.ry + topness * (0.12 + ci * 0.08); });
+    }
+
+    // --- 5. Connecting floor guide rail luminous pulse ---
+    const up = new THREE.Vector3(0, 1, 0);
+    railPulses.forEach((rp, idx) => {
+      const s = ((norm / DURATION) + idx * 0.5) % 1.0;
+      const pt = railCurve.getPointAt(s);
+      const tan = railCurve.getTangentAt(s).normalize();
+      rp.mesh.position.set(pt.x, 0.06, pt.z);
+      rp.mesh.quaternion.setFromUnitVectors(up, tan);
+      rp.mat.opacity = 0.88 * Math.sin(s * Math.PI);
+    });
+
+    renderer.render(scene, camera);
+    return { t, norm, waDeg: THREE.MathUtils.radToDeg(wa) };
+  }
+
+  window.__PILLAR_SET_TIME__ = applyTime;
+  applyTime(0);
+  window.__PILLAR_READY__ = true;
+} catch (err) {
+  console.error(err);
+  window.__PILLAR_ERROR__ = String(err && err.stack ? err.stack : err);
+}
+</script>
+</body>
+</html>

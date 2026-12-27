@@ -144,6 +144,25 @@ function CurriculumStories() {
 }
 
 export default function DataMarketplace() {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    const ensurePlay = () => {
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.play?.().catch(() => {});
+    };
+    ensurePlay();
+    vid.addEventListener("loadeddata", ensurePlay);
+    vid.addEventListener("canplay", ensurePlay);
+    return () => {
+      vid.removeEventListener("loadeddata", ensurePlay);
+      vid.removeEventListener("canplay", ensurePlay);
+    };
+  }, []);
+
   return (
     <main>
       <section className="marketplace" aria-labelledby="marketplace-title">
@@ -186,15 +205,19 @@ export default function DataMarketplace() {
         </div>
         <div className="visual">
           <video
-            src="/videos/landing/pillar-courses.webm"
+            ref={videoRef}
             poster="/images/landing/pillar-courses.jpg"
             autoPlay
             muted
             loop
             playsInline
             preload="auto"
-            aria-label="Animated 3D cobalt blue magnifying glass over spinning X-turnstile and glossy rolling spheres"
-          />
+            disablePictureInPicture
+            aria-label="Animated 3D cobalt blue magnifying glass with sloshing sky-blue liquid mounted above a smoothly rotating cobalt X-turnstile pedestal"
+          >
+            <source src="/videos/landing/pillar-courses.webm" type="video/webm" />
+            <source src="/videos/landing/pillar-courses.mp4" type="video/mp4" />
+          </video>
         </div>
       </section>
     </main>

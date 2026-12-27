@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EduX Pillar Interactive Renderer</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 900px; height: 900px; overflow: hidden; background: #c9c8c4; }
+    canvas { display: block; width: 900px; height: 900px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const W = 900;
+const H = 900;
+const DURATION = 6.0;
+const TWO_PI = Math.PI * 2;
+const BEATS = 4; // 4 crisp interactive taps x 1.5s = 6.0s, 90deg each = exact 360deg loop!
+const BEAT_DUR = DURATION / BEATS;
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const smooth01 = (v) => {
+  const c = clamp01(v);
+  return c * c * (3 - 2 * c);
+};
+
+// Smooth quintic ease with very gentle spring settle
+const easeSpring = (p) => {
+  const c = clamp01(p);
+  const base = c * c * c * (c * (c * 6 - 15) + 10);
+  const over = Math.sin(c * Math.PI) * Math.pow(c, 2.0) * 0.045 * (1 - c) * 2.1;
+  return base + over;
+};
+
+function makeGrainTexture(baseHex, variance = 4, size = 512) {
+  const cv = document.createElement("canvas");
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext("2d");
+  const col = new THREE.Color(baseHex);
+  const br = Math.round(col.r * 255);
+  const bg = Math.round(col.g * 255);
+  const bb = Math.round(col.b * 255);
+  const img = ctx.createImageData(size, size);
+  let seed = 4242;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (rand() - 0.5) * variance * 2;
+    img.data[i] = Math.max(0, Math.min(255, br + n));
+    img.data[i + 1] = Math.max(0, Math.min(255, bg + n));
+    img.data[i + 2] = Math.max(0, Math.min(255, bb + n));
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
+// Extruded geometric glyph helper (centered in XY, extending along +Z)
+function makeTriangleShape(r) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 3; i++) {
+    const a = (i * TWO_PI) / 3 + Math.PI / 2;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) s.moveTo(x, y);
+    else s.lineTo(x, y);
+  }
+  s.closePath();
+  return s;
+}
+
+function makeRoundedSquareShape(half, rad = 0.08) {
+  const s = new THREE.Shape();
+  s.moveTo(-half + rad, -half);
+  s.lineTo(half - rad, -half);
+  s.quadraticCurveTo(half, -half, half, -half + rad);
+  s.lineTo(half, half - rad);
+  s.quadraticCurveTo(half, half, half - rad, half);
+  s.lineTo(-half + rad, half);
+  s.quadraticCurveTo(-half, half, -half, half - rad);
+  s.lineTo(-half, -half + rad);
+  s.quadraticCurveTo(-half, -half, -half + rad, -half);
+  return s;
+}
+
+function makeCircleShape(r) {
+  const s = new THREE.Shape();
+  s.absarc(0, 0, r, 0, TWO_PI, false);
+  return s;
+}
+
+function makePlusShape(armLen, armHalf) {
+  const s = new THREE.Shape();
+  s.moveTo(-armHalf, armLen);
+  s.lineTo(armHalf, armLen);
+  s.lineTo(armHalf, armHalf);
+  s.lineTo(armLen, armHalf);
+  s.lineTo(armLen, -armHalf);
+  s.lineTo(armHalf, -armHalf);
+  s.lineTo(armHalf, -armLen);
+  s.lineTo(-armHalf, -armLen);
+  s.lineTo(-armHalf, -armHalf);
+  s.lineTo(-armLen, -armHalf);
+  s.lineTo(-armLen, armHalf);
+  s.lineTo(-armHalf, armHalf);
+  s.closePath();
+  return s;
+}
+
+function makeStarShape(outerR, innerR, points = 4) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (i * Math.PI) / points + Math.PI / 2;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) s.moveTo(x, y);
+    else s.lineTo(x, y);
+  }
+  s.closePath();
+  return s;
+}
+
+function evalState(t) {
+  const norm = ((t % DURATION) + DURATION) % DURATION;
+  const beat = Math.floor(norm / BEAT_DUR); // 0, 1, 2, 3
+  const u = (norm - beat * BEAT_DUR) / BEAT_DUR; // 0..1
+
+  // 1. Tactile top '+' press (u in [0.06, 0.30])
+  let tapPress = 0;
+  if (u >= 0.06 && u <= 0.30) {
+    const p = (u - 0.06) / 0.24;
+    if (p < 0.36) tapPress = Math.sin((p / 0.36) * Math.PI * 0.5);
+    else tapPress = Math.cos(((p - 0.36) / 0.64) * Math.PI * 0.5);
+  }
+
+  // 2. Smooth 90-degree cube rotation on gimbal (u in [0.18, 0.82])
+  let rotFrac = 0;
+  let tiltWave = 0;
+  if (u >= 0.18 && u <= 0.82) {
+    const p = (u - 0.18) / 0.64;
+    rotFrac = easeSpring(p);
+    tiltWave = Math.sin(p * Math.PI);
+  } else if (u > 0.82) {
+    rotFrac = 1;
+  }
+
+  // Start at balanced 3/4 hero yaw = +0.58 rad so two carved S-groove faces show beautifully at frame 0!
+  const HERO_YAW = 0.58;
+  const cubeYaw = HERO_YAW + (beat + rotFrac) * (Math.PI * 0.5);
+
+  // Subtle playful gimbal wobble synchronized with tap press + turn (exact periodic)
+  const tapDip = tapPress * 0.065;
+  const phase = (norm / DURATION) * TWO_PI;
+  const cubeTiltX = 0.06 * tiltWave + tapDip * 0.65 + 0.025 * Math.sin(phase * 2);
+  const cubeTiltZ = 0.055 * Math.sin(phase * 4 - 0.3) * (0.4 + 0.6 * tiltWave);
+
+  // 3. Luminous energy pulse racing down carved S-grooves (u in [0.16, 0.68])
+  let groovePulse = -1;
+  if (u >= 0.16 && u <= 0.68) {
+    groovePulse = (u - 0.16) / 0.52; // 0 (top) -> 1 (bottom)
+  }
+
+  // 4. Floor tile pop-up response (triangle=beat0, circle=beat1, square=beat2, wave all 3=beat3)
+  const tileLift = [0, 0, 0];
+  if (beat < 3) {
+    if (u >= 0.42 && u <= 0.90) {
+      const p = (u - 0.42) / 0.48;
+      tileLift[beat] = Math.sin(p * Math.PI) * (0.65 + 0.35 * Math.sin(p * Math.PI));
+    }
+  } else {
+    // Beat 3: joyful sequential ripple wave across all 3 floor tiles!
+    for (let k = 0; k < 3; k++) {
+      const st = 0.38 + k * 0.11;
+      const en = st + 0.34;
+      if (u >= st && u <= en) {
+        const p = (u - st) / (en - st);
+        tileLift[k] = Math.sin(p * Math.PI) * 0.85;
+      }
+    }
+  }
+
+  // 5. Matching face inlay pop-out pulse
+  const facePop = [0, 0, 0, 0];
+  if (u >= 0.40 && u <= 0.88) {
+    const p = (u - 0.40) / 0.48;
+    facePop[(beat + 1) % 4] = Math.sin(p * Math.PI);
+  }
+
+  return { beat, u, tapPress, cubeYaw, cubeTiltX, cubeTiltZ, groovePulse, tileLift, facePop };
+}
+
+try {
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+  });
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#c9c8c4");
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.48;
+
+  const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
+  camera.position.set(0, 3.82, 12.6);
+  camera.lookAt(0, 1.58, 0);
+
+  // Matching studio cyclorama
+  const floorTex = makeGrainTexture("#dcdbd7", 3.5, 512);
+  const wallTex = makeGrainTexture("#c9c8c4", 3.2, 512);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 26),
+    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.18 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, 2);
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const backWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 26),
+    new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.97, metalness: 0.0, envMapIntensity: 0.1 })
+  );
+  backWall.position.set(0, 10, -4.6);
+  backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  // Soft studio lights
+  scene.add(new THREE.HemisphereLight("#f8fff2", "#cfcec8", 0.96));
+
+  const keyLight = new THREE.DirectionalLight("#fffdf8", 1.88);
+  keyLight.position.set(5.4, 9.2, 6.0);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 26;
+  const d = 4.6;
+  keyLight.shadow.camera.left = -d;
+  keyLight.shadow.camera.right = d;
+  keyLight.shadow.camera.top = d + 1.5;
+  keyLight.shadow.camera.bottom = -d;
+  keyLight.shadow.bias = -0.00025;
+  keyLight.shadow.normalBias = 0.025;
+  keyLight.shadow.radius = 3.5;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight("#e6f2ff", 0.52);
+  fillLight.position.set(-6.0, 4.2, 4.4);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight("#ffffff", 0.62);
+  rimLight.position.set(-2.5, 5.8, -5.0);
+  scene.add(rimLight);
+
+  // Shared Clay materials
+  const limeMat = new THREE.MeshPhysicalMaterial({
+    color: "#7fd11d",
+    roughness: 0.16,
+    metalness: 0.02,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 0.85,
+  });
+
+  const darkGreenMat = new THREE.MeshPhysicalMaterial({
+    color: "#1a5c10",
+    roughness: 0.20,
+    metalness: 0.04,
+    clearcoat: 0.92,
+    clearcoatRoughness: 0.10,
+    envMapIntensity: 0.8,
+  });
+
+  const midGreenMat = new THREE.MeshPhysicalMaterial({
+    color: "#4d9e12",
+    roughness: 0.18,
+    metalness: 0.02,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.09,
+    envMapIntensity: 0.8,
+  });
+
+  const chromeMat = new THREE.MeshStandardMaterial({
+    color: "#dce3ee",
+    metalness: 0.94,
+    roughness: 0.15,
+    envMapIntensity: 1.25,
+  });
+
+  const tileBlackMat = new THREE.MeshPhysicalMaterial({
+    color: "#181a18",
+    roughness: 0.34,
+    metalness: 0.05,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.25,
+  });
+
+  const tileFrameMat = new THREE.MeshStandardMaterial({
+    color: "#f0efea",
+    roughness: 0.88,
+    metalness: 0.0,
+  });
+
+  const pulseMat = new THREE.MeshBasicMaterial({
+    color: "#f0ff80",
+    transparent: true,
+    opacity: 0.0,
+  });
+
+  // --- 1. Grounded Forest-Green Pedestal + Chrome Gimbal Ball-Joint ---
+  const pedBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.92, 0.95, 0.045, 64),
+    darkGreenMat
+  );
+  pedBase.position.y = 0.0225;
+  pedBase.castShadow = true;
+  pedBase.receiveShadow = true;
+  scene.add(pedBase);
+
+  const pedCone = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.68, 0.90, 0.52, 64),
+    darkGreenMat
+  );
+  pedCone.position.y = 0.305;
+  pedCone.castShadow = true;
+  pedCone.receiveShadow = true;
+  scene.add(pedCone);
+
+  const pedCollar = new THREE.Mesh(
+    new THREE.TorusGeometry(0.68, 0.06, 20, 64),
+    chromeMat
+  );
+  pedCollar.rotation.x = Math.PI / 2;
+  pedCollar.position.y = 0.575;
+  pedCollar.castShadow = true;
+  scene.add(pedCollar);
+
+  // Gimbal post & precision chrome ball-joint sphere (pivot center at y = 0.92!)
+  const gimbalNeck = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.36, 0.28, 48),
+    darkGreenMat
+  );
+  gimbalNeck.position.y = 0.68;
+  gimbalNeck.castShadow = true;
+  scene.add(gimbalNeck);
+
+  const GIMBAL_Y = 0.94;
+  const gimbalSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.27, 40, 32),
+    chromeMat
+  );
+  gimbalSphere.position.y = GIMBAL_Y;
+  gimbalSphere.castShadow = true;
+  scene.add(gimbalSphere);
+
+  // --- 2. Electric-Lime 3D Interactive Cube mounted cleanly on top of Gimbal Sphere ---
+  const CUBE_SIZE = 2.48;
+  const CUBE_HALF = CUBE_SIZE * 0.5;
+  const cubePivot = new THREE.Group();
+  cubePivot.position.set(0, GIMBAL_Y, 0);
+  scene.add(cubePivot);
+
+  const cubeOffset = new THREE.Group();
+  // Bottom flange sits tightly atop the gimbal sphere with zero gap or pedestal clipping
+  const CUBE_CENTER_Y = 0.16 + CUBE_HALF;
+  cubeOffset.position.set(0, CUBE_CENTER_Y, 0);
+  cubePivot.add(cubeOffset);
+
+  // Dark-green bottom mounting collar seated right onto the gimbal ball
+  const bottomFlange = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.46, 0.32, 0.20, 48),
+    darkGreenMat
+  );
+  bottomFlange.position.y = -CUBE_HALF - 0.04;
+  bottomFlange.castShadow = true;
+  cubeOffset.add(bottomFlange);
+
+  const cubeMesh = new THREE.Mesh(
+    new RoundedBoxGeometry(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE, 8, 0.30),
+    limeMat
+  );
+  cubeMesh.castShadow = true;
+  cubeMesh.receiveShadow = true;
+  cubeOffset.add(cubeMesh);
+
+  // --- 3. Top Tactile '+' Plus Button nested inside a Recessed Circular Socket ---
+  const topSocket = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.76, 0.78, 0.05, 56),
+    midGreenMat
+  );
+  topSocket.position.y = CUBE_HALF + 0.005;
+  topSocket.receiveShadow = true;
+  cubeOffset.add(topSocket);
+
+  const topSocketInner = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.68, 0.68, 0.06, 56),
+    darkGreenMat
+  );
+  topSocketInner.position.y = CUBE_HALF + 0.006;
+  cubeOffset.add(topSocketInner);
+
+  const plusGeo = new THREE.ExtrudeGeometry(makePlusShape(0.84, 0.20), {
+    depth: 0.14,
+    bevelEnabled: true,
+    bevelThickness: 0.04,
+    bevelSize: 0.04,
+    bevelSegments: 4,
+  });
+  plusGeo.center();
+  const plusBtn = new THREE.Mesh(plusGeo, midGreenMat);
+  plusBtn.rotation.x = -Math.PI / 2;
+  const PLUS_REST_Y = CUBE_HALF + 0.105;
+  plusBtn.position.y = PLUS_REST_Y;
+  plusBtn.castShadow = true;
+  plusBtn.receiveShadow = true;
+  cubeOffset.add(plusBtn);
+
+  // --- 4. Four Vertical Faces: Carved Curved S-Grooves + Luminous Pulse + Tactile Shape Inlay ---
+  // Smooth S-curve along face X/Y (staying strictly inside the flat central face away from edge bevels!)
+  function buildSCurve(signX) {
+    const pts = [];
+    for (let i = 0; i <= 28; i++) {
+      const s = i / 28; // 0 (top) -> 1 (bottom)
+      const y = 0.90 - s * 1.80;
+      const sway = smooth01(s) * 0.34;
+      const x = signX * (0.44 + sway);
+      pts.push(new THREE.Vector3(x, y, CUBE_HALF - 0.015));
+    }
+    return new THREE.CatmullRomCurve3(pts);
+  }
+
+  const faceGroups = [];
+  const faceInlays = [];
+  const groovePulses = [];
+  const glyphConfigs = [
+    { shape: () => makeTriangleShape(0.28), color: "#ffda4d" }, // face 0: Triangle (amber-yellow)
+    { shape: () => makeCircleShape(0.23), color: "#ff6b4a" },   // face 1: Circle (coral)
+    { shape: () => makeRoundedSquareShape(0.21, 0.05), color: "#4da6ff" }, // face 2: Square (sky cobalt)
+    { shape: () => makeStarShape(0.28, 0.12, 4), color: "#f5f5ef" }, // face 3: Star (ivory)
+  ];
+
+  // Shared pulse bead-streak geometry (slim curved elongated light streak, NOT a ball!)
+  const streakGeo = new THREE.CapsuleGeometry(0.062, 0.30, 8, 16);
+
+  for (let fi = 0; fi < 4; fi++) {
+    const fg = new THREE.Group();
+    fg.rotation.y = fi * (Math.PI * 0.5);
+    cubeOffset.add(fg);
+    faceGroups.push(fg);
+
+    // Pair of symmetric carved dark-green S-channels framing the center geometric button
+    for (const signX of [-1, 1]) {
+      const curve = buildSCurve(signX);
+      const grooveGeo = new THREE.TubeGeometry(curve, 36, 0.088, 16, false);
+      const groove = new THREE.Mesh(grooveGeo, darkGreenMat);
+      groove.scale.set(1, 1, 0.52);
+      groove.position.z = CUBE_HALF * (1 - 0.52) + 0.008;
+      groove.castShadow = true;
+      groove.receiveShadow = true;
+      fg.add(groove);
+
+      // Slim luminous energy glow streak gliding cleanly along the channel curve!
+      const sMat = new THREE.MeshBasicMaterial({
+        color: "#eeff8c",
+        transparent: true,
+        opacity: 0.0,
+      });
+      const streak = new THREE.Mesh(streakGeo, sMat);
+      fg.add(streak);
+      groovePulses.push({ mesh: streak, mat: sMat, curve, faceIdx: fi });
+    }
+
+    // Center recessed circular housing ring for the geometric shape button
+    const housing = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.36, 0.39, 0.06, 40),
+      darkGreenMat
+    );
+    housing.rotation.x = Math.PI / 2;
+    housing.position.z = CUBE_HALF + 0.005;
+    fg.add(housing);
+
+    // Tactile colored geometric button inlay
+    const gConf = glyphConfigs[fi];
+    const gGeo = new THREE.ExtrudeGeometry(gConf.shape(), {
+      depth: 0.075,
+      bevelEnabled: true,
+      bevelThickness: 0.022,
+      bevelSize: 0.022,
+      bevelSegments: 3,
+    });
+    gGeo.center();
+    const gMat = new THREE.MeshPhysicalMaterial({
+      color: gConf.color,
+      emissive: gConf.color,
+      emissiveIntensity: 0.0,
+      roughness: 0.22,
+      metalness: 0.02,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.12,
+    });
+    const inlay = new THREE.Mesh(gGeo, gMat);
+    inlay.position.z = CUBE_HALF + 0.055;
+    inlay.castShadow = true;
+    fg.add(inlay);
+    faceInlays.push({ mesh: inlay, mat: gMat, restZ: CUBE_HALF + 0.055 });
+  }
+
+  // --- 5. Three Iconic Matte-Black Geometric Floor Tiles with Crisp White Frames ---
+  const tileSpecs = [
+    { name: "triangle", x: -2.02, z: 1.55, rotZ: -0.18, buildOuter: () => makeTriangleShape(0.68), buildInner: () => makeTriangleShape(0.56) },
+    { name: "circle",   x:  0.00, z: 2.18, rotZ:  0.00, buildOuter: () => makeCircleShape(0.59),   buildInner: () => makeCircleShape(0.49) },
+    { name: "square",   x:  2.02, z: 1.55, rotZ:  0.18, buildOuter: () => makeRoundedSquareShape(0.54, 0.05), buildInner: () => makeRoundedSquareShape(0.45, 0.04) },
+  ];
+
+  const floorTiles = [];
+  for (const spec of tileSpecs) {
+    const g = new THREE.Group();
+    g.position.set(spec.x, 0, spec.z);
+    g.rotation.y = spec.rotZ;
+    scene.add(g);
+
+    const frame = new THREE.Mesh(
+      new THREE.ShapeGeometry(spec.buildOuter(), 48),
+      tileFrameMat
+    );
+    frame.rotation.x = -Math.PI / 2;
+    frame.position.y = 0.004;
+    frame.receiveShadow = true;
+    g.add(frame);
+
+    const prismGeo = new THREE.ExtrudeGeometry(spec.buildInner(), {
+      depth: 0.06,
+      bevelEnabled: true,
+      bevelThickness: 0.015,
+      bevelSize: 0.015,
+      bevelSegments: 3,
+      curveSegments: 48,
+    });
+    prismGeo.rotateX(-Math.PI / 2);
+    const prism = new THREE.Mesh(prismGeo, tileBlackMat);
+    prism.position.y = -0.052; // flush at rest (top face just above white frame!)
+    prism.castShadow = true;
+    prism.receiveShadow = true;
+    g.add(prism);
+    floorTiles.push({ prism, restY: -0.052, spec });
+  }
+
+  function applyTime(t) {
+    const st = evalState(t);
+
+    // Top '+' tap plunge
+    plusBtn.position.y = PLUS_REST_Y - st.tapPress * 0.088;
+
+    // Gimbal rotation + playful tap tilt
+    cubePivot.rotation.set(st.cubeTiltX, st.cubeYaw, st.cubeTiltZ, "YXZ");
+
+    // Luminous pulse streaking smoothly down carved S-grooves
+    const up = new THREE.Vector3(0, 1, 0);
+    for (const gp of groovePulses) {
+      if (st.groovePulse < 0) {
+        gp.mesh.visible = false;
+        gp.mat.opacity = 0;
+      } else {
+        gp.mesh.visible = true;
+        const p = gp.curve.getPointAt(clamp01(st.groovePulse));
+        const tan = gp.curve.getTangentAt(clamp01(st.groovePulse)).normalize();
+        // Match flattened groove Z scaling
+        gp.mesh.position.set(p.x, p.y, CUBE_HALF + 0.024);
+        gp.mesh.quaternion.setFromUnitVectors(up, new THREE.Vector3(tan.x, tan.y, 0).normalize());
+        const fade = Math.sin(clamp01(st.groovePulse) * Math.PI);
+        gp.mat.opacity = 0.88 * fade;
+      }
+    }
+
+    // Matching face geometric button pops gently outward with warm glow
+    for (let i = 0; i < 4; i++) {
+      const pop = st.facePop[i];
+      faceInlays[i].mesh.position.z = faceInlays[i].restZ + pop * 0.068;
+      faceInlays[i].mat.emissiveIntensity = pop * 0.36;
+    }
+
+    // Floor tiles pop up softly in 3D from their white recessed borders
+    for (let i = 0; i < 3; i++) {
+      const lift = st.tileLift[i];
+      floorTiles[i].prism.position.y = floorTiles[i].restY + lift * 0.21;
+      floorTiles[i].prism.rotation.x = -lift * 0.06;
+    }
+
+    renderer.render(scene, camera);
+
+    // Automated safety invariants (cube never dips into pedestal collar or floor!)
+    const cubeBox = new THREE.Box3().setFromObject(cubeMesh);
+    const collarBox = new THREE.Box3().setFromObject(pedCollar);
+    return {
+      t,
+      cubeYawDeg: THREE.MathUtils.radToDeg(st.cubeYaw),
+      cubeBottomY: cubeBox.min.y,
+      collarTopY: collarBox.max.y,
+      cubeCollarClearance: cubeBox.min.y - collarBox.max.y,
+      plusPress: st.tapPress,
+      maxTileLift: Math.max(...st.tileLift),
+    };
+  }
+
+  window.__PILLAR_SET_TIME__ = applyTime;
+  applyTime(0);
+  window.__PILLAR_READY__ = true;
+} catch (err) {
+  console.error(err);
+  window.__PILLAR_ERROR__ = String(err && err.stack ? err.stack : err);
+}
+</script>
+</body>
+</html>
+

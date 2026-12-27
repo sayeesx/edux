@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 const roles = [
@@ -71,6 +71,31 @@ function Arrow() {
 }
 
 export default function RepProductivity() {
+  const videoRef = useRef(null);
+  const lastSourceRef = useRef(null);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    const ensurePlay = () => {
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.play?.().catch(() => {});
+    };
+    const onErr = () => setVideoFailed(true);
+    const lastSrc = lastSourceRef.current;
+    ensurePlay();
+    vid.addEventListener("loadeddata", ensurePlay);
+    vid.addEventListener("canplay", ensurePlay);
+    lastSrc?.addEventListener("error", onErr);
+    return () => {
+      vid.removeEventListener("loadeddata", ensurePlay);
+      vid.removeEventListener("canplay", ensurePlay);
+      lastSrc?.removeEventListener("error", onErr);
+    };
+  }, []);
+
   return (
     <div>
       <section className="section_home-reps" aria-label="Connected learning ecosystem">
@@ -103,10 +128,32 @@ export default function RepProductivity() {
               </div>
             </div>
             <div className="home-reps_media">
-              <img
-                src="/images/landing/pillar-connected.jpg"
-                alt="3D studio diorama linking magnifying lens, AI tutor robot, carved puzzle cube, and spinning wheel"
-              />
+              {videoFailed ? (
+                <img
+                  src="/images/landing/pillar-connected.jpg"
+                  alt="3D studio diorama linking magnifying lens, AI tutor robot, interactive lime cube, and rotating magenta Ferris wheel"
+                />
+              ) : (
+                <video
+                  ref={videoRef}
+                  poster="/images/landing/pillar-connected.jpg"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  disablePictureInPicture
+                  aria-label="Animated 3D studio diorama uniting the cobalt magnifying glass turnstile, friendly AI tutor robot, electric-lime interactive cube, and magenta Ferris wheel along a glowing guide track"
+                >
+                  <source src="/videos/landing/pillar-connected.webm" type="video/webm" />
+                  <source
+                    ref={lastSourceRef}
+                    src="/videos/landing/pillar-connected.mp4"
+                    type="video/mp4"
+                    onError={() => setVideoFailed(true)}
+                  />
+                </video>
+              )}
             </div>
           </div>
         </div>

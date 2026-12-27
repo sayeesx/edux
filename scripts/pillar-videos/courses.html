@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EduX Pillar Courses Renderer</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 900px; height: 900px; overflow: hidden; background: #c9c8c4; }
+    canvas { display: block; width: 900px; height: 900px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const W = 900;
+const H = 900;
+const DURATION = 6.0;
+const TWO_PI = Math.PI * 2;
+
+const smooth01 = (t) => {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+};
+
+// Smooth C2 quintic ease for silky mechanical dial indexing
+const easeIndex = (p) => {
+  const c = Math.max(0, Math.min(1, p));
+  return c * c * c * (c * (c * 6 - 15) + 10);
+};
+
+// Subtle deterministic procedural clay/studio grain texture
+function makeGrainTexture(baseHex, variance = 5, size = 512) {
+  const cv = document.createElement("canvas");
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext("2d");
+  const col = new THREE.Color(baseHex);
+  const br = Math.round(col.r * 255);
+  const bg = Math.round(col.g * 255);
+  const bb = Math.round(col.b * 255);
+  const img = ctx.createImageData(size, size);
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (rand() - 0.5) * variance * 2;
+    img.data[i] = Math.max(0, Math.min(255, br + n));
+    img.data[i + 1] = Math.max(0, Math.min(255, bg + n));
+    img.data[i + 2] = Math.max(0, Math.min(255, bb + n));
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
+// Evaluate periodic 4-beat turnstile indexing over t in [0, 6.0)
+// Beat 0..3 -> 4 smooth 90-degree turns = exact 360-degree seamless loop!
+function evalState(t) {
+  const norm = ((t % DURATION) + DURATION) % DURATION;
+  const beats = 4;
+  const beatDur = DURATION / beats; // 1.5s
+  const beatIdx = Math.floor(norm / beatDur);
+  const u = (norm - beatIdx * beatDur) / beatDur; // 0..1
+
+  // Rotate smoothly during u in [0.10, 0.80], brief calm settle at each quarter stop
+  const turnStart = 0.10;
+  const turnEnd = 0.80;
+  let localTurn = 0;
+  let turnVel = 0;
+  if (u >= turnStart && u <= turnEnd) {
+    const p = (u - turnStart) / (turnEnd - turnStart);
+    localTurn = easeIndex(p);
+    // Analytic smooth bell for angular velocity proxy (drives liquid slosh + lens nod)
+    turnVel = Math.sin(p * Math.PI) * Math.sin(p * Math.PI);
+  } else if (u > turnEnd) {
+    localTurn = 1;
+  }
+
+  // Subtle C1-smooth continuous idle velocity sign alternates gently so slosh feels organic
+  const turnAngle = (beatIdx + localTurn) * (Math.PI * 0.5);
+  // Add a tiny gentle continuous phase drift (360deg exact over 6s via beats)
+  const phase = (norm / DURATION) * TWO_PI;
+
+  // Lens rocks softly on its chrome pivot hinge in reaction to each indexing turn
+  // Uses strictly periodic harmonics so t=0 and t=6.0 match seamlessly!
+  const rockZ =
+    -0.065 * Math.sin(phase * 4 - 0.55) +
+    0.022 * Math.sin(phase * 2 + 0.3);
+  const rockX = 0.028 * Math.sin(phase * 4 - 0.2);
+
+  // Liquid tilt inside the sealed glass chamber (opposes motion with realistic inertia lag!)
+  const liquidTilt =
+    0.20 * Math.sin(phase * 4 - 1.15) -
+    0.055 * Math.sin(phase * 8 - 0.6) +
+    0.03 * Math.sin(phase * 2 + 0.4);
+  const wavePhase = phase * 4;
+  const waveAmp = 0.048 + 0.032 * turnVel;
+  const rippleAmp = 0.020 + 0.018 * turnVel;
+
+  return { turnAngle, rockZ, rockX, liquidTilt, wavePhase, waveAmp, rippleAmp, phase };
+}
+
+try {
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+  });
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#c9c8c4");
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  scene.environmentIntensity = 0.48;
+
+  // Fixed camera with balanced studio breathing room above the lens and below pedestal
+  const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
+  camera.position.set(0, 3.35, 13.4);
+  camera.lookAt(0, 2.28, 0);
+
+  // Studio cyclorama: subtle matte tabletop + back wall (exact palette of pillar-courses.jpg)
+  const floorTex = makeGrainTexture("#dcdbd7", 3.5, 512);
+  const wallTex = makeGrainTexture("#c9c8c4", 3.2, 512);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 26),
+    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.18 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, 2);
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const backWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 26),
+    new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.97, metalness: 0.0, envMapIntensity: 0.1 })
+  );
+  backWall.position.set(0, 10, -4.4);
+  backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  // Soft studio lighting rig
+  scene.add(new THREE.HemisphereLight("#f7fbff", "#cfcec8", 0.95));
+
+  const keyLight = new THREE.DirectionalLight("#fffdf8", 1.85);
+  keyLight.position.set(5.4, 8.8, 6.2);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 26;
+  const d = 4.6;
+  keyLight.shadow.camera.left = -d;
+  keyLight.shadow.camera.right = d;
+  keyLight.shadow.camera.top = d + 1.5;
+  keyLight.shadow.camera.bottom = -d;
+  keyLight.shadow.bias = -0.00025;
+  keyLight.shadow.normalBias = 0.025;
+  keyLight.shadow.radius = 3.5;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight("#ddeeff", 0.55);
+  fillLight.position.set(-6.0, 4.0, 4.5);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight("#ffffff", 0.65);
+  rimLight.position.set(-2.5, 6.0, -5.0);
+  scene.add(rimLight);
+
+  // Shared materials (glossy Clay cobalt + brushed chrome + clear convex glass + sky-blue liquid)
+  const cobaltMat = new THREE.MeshPhysicalMaterial({
+    color: "#0b4be0",
+    roughness: 0.16,
+    metalness: 0.04,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 0.85,
+  });
+
+  const cobaltDarkMat = new THREE.MeshPhysicalMaterial({
+    color: "#0834a8",
+    roughness: 0.22,
+    metalness: 0.05,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.12,
+    envMapIntensity: 0.75,
+  });
+
+  const chromeMat = new THREE.MeshStandardMaterial({
+    color: "#dce3ee",
+    metalness: 0.94,
+    roughness: 0.16,
+    envMapIntensity: 1.25,
+  });
+
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: "#f2f9ff",
+    transparent: true,
+    opacity: 0.24,
+    roughness: 0.04,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.03,
+    ior: 1.48,
+    reflectivity: 0.95,
+    depthWrite: false,
+    envMapIntensity: 1.4,
+  });
+
+  const liquidMat = new THREE.MeshPhysicalMaterial({
+    color: "#1b8ee0",
+    emissive: "#083c6b",
+    emissiveIntensity: 0.14,
+    roughness: 0.07,
+    metalness: 0.0,
+    transmission: 0.0,
+    transparent: true,
+    opacity: 0.90,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 0.95,
+    side: THREE.DoubleSide,
+  });
+
+  const liquidSurfaceMat = new THREE.MeshPhysicalMaterial({
+    color: "#76d2ff",
+    emissive: "#1a689e",
+    emissiveIntensity: 0.18,
+    roughness: 0.05,
+    metalness: 0.0,
+    transparent: true,
+    opacity: 0.96,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    side: THREE.DoubleSide,
+  });
+
+  const root = new THREE.Group();
+  scene.add(root);
+
+  // --- 1. Grounded flared cobalt pedestal (y = 0..0.64) ---
+  const baseRing = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.95, 0.98, 0.05, 64),
+    cobaltDarkMat
+  );
+  baseRing.position.y = 0.025;
+  baseRing.castShadow = true;
+  baseRing.receiveShadow = true;
+  root.add(baseRing);
+
+  const pedCone = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.72, 0.94, 0.50, 64),
+    cobaltMat
+  );
+  pedCone.position.y = 0.30;
+  pedCone.castShadow = true;
+  pedCone.receiveShadow = true;
+  root.add(pedCone);
+
+  // Machined chrome bearing turntable collar
+  const bearingCollar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.74, 0.74, 0.11, 64),
+    chromeMat
+  );
+  bearingCollar.position.y = 0.605;
+  bearingCollar.castShadow = true;
+  bearingCollar.receiveShadow = true;
+  root.add(bearingCollar);
+
+  const bearingGroove = new THREE.Mesh(
+    new THREE.TorusGeometry(0.735, 0.022, 16, 64),
+    chromeMat
+  );
+  bearingGroove.rotation.x = Math.PI / 2;
+  bearingGroove.position.y = 0.66;
+  root.add(bearingGroove);
+
+  // --- 2. Spinning Cobalt X-Turnstile (y = 0.66..1.16) ---
+  const rotor = new THREE.Group();
+  rotor.position.y = 0.91;
+  root.add(rotor);
+
+  // Central rounded hub cylinder seated flush onto bearing collar
+  const hubCyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.56, 0.60, 0.50, 48),
+    cobaltMat
+  );
+  hubCyl.castShadow = true;
+  hubCyl.receiveShadow = true;
+  rotor.add(hubCyl);
+
+  const hubTopBevel = new THREE.Mesh(
+    new THREE.TorusGeometry(0.49, 0.075, 20, 48),
+    cobaltMat
+  );
+  hubTopBevel.rotation.x = Math.PI / 2;
+  hubTopBevel.position.y = 0.18;
+  hubTopBevel.castShadow = true;
+  rotor.add(hubTopBevel);
+
+  // 4 plump beveled cobalt paddles arranged in symmetric X
+  const armLen = 3.56;
+  const armGeo = new RoundedBoxGeometry(armLen, 0.44, 0.54, 6, 0.16);
+  const armA = new THREE.Mesh(armGeo, cobaltMat);
+  armA.castShadow = true;
+  armA.receiveShadow = true;
+  rotor.add(armA);
+
+  const armB = new THREE.Mesh(armGeo, cobaltMat);
+  armB.rotation.y = Math.PI / 2;
+  armB.castShadow = true;
+  armB.receiveShadow = true;
+  rotor.add(armB);
+
+  // Tiny subtle machined chrome indicator cap on each arm end for crisp rotational readability
+  const endCapGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.05, 28);
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    const cap = new THREE.Mesh(endCapGeo, chromeMat);
+    cap.position.set(Math.cos(a) * (armLen * 0.5 - 0.24), 0.225, Math.sin(a) * (armLen * 0.5 - 0.24));
+    cap.castShadow = true;
+    rotor.add(cap);
+  }
+
+  // --- 3. Coaxial vertical chrome axle & pivot yoke (strictly centered so arms NEVER collide!) ---
+  const axleCollar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.36, 0.12, 48),
+    chromeMat
+  );
+  axleCollar.position.y = 1.22;
+  axleCollar.castShadow = true;
+  root.add(axleCollar);
+
+  const axleShaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.16, 0.18, 0.42, 40),
+    chromeMat
+  );
+  axleShaft.position.y = 1.44;
+  axleShaft.castShadow = true;
+  root.add(axleShaft);
+
+  // Pivot gimbal yoke at y = 1.66
+  const pivotGroup = new THREE.Group();
+  pivotGroup.position.set(0, 1.66, 0);
+  root.add(pivotGroup);
+
+  const yokeSphere = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 24), chromeMat);
+  yokeSphere.castShadow = true;
+  pivotGroup.add(yokeSphere);
+
+  // Stepped brushed-chrome ferrule collar gripping the cobalt magnifying glass handle
+  const ferruleLower = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.21, 0.19, 0.22, 40),
+    chromeMat
+  );
+  ferruleLower.position.y = 0.20;
+  ferruleLower.castShadow = true;
+  pivotGroup.add(ferruleLower);
+
+  const ferruleRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.215, 0.03, 16, 40),
+    chromeMat
+  );
+  ferruleRing.rotation.x = Math.PI / 2;
+  ferruleRing.position.y = 0.31;
+  pivotGroup.add(ferruleRing);
+
+  // Short sturdy cobalt neck connecting ferrule straight into bottom of lens torus bezel
+  const neck = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.175, 0.195, 0.24, 40),
+    cobaltMat
+  );
+  neck.position.y = 0.42;
+  neck.castShadow = true;
+  pivotGroup.add(neck);
+
+  // --- 4. Hero Magnifying Glass Ring (centered at pivot local y = 2.02) ---
+  const LENS_R = 1.42;       // centerline torus radius
+  const BEZEL_TUBE = 0.22;   // plump glossy clay ring radius
+  const INNER_R = LENS_R - BEZEL_TUBE * 0.86; // exact inner cavity radius (~1.23)
+  const LENS_Y = 1.94;
+  const CAVITY_HALF_Z = 0.135;
+
+  const lensGroup = new THREE.Group();
+  lensGroup.position.set(0, LENS_Y, 0);
+  pivotGroup.add(lensGroup);
+
+  const bezel = new THREE.Mesh(
+    new THREE.TorusGeometry(LENS_R, BEZEL_TUBE, 40, 96),
+    cobaltMat
+  );
+  bezel.castShadow = true;
+  bezel.receiveShadow = true;
+  lensGroup.add(bezel);
+
+  // Inner slim brushed-chrome retaining ring framing the glass chamber
+  const innerChromeRing = new THREE.Mesh(
+    new THREE.TorusGeometry(INNER_R + 0.02, 0.042, 20, 96),
+    chromeMat
+  );
+  lensGroup.add(innerChromeRing);
+
+  // Sealed full-radius clear glass panes (front + back) covering 100% of INNER_R with zero inner-circle edge!
+  const glassPaneGeo = new THREE.CircleGeometry(INNER_R + 0.025, 72);
+  const frontPane = new THREE.Mesh(glassPaneGeo, glassMat);
+  frontPane.position.z = CAVITY_HALF_Z + 0.025;
+  frontPane.renderOrder = 5;
+  lensGroup.add(frontPane);
+
+  const backPane = new THREE.Mesh(glassPaneGeo, glassMat);
+  backPane.rotation.y = Math.PI;
+  backPane.position.z = -CAVITY_HALF_Z - 0.025;
+  backPane.renderOrder = 1;
+  lensGroup.add(backPane);
+
+  // Subtle curved glossy glass highlight arc on upper-left of lens
+  const glossArcGeo = new THREE.TorusGeometry(INNER_R * 0.78, 0.032, 12, 48, 1.05);
+  const glossArc = new THREE.Mesh(
+    glossArcGeo,
+    new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.42, depthWrite: false })
+  );
+  glossArc.rotation.z = 2.02;
+  glossArc.position.z = 0.14;
+  glossArc.renderOrder = 6;
+  lensGroup.add(glossArc);
+
+  const glossArc2 = new THREE.Mesh(
+    new THREE.TorusGeometry(INNER_R * 0.78, 0.016, 10, 24, 0.28),
+    new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.55, depthWrite: false })
+  );
+  glossArc2.rotation.z = 1.62;
+  glossArc2.position.z = 0.14;
+  glossArc2.renderOrder = 6;
+  lensGroup.add(glossArc2);
+
+  // --- 5. True 3D Sloshing Sky-Blue Liquid Chamber (clipped STRICTLY inside INNER_R!) ---
+  const SEGS_X = 64;
+  const BASE_LEVEL = -0.14; // water fills ~44% of the circular lens chamber cleanly
+  const LQ_R = INNER_R - 0.012; // tiny clearance inside chrome inner ring
+
+  function evalLiquidY(x, st) {
+    // Tilt slope + dual periodic harmonic surface waves (exact periodic wrap!)
+    const nx = x / LQ_R; // -1..1
+    const base = BASE_LEVEL + Math.tan(st.liquidTilt) * x;
+    const wave1 = st.waveAmp * Math.sin(nx * Math.PI * 1.45 - st.wavePhase);
+    const wave2 = st.rippleAmp * Math.cos(nx * Math.PI * 2.8 + st.wavePhase * 2);
+    // Subtle meniscus curl right at glass wall edges
+    const meniscus = 0.055 * Math.pow(Math.min(1, Math.abs(nx)), 6.0);
+    let y = base + wave1 + wave2 + meniscus;
+    // Clamp strictly inside circular cavity
+    const yMax = Math.sqrt(Math.max(0.001, LQ_R * LQ_R - x * x)) - 0.04;
+    const yMin = -yMax;
+    return Math.max(yMin, Math.min(yMax, y));
+  }
+
+  // Front & back liquid wall + top meniscus ribbon + bottom curved wall (built dynamically each frame)
+  const frontLiquidGeo = new THREE.BufferGeometry();
+  const frontVerts = new Float32Array((SEGS_X + 1) * 2 * 3);
+  const frontIndices = [];
+  for (let i = 0; i < SEGS_X; i++) {
+    const a = i * 2;
+    const b = i * 2 + 1;
+    const c = (i + 1) * 2;
+    const d = (i + 1) * 2 + 1;
+    frontIndices.push(a, c, b, b, c, d);
+  }
+  frontLiquidGeo.setAttribute("position", new THREE.BufferAttribute(frontVerts, 3));
+  frontLiquidGeo.setIndex(frontIndices);
+
+  const backLiquidGeo = frontLiquidGeo.clone();
+  const frontLiquid = new THREE.Mesh(frontLiquidGeo, liquidMat);
+  frontLiquid.renderOrder = 3;
+  lensGroup.add(frontLiquid);
+
+  const backLiquid = new THREE.Mesh(backLiquidGeo, liquidMat);
+  backLiquid.renderOrder = 2;
+  lensGroup.add(backLiquid);
+
+  // Top meniscus 3D surface strip connecting backLiquid top edge to frontLiquid top edge
+  const topSurfGeo = new THREE.BufferGeometry();
+  const topSurfVerts = new Float32Array((SEGS_X + 1) * 2 * 3);
+  topSurfGeo.setAttribute("position", new THREE.BufferAttribute(topSurfVerts, 3));
+  topSurfGeo.setIndex(frontIndices);
+  const topSurf = new THREE.Mesh(topSurfGeo, liquidSurfaceMat);
+  topSurf.renderOrder = 4;
+  lensGroup.add(topSurf);
+
+  // Bright meniscus highlight tube along the front waterline for unmistakable glass-liquid realism
+  const waterlineMat = new THREE.MeshBasicMaterial({
+    color: "#c4edff",
+    transparent: true,
+    opacity: 0.85,
+  });
+  const waterlinePts = new Array(SEGS_X + 1).fill(0).map(() => new THREE.Vector3());
+  const waterlineGeo = new THREE.BufferGeometry().setFromPoints(waterlinePts);
+  const waterlinePos = waterlineGeo.attributes.position;
+  // Use thin ribbon for thick anti-aliased crisp meniscus line
+  const meniscusGeo = new THREE.BufferGeometry();
+  const meniscusVerts = new Float32Array((SEGS_X + 1) * 2 * 3);
+  meniscusGeo.setAttribute("position", new THREE.BufferAttribute(meniscusVerts, 3));
+  meniscusGeo.setIndex(frontIndices);
+  const meniscusRibbon = new THREE.Mesh(meniscusGeo, waterlineMat);
+  meniscusRibbon.renderOrder = 4;
+  lensGroup.add(meniscusRibbon);
+
+  // Soft depth shadow tint layer slightly inside front to feel like deep thick azure liquid
+  function updateLiquid(st) {
+    // Compute horizontal span bounded by max liquid height near walls
+    const xLimit = LQ_R * 0.996;
+    const fPos = frontLiquidGeo.attributes.position;
+    const bPos = backLiquidGeo.attributes.position;
+    const tPos = topSurfGeo.attributes.position;
+    const mPos = meniscusGeo.attributes.position;
+
+    let maxRadiusViolation = 0;
+    for (let i = 0; i <= SEGS_X; i++) {
+      const s = i / SEGS_X;
+      const x = -xLimit + s * 2 * xLimit;
+      const yBot = -Math.sqrt(Math.max(0.0, LQ_R * LQ_R - x * x));
+      const yTop = evalLiquidY(x, st);
+
+      const rCheck = Math.hypot(x, yTop);
+      if (rCheck > INNER_R) maxRadiusViolation = Math.max(maxRadiusViolation, rCheck - INNER_R);
+
+      // Front wall
+      fPos.setXYZ(i * 2, x, yTop, CAVITY_HALF_Z);
+      fPos.setXYZ(i * 2 + 1, x, yBot, CAVITY_HALF_Z);
+      // Back wall
+      bPos.setXYZ(i * 2, x, yTop, -CAVITY_HALF_Z);
+      bPos.setXYZ(i * 2 + 1, x, yBot, -CAVITY_HALF_Z);
+      // Top surface ribbon (back to front)
+      tPos.setXYZ(i * 2, x, yTop, -CAVITY_HALF_Z);
+      tPos.setXYZ(i * 2 + 1, x, yTop, CAVITY_HALF_Z);
+      // Crisp meniscus highlight ribbon right along front waterline
+      const mh = 0.052;
+      mPos.setXYZ(i * 2, x, yTop + mh * 0.45, CAVITY_HALF_Z + 0.008);
+      mPos.setXYZ(i * 2 + 1, x, Math.max(yBot, yTop - mh * 0.55), CAVITY_HALF_Z + 0.008);
+    }
+    fPos.needsUpdate = true;
+    bPos.needsUpdate = true;
+    tPos.needsUpdate = true;
+    mPos.needsUpdate = true;
+    frontLiquidGeo.computeVertexNormals();
+    backLiquidGeo.computeVertexNormals();
+    topSurfGeo.computeVertexNormals();
+    return { maxRadiusViolation };
+  }
+
+  function applyTime(t) {
+    const st = evalState(t);
+    rotor.rotation.y = st.turnAngle;
+    pivotGroup.rotation.z = st.rockZ;
+    pivotGroup.rotation.x = st.rockX;
+    const { maxRadiusViolation } = updateLiquid(st);
+
+    renderer.render(scene, camera);
+
+    // Measure lowest/highest screen points of lens and base for automated invariants
+    const baseBox = new THREE.Box3().setFromObject(baseRing);
+    const lensBox = new THREE.Box3().setFromObject(bezel);
+    const rotorBox = new THREE.Box3().setFromObject(rotor);
+    return {
+      t,
+      rotorAngleDeg: THREE.MathUtils.radToDeg(st.turnAngle),
+      baseMinY: baseBox.min.y,
+      rotorBottomY: rotorBox.min.y,
+      lensTopY: lensBox.max.y,
+      lensBottomY: lensBox.min.y,
+      liquidViolation: maxRadiusViolation,
+      rockZDeg: THREE.MathUtils.radToDeg(st.rockZ),
+      liquidTiltDeg: THREE.MathUtils.radToDeg(st.liquidTilt),
+    };
+  }
+
+  window.__PILLAR_SET_TIME__ = applyTime;
+  applyTime(0);
+  window.__PILLAR_READY__ = true;
+} catch (err) {
+  console.error(err);
+  window.__PILLAR_ERROR__ = String(err && err.stack ? err.stack : err);
+}
+</script>
+</body>
+</html>
+

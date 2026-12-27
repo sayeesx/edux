@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 const highlights = {
@@ -27,6 +27,24 @@ const highlights = {
 export default function PlayActivation() {
   const [order, setOrder] = useState(["studio", "admin", "parent"]);
   const selected = order[0];
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    const ensurePlay = () => {
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.play?.().catch(() => {});
+    };
+    ensurePlay();
+    vid.addEventListener("loadeddata", ensurePlay);
+    vid.addEventListener("canplay", ensurePlay);
+    return () => {
+      vid.removeEventListener("loadeddata", ensurePlay);
+      vid.removeEventListener("canplay", ensurePlay);
+    };
+  }, []);
 
   function select(id) {
     if (id !== selected) setOrder((old) => [id, ...old.filter((x) => x !== id)]);
@@ -107,15 +125,19 @@ export default function PlayActivation() {
         <div className="visual">
           <div className="video-frame">
             <video
-              src="/videos/landing/pillar-studio.webm"
+              ref={videoRef}
               poster="/images/landing/pillar-studio.jpg"
               autoPlay
               muted
               loop
               playsInline
               preload="auto"
-              aria-label="Animated glossy magenta 3D kinetic Ferris wheel catching colorful spheres"
-            />
+              disablePictureInPicture
+              aria-label="Animated glossy magenta 3D Ferris wheel on an A-frame stand with self-leveling hollow lesson-card gondolas rotating smoothly"
+            >
+              <source src="/videos/landing/pillar-studio.webm" type="video/webm" />
+              <source src="/videos/landing/pillar-studio.mp4" type="video/mp4" />
+            </video>
           </div>
         </div>
       </section>

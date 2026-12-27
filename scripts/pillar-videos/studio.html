@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EduX Pillar Studio Renderer</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 900px; height: 900px; overflow: hidden; background: #c9c8c4; }
+    canvas { display: block; width: 900px; height: 900px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const W = 900;
+const H = 900;
+const DURATION = 6.0;
+const TWO_PI = Math.PI * 2;
+const BEATS = 3; // 3 spokes x 120deg = exact 360deg seamless loop!
+const BEAT_DUR = DURATION / BEATS;
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+// Smooth C2 quintic ease for silky Ferris wheel indexing
+const easeQuintic = (p) => {
+  const c = clamp01(p);
+  return c * c * c * (c * (c * 6 - 15) + 10);
+};
+
+function makeGrainTexture(baseHex, variance = 3.4, size = 512) {
+  const cv = document.createElement("canvas");
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext("2d");
+  const col = new THREE.Color(baseHex);
+  const br = Math.round(col.r * 255);
+  const bg = Math.round(col.g * 255);
+  const bb = Math.round(col.b * 255);
+  const img = ctx.createImageData(size, size);
+  let seed = 7777;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (rand() - 0.5) * variance * 2;
+    img.data[i] = Math.max(0, Math.min(255, br + n));
+    img.data[i + 1] = Math.max(0, Math.min(255, bg + n));
+    img.data[i + 2] = Math.max(0, Math.min(255, bb + n));
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
+// Build a clean hollow rounded gondola bucket (bottom + 4 beveled walls, open top!)
+function makeHollowGondola(matOuter, matInner, matRim, chromeMat) {
+  const g = new THREE.Group();
+  const bw = 1.24;
+  const bd = 1.06;
+  const bh = 1.00;
+  const t = 0.12;
+
+  // Bottom slab
+  const bottom = new THREE.Mesh(new RoundedBoxGeometry(bw, t, bd, 4, 0.045), matOuter);
+  bottom.position.y = -bh * 0.5 + t * 0.5;
+  bottom.castShadow = true;
+  bottom.receiveShadow = true;
+  g.add(bottom);
+
+  // Front & back walls (recessed cleanly inside left/right walls to prevent edge z-fighting)
+  const fbGeo = new RoundedBoxGeometry(bw - t * 0.9, bh, t, 4, 0.05);
+  const frontWall = new THREE.Mesh(fbGeo, matInner);
+  frontWall.position.z = bd * 0.5 - t * 0.5;
+  frontWall.castShadow = true;
+  frontWall.receiveShadow = true;
+  g.add(frontWall);
+
+  const backWall = new THREE.Mesh(fbGeo, matInner);
+  backWall.position.z = -bd * 0.5 + t * 0.5;
+  backWall.castShadow = true;
+  backWall.receiveShadow = true;
+  g.add(backWall);
+
+  // Left & right walls
+  const lrGeo = new RoundedBoxGeometry(t, bh, bd - 0.02, 4, 0.05);
+  const leftWall = new THREE.Mesh(lrGeo, matOuter);
+  leftWall.position.x = -bw * 0.5 + t * 0.5;
+  leftWall.castShadow = true;
+  leftWall.receiveShadow = true;
+  g.add(leftWall);
+
+  const rightWall = new THREE.Mesh(lrGeo, matOuter);
+  rightWall.position.x = bw * 0.5 - t * 0.5;
+  rightWall.castShadow = true;
+  rightWall.receiveShadow = true;
+  g.add(rightWall);
+
+  // Decorative rotary bearing medallion centered on front & back walls (visual pivot cue!)
+  for (const sz of [1, -1]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.045, 16, 36), matRim);
+    ring.position.z = sz * (bd * 0.5 + 0.01);
+    ring.castShadow = true;
+    g.add(ring);
+
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 32), chromeMat);
+    hub.rotation.x = Math.PI / 2;
+    hub.position.z = sz * (bd * 0.5 + 0.025);
+    g.add(hub);
+  }
+
+  // Stacked mini "lesson slide" cards nested neatly inside the open hollow gondola (NO balls!)
+  const cards = [];
+  const cardColors = ["#ffffff", "#ffd6ee", "#ffe680"];
+  for (let i = 0; i < 3; i++) {
+    const cMat = new THREE.MeshPhysicalMaterial({
+      color: cardColors[i],
+      roughness: 0.25,
+      metalness: 0.0,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.2,
+    });
+    const card = new THREE.Mesh(new RoundedBoxGeometry(0.76 - i * 0.06, 0.58 - i * 0.04, 0.06, 3, 0.025), cMat);
+    const restY = 0.02 + i * 0.03;
+    card.position.set((i - 1) * 0.05, restY, (i - 1) * 0.14);
+    card.rotation.z = (i - 1) * 0.06;
+    card.castShadow = true;
+    g.add(card);
+    cards.push({ mesh: card, restY, restZRot: card.rotation.z, idx: i });
+  }
+
+  return { group: g, cards };
+}
+
+function evalState(t) {
+  const norm = ((t % DURATION) + DURATION) % DURATION;
+  const beat = Math.floor(norm / BEAT_DUR);
+  const u = (norm - beat * BEAT_DUR) / BEAT_DUR;
+
+  // Turn smoothly during u in [0.10, 0.80], calm showcase pause during [0.80, 1.00] & [0.00, 0.10]
+  const tStart = 0.10;
+  const tEnd = 0.80;
+  let frac = 0;
+  let vel = 0;
+  if (u >= tStart && u <= tEnd) {
+    const p = (u - tStart) / (tEnd - tStart);
+    frac = easeQuintic(p);
+    vel = Math.sin(p * Math.PI) * Math.sin(p * Math.PI);
+  } else if (u > tEnd) {
+    frac = 1;
+  }
+
+  // Rotate clockwise (-Z) 120deg per beat -> exact -360deg wrap!
+  const wheelAngle = -(beat + frac) * (TWO_PI / 3);
+  const phase = (norm / DURATION) * TWO_PI;
+
+  // Subtle physical pendulum sway on hanging gondolas (strictly periodic!)
+  const sway = 0.075 * Math.sin(phase * 3 - 0.9) + 0.02 * Math.sin(phase * 6);
+
+  return { beat, u, wheelAngle, sway, vel, phase };
+}
+
+try {
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+  });
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#c9c8c4");
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.48;
+
+  // Balanced studio framing with generous margin around top & bottom gondolas!
+  const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
+  camera.position.set(0, 3.15, 13.8);
+  camera.lookAt(0, 2.32, 0);
+
+  // Studio cyclorama
+  const floorTex = makeGrainTexture("#dcdbd7", 3.4, 512);
+  const wallTex = makeGrainTexture("#c9c8c4", 3.2, 512);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 26),
+    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.18 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, 2);
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const backWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 26),
+    new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.97, metalness: 0.0, envMapIntensity: 0.1 })
+  );
+  backWall.position.set(0, 10, -4.6);
+  backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  // Studio lights
+  scene.add(new THREE.HemisphereLight("#fff7fc", "#cfcec8", 0.96));
+
+  const keyLight = new THREE.DirectionalLight("#fffdf8", 1.88);
+  keyLight.position.set(5.4, 9.2, 6.2);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 26;
+  const d = 5.0;
+  keyLight.shadow.camera.left = -d;
+  keyLight.shadow.camera.right = d;
+  keyLight.shadow.camera.top = d + 1.5;
+  keyLight.shadow.camera.bottom = -d;
+  keyLight.shadow.bias = -0.00025;
+  keyLight.shadow.normalBias = 0.025;
+  keyLight.shadow.radius = 3.5;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight("#ffe8f8", 0.50);
+  fillLight.position.set(-6.0, 4.0, 4.4);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight("#ffffff", 0.65);
+  rimLight.position.set(-2.5, 6.0, -5.0);
+  scene.add(rimLight);
+
+  // Glossy Clay magenta materials
+  const magentaMat = new THREE.MeshPhysicalMaterial({
+    color: "#d4088e",
+    roughness: 0.16,
+    metalness: 0.03,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 0.85,
+  });
+
+  const blushMat = new THREE.MeshPhysicalMaterial({
+    color: "#f272b8",
+    roughness: 0.20,
+    metalness: 0.02,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.10,
+    envMapIntensity: 0.80,
+  });
+
+  const chromeMat = new THREE.MeshStandardMaterial({
+    color: "#dce3ee",
+    metalness: 0.94,
+    roughness: 0.15,
+    envMapIntensity: 1.25,
+  });
+
+  const plateMat = new THREE.MeshPhysicalMaterial({
+    color: "#1b1c1f",
+    roughness: 0.36,
+    metalness: 0.05,
+    clearcoat: 0.45,
+  });
+
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: "#f0efea",
+    roughness: 0.88,
+    metalness: 0.0,
+  });
+
+  // --- 1. Grounded Matte-Black Rectangular Base Strip (flush, crisp white border) ---
+  const baseBorder = new THREE.Mesh(new THREE.BoxGeometry(5.30, 0.012, 1.56), frameMat);
+  baseBorder.position.y = 0.006;
+  baseBorder.receiveShadow = true;
+  scene.add(baseBorder);
+
+  const baseStrip = new THREE.Mesh(new THREE.BoxGeometry(5.04, 0.04, 1.32), plateMat);
+  baseStrip.position.y = 0.02;
+  baseStrip.receiveShadow = true;
+  scene.add(baseStrip);
+
+  // --- 2. Grounded Magenta A-Frame Twin-Leg Stand (axle at y = 2.52!) ---
+  const AXLE_Y = 2.52;
+  const ARM_LEN = 1.94; // lowest gondola bottom: 2.52 - 1.94 - 0.50 = 0.08 -> wait let's give generous clearance!
+  // Let's raise AXLE_Y = 2.74, ARM_LEN = 1.88 -> lowest gondola bottom = 2.74 - 1.88 - 0.50 = 0.36 above floor!
+  const REAL_AXLE_Y = 2.72;
+  const REAL_ARM_LEN = 1.82;
+
+  function buildAFrameLeg(zPos) {
+    const legGroup = new THREE.Group();
+    legGroup.position.z = zPos;
+    const legGeo = new RoundedBoxGeometry(0.46, 2.78, 0.30, 5, 0.10);
+    for (const s of [-1, 1]) {
+      const leg = new THREE.Mesh(legGeo, magentaMat);
+      leg.position.set(s * 0.49, 1.44, 0);
+      leg.rotation.z = s * 0.28;
+      leg.castShadow = true;
+      leg.receiveShadow = true;
+      legGroup.add(leg);
+
+      // Flat beveled rubber foot seated cleanly on baseStrip (y = 0.04)
+      const foot = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.12, 0.36, 4, 0.04), magentaMat);
+      foot.position.set(s * 0.87, 0.10, 0);
+      foot.castShadow = true;
+      foot.receiveShadow = true;
+      legGroup.add(foot);
+    }
+    // Rounded axle saddle arch cap
+    const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.30, 40), magentaMat);
+    saddle.rotation.x = Math.PI / 2;
+    saddle.position.y = REAL_AXLE_Y;
+    saddle.castShadow = true;
+    saddle.receiveShadow = true;
+    legGroup.add(saddle);
+    return legGroup;
+  }
+
+  scene.add(buildAFrameLeg(0.64));
+  scene.add(buildAFrameLeg(-0.64));
+
+  // Brushed-chrome through-axle shaft + center caps
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 1.72, 48), chromeMat);
+  axle.rotation.x = Math.PI / 2;
+  axle.position.y = REAL_AXLE_Y;
+  axle.castShadow = true;
+  scene.add(axle);
+
+  // --- 3. Spinning 3-Arm Magenta Kinetic Rotor ---
+  const rotor = new THREE.Group();
+  rotor.position.set(0, REAL_AXLE_Y, 0);
+  scene.add(rotor);
+
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.48, 48), magentaMat);
+  hub.rotation.x = Math.PI / 2;
+  hub.castShadow = true;
+  rotor.add(hub);
+
+  const gondolas = [];
+  const spokeGeo = new RoundedBoxGeometry(0.26, REAL_ARM_LEN + 0.14, 0.26, 5, 0.09);
+  for (let i = 0; i < 3; i++) {
+    const baseAngle = i * (TWO_PI / 3); // 0 = straight up at frame 0!
+    const armHolder = new THREE.Group();
+    armHolder.rotation.z = baseAngle;
+    rotor.add(armHolder);
+
+    const spoke = new THREE.Mesh(spokeGeo, magentaMat);
+    spoke.position.y = REAL_ARM_LEN * 0.5;
+    spoke.castShadow = true;
+    spoke.receiveShadow = true;
+    armHolder.add(spoke);
+
+    // Rotary bearing pivot mount at tip of spoke (behind gondola back wall)
+    const tipPivot = new THREE.Group();
+    tipPivot.position.set(0, REAL_ARM_LEN, 0);
+    armHolder.add(tipPivot);
+
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.36, 28), chromeMat);
+    pin.rotation.x = Math.PI / 2;
+    tipPivot.add(pin);
+
+    // Self-leveling hollow gondola mounted coaxially on tip pin
+    const gondolaObj = makeHollowGondola(magentaMat, blushMat, magentaMat, chromeMat);
+    // Shift slightly forward/back? Centered in Z aligns directly between A-frame legs (z = ±0.64 -> clear!)
+    gondolaObj.group.position.z = 0;
+    // Wait: check leg clearance! Gondola bd=1.06 -> ±0.53; legs sit at z=±0.64 with thickness 0.30 -> inner face ±0.49!
+    // GOOD CATCH! Push A-frame legs out to z = ±0.84 (inner face = ±0.69 -> 0.16 clearance on BOTH sides!)
+    tipPivot.add(gondolaObj.group);
+    gondolas.push({ tipPivot, baseAngle, cards: gondolaObj.cards, idx: i });
+  }
+
+  // Push A-frame legs cleanly outside gondola depth (±0.53) -> inner face ±0.69 -> generous clearance!
+  scene.children.forEach((ch) => {
+    if (ch.type === "Group" && Math.abs(Math.abs(ch.position.z) - 0.64) < 0.01) {
+      ch.position.z = Math.sign(ch.position.z) * 0.84;
+    }
+  });
+  // Stretch axle slightly to span legs at ±0.84 cleanly
+  axle.scale.y = 2.08 / 1.72;
+
+  function applyTime(t) {
+    const st = evalState(t);
+    rotor.rotation.z = st.wheelAngle;
+
+    let minGondolaY = Infinity;
+    let maxGondolaY = -Infinity;
+    for (const gd of gondolas) {
+      // Exact gravity counter-rotation so gondolas ALWAYS remain upright + subtle pendulum sway!
+      gd.tipPivot.rotation.z = -(st.wheelAngle + gd.baseAngle) + st.sway;
+
+      // Determine how close this gondola is to top showcase position (sin/cos of world angle)
+      const worldAng = st.wheelAngle + gd.baseAngle;
+      const topness = Math.max(0, Math.cos(worldAng)); // 1.0 straight up
+      const liftPhase = Math.pow(topness, 3.0);
+
+      for (const c of gd.cards) {
+        const stagger = liftPhase * (0.14 + c.idx * 0.09);
+        c.mesh.position.y = c.restY + stagger;
+        c.mesh.rotation.z = c.restZRot * (1 + liftPhase * 0.9);
+      }
+
+      gd.tipPivot.updateWorldMatrix(true, true);
+      const box = new THREE.Box3().setFromObject(gd.tipPivot);
+      minGondolaY = Math.min(minGondolaY, box.min.y);
+      maxGondolaY = Math.max(maxGondolaY, box.max.y);
+    }
+
+    renderer.render(scene, camera);
+    return {
+      t,
+      wheelAngleDeg: THREE.MathUtils.radToDeg(st.wheelAngle),
+      minGondolaY,
+      maxGondolaY,
+    };
+  }
+
+  window.__PILLAR_SET_TIME__ = applyTime;
+  applyTime(0);
+  window.__PILLAR_READY__ = true;
+} catch (err) {
+  console.error(err);
+  window.__PILLAR_ERROR__ = String(err && err.stack ? err.stack : err);
+}
+</script>
+</body>
+</html>

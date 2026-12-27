@@ -109,6 +109,25 @@ function Highlights() {
 }
 
 export default function VisualOrchestration() {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    const ensurePlay = () => {
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.play?.().catch(() => {});
+    };
+    ensurePlay();
+    vid.addEventListener("loadeddata", ensurePlay);
+    vid.addEventListener("canplay", ensurePlay);
+    return () => {
+      vid.removeEventListener("loadeddata", ensurePlay);
+      vid.removeEventListener("canplay", ensurePlay);
+    };
+  }, []);
+
   return (
     <main>
       <section className="orchestration" aria-labelledby="orch-title">
@@ -170,15 +189,19 @@ export default function VisualOrchestration() {
         </div>
         <div className="media">
           <video
-            src="/videos/landing/pillar-interactive.webm"
+            ref={videoRef}
             poster="/images/landing/pillar-interactive.jpg"
             autoPlay
             loop
             muted
             playsInline
             preload="auto"
-            aria-label="Animated glossy electric-lime 3D puzzle cube routing colorful glass spheres along ceramic chutes"
-          />
+            disablePictureInPicture
+            aria-label="Animated glossy electric-lime 3D interactive cube on a chrome gimbal with a pressing top plus button, pulsing curved grooves, tactile shape buttons, and popping triangle, circle, and square floor tiles"
+          >
+            <source src="/videos/landing/pillar-interactive.webm" type="video/webm" />
+            <source src="/videos/landing/pillar-interactive.mp4" type="video/mp4" />
+          </video>
         </div>
       </section>
     </main>
