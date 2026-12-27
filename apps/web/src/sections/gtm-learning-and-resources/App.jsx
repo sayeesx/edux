@@ -109,7 +109,7 @@ export default function GtmLearningAndResources() {
               <div className="feature-image">
                 <img
                   src="/images/landing/bento-maths.jpg"
-                  alt="Glossy 3D fraction pie wedges, fraction bars, and yellow sphere on a soft butter-cream backdrop"
+                  alt="Colorful 3D clay rainbow and geometric fraction blocks"
                 />
               </div>
               <div className="intro">
@@ -152,7 +152,7 @@ export default function GtmLearningAndResources() {
               <div className="square-image">
                 <img
                   src="/images/landing/bento-3dlab.jpg"
-                  alt="Glossy 3D geometric solids including a cobalt cube, mint cylinder, yellow sphere, pink cone, and rainbow arches"
+                  alt="Glossy high-contrast 3D geometric solids including a royal blue cube, purple cylinder, yellow sphere, emerald cone, and magenta torus with an orange orb"
                 />
               </div>
               <div className="engineering-content">
@@ -176,8 +176,8 @@ export default function GtmLearningAndResources() {
             <Card className="hire" href="/courses">
               <div className="feature-image">
                 <img
-                  src="/images/landing/edux-learn-showcase.jpg"
-                  alt="Kerala SCERT interactive maths class on a tablet"
+                  src="/images/landing/bento-scert-maths.jpg"
+                  alt="Colorful 3D fraction pie, stacked fraction bars, and area perimeter unit tiles on a bright mint-sky backdrop"
                 />
               </div>
               <div className="intro">

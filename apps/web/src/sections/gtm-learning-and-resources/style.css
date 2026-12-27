@@ -85,8 +85,8 @@ h2 { font-size:34px;line-height:36px;letter-spacing:-1.2px;margin-bottom:28px }
 h3 { font-size:24px }
 .university-content { max-width:none }
 .university-content p { max-width:none }
-.engineering { flex-direction:row }
-.square-image { width:34% }
+.engineering { flex-direction:column }
+.square-image { width:100%;aspect-ratio:1.15 }
 .engineering-content { gap:16px }
 .team { min-height:300px }
 .intro { min-height:186px }

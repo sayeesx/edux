@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>EduX Bento 3D Renderer</title>
+  <title>EduX Bento 3D Studio Renderer</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 1024px; height: 1024px; overflow: hidden; }
-    canvas { display: block; width: 1024px; height: 1024px; }
+    html, body { margin: 0; padding: 0; overflow: hidden; }
+    canvas { display: block; }
   </style>
   <script type="importmap">
     {
@@ -20,153 +20,369 @@
 <script type="module">
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-const W = 1024, H = 1024;
-const mode = new URLSearchParams(location.search).get("mode") || "3dlab";
+const params = new URLSearchParams(location.search);
+const mode = params.get("mode") || "3dlab";
+const W = mode === "scert" ? 1280 : 1024;
+const H = 1024;
+
+document.body.style.width = `${W}px`;
+document.body.style.height = `${H}px`;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W, H);
 renderer.setPixelRatio(1);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.94;
+renderer.toneMappingExposure = mode === "scert" ? 1.04 : 1.02;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const bgHex = mode === "maths" ? "#fbfbe6" : "#fbf0e4";
-scene.background = new THREE.Color(bgHex);
 
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.56;
+function makeStudioEnv(warm = true) {
+  const cw = 1024, ch = 512;
+  const c = document.createElement("canvas");
+  c.width = cw; c.height = ch;
+  const ctx = c.getContext("2d");
 
-const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-camera.position.set(0.3, 2.35, 11.4);
-camera.lookAt(0, 1.15, 0);
+  const bg = ctx.createLinearGradient(0, 0, 0, ch);
+  if (warm) {
+    bg.addColorStop(0.0, "#4c4842");
+    bg.addColorStop(0.38, "#302b24");
+    bg.addColorStop(0.55, "#59503b");
+    bg.addColorStop(0.75, "#9c8f68");
+    bg.addColorStop(1.0, "#756a4b");
+  } else {
+    bg.addColorStop(0.0, "#4a5360");
+    bg.addColorStop(0.38, "#293440");
+    bg.addColorStop(0.56, "#4f6b74");
+    bg.addColorStop(0.76, "#88b4bd");
+    bg.addColorStop(1.0, "#66929e");
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, cw, ch);
 
-// Invisible shadow-catching studio floor -> 100% seamless uniform pastel backdrop!
+  const softbox = (x, y, rx, ry, color, alpha = 1.0, rot = 0) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+    g.addColorStop(0.0, color);
+    g.addColorStop(0.45, color);
+    g.addColorStop(1.0, "rgba(255,255,255,0)");
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  softbox(cw * 0.22, ch * 0.26, 175, 220, "#fffdf8", 0.92, -0.18);
+  softbox(cw * 0.78, ch * 0.28, 165, 130, "#eef5ff", 0.65, 0.14);
+  softbox(cw * 0.50, ch * 0.09, 340, 68, "#fffef9", 0.85, 0);
+  softbox(cw * 0.62, ch * 0.20, 120, 160, "#fff6e0", 0.62, 0.08);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromEquirectangular(tex).texture;
+  tex.dispose();
+  pmrem.dispose();
+  return env;
+}
+
+scene.environment = makeStudioEnv(mode !== "scert");
+scene.environmentIntensity = 0.72;
+
+// Seamless studio backdrop sweep
+const bgCanvas = document.createElement("canvas");
+bgCanvas.width = 512; bgCanvas.height = 512;
+const bctx = bgCanvas.getContext("2d");
+const bgrad = bctx.createLinearGradient(0, 0, 0, 512);
+if (mode === "scert") {
+  // Fresh bright aqua-mint studio sweep — stands out vividly beside the butter-cream cards!
+  bgrad.addColorStop(0.0, "#e5f9fb");
+  bgrad.addColorStop(0.55, "#d4f2f6");
+  bgrad.addColorStop(1.0, "#bfe8ef");
+} else {
+  bgrad.addColorStop(0.0, "#fcfbe0");
+  bgrad.addColorStop(0.55, "#faf9da");
+  bgrad.addColorStop(1.0, "#f5f2cc");
+}
+bctx.fillStyle = bgrad;
+bctx.fillRect(0, 0, 512, 512);
+const bgTex = new THREE.CanvasTexture(bgCanvas);
+bgTex.colorSpace = THREE.SRGBColorSpace;
+scene.background = bgTex;
+
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(40, 40),
-  new THREE.ShadowMaterial({ color: mode === "maths" ? "#4a4620" : "#5a3d24", opacity: 0.15 })
+  new THREE.ShadowMaterial({ color: mode === "scert" ? "#163b47" : "#3d2f18", opacity: mode === "scert" ? 0.22 : 0.24 })
 );
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
-// Soft studio lighting matching the glossy lacquered toy aesthetic of original bento-maths.jpg
-scene.add(new THREE.HemisphereLight("#ffffff", bgHex, 0.96));
-const key = new THREE.DirectionalLight("#fffdf5", 1.9);
-key.position.set(4.5, 9.0, 6.2);
+function makeContactShadowTexture(innerAlpha = 0.55, rgb = "42, 30, 12") {
+  const s = 256;
+  const c = document.createElement("canvas");
+  c.width = s; c.height = s;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  g.addColorStop(0.0, `rgba(${rgb}, ${innerAlpha})`);
+  g.addColorStop(0.45, `rgba(${rgb}, ${innerAlpha * 0.42})`);
+  g.addColorStop(0.75, `rgba(${rgb}, ${innerAlpha * 0.12})`);
+  g.addColorStop(1.0, `rgba(${rgb}, 0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const addContactAO = (x, z, rx, rz = rx, alpha = 0.55, rgb = "42, 30, 12") => {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(rx * 2, rz * 2),
+    new THREE.MeshBasicMaterial({
+      map: makeContactShadowTexture(alpha, rgb),
+      transparent: true,
+      depthWrite: false,
+    })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(x, 0.004, z);
+  scene.add(m);
+};
+
+// High-contrast 3-point studio lighting
+scene.add(new THREE.HemisphereLight("#fffef9", mode === "scert" ? "#9bd9e3" : "#e8c98e", 0.44));
+
+const key = new THREE.DirectionalLight("#fffaf0", 2.75);
+key.position.set(6.4, 7.6, 4.0);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
-const d = 5.5;
-key.shadow.camera.left = -d; key.shadow.camera.right = d;
-key.shadow.camera.top = d; key.shadow.camera.bottom = -d;
-key.shadow.bias = -0.0002; key.shadow.normalBias = 0.025; key.shadow.radius = 4.5;
+const d = 6.2;
+key.shadow.camera.left = -d;
+key.shadow.camera.right = d;
+key.shadow.camera.top = d;
+key.shadow.camera.bottom = -d;
+key.shadow.camera.near = 2;
+key.shadow.camera.far = 26;
+key.shadow.bias = -0.0002;
+key.shadow.normalBias = 0.02;
+key.shadow.radius = 5.0;
 scene.add(key);
 
-const fill = new THREE.DirectionalLight("#eef4ff", 0.55);
-fill.position.set(-5.5, 4.5, 4.5);
+const fill = new THREE.DirectionalLight("#dbeafe", 0.32);
+fill.position.set(-6.0, 3.2, 4.2);
 scene.add(fill);
-const rim = new THREE.DirectionalLight("#ffffff", 0.72);
-rim.position.set(-2.0, 5.5, -6.0);
+
+const rim = new THREE.DirectionalLight("#fff7e6", 0.92);
+rim.position.set(-2.5, 6.2, -5.8);
 scene.add(rim);
 
-const glossy = (color, rough = 0.13) =>
+const bounce = new THREE.DirectionalLight(mode === "scert" ? "#a6ecf5" : "#ffd98a", 0.28);
+bounce.position.set(0.0, -3.5, 2.0);
+scene.add(bounce);
+
+const lacquer = (color, rough = 0.14, clearRough = 0.07) =>
   new THREE.MeshPhysicalMaterial({
-    color,
+    color: new THREE.Color(color),
     roughness: rough,
-    metalness: 0.02,
+    metalness: 0.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
-    envMapIntensity: 0.95,
+    clearcoatRoughness: clearRough,
+    envMapIntensity: 0.88,
   });
 
+function makeBeveledCylinder(radius, height, bevel = 0.085, radialSegs = 96) {
+  const half = height / 2;
+  const pts = [new THREE.Vector2(0.0, -half), new THREE.Vector2(radius - bevel, -half)];
+  const arcSegs = 12;
+  for (let i = 0; i <= arcSegs; i++) {
+    const a = -Math.PI / 2 + (i / arcSegs) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(radius - bevel + Math.cos(a) * bevel, -half + bevel + Math.sin(a) * bevel));
+  }
+  for (let i = 0; i <= arcSegs; i++) {
+    const a = (i / arcSegs) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(radius - bevel + Math.cos(a) * bevel, half - bevel + Math.sin(a) * bevel));
+  }
+  pts.push(new THREE.Vector2(0.0, half));
+  const g = new THREE.LatheGeometry(pts, radialSegs);
+  g.computeVertexNormals();
+  return g;
+}
+
+function makeBeveledCone(radius, height, baseBevel = 0.075, tipRadius = 0.095, radialSegs = 96) {
+  const slopeLen = Math.hypot(radius, height);
+  const sinA = height / slopeLen;
+  const cosA = radius / slopeLen;
+  const pts = [new THREE.Vector2(0.0, 0.0), new THREE.Vector2(radius - baseBevel, 0.0)];
+  const arcSegs = 12;
+  const startA = -Math.PI / 2;
+  const endA = Math.atan2(cosA, sinA);
+  for (let i = 0; i <= arcSegs; i++) {
+    const a = startA + (i / arcSegs) * (endA - startA);
+    pts.push(new THREE.Vector2(radius - baseBevel * 1.18 + Math.cos(a) * baseBevel, baseBevel + Math.sin(a) * baseBevel));
+  }
+  const tipCenterY = height - tipRadius / cosA;
+  for (let i = 0; i <= arcSegs; i++) {
+    const a = endA + (i / arcSegs) * (Math.PI / 2 - endA);
+    pts.push(new THREE.Vector2(Math.cos(a) * tipRadius, tipCenterY + Math.sin(a) * tipRadius));
+  }
+  pts.push(new THREE.Vector2(0.0, tipCenterY + tipRadius));
+  const g = new THREE.LatheGeometry(pts, radialSegs);
+  g.computeVertexNormals();
+  return g;
+}
+
+const camera = new THREE.PerspectiveCamera(28, W / H, 0.1, 100);
+
 if (mode === "3dlab") {
-  // Playful glossy 3D geometric solids framing an arch (Cube, Cylinder, Sphere, Cone)
-  // Soft lavender rainbow arch framing the back
-  const arch = new THREE.Mesh(
-    new THREE.TorusGeometry(2.15, 0.34, 36, 96, Math.PI),
-    glossy("#8e52e8")
-  );
-  arch.position.set(0, 0, -0.85);
-  arch.castShadow = true; arch.receiveShadow = true;
-  scene.add(arch);
+  camera.position.set(0.35, 3.62, 11.45);
+  camera.lookAt(0.06, 0.98, 0.10);
 
-  const innerArch = new THREE.Mesh(
-    new THREE.TorusGeometry(1.48, 0.28, 32, 96, Math.PI),
-    glossy("#ff7a18")
-  );
-  innerArch.position.set(0, 0, -0.85);
-  innerArch.castShadow = true; innerArch.receiveShadow = true;
-  scene.add(innerArch);
+  const cylH = 2.48, cylR = 0.68;
+  const cylinder = new THREE.Mesh(makeBeveledCylinder(cylR, cylH, 0.095, 128), lacquer("#6a22e6", 0.15, 0.07));
+  cylinder.position.set(-0.22, cylH / 2, -0.82);
+  cylinder.castShadow = true; cylinder.receiveShadow = true;
+  scene.add(cylinder);
+  addContactAO(-0.22, -0.82, cylR * 1.32, cylR * 1.32, 0.54);
 
-  // Bright cobalt rounded cube (left)
-  const cube = new THREE.Mesh(
-    new RoundedBoxGeometry(1.42, 1.42, 1.42, 8, 0.22),
-    glossy("#1864f4")
-  );
-  cube.position.set(-1.35, 0.71, 0.45);
-  cube.rotation.y = 0.36;
+  const cubeSize = 1.44;
+  const cube = new THREE.Mesh(new RoundedBoxGeometry(cubeSize, cubeSize, cubeSize, 12, 0.12), lacquer("#1255f2", 0.13, 0.065));
+  cube.position.set(-1.38, cubeSize / 2, 0.34);
+  cube.rotation.y = 0.72;
   cube.castShadow = true; cube.receiveShadow = true;
   scene.add(cube);
+  addContactAO(-1.38, 0.34, 1.22, 1.22, 0.56);
 
-  // Glossy mint-teal cylinder (center-back)
-  const cyl = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.62, 0.62, 2.02, 56),
-    glossy("#12b886")
-  );
-  cyl.position.set(0.08, 1.01, -0.05);
-  cyl.castShadow = true; cyl.receiveShadow = true;
-  scene.add(cyl);
-
-  // Smooth bevel cap rings on cylinder
-  for (const sy of [1, -1]) {
-    const cap = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.06, 16, 48), glossy("#12b886"));
-    cap.rotation.x = Math.PI / 2;
-    cap.position.set(0.08, 1.01 + sy * 0.95, -0.05);
-    scene.add(cap);
-  }
-
-  // Sunny glossy yellow sphere (front center-right)
-  const sphere = new THREE.Mesh(
-    new THREE.SphereGeometry(0.76, 56, 40),
-    glossy("#ffd014")
-  );
-  sphere.position.set(0.92, 0.76, 0.92);
-  sphere.castShadow = true; sphere.receiveShadow = true;
-  scene.add(sphere);
-
-  // Glossy candy-pink cone with rounded tip (right)
-  const cone = new THREE.Mesh(
-    new THREE.ConeGeometry(0.68, 1.62, 56),
-    glossy("#f52ea0")
-  );
-  cone.position.set(1.88, 0.81, 0.15);
+  const coneR = 0.74, coneH = 2.08;
+  const cone = new THREE.Mesh(makeBeveledCone(coneR, coneH, 0.075, 0.095, 128), lacquer("#00ab72", 0.14, 0.07));
+  cone.position.set(1.54, 0.0, -0.50);
   cone.castShadow = true; cone.receiveShadow = true;
   scene.add(cone);
+  addContactAO(1.54, -0.50, coneR * 1.28, coneR * 1.28, 0.52);
 
-  const coneTip = new THREE.Mesh(new THREE.SphereGeometry(0.09, 24, 16), glossy("#f52ea0"));
-  coneTip.position.set(1.88, 1.54, 0.15);
-  scene.add(coneTip);
+  const sphereR = 0.80;
+  const sphere = new THREE.Mesh(new THREE.SphereGeometry(sphereR, 96, 64), lacquer("#ffc208", 0.12, 0.06));
+  sphere.position.set(0.62, sphereR, 0.68);
+  sphere.castShadow = true; sphere.receiveShadow = true;
+  scene.add(sphere);
+  addContactAO(0.62, 0.68, sphereR * 1.02, sphereR * 1.02, 0.60);
+
+  const torusOuterR = 0.41, torusTube = 0.145;
+  const torusPink = new THREE.Mesh(new THREE.TorusGeometry(torusOuterR, torusTube, 48, 96), lacquer("#ef187f", 0.13, 0.06));
+  torusPink.rotation.x = Math.PI / 2;
+  torusPink.position.set(-0.34, torusTube, 1.68);
+  torusPink.castShadow = true; torusPink.receiveShadow = true;
+  scene.add(torusPink);
+  addContactAO(-0.34, 1.68, 0.64, 0.64, 0.46);
+
+  const orbR = 0.28;
+  const orangeOrb = new THREE.Mesh(new THREE.SphereGeometry(orbR, 64, 48), lacquer("#ff5d08", 0.12, 0.06));
+  orangeOrb.position.set(-0.34, torusTube + Math.sqrt(Math.max(0.01, (orbR + torusTube) ** 2 - torusOuterR ** 2)) + 0.005, 1.68);
+  orangeOrb.position.y = Math.max(orbR, orangeOrb.position.y);
+  orangeOrb.castShadow = true; orangeOrb.receiveShadow = true;
+  scene.add(orangeOrb);
 } else {
-  // "maths": glossy segmented fraction pie (left) + stacked fraction bars (right), clearly separated!
+  // "scert": Kerala SCERT Class 5 Maths — Fractions, Area & Perimeter!
+  // Crisp elevated 3/4 studio shot of colorful Area/Perimeter unit grid board + tilted Fraction Pie + Fraction Bars
+  camera.position.set(0.48, 4.60, 11.45);
+  camera.lookAt(0.06, 1.08, -0.05);
+
+  const aoRgb = "16, 56, 68";
+
+  // 1. AREA & PERIMETER BOARD (supported solidly by a sleek white studio pedestal resting flush on y=0!)
+  const boardGrp = new THREE.Group();
+  boardGrp.position.set(-0.56, 1.92, -1.28);
+  boardGrp.rotation.y = 0.22;
+  boardGrp.rotation.x = -0.10;
+  scene.add(boardGrp);
+
+  const cols = 4, rows = 3, tileSz = 0.56, gap = 0.075;
+  const gridW = cols * tileSz + (cols - 1) * gap;
+  const gridH = rows * tileSz + (rows - 1) * gap;
+
+  // Solid grounded pedestal block flush with floor under the board
+  const plinth = new THREE.Mesh(
+    new RoundedBoxGeometry(gridW + 0.30, 0.92, 0.62, 8, 0.08),
+    lacquer("#e9f5f8", 0.16, 0.08)
+  );
+  plinth.position.set(-0.56, 0.46, -1.36);
+  plinth.rotation.y = 0.22;
+  plinth.castShadow = true; plinth.receiveShadow = true;
+  scene.add(plinth);
+
+  // Crisp glossy white backing slab
+  const back = new THREE.Mesh(
+    new RoundedBoxGeometry(gridW + 0.42, gridH + 0.42, 0.22, 8, 0.09),
+    lacquer("#ffffff", 0.16, 0.08)
+  );
+  back.castShadow = true; back.receiveShadow = true;
+  boardGrp.add(back);
+
+  // Raised vibrant perimeter border rails (highlighting PERIMETER cleanly around the 4×3 area grid!)
+  const railMat = lacquer("#ff5a14", 0.12, 0.06);
+  const railT = 0.12;
+  const topRail = new THREE.Mesh(new RoundedBoxGeometry(gridW + 0.34, railT, 0.28, 6, 0.04), railMat);
+  topRail.position.set(0, gridH / 2 + 0.13, 0.06);
+  topRail.castShadow = true;
+  boardGrp.add(topRail);
+  const botRail = topRail.clone();
+  botRail.position.y = -(gridH / 2 + 0.13);
+  boardGrp.add(botRail);
+  const leftRail = new THREE.Mesh(new RoundedBoxGeometry(railT, gridH + 0.34, 0.28, 6, 0.04), railMat);
+  leftRail.position.set(-(gridW / 2 + 0.13), 0, 0.06);
+  leftRail.castShadow = true;
+  boardGrp.add(leftRail);
+  const rightRail = leftRail.clone();
+  rightRail.position.x = gridW / 2 + 0.13;
+  boardGrp.add(rightRail);
+
+  // 12 vivid square unit tiles (4×3 = 12 square units!)
+  const tileColors = [
+    "#1255f2", "#1255f2", "#00b478", "#00b478",
+    "#ffbf00", "#ffbf00", "#ef187f", "#ef187f",
+    "#7326eb", "#7326eb", "#ff7714", "#06b6d4",
+  ];
+  let idx = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const tile = new THREE.Mesh(
+        new RoundedBoxGeometry(tileSz, tileSz, 0.20, 6, 0.075),
+        lacquer(tileColors[idx++], 0.11, 0.055)
+      );
+      tile.position.set(
+        -gridW / 2 + tileSz / 2 + c * (tileSz + gap),
+        gridH / 2 - tileSz / 2 - r * (tileSz + gap),
+        0.13
+      );
+      tile.castShadow = true; tile.receiveShadow = true;
+      boardGrp.add(tile);
+    }
+  }
+  addContactAO(-0.62, -1.10, 1.85, 0.78, 0.42, aoRgb);
+
+  // 2. GLOSSY SEGMENTED FRACTION PIE (right side, resting flat on the floor with 1/4 popped cleanly out!)
   const pieGrp = new THREE.Group();
-  pieGrp.position.set(-1.35, 1.56, -0.35);
-  pieGrp.rotation.x = -0.18;
-  pieGrp.rotation.y = 0.28;
+  pieGrp.position.set(1.42, 0.22, 0.72);
+  pieGrp.rotation.x = -Math.PI / 2;
+  pieGrp.rotation.z = -0.35;
   scene.add(pieGrp);
 
   const wedges = [
-    { start: 0, len: Math.PI * 0.98, col: "#7c3aed", pop: 0.0 },       // 1/2 purple
-    { start: Math.PI, len: Math.PI * 0.48, col: "#ff6b1a", pop: 0.0 }, // 1/4 orange
-    { start: Math.PI * 1.5, len: Math.PI * 0.47, col: "#ffd014", pop: 0.30 }, // 1/4 yellow popped out!
+    { start: 0.04, len: Math.PI - 0.08, col: "#681ee6", pop: 0.0 },              // 1/2 deep purple
+    { start: Math.PI + 0.04, len: Math.PI / 2 - 0.08, col: "#009e68", pop: 0.0 }, // 1/4 rich emerald
+    { start: Math.PI * 1.5 + 0.04, len: Math.PI / 2 - 0.08, col: "#f7b500", pop: 0.26 }, // 1/4 marigold popped!
   ];
   for (const w of wedges) {
-    const R = 1.24;
+    const R = 1.16;
     const s = new THREE.Shape();
     s.moveTo(0, 0);
     s.lineTo(Math.cos(w.start) * R, Math.sin(w.start) * R);
@@ -174,48 +390,51 @@ if (mode === "3dlab") {
     s.lineTo(0, 0);
     s.closePath();
     const g = new THREE.ExtrudeGeometry(s, {
-      depth: 0.44,
+      depth: 0.34,
       bevelEnabled: true,
-      bevelThickness: 0.08,
-      bevelSize: 0.07,
-      bevelSegments: 6,
-      curveSegments: 48,
+      bevelThickness: 0.065,
+      bevelSize: 0.055,
+      bevelSegments: 7,
+      curveSegments: 64,
     });
-    g.translate(0, 0, -0.22);
-    const m = new THREE.Mesh(g, glossy(w.col));
+    g.translate(0, 0, -0.17);
+    const m = new THREE.Mesh(g, lacquer(w.col, 0.12, 0.06));
     const mid = w.start + w.len * 0.5;
-    m.position.set(Math.cos(mid) * w.pop, Math.sin(mid) * w.pop, w.pop > 0 ? 0.14 : 0);
+    m.position.set(Math.cos(mid) * w.pop, Math.sin(mid) * w.pop, 0);
     m.castShadow = true; m.receiveShadow = true;
     pieGrp.add(m);
   }
+  addContactAO(1.46, 0.74, 1.46, 1.36, 0.56, aoRgb);
 
-  // Grounded stacked glossy fraction bars (whole, halves, quarters) on right!
+  // 3. GROUNDED STACKED FRACTION BARS (front-left: Whole = 2 Halves = 4 Quarters!)
+  const barGrp = new THREE.Group();
+  barGrp.position.set(-1.32, 0.0, 1.30);
+  barGrp.rotation.y = 0.20;
+  scene.add(barGrp);
+
+  const bH = 0.38, bD = 0.56, bGap = 0.06;
   const barSpecs = [
-    // Row 0 (bottom): 4 quarters
-    { w: 0.66, x:  0.48, y: 0.24, z: 0.65, col: "#12b886" },
-    { w: 0.66, x:  1.22, y: 0.24, z: 0.65, col: "#12b886" },
-    { w: 0.66, x:  1.96, y: 0.24, z: 0.65, col: "#12b886" },
-    { w: 0.66, x:  2.70, y: 0.24, z: 0.65, col: "#20d6a2" },
-    // Row 1 (middle): 2 halves
-    { w: 1.40, x:  0.85, y: 0.76, z: 0.65, col: "#f52ea0" },
-    { w: 1.40, x:  2.33, y: 0.76, z: 0.65, col: "#ff66be" },
-    // Row 2 (top): 1 whole
-    { w: 2.88, x:  1.59, y: 1.28, z: 0.65, col: "#1864f4" },
+    // Bottom: 4 quarters (total width = 2.68)
+    { w: 0.625, x: -1.0275, y: bH / 2, col: "#00b478" },
+    { w: 0.625, x: -0.3425, y: bH / 2, col: "#06b6d4" },
+    { w: 0.625, x:  0.3425, y: bH / 2, col: "#00b478" },
+    { w: 0.625, x:  1.0275, y: bH / 2, col: "#06b6d4" },
+    // Middle: 2 halves
+    { w: 1.31, x: -0.685, y: bH * 1.5 + 0.03, col: "#ef187f" },
+    { w: 1.31, x:  0.685, y: bH * 1.5 + 0.03, col: "#ff5c10" },
+    // Top: 1 whole
+    { w: 2.68, x:  0.0, y: bH * 2.5 + 0.06, col: "#1255f2" },
   ];
   for (const b of barSpecs) {
-    const m = new THREE.Mesh(new RoundedBoxGeometry(b.w, 0.46, 0.62, 6, 0.11), glossy(b.col));
-    m.position.set(b.x, b.y, b.z);
+    const m = new THREE.Mesh(
+      new RoundedBoxGeometry(b.w, bH, bD, 8, 0.085),
+      lacquer(b.col, 0.12, 0.055)
+    );
+    m.position.set(b.x, b.y, 0);
     m.castShadow = true; m.receiveShadow = true;
-    scene.add(m);
+    barGrp.add(m);
   }
-
-  // Cute glossy sphere sitting neatly in front-left
-  const sp = new THREE.Mesh(new THREE.SphereGeometry(0.46, 48, 36), glossy("#ffd014"));
-  sp.position.set(-0.20, 0.46, 1.48);
-  sp.castShadow = true; sp.receiveShadow = true;
-  scene.add(sp);
-  camera.position.set(0.35, 2.35, 12.6);
-  camera.lookAt(0.25, 1.15, 0);
+  addContactAO(-1.32, 1.30, 1.58, 0.55, 0.56, aoRgb);
 }
 
 renderer.render(scene, camera);
