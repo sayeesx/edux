@@ -324,8 +324,8 @@ export function QuestionCard({
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" disabled={submitting}>
-            {submitting ? "Checking..." : "Check Answer"}
+          <Button type="submit" loading={submitting}>
+            Check Answer
           </Button>
           {question.hints.length > hintsShown && (
             <Button

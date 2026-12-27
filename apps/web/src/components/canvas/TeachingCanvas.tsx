@@ -8,12 +8,13 @@ import { useAppStore } from "@/store/useAppStore";
 import { InteractiveDiagramLayer } from "./InteractiveDiagramLayer";
 import { FormulaBlock } from "./FormulaBlock";
 import { VisualErrorBoundary } from "./VisualErrorBoundary";
+import { EduxPageLoader } from "@/components/ui/EduxLoader";
 
 const LazyKonva2DLayer = dynamic(() => import("./Konva2DLayer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[360px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
-      Initializing 2D Sketchboard...
+    <div className="flex h-[360px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50">
+      <EduxPageLoader size={48} label="Initializing 2D Sketchboard..." />
     </div>
   ),
 });
@@ -21,8 +22,8 @@ const LazyKonva2DLayer = dynamic(() => import("./Konva2DLayer"), {
 const LazyThree3DLayer = dynamic(() => import("./Three3DLayer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[370px] items-center justify-center rounded-xl border border-slate-800 bg-[#070B14] text-xs font-medium text-slate-300">
-      Initializing 3D Spatial Lab...
+    <div className="flex h-[370px] items-center justify-center rounded-xl border border-slate-800 bg-[#070B14]">
+      <EduxPageLoader size={48} tone="light" label="Initializing 3D Spatial Lab..." />
     </div>
   ),
 });

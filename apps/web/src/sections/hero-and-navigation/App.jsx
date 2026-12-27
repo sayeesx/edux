@@ -144,7 +144,7 @@ export default function HeroAndNavigation() {
       <header onMouseLeave={leave}>
         <nav onMouseEnter={() => clearTimeout(timer.current)}>
           <Link className="brand-edux" href="/">
-            <span className="brand-mark">EX</span>
+            <img src="/icon.svg" alt="" width={28} height={28} className="brand-logo-img" />
             <span>EduX</span>
           </Link>
           <div className="navlinks">
@@ -336,9 +336,7 @@ export default function HeroAndNavigation() {
               href={query.trim() ? `/ask?q=${encodeURIComponent(query.trim())}` : "/ask"}
               onClick={() => setSearch(false)}
             >
-              <span className="brand-mark" style={{ width: 22, height: 22, fontSize: 10 }}>
-                EX
-              </span>
+              <img src="/icon.svg" alt="" width={22} height={22} style={{ display: "block", flexShrink: 0 }} />
               Ask EduX AI <strong>{query}</strong>
               <small>Start tutoring session ↵</small>
             </Link>

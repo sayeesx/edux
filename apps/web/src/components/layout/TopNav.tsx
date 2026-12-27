@@ -7,6 +7,7 @@ import { LogOut, Globe, Eye, Type } from "lucide-react";
 import { apiFetch, clearClientSessionTokens } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { Button } from "@/components/ui/Primitives";
+import { EduxLogo } from "@/components/ui/EduxLogo";
 
 export function TopNav() {
   const router = useRouter();
@@ -58,9 +59,7 @@ export function TopNav() {
     <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 md:px-6">
         <Link href={homeHref} className="flex items-center gap-2.5 text-zinc-950">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-950 font-mono text-[11px] font-bold tracking-tight text-white">
-            EX
-          </span>
+          <EduxLogo size={26} />
           <div className="flex items-center gap-2">
             <span className="text-[15px] font-semibold tracking-[-0.025em]">EduX</span>
             <span className="hidden rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-500 sm:inline">

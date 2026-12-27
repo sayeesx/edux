@@ -3,6 +3,7 @@
 import React from "react";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { EduxLoader } from "./EduxLoader";
 
 export function cn(...inputs: Array<string | undefined | null | false>): string {
   return twMerge(clsx(inputs));
@@ -11,6 +12,7 @@ export function cn(...inputs: Array<string | undefined | null | false>): string 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "outline" | "danger" | "ghost" | "amber";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function Button({
@@ -18,6 +20,9 @@ export function Button({
   variant = "primary",
   size = "md",
   type = "button",
+  loading = false,
+  disabled,
+  children,
   ...props
 }: ButtonProps) {
   const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
@@ -38,17 +43,36 @@ export function Button({
     md: "min-h-[40px] px-4 py-2 text-[13.5px] font-semibold",
     lg: "min-h-[44px] px-5 py-2.5 text-sm font-semibold",
   };
+  const loaderTone = variant === "outline" || variant === "ghost" ? "default" : "light";
+  const loaderSize = size === "sm" ? 18 : size === "lg" ? 24 : 20;
+
   return (
     <button
       type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl tracking-[-0.01em] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 disabled:opacity-45 disabled:pointer-events-none",
+        "relative inline-flex items-center justify-center gap-2 rounded-xl tracking-[-0.01em] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 disabled:opacity-45 disabled:pointer-events-none",
+        loading && "disabled:opacity-90",
         variants[variant],
         sizes[size],
         className
       )}
       {...props}
-    />
+    >
+      {loading ? (
+        <>
+          <span className="invisible inline-flex items-center gap-2" aria-hidden="true">
+            {children}
+          </span>
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <EduxLoader size={loaderSize} tone={loaderTone} label="Loading" />
+          </span>
+        </>
+      ) : (
+        children
+      )}
+    </button>
   );
 }
 

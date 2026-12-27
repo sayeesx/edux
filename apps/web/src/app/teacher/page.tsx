@@ -560,12 +560,11 @@ export default function TeacherWorkspacePage() {
                 type="submit"
                 size="lg"
                 className="w-full"
-                disabled={generating || !effectiveSubjectId}
+                loading={generating}
+                disabled={!effectiveSubjectId}
               >
                 <i className="bi bi-stars" aria-hidden="true" />
-                {generating
-                  ? "Generating & Validating Lesson Draft..."
-                  : !effectiveSubjectId
+                {!effectiveSubjectId
                   ? "Loading Curriculum Catalog..."
                   : "Generate Lesson Draft"}
               </Button>

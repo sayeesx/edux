@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { EduxPageLoader } from "@/components/ui/EduxLoader";
 import {
   BookOpen,
   CheckCircle2,
@@ -455,7 +456,11 @@ export default function AdminPortalPage() {
   };
 
   if (loading && !overview) {
-    return <Card className="p-8 text-sm text-zinc-500">Loading EduX Admin Studio...</Card>;
+    return (
+      <Card>
+        <EduxPageLoader fullScreen size={64} label="Loading EduX Admin Studio..." />
+      </Card>
+    );
   }
 
   return (
@@ -1219,9 +1224,9 @@ export default function AdminPortalPage() {
                 onChange={(e) => setTtsText(e.target.value)}
                 className="w-full rounded-lg border border-zinc-300 p-3 text-xs"
               />
-              <Button onClick={() => void handleTestVoice()} disabled={ttsBusy} className="w-full">
+              <Button onClick={() => void handleTestVoice()} loading={ttsBusy} className="w-full">
                 <Play className="h-4 w-4" />
-                {ttsBusy ? "Synthesizing Locally..." : "Speak with Indic Tiny TTS"}
+                Speak with Indic Tiny TTS
               </Button>
             </div>
           </Card>

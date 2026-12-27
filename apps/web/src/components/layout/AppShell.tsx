@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, clearClientSessionTokens } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
+import { EduxLogo } from "@/components/ui/EduxLogo";
 
 interface SidebarCourse {
   id: string;
@@ -277,13 +278,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <i className={`bi ${mobileOpen ? "bi-x-lg" : "bi-list"} text-[18px]`} aria-hidden="true" />
           </button>
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#035D44] text-[11px] font-extrabold text-[#C5E000]">
-              EX
-            </span>
+            <EduxLogo size={28} />
             <span className="text-[16px] font-bold tracking-[-0.03em] text-[#141413]">
-              edux
+              EduX
             </span>
-            <span className="text-[16px] font-normal tracking-[-0.02em] text-[#9A9790]">
+            <span className="text-[15px] font-normal tracking-[-0.02em] text-[#8A8882]">
               {portalLabel}
             </span>
           </Link>
@@ -378,7 +377,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
           <aside className="relative z-10 flex h-full w-[280px] max-w-[84vw] flex-col bg-[#FAF9F6] shadow-2xl">
             <div className="flex h-14 items-center justify-between border-b border-[#E6E4DF] bg-white px-4">
-              <span className="text-sm font-bold text-[#141413]">EduX Navigation</span>
+              <div className="flex items-center gap-2">
+                <EduxLogo size={24} />
+                <span className="text-sm font-bold text-[#141413]">EduX Navigation</span>
+              </div>
               <button
                 type="button"
                 aria-label="Close navigation menu"

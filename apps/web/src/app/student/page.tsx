@@ -10,6 +10,7 @@ import { LiveTutorPanel } from "@/components/tutor/LiveTutorPanel";
 import { TeachingCanvas } from "@/components/canvas/TeachingCanvas";
 import { ClayCourseCard, type ClayCourseCardData } from "@/components/courses/ClayCourseCard";
 import { Badge, Button, Card, ProgressBar } from "@/components/ui/Primitives";
+import { EduxPageLoader } from "@/components/ui/EduxLoader";
 
 interface LessonListItem {
   id: string;
@@ -527,7 +528,9 @@ export default function StudentDashboardPage() {
         </div>
 
         {loading ? (
-          <Card className="text-sm text-[#7A7872]">Loading lessons...</Card>
+          <Card>
+            <EduxPageLoader size={56} label="Loading lessons..." />
+          </Card>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {visibleLessons.map((les) => (

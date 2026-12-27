@@ -2,6 +2,7 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
+import { EduxLoader } from "@/components/ui/EduxLoader";
 
 import "@/sections/hero-and-navigation/style.css";
 import "@/sections/customer-proof/style.css";
@@ -23,7 +24,19 @@ import Footer from "@/sections/footer/App.jsx";
 
 const HeroAndNavigation = dynamic(() => import("@/sections/hero-and-navigation/App.jsx"), {
   ssr: false,
-  loading: () => <div style={{ height: 832, background: "#035d44" }} />,
+  loading: () => (
+    <div
+      style={{
+        height: 832,
+        background: "#035d44",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <EduxLoader size={72} tone="light" label="Loading EduX" />
+    </div>
+  ),
 });
 const CustomerProof = dynamic(() => import("@/sections/customer-proof/App.jsx"), {
   ssr: false,

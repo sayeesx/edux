@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { ClayCourseCard, type ClayCourseCardData } from "@/components/courses/ClayCourseCard";
+import { EduxPageLoader } from "@/components/ui/EduxLoader";
 
 export default function CoursesIndexPage() {
   const { language } = useAppStore();
@@ -86,8 +87,8 @@ export default function CoursesIndexPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-[#E6E4DF] bg-[#FAF9F6] p-8 text-sm text-[#7A7872]">
-          Loading courses...
+        <div className="rounded-2xl border border-[#E6E4DF] bg-[#FAF9F6] p-6">
+          <EduxPageLoader size={56} label="Loading courses..." />
         </div>
       ) : (
         <div className="grid gap-5 xl:grid-cols-2">

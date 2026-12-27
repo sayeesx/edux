@@ -7,6 +7,7 @@ import { ShieldCheck, UserPlus } from "lucide-react";
 import { apiFetch, setClientSessionTokens } from "@/lib/api";
 import { type AuthenticatedUser, useAppStore } from "@/store/useAppStore";
 import { Button, Card } from "@/components/ui/Primitives";
+import { EduxLogo } from "@/components/ui/EduxLogo";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -111,11 +112,16 @@ export default function RegisterPage() {
   return (
     <div className="mx-auto max-w-xl py-4 sm:py-6">
       <div className="overflow-hidden rounded-[22px] bg-[#0052CC] p-[5px]">
-        <div className="px-5 py-3.5 text-white">
-          <div className="text-xs font-medium text-white/80">EduX Onboarding</div>
-          <h1 className="text-[22px] font-bold tracking-[-0.03em] sm:text-[26px]">
-            Create Your EduX Account
-          </h1>
+        <div className="flex items-center gap-3 px-5 py-3.5 text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
+            <EduxLogo size={24} />
+          </span>
+          <div>
+            <div className="text-xs font-medium text-white/80">EduX Onboarding</div>
+            <h1 className="text-[22px] font-bold tracking-[-0.03em] sm:text-[26px]">
+              Create Your EduX Account
+            </h1>
+          </div>
         </div>
         <div className="rounded-[17px] bg-white p-5 sm:p-6">
         <p className="text-xs leading-relaxed text-[#575550]">
@@ -360,9 +366,9 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <Button type="submit" size="lg" className="w-full" disabled={loading}>
+          <Button type="submit" size="lg" className="w-full" loading={loading}>
             <UserPlus className="h-5 w-5" />
-            {loading ? "Creating Account..." : `Create ${tab} Account`}
+            {`Create ${tab} Account`}
           </Button>
         </form>
 

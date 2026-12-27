@@ -32,13 +32,14 @@ import {
 } from "@/components/canvas/InteractiveDiagramLayer";
 import { QuestionCard } from "@/components/assessment/QuestionCard";
 import { InteractiveVideoPlayer } from "@/components/video/InteractiveVideoPlayer";
+import { EduxPageLoader } from "@/components/ui/EduxLoader";
 import type { Lang, QuizResult, Segment, Selectable, StageVisual } from "./composition";
 
 const LazyThree3DLayer = dynamic(() => import("@/components/canvas/Three3DLayer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[370px] items-center justify-center rounded-2xl bg-[#070B14] text-[18px] text-slate-300">
-      Loading 3D model...
+    <div className="flex h-[370px] items-center justify-center rounded-2xl bg-[#070B14]">
+      <EduxPageLoader size={52} tone="light" label="Loading 3D model..." />
     </div>
   ),
 });

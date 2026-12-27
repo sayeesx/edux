@@ -75,7 +75,7 @@ export default function Footer() {
               <div className="footer_credit-bar">
                 <div className="footer_brand">
                   <Link href="/" className="footer-brand-edux">
-                    <span className="footer-brand-mark">EX</span>
+                    <img src="/icon.svg" alt="" width={30} height={30} style={{ display: "block", flexShrink: 0 }} />
                     <span>EduX</span>
                   </Link>
                 </div>

@@ -22,7 +22,6 @@ import {
   FileText,
   Globe,
   ListOrdered,
-  Loader2,
   Maximize2,
   MessageSquare,
   MessageSquarePlus,
@@ -45,6 +44,7 @@ import type {
 import { apiFetch, enqueueOfflineProgress, flushOfflineProgressQueue } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { TeachingCanvas } from "@/components/canvas/TeachingCanvas";
+import { EduxLoader } from "@/components/ui/EduxLoader";
 import { LiveTutorPanel } from "@/components/tutor/LiveTutorPanel";
 import {
   captionWindow,
@@ -832,7 +832,7 @@ export function SceneLessonPlayer({
             <div className="pointer-events-none absolute" style={stageBox}>
               {audio.buffering && (
                 <div className="absolute bottom-[4%] right-[3%] flex items-center gap-2 rounded-full bg-[#14151C]/80 px-3.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-300" />
+                  <EduxLoader size={16} tone="light" label="Syncing voice" />
                   Syncing voice
                 </div>
               )}

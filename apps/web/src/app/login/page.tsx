@@ -7,6 +7,7 @@ import { LogIn } from "lucide-react";
 import { apiFetch, setClientSessionTokens } from "@/lib/api";
 import { type AuthenticatedUser, useAppStore } from "@/store/useAppStore";
 import { Button, Card } from "@/components/ui/Primitives";
+import { EduxLogo } from "@/components/ui/EduxLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -45,9 +46,14 @@ export default function LoginPage() {
   return (
     <div className="mx-auto max-w-md py-6 sm:py-10">
       <div className="overflow-hidden rounded-[22px] bg-[#6E2CF4] p-[5px]">
-        <div className="px-5 py-3.5 text-white">
-          <div className="text-xs font-medium text-white/80">EduX Account</div>
-          <h1 className="text-[22px] font-bold tracking-[-0.03em]">Sign in to EduX</h1>
+        <div className="flex items-center gap-3 px-5 py-3.5 text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
+            <EduxLogo size={24} />
+          </span>
+          <div>
+            <div className="text-xs font-medium text-white/80">EduX Account</div>
+            <h1 className="text-[22px] font-bold tracking-[-0.03em]">Sign in to EduX</h1>
+          </div>
         </div>
         <div className="rounded-[17px] bg-white p-5 sm:p-6">
           <p className="text-xs leading-relaxed text-[#575550]">
@@ -89,9 +95,9 @@ export default function LoginPage() {
               </div>
             )}
 
-            <Button type="submit" size="lg" className="w-full" disabled={loading}>
+            <Button type="submit" size="lg" className="w-full" loading={loading}>
               <LogIn className="h-4 w-4" />
-              {loading ? "Signing In..." : "Sign In"}
+              Sign In
             </Button>
           </form>
 
