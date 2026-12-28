@@ -78,6 +78,25 @@ body.edux-large-text {
   font-size: 18px;
 }
 
+/* Strict anti-copy protection for courses, lessons, transcripts, and drills */
+.edux-no-copy,
+.edux-no-copy * {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none !important;
+}
+
+.edux-no-copy input,
+.edux-no-copy textarea,
+.edux-no-copy [contenteditable="true"] {
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  user-select: text !important;
+}
+
 /* Global EduX brand pinwheel loader animation (shared across pages, sections, and buttons) */
 @keyframes edux-k0{0%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}6.25%{transform:rotate(-23deg) scaleY(0.35) rotate(23deg)}12.5%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}18.75%{transform:rotate(-23deg) scaleY(0.35) rotate(23deg)}25%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}31.25%{transform:rotate(-23deg) scaleY(0.35) rotate(23deg)}37.5%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}43.75%{transform:rotate(-23deg) scaleY(0.35) rotate(23deg)}50%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}56.25%{transform:rotate(-23deg) scaleY(0.35) rotate(23deg)}62.5%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}68.75%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}75%{transform:rotate(-23deg) scaleY(0.35) rotate(23deg)}81.25%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}87.5%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}93.75%{transform:rotate(-23deg) scaleY(0.35) rotate(23deg)}100%{transform:rotate(-23deg) scaleY(1) rotate(23deg)}}
 .edux-lb0{transform-origin:500px 389px;animation:edux-k0 3.2s cubic-bezier(.45,0,.25,1) infinite}
@@ -95,3 +114,17 @@ body.edux-large-text {
 .edux-lb6{transform-origin:500px 389px;animation:edux-k6 3.2s cubic-bezier(.45,0,.25,1) infinite}
 @keyframes edux-k7{0%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}6.25%{transform:rotate(17deg) scaleY(0.35) rotate(-17deg)}12.5%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}18.75%{transform:rotate(17deg) scaleY(0.35) rotate(-17deg)}25%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}31.25%{transform:rotate(17deg) scaleY(0.35) rotate(-17deg)}37.5%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}43.75%{transform:rotate(17deg) scaleY(0.35) rotate(-17deg)}50%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}56.25%{transform:rotate(17deg) scaleY(0.35) rotate(-17deg)}62.5%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}68.75%{transform:rotate(17deg) scaleY(0.35) rotate(-17deg)}75%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}81.25%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}87.5%{transform:rotate(17deg) scaleY(0.35) rotate(-17deg)}93.75%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}100%{transform:rotate(17deg) scaleY(1) rotate(-17deg)}}
 .edux-lb7{transform-origin:515px 389px;animation:edux-k7 3.2s cubic-bezier(.45,0,.25,1) infinite}
+
+/* Respect user reduced-motion preference per Modern Web Guidance */
+@media (prefers-reduced-motion: reduce) {
+  .edux-lb0,
+  .edux-lb1,
+  .edux-lb2,
+  .edux-lb3,
+  .edux-lb4,
+  .edux-lb5,
+  .edux-lb6,
+  .edux-lb7 {
+    animation-duration: 18s;
+  }
+}

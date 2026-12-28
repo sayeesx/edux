@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@edux/schemas", "@edux/lesson-engine", "@edux/visual-engine", "three"],
+  transpilePackages: ["@edux/schemas", "@edux/lesson-engine", "@edux/visual-engine", "three", "@react-three/fiber", "@react-three/drei"],
   reactStrictMode: true,
   poweredByHeader: false,
   images: {

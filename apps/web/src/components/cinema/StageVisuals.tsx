@@ -26,20 +26,39 @@ import type {
 } from "@edux/schemas";
 import { DIAGRAM_LIBRARY, SCENE_3D_LIBRARY } from "@edux/visual-engine";
 import {
-  PhotosynthesisMotionCanvas,
   StatesOfMatterMotionCanvas,
-  WaterCycleMotionCanvas,
 } from "@/components/canvas/InteractiveDiagramLayer";
+import { AccurateDiagramPlate } from "@/components/canvas/AccurateTextbookDiagrams";
+import { FunctionMachineLab, LogicGatesLab } from "@/components/cinema/LogicAndFunctionLabs";
+import {
+  isPhotosynthesisLabDiagram,
+  PhotosynthesisLabView,
+} from "@/components/photosynthesis";
+import {
+  DigitalTeacherStoryboard,
+  type DialogueStoryboardData,
+  type GrammarSlotRow,
+  type PhoneticCard,
+} from "@/components/cinema/DigitalTeacherStoryboard";
 import { QuestionCard } from "@/components/assessment/QuestionCard";
 import { InteractiveVideoPlayer } from "@/components/video/InteractiveVideoPlayer";
-import { EduxPageLoader } from "@/components/ui/EduxLoader";
+import { CinematicStoryScene } from "./scenes/CinematicStoryScene";
+import { AnimatedExplanationScene } from "./scenes/AnimatedExplanationScene";
+import { InteractiveDiagramScene } from "./scenes/InteractiveDiagramScene";
+import { R3FExplorationScene } from "./scenes/R3FExplorationScene";
+import { VirtualExperimentScene } from "./scenes/VirtualExperimentScene";
+import { EducationalGameScene } from "./scenes/EducationalGameScene";
+import { MathVisualisationScene } from "./scenes/MathVisualisationScene";
+import { HistoricalReconstructionScene } from "./scenes/HistoricalReconstructionScene";
+import { KnowledgeChallengeScene } from "./scenes/KnowledgeChallengeScene";
+import { TeacherDiscussionScene } from "./scenes/TeacherDiscussionScene";
 import type { Lang, QuizResult, Segment, Selectable, StageVisual } from "./composition";
 
-const LazyThree3DLayer = dynamic(() => import("@/components/canvas/Three3DLayer"), {
+const LazyStageThree3D = dynamic(() => import("@/components/canvas/Three3DLayer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[370px] items-center justify-center rounded-2xl bg-[#070B14]">
-      <EduxPageLoader size={52} tone="light" label="Loading 3D model..." />
+    <div className="flex h-[420px] items-center justify-center rounded-2xl border border-slate-800 bg-slate-950 text-sm font-semibold text-slate-300">
+      Loading Interactive Blender 3D Model...
     </div>
   ),
 });
@@ -90,6 +109,7 @@ export interface StageContext {
   onSelect: (seg: Segment, item: Selectable, diagramId: ApprovedDiagramId | null) => void;
   onAnswer: (q: LessonQuestion, payload: Record<string, unknown>) => Promise<void>;
   onQuestionCompleted: (q: LessonQuestion, correct: boolean) => void;
+  onSkipQuestion?: (questionId: string) => void;
   onRetry: (questionId: string) => void;
   onVideoDone: (segId: string) => void;
   onVideoProgress: (posMs: number, viId?: string) => void;
@@ -99,34 +119,48 @@ export interface StageContext {
 
 function FractionMotion({ t }: { t: number }) {
   const rows = [
-    { parts: 2, take: 1, color: "#141629", label: "1/2" },
-    { parts: 4, take: 2, color: "#0F766E", label: "2/4" },
-    { parts: 8, take: 4, color: "#4F46E5", label: "4/8" },
+    { parts: 2, take: 1, color: "#14241E", label: "1/2", pct: "50%" },
+    { parts: 4, take: 2, color: "#184E3B", label: "2/4", pct: "50%" },
+    { parts: 6, take: 3, color: "#243B6B", label: "3/6", pct: "50%" },
+    { parts: 8, take: 4, color: "#B44C2E", label: "4/8", pct: "50%" },
   ];
   return (
-    <div className="relative space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="pointer-events-none absolute bottom-6 left-1/2 top-6 z-10 border-l-[3px] border-dashed border-amber-500/80" />
-      {rows.map((row, ri) => {
-        const rowStart = 0.4 + ri * 1.3;
-        return (
-          <div key={row.label} className="flex items-center gap-4" style={fx(reveal(t, rowStart - 0.3))}>
-            <div className="w-[70px] font-mono text-[24px] font-bold text-slate-900">{row.label}</div>
-            <div className="grid flex-1 gap-2" style={{ gridTemplateColumns: `repeat(${row.parts}, 1fr)` }}>
-              {Array.from({ length: row.parts }).map((_, i) => {
-                const fill = i < row.take ? reveal(t, rowStart + i * 0.3, 0.35) : 0;
-                return (
-                  <div key={i} className="relative h-[58px] overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                    <div
-                      className="absolute inset-y-0 left-0"
-                      style={{ width: `${fill * 100}%`, backgroundColor: row.color }}
-                    />
-                  </div>
-                );
-              })}
+    <div className="space-y-3 rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-5 shadow-xs">
+      <div className="flex items-center justify-between text-xs font-semibold text-[#575550]">
+        <span>Exact Proportional Equivalence Alignment</span>
+        <span className="font-mono font-bold text-[#14241E]">1/2 = 2/4 = 3/6 = 4/8 = 0.50</span>
+      </div>
+      <div className="space-y-3">
+        {rows.map((row, ri) => {
+          const rowStart = 0.35 + ri * 1.1;
+          return (
+            <div key={row.label} className="flex items-center gap-4" style={fx(reveal(t, rowStart - 0.25))}>
+              <div className="w-[62px] text-right font-mono text-[22px] font-bold text-[#161816]">{row.label}</div>
+              {/* Put the 50% vertical meridian strictly inside the bar column so it aligns with mathematical precision */}
+              <div className="relative flex-1">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 left-1/2 top-0 z-10 border-l-2 border-dashed border-[#B44C2E]"
+                />
+                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${row.parts}, 1fr)` }}>
+                  {Array.from({ length: row.parts }).map((_, i) => {
+                    const fill = i < row.take ? reveal(t, rowStart + i * 0.22, 0.32) : 0;
+                    return (
+                      <div key={i} className="relative h-[50px] overflow-hidden rounded-lg border border-[#D8D3C8] bg-white">
+                        <div
+                          className="absolute inset-y-0 left-0"
+                          style={{ width: `${fill * 100}%`, backgroundColor: row.color }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="w-[46px] font-mono text-xs font-semibold text-[#6B6860]">{row.pct}</div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -219,10 +253,23 @@ function DiagramMotion({
   lang: Lang;
 }) {
   if (diagramId === "water-cycle") {
-    return <WaterCycleMotionCanvas temperatureC={26 + 12 * Math.sin(t * 0.45)} activeNodeId={activeId} />;
+    return (
+      <AccurateDiagramPlate
+        diagramId="water-cycle"
+        paramValue={26 + 10 * Math.sin(t * 0.45)}
+        activeId={activeId}
+        lang={lang}
+      />
+    );
   }
   if (diagramId === "photosynthesis") {
-    return <PhotosynthesisMotionCanvas sunlightPct={30 + 65 * clamp01(t / 5)} />;
+    return (
+      <AccurateDiagramPlate
+        diagramId="photosynthesis"
+        paramValue={35 + 60 * clamp01(t / 5)}
+        lang={lang}
+      />
+    );
   }
   if (diagramId === "states-of-matter") {
     const cycle = (t % 12) / 12;
@@ -230,6 +277,28 @@ function DiagramMotion({
   }
   if (diagramId === "fraction-bars") {
     return <FractionMotion t={t} />;
+  }
+  if (isPhotosynthesisLabDiagram(diagramId)) {
+    return <PhotosynthesisLabView diagramId={diagramId} highlightedId={activeId} />;
+  }
+  if (diagramId === "function-machine") {
+    return <FunctionMachineLab />;
+  }
+  if (diagramId === "logic-gates") {
+    return <LogicGatesLab />;
+  }
+  const accurate = (
+    <AccurateDiagramPlate diagramId={diagramId} activeId={activeId} lang={lang} />
+  );
+  if (
+    diagramId === "electric-circuit" ||
+    diagramId === "number-line" ||
+    diagramId === "kerala-rivers-map" ||
+    diagramId === "food-chain" ||
+    diagramId === "human-digestive-system" ||
+    diagramId === "plant-parts"
+  ) {
+    return accurate;
   }
   return <NodeGraphMotion diagramId={diagramId} t={t} activeId={activeId} lang={lang} />;
 }
@@ -665,21 +734,50 @@ function SimulationView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual,
 }
 
 function Model3DView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "model3d" }> }) {
-  const asset = SCENE_3D_LIBRARY[v.assetId];
+  const asset = SCENE_3D_LIBRARY[v.assetId] ?? SCENE_3D_LIBRARY["geometry-solids"];
+  const [activePartId, setActivePartId] = useState<string | null>(asset.parts[0]?.id ?? null);
+
   return (
-    <div className="flex h-full flex-col px-[90px] pt-[36px]">
-      <div style={fx(reveal(ctx.t, 0.05))} className="mb-4 text-[34px] font-extrabold text-[#141629]">
-        {v.heading}
+    <div className="flex h-full flex-col px-[64px] pt-[30px]">
+      <div style={fx(reveal(ctx.t, 0.05))} className="mb-3 flex items-center justify-between gap-4">
+        <div className="text-[30px] font-extrabold text-[#141629]">{v.heading}</div>
+        <span className="rounded-full bg-teal-100 px-3.5 py-1 text-[13px] font-bold text-teal-900">
+          Interactive Blender PBR 3D Lab
+        </span>
       </div>
-      <div style={fx(reveal(ctx.t, 0.3, 0.6))} className="text-[16px]">
-        <LazyThree3DLayer
-          key={v.assetId}
-          asset={asset}
-          focusPartId={null}
-          initialHiddenParts={[]}
-          initialShowLabels
-          language={ctx.lang}
-        />
+      <div className="grid flex-1 items-start gap-5 lg:grid-cols-12">
+        <div style={fx(reveal(ctx.t, 0.15, 0.45))} className="lg:col-span-8">
+          <LazyStageThree3D
+            asset={asset}
+            focusPartId={activePartId}
+            language={ctx.lang}
+            height={400}
+            onSelectPart={(pid) => setActivePartId(pid)}
+          />
+        </div>
+        <div style={fx(reveal(ctx.t, 0.35, 0.5))} className="space-y-2.5 lg:col-span-4">
+          {asset.parts.slice(0, 5).map((part) => {
+            const isSelected = activePartId === part.id;
+            return (
+              <button
+                key={part.id}
+                type="button"
+                onClick={() => setActivePartId(part.id)}
+                className={`w-full rounded-2xl border p-3.5 text-left shadow-sm transition-all ${
+                  isSelected
+                    ? "border-teal-600 bg-teal-50/90 ring-2 ring-teal-500/20"
+                    : "border-slate-200 bg-white hover:border-slate-300"
+                }`}
+              >
+                <div className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900">
+                  <span className="h-3 w-3 rounded-full" style={{ backgroundColor: part.color }} />
+                  {ctx.lang === "ml" ? part.labelMl : part.labelEn}
+                </div>
+                <p className="mt-1 text-[13px] leading-snug text-slate-600">{part.detail}</p>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -1030,34 +1128,188 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
   const speech = ctx.seg.speechSec;
   switch (v.kind) {
     case "title":
-      return <TitleView v={v} t={ctx.t} />;
+      return (
+        <CinematicStoryScene
+          eyebrow={v.eyebrow}
+          headline={v.headline}
+          sub={v.sub}
+          atmosphere={ctx.seg.atmosphere}
+        />
+      );
     case "table":
       return <TableView v={v} t={ctx.t} speech={speech} />;
     case "bullets":
-      return <BulletsView v={v} t={ctx.t} speech={speech} />;
+      return (
+        <AnimatedExplanationScene
+          heading={v.heading}
+          items={v.items.map((text, idx) => ({
+            id: `bullet-${idx + 1}`,
+            label: `Key Idea ${idx + 1}`,
+            detail: text,
+          }))}
+          t={ctx.t}
+          speechSec={speech}
+          cues={ctx.seg.animationTimeline}
+          onSelectStep={(step) => ctx.onSelect(ctx.seg, step, null)}
+        />
+      );
     case "steps":
-      return <StepsView ctx={ctx} v={v} />;
+      if (ctx.seg.immersiveMode === "historical_reconstruction") {
+        return (
+          <HistoricalReconstructionScene
+            heading={v.heading}
+            steps={v.steps}
+            onSelect={(step) => ctx.onSelect(ctx.seg, step, null)}
+          />
+        );
+      }
+      return (
+        <AnimatedExplanationScene
+          heading={v.heading}
+          items={v.steps}
+          t={ctx.t}
+          speechSec={speech}
+          cues={ctx.seg.animationTimeline}
+          onSelectStep={(step) => ctx.onSelect(ctx.seg, step, null)}
+        />
+      );
     case "compare":
       return <CompareView v={v} t={ctx.t} />;
     case "formula":
-      return <FormulaView v={v} t={ctx.t} speech={speech} />;
-    case "explore":
-      return <ExploreView ctx={ctx} v={v} />;
-    case "simulation":
-      return <SimulationView ctx={ctx} v={v} />;
+      return (
+        <MathVisualisationScene
+          heading={v.heading}
+          latex={v.latex}
+          steps={v.steps}
+        />
+      );
+    case "explore": {
+      const n = v.selectables.length;
+      const progress = clamp01((ctx.t - 0.6) / Math.max(1, speech));
+      const focusIdx = n > 0 ? Math.min(n - 1, Math.floor(progress * n)) : -1;
+      const focusId = focusIdx >= 0 ? v.selectables[focusIdx]?.id ?? null : null;
+      if (isPhotosynthesisLabDiagram(v.diagramId)) {
+        return (
+          <div
+            data-testid="photosynthesis-stage-lab"
+            className="flex h-full flex-col px-[44px] pb-[20px] pt-[20px]"
+          >
+            <div className="mb-2.5 flex items-center justify-between gap-3 pr-[145px]">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#057A4B]">
+                  Interactive Science Lab · Try It Yourself!
+                </span>
+                <h2 className="mt-0.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[#14241E]">
+                  {v.heading}
+                </h2>
+              </div>
+            </div>
+            <div className="min-h-0 flex-1">
+              <PhotosynthesisLabView diagramId={v.diagramId} highlightedId={focusId} />
+            </div>
+          </div>
+        );
+      }
+      return (
+        <InteractiveDiagramScene
+          heading={v.heading}
+          diagramId={v.diagramId}
+          selectables={v.selectables}
+          focusId={focusId}
+          lang={ctx.lang}
+          renderDiagram={(activeId) => (
+            <DiagramMotion diagramId={v.diagramId} t={ctx.t} activeId={activeId} lang={ctx.lang} />
+          )}
+          onSelect={(item) => ctx.onSelect(ctx.seg, item, v.diagramId)}
+        />
+      );
+    }
+    case "game": {
+      const gameQ = v.questionId
+        ? ctx.questions.find((qq) => qq.id === v.questionId) ?? null
+        : null;
+      return (
+        <EducationalGameScene
+          heading={v.heading}
+          prompt={v.prompt}
+          options={v.options}
+          question={gameQ}
+          lang={ctx.lang}
+          onSubmitAnswer={ctx.onAnswer}
+        />
+      );
+    }
+    case "simulation": {
+      const auto = v.min + (v.max - v.min) * easeInOut((ctx.t - 0.8) / Math.max(2, speech - 0.5));
+      return (
+        <VirtualExperimentScene
+          heading={v.heading}
+          paramLabel={v.paramLabel}
+          min={v.min}
+          max={v.max}
+          unit={v.unit}
+          thresholds={v.thresholds}
+          autoValue={auto}
+          lang={ctx.lang}
+        />
+      );
+    }
     case "model3d":
-      return <Model3DView ctx={ctx} v={v} />;
+      return (
+        <R3FExplorationScene
+          heading={v.heading}
+          assetId={v.assetId}
+          secondaryAssetId={v.secondaryAssetId}
+          lang={ctx.lang}
+        />
+      );
     case "choice":
       return <ChoiceView ctx={ctx} v={v} />;
-    case "quiz":
-      return <QuizView ctx={ctx} questionId={v.questionId} />;
+    case "quiz": {
+      const q = ctx.questions.find((qq) => qq.id === v.questionId);
+      if (!q) return null;
+      return (
+        <KnowledgeChallengeScene
+          question={q}
+          result={ctx.quizResults[v.questionId]}
+          holding={ctx.holding}
+          lang={ctx.lang}
+          lessonId={ctx.lessonId}
+          onAnswer={ctx.onAnswer}
+          onQuestionCompleted={ctx.onQuestionCompleted}
+          onSkip={ctx.onSkipQuestion}
+        />
+      );
+    }
     case "feedback":
       return <FeedbackView ctx={ctx} v={v} />;
     case "spotlight":
       return <SpotlightView ctx={ctx} v={v} />;
     case "video":
       return <VideoView ctx={ctx} v={v} />;
+    case "storyboard":
+      return (
+        <div className="flex h-full flex-col overflow-y-auto px-[76px] pt-[34px]">
+          <div style={fx(reveal(ctx.t, 0.05))} className="mb-3 text-[32px] font-extrabold text-[#141629]">
+            {v.heading}
+          </div>
+          <DigitalTeacherStoryboard
+            storyboard={v.storyboard as DialogueStoryboardData | undefined}
+            phonetics={v.phonetics as PhoneticCard[] | undefined}
+            grammarSlots={v.grammarSlots as GrammarSlotRow[] | undefined}
+            t={ctx.t}
+            speechSec={speech}
+            showMalayalamHints
+          />
+        </div>
+      );
     case "recap":
-      return <RecapView v={v} t={ctx.t} speech={speech} />;
+      return (
+        <TeacherDiscussionScene
+          heading={v.heading}
+          items={v.items}
+          lang={ctx.lang}
+        />
+      );
   }
 }

@@ -14,6 +14,16 @@ import { UI_COPY } from "@edux/schemas";
 import { apiFetch, getStoredAccessToken, WS_BASE_URL } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { Button } from "@/components/ui/Primitives";
+import { STUDIO_VOICE_OPTIONS } from "@/components/cinema/useNarrationAudio";
+import { useLessonDirector } from "@/components/cinema/lessonDirector";
+
+interface AdaptiveStateHUD {
+  mastery_pct: number;
+  zpd_band: string;
+  strategy_label: string;
+  recommended_difficulty: string;
+  active_misconceptions?: string[];
+}
 
 interface ChatMsg {
   id: string;
@@ -25,15 +35,18 @@ interface ChatMsg {
 export function LiveTutorPanel({
   lessonId,
   currentSceneId,
+  studentActionContext,
   darkTheme = false,
   onSpeakingChange,
 }: {
   lessonId?: string;
   currentSceneId?: string;
+  studentActionContext?: string;
   darkTheme?: boolean;
   onSpeakingChange?: (speaking: boolean) => void;
 }) {
   const { user, language, dispatchVisualAction, dispatchVisualActions } = useAppStore();
+  const director = useLessonDirector();
   const copy = UI_COPY[language];
 
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -43,6 +56,10 @@ export function LiveTutorPanel({
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState<boolean>(true);
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [streamingText, setStreamingText] = useState<string>("");
+  const [interimVoiceText, setInterimVoiceText] = useState<string>("");
+  const [micLevel, setMicLevel] = useState<number>(0);
+  const [adaptiveState, setAdaptiveState] = useState<AdaptiveStateHUD | null>(null);
+  const [tutorVoice, setTutorVoice] = useState<string>(language === "ml" ? "edge_sobhana" : "af_heart");
   const [inputText, setInputText] = useState<string>("");
   const [errorBanner, setErrorBanner] = useState<string>("");
 
@@ -53,6 +70,8 @@ export function LiveTutorPanel({
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const speechRecRef = useRef<{ stop: () => void } | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const meterRafRef = useRef<number>(0);
 
   const micAllowedByParent = user?.student_profile?.microphone_allowed ?? true;
   const tutorAllowedByParent = user?.student_profile?.ai_tutor_allowed ?? true;
@@ -142,6 +161,16 @@ export function LiveTutorPanel({
   };
 
   const stopMicrophoneCapture = () => {
+    if (meterRafRef.current) {
+      cancelAnimationFrame(meterRafRef.current);
+      meterRafRef.current = 0;
+    }
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close().catch(() => undefined);
+      audioCtxRef.current = null;
+    }
+    setMicLevel(0);
+    setInterimVoiceText("");
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       mediaRecorderRef.current.stop();
     }
@@ -181,6 +210,12 @@ export function LiveTutorPanel({
 
         if (ftype === "visual_action" && frame.action) {
           dispatchVisualAction(frame.action);
+          director?.bus.emit({
+            type: "ai_visual_action",
+            payload: frame.action as Record<string, unknown>,
+          });
+        } else if (ftype === "adaptive_state" && frame.plan && typeof frame.plan === "object") {
+          setAdaptiveState(frame.plan as AdaptiveStateHUD);
         } else if (ftype === "tutor_chunk" && typeof frame.text === "string") {
           setStreamingText((prev) => prev + (frame.text as string));
         } else if (ftype === "tts_segment" && typeof frame.text === "string") {
@@ -293,11 +328,14 @@ export function LiveTutorPanel({
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, sender: "student", text: trimmed }]);
     setInputText("");
 
+    const actionCtx = studentActionContext || director?.bus.buildStudentContextSummary() || "";
+    const enrichedMessage = actionCtx ? `${trimmed}\n[Context: ${actionCtx}]` : trimmed;
+
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(
         JSON.stringify({
           type: "user_turn",
-          text: trimmed,
+          text: enrichedMessage,
           modality,
           current_scene_id: currentSceneId ?? null,
           intent_hint: intentHint ?? null,
@@ -311,15 +349,19 @@ export function LiveTutorPanel({
         reply_text: string;
         visual_actions: unknown[];
         safety_flagged: boolean;
+        adaptive_state?: AdaptiveStateHUD | null;
       }>(`/api/v1/ai/tutor/sessions/${sessionId}/turn`, {
         method: "POST",
         body: JSON.stringify({
-          message: trimmed,
+          message: enrichedMessage,
           modality,
           current_scene_id: currentSceneId ?? null,
           intent_hint: intentHint ?? null,
         }),
       });
+      if (fallbackRes.adaptive_state) {
+        setAdaptiveState(fallbackRes.adaptive_state);
+      }
       setMessages((prev) => [
         ...prev,
         {
@@ -364,6 +406,32 @@ export function LiveTutorPanel({
       mediaStreamRef.current = stream;
       setMicActive(true);
 
+      // Real-time Web Audio API RMS microphone level meter
+      try {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new AudioCtx();
+        audioCtxRef.current = ctx;
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const buf = new Uint8Array(analyser.frequencyBinCount);
+        const tickMeter = () => {
+          analyser.getByteTimeDomainData(buf);
+          let sum = 0;
+          for (let i = 0; i < buf.length; i++) {
+            const d = (buf[i]! - 128) / 128;
+            sum += d * d;
+          }
+          const rms = Math.sqrt(sum / buf.length);
+          setMicLevel(Math.min(1, rms * 4.5));
+          meterRafRef.current = requestAnimationFrame(tickMeter);
+        };
+        meterRafRef.current = requestAnimationFrame(tickMeter);
+      } catch {
+        // ignore if AudioContext unavailable
+      }
+
       let interimTranscript = "";
       const SpeechRec =
         typeof window !== "undefined"
@@ -386,6 +454,7 @@ export function LiveTutorPanel({
         rec.onresult = (ev) => {
           const last = ev.results[ev.results.length - 1];
           interimTranscript = last?.[0]?.transcript ?? "";
+          setInterimVoiceText(interimTranscript);
         };
         rec.start();
         speechRecRef.current = rec;
@@ -476,22 +545,87 @@ export function LiveTutorPanel({
           <h3 className="text-xs font-bold tracking-tight">EduX AI Tutor</h3>
         </div>
 
-        <button
-          type="button"
-          aria-label={voiceOutputEnabled ? "Mute tutor voice" : "Unmute tutor voice"}
-          onClick={() => {
-            if (voiceOutputEnabled) stopAllSpeechOutput();
-            setVoiceOutputEnabled((v) => !v);
-          }}
-          className={`rounded-lg p-1.5 transition-colors ${
+        <div className="flex items-center gap-1.5">
+          <select
+            aria-label="Tutor neural voice"
+            value={tutorVoice}
+            onChange={(e) => {
+              const nv = e.target.value;
+              setTutorVoice(nv);
+              if (wsRef.current?.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: "set_voice", voice: nv }));
+              }
+            }}
+            className={`max-w-[116px] rounded-lg border px-1.5 py-1 text-[10px] font-semibold focus:outline-none ${
+              darkTheme
+                ? "border-white/10 bg-[#0B0E17] text-slate-200"
+                : "border-slate-200 bg-slate-50 text-slate-700"
+            }`}
+          >
+            {STUDIO_VOICE_OPTIONS.filter((v) => v.lang === language || v.lang === "both").map((v) => (
+              <option key={v.id} value={v.id} className="bg-slate-900 text-white">
+                {v.shortLabel}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            aria-label={voiceOutputEnabled ? "Mute tutor voice" : "Unmute tutor voice"}
+            onClick={() => {
+              if (voiceOutputEnabled) stopAllSpeechOutput();
+              setVoiceOutputEnabled((v) => !v);
+            }}
+            className={`rounded-lg p-1.5 transition-colors ${
+              darkTheme
+                ? "text-slate-400 hover:bg-white/10 hover:text-white"
+                : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+          >
+            {voiceOutputEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Live BKT Adaptive Teaching Strategy HUD */}
+      {sessionId && adaptiveState && (
+        <div
+          data-testid="adaptive-strategy-hud"
+          className={`mb-2 flex flex-wrap items-center justify-between gap-1.5 rounded-xl px-2.5 py-1.5 text-[10px] ${
             darkTheme
-              ? "text-slate-400 hover:bg-white/10 hover:text-white"
-              : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              ? "border border-teal-500/25 bg-teal-950/35 text-teal-200"
+              : "border border-teal-200 bg-teal-50/80 text-teal-900"
           }`}
         >
-          {voiceOutputEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-        </button>
-      </div>
+          <span className="font-bold">
+            Adaptive: {adaptiveState.strategy_label}
+          </span>
+          <span className="font-mono font-semibold">
+            BKT Mastery {adaptiveState.mastery_pct}% · {adaptiveState.recommended_difficulty}
+          </span>
+        </div>
+      )}
+
+      {/* Live Microphone Waveform & Interim Speech Preview */}
+      {micActive && (
+        <div
+          className={`mb-2 flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[11px] ${
+            darkTheme ? "bg-red-950/40 text-red-200" : "bg-red-50 text-red-800"
+          }`}
+        >
+          <div className="flex h-4 items-end gap-0.5">
+            {[0.4, 0.75, 1.0, 0.8, 0.5].map((mul, idx) => (
+              <span
+                key={idx}
+                className="w-1 rounded-full bg-red-500 transition-all duration-75"
+                style={{ height: `${Math.max(22, Math.round(micLevel * mul * 100))}%` }}
+              />
+            ))}
+          </div>
+          <span className="truncate font-medium">
+            {interimVoiceText || "Listening... speak your question"}
+          </span>
+        </div>
+      )}
 
       {!sessionId ? (
         <div className="space-y-2.5 py-1">
@@ -546,8 +680,11 @@ export function LiveTutorPanel({
           <div className="mb-2 flex flex-wrap gap-1">
             {[
               { label: copy.simplifyConcept, intent: "simplify" as const, prompt: "Please simplify this concept with an everyday example." },
+              { label: "Explain differently", intent: "simplify" as const, prompt: "Explain this concept in a completely different way using an analogy." },
+              { label: "Give example", intent: "ask" as const, prompt: "Give me a concrete step-by-step worked example." },
+              { label: "Test me", intent: "ask" as const, prompt: "Test my understanding with one short check question." },
               { label: copy.giveHint, intent: "hint" as const, prompt: "Give me a short hint without revealing the answer." },
-              { label: "3D View", intent: "ask" as const, prompt: "Show me the 3D spatial model on the board." },
+              { label: "Show in 3D", intent: "ask" as const, prompt: "Show me an interactive 3D model on the board and highlight its key part." },
             ].map((chip) => (
               <button
                 key={chip.label}
@@ -578,7 +715,7 @@ export function LiveTutorPanel({
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder={
                   language === "ml"
-                    ? "Ask a question..."
+                    ? "നിങ്ങളുടെ സംശയം ചോദിക്കൂ..."
                     : "Ask a question..."
                 }
                 aria-label="Ask AI Tutor"

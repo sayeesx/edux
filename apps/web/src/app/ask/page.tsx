@@ -9,7 +9,7 @@ import { TeachingCanvas } from "@/components/canvas/TeachingCanvas";
 
 export default function AskAIPage() {
   const { user } = useAppStore();
-  const [showBoard, setShowBoard] = useState(false);
+  const [showBoard, setShowBoard] = useState(true);
   const [initialQuestion, setInitialQuestion] = useState("");
 
   useEffect(() => {
@@ -25,10 +25,12 @@ export default function AskAIPage() {
             <Sparkles className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-xl font-semibold tracking-[-0.025em] text-[#1B1A18]">Ask AI</h1>
+            <h1 className="text-xl font-semibold tracking-[-0.025em] text-[#1B1A18]">
+              AI Biology Teacher
+            </h1>
             <p className="text-xs text-[#6B6860]">
-              Your personal bilingual AI teacher for Maths &amp; Science. Tap the mic and talk, or
-              type a question.
+              Your interactive AI teacher for Photosynthesis: The Secret Life of Plants. Ask
+              questions, inspect 3D plant anatomy, or speak aloud.
             </p>
           </div>
         </div>

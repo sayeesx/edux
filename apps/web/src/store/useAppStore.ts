@@ -72,15 +72,31 @@ export const useAppStore = create<AppState>((set, get) => ({
   isOffline: false,
   canvasState: createInitialCanvasState(),
   setUser: (user) =>
-    set({
-      user,
-      language: user?.preferred_language ?? get().language,
-      highContrast: user?.student_profile?.high_contrast ?? get().highContrast,
-      largeTextMode: user?.student_profile?.large_text_mode ?? get().largeTextMode,
-      lowPerf3dFallback:
-        user?.student_profile?.low_perf_3d_fallback ?? get().lowPerf3dFallback,
+    set((prev) => {
+      let savedLang: LanguageCode | null = null;
+      if (typeof window !== "undefined") {
+        const stored = window.localStorage.getItem("edux_language");
+        if (stored === "en" || stored === "ml") savedLang = stored;
+      }
+      return {
+        user,
+        language: savedLang ?? user?.preferred_language ?? prev.language,
+        highContrast: user?.student_profile?.high_contrast ?? prev.highContrast,
+        largeTextMode: user?.student_profile?.large_text_mode ?? prev.largeTextMode,
+        lowPerf3dFallback:
+          user?.student_profile?.low_perf_3d_fallback ?? prev.lowPerf3dFallback,
+      };
     }),
-  setLanguage: (language) => set({ language }),
+  setLanguage: (language) => {
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem("edux_language", language);
+      } catch {
+        // ignore storage quota
+      }
+    }
+    set({ language });
+  },
   setAccessibility: (opts) =>
     set((prev) => ({
       highContrast: opts.highContrast ?? prev.highContrast,

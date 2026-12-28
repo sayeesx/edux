@@ -9,11 +9,18 @@
  * timeline, inserting new segments right after the current point — the "video" changes based
  * on what the learner selects.
  */
-import type {
-  Approved3DSceneId,
-  ApprovedDiagramId,
-  LessonQuestion,
-  LessonScene,
+import {
+  type AnimationCue,
+  type Approved3DSceneId,
+  type ApprovedDiagramId,
+  type AtmosphereTheme,
+  type CameraInstruction,
+  type ImmersiveSceneMode,
+  type LessonQuestion,
+  type LessonScene,
+  type NarrativeStage,
+  type TransitionBehaviour,
+  resolveImmersiveMode,
 } from "@edux/schemas";
 import { DIAGRAM_LIBRARY, SCENE_3D_LIBRARY } from "@edux/visual-engine";
 
@@ -46,7 +53,14 @@ export type StageVisual =
     }
   | { kind: "formula"; heading: string; latex: string; steps: string[] }
   | { kind: "explore"; heading: string; diagramId: ApprovedDiagramId; selectables: Selectable[] }
-  | { kind: "model3d"; heading: string; assetId: Approved3DSceneId }
+  | { kind: "model3d"; heading: string; assetId: Approved3DSceneId; secondaryAssetId?: Approved3DSceneId | null }
+  | {
+      kind: "game";
+      heading: string;
+      prompt: string;
+      options: Array<{ id: string; label: string }>;
+      questionId?: string | null;
+    }
   | {
       kind: "simulation";
       heading: string;
@@ -77,6 +91,13 @@ export type StageVisual =
       durationMs: number;
       chapters: Array<{ timestamp_ms: number; title: string }>;
     }
+  | {
+      kind: "storyboard";
+      heading: string;
+      storyboard?: Record<string, unknown>;
+      phonetics?: Array<Record<string, unknown>>;
+      grammarSlots?: Array<Record<string, unknown>>;
+    }
   | { kind: "recap"; heading: string; items: string[] };
 
 export type ContextIcon = "home" | "school" | "outdoors";
@@ -98,6 +119,12 @@ export interface Segment {
   end: number;
   /** Seconds of speech inside the segment (measured from audio when available). */
   speechSec: number;
+  immersiveMode?: ImmersiveSceneMode;
+  narrativeStage?: NarrativeStage;
+  atmosphere?: AtmosphereTheme;
+  animationTimeline?: AnimationCue[];
+  cameraInstructions?: CameraInstruction;
+  transitionBehaviour?: TransitionBehaviour;
 }
 
 type Draft = Omit<Segment, "start" | "duration" | "end" | "speechSec" | "narration"> & {
@@ -447,22 +474,83 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
   const diagramAction = actions.find((a) => a.action === "show_diagram");
   const action3d = actions.find((a) => a.action === "show_3d_scene");
   const sceneSection = scene.title.toUpperCase();
+  const immersiveMode = resolveImmersiveMode(scene);
+  const atmosphere: AtmosphereTheme | undefined =
+    typeof c.atmosphere === "string" &&
+    ["monsoon_sky", "lab_obsidian", "cosmos_deep", "editorial_parchment", "forest_canopy", "heritage_warm"].includes(c.atmosphere)
+      ? (c.atmosphere as AtmosphereTheme)
+      : /solar|planet|space|orbit/i.test(scene.title)
+      ? "cosmos_deep"
+      : /plant|photo|leaf/i.test(scene.title)
+      ? "forest_canopy"
+      : "monsoon_sky";
+  const narrativeStage: NarrativeStage | undefined =
+    typeof c.narrative_stage === "string" ? (c.narrative_stage as NarrativeStage) : undefined;
+  const animationTimeline: AnimationCue[] | undefined = Array.isArray(c.animation_timeline)
+    ? (c.animation_timeline as AnimationCue[])
+    : undefined;
+  const transitionBehaviour: TransitionBehaviour | undefined =
+    c.transition_behaviour && typeof c.transition_behaviour === "object"
+      ? (c.transition_behaviour as TransitionBehaviour)
+      : undefined;
+  const cameraInstructions: CameraInstruction | undefined =
+    c.camera_instructions && typeof c.camera_instructions === "object"
+      ? (c.camera_instructions as CameraInstruction)
+      : undefined;
+
+  const baseMeta = {
+    immersiveMode,
+    narrativeStage,
+    atmosphere,
+    animationTimeline,
+    cameraInstructions,
+    transitionBehaviour,
+  };
 
   const introNarration =
     scene.narration_text.trim() ||
     L(lang, `Let's begin: ${scene.title}.`, `നമുക്ക് തുടങ്ങാം: ${scene.title}.`);
 
-  mk("intro", {
-    section: sceneSection,
-    sourceNarration: introNarration,
-    kind: "narration",
-    visual: {
-      kind: "title",
-      eyebrow: L(lang, `Part ${idx + 1}`, `ഭാഗം ${idx + 1}`),
-      headline: str(c.headline) || scene.title,
-      sub: scene.learning_objective,
-    },
-  });
+  const isTextbookStructured = Boolean(c.textbook_card);
+  const directVisualScene =
+    scene.scene_type === "interactive_3d" ||
+    scene.scene_type === "diagram" ||
+    scene.scene_type === "formula" ||
+    scene.scene_type === "quiz";
+
+  if (!isTextbookStructured || !directVisualScene) {
+    mk("intro", {
+      ...baseMeta,
+      section: sceneSection,
+      sourceNarration: introNarration,
+      kind: "narration",
+      visual: {
+        kind: "title",
+        eyebrow: L(lang, `Part ${idx + 1}`, `ഭാഗം ${idx + 1}`),
+        headline: str(c.headline) || scene.title,
+        sub: str(c.subtitle) || scene.learning_objective,
+      },
+    });
+  }
+
+  // Digital Teacher 2D Animated Storyboard / Phonetics / Grammar Smartboard
+  const hasStoryboard = Boolean(c.dialogue_storyboard) || Array.isArray(c.phonetics) || Array.isArray(c.grammar_slots);
+  if (hasStoryboard) {
+    const sb = c.dialogue_storyboard as { lines?: Array<{ text?: string }> } | undefined;
+    const lineSpeech = sb?.lines?.map((l) => l.text).filter(Boolean).join(" ") || introNarration;
+    mk("storyboard", {
+      section: L(lang, "2D ANIMATED CLASSROOM", "2D ക്ലാസ്സ്റൂം സ്റ്റോറി"),
+      sourceNarration: lineSpeech,
+      kind: "narration",
+      visual: {
+        kind: "storyboard",
+        heading: str(c.headline) || scene.title,
+        storyboard: c.dialogue_storyboard as Record<string, unknown> | undefined,
+        phonetics: Array.isArray(c.phonetics) ? (c.phonetics as Array<Record<string, unknown>>) : undefined,
+        grammarSlots: Array.isArray(c.grammar_slots) ? (c.grammar_slots as Array<Record<string, unknown>>) : undefined,
+      },
+    });
+  }
 
   // Interactive video
   if (scene.scene_type === "interactive_video" || scene.scene_type === "video") {
@@ -567,14 +655,16 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
   }
 
   // Formula
-  const latex = str(c.formula_latex);
+  const latex = str(c.formula_latex) || str(c.latex);
   if (latex) {
     const fsteps = Array.isArray(c.steps)
       ? (c.steps as unknown[]).filter((s): s is string => typeof s === "string")
       : [];
     mk("formula", {
-      section: L(lang, "THE MATHS", "ഗണിതം"),
+      ...baseMeta,
+      section: L(lang, "BIOLOGICAL EQUATION", "സമവാക്യം"),
       sourceNarration:
+        (isTextbookStructured && introNarration) ||
         fsteps.join(" ") ||
         L(lang, "Here is the relationship written as maths.", "ഇതാ ഇതിന്റെ ഗണിത രൂപം."),
       kind: "narration",
@@ -582,13 +672,16 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
     });
   }
 
-  // Explorable diagram
+  // Explorable diagram (do not duplicate onto introduction hook scenes)
   const dActId = diagramAction?.diagram_id;
-  const diagramId: ApprovedDiagramId | null = isDiagramId(c.diagram_id)
-    ? c.diagram_id
-    : isDiagramId(dActId)
-    ? dActId
-    : null;
+  const diagramId: ApprovedDiagramId | null =
+    scene.scene_type === "introduction"
+      ? null
+      : isDiagramId(c.diagram_id)
+      ? c.diagram_id
+      : isDiagramId(dActId)
+      ? dActId
+      : null;
   if (diagramId && scene.scene_type !== "simulation") {
     const def = DIAGRAM_LIBRARY[diagramId];
     const hotspots: Selectable[] = Array.isArray(c.hotspots)
@@ -606,8 +699,10 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
           }));
     const instructions = str(c.instructions);
     mk("explore", {
-      section: L(lang, "WATCH IT HAPPEN", "നേരിട്ട് കാണാം"),
+      ...baseMeta,
+      section: L(lang, "INTERACTIVE BIOLOGY LAB", "നേരിട്ട് കാണാം"),
       sourceNarration:
+        (isTextbookStructured && introNarration) ||
         (instructions ? `${instructions} ` : "") +
         L(
           lang,
@@ -617,11 +712,39 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
       kind: "interaction",
       visual: {
         kind: "explore",
-        heading: lang === "ml" ? def.titleMl : def.titleEn,
+        heading: isTextbookStructured ? scene.title : lang === "ml" ? def.titleMl : def.titleEn,
         diagramId,
         selectables,
       },
     });
+  }
+
+  // Interactive educational game (drag_and_drop / sequence ordering)
+  if (scene.scene_type === "drag_and_drop") {
+    const rawItems = Array.isArray(c.items)
+      ? (c.items as Array<Record<string, unknown>>)
+          .map((it) => ({ id: str(it.id), label: str(it.label) }))
+          .filter((it) => it.id.length > 0 && it.label.length > 0)
+      : [];
+    const dragQ = input.questions.find((qq) => qq.scene_id === scene.id && qq.question_type === "drag_drop");
+    const gameOptions = rawItems.length > 0 ? rawItems : dragQ?.options ?? [];
+    if (gameOptions.length > 0) {
+      mk("game", {
+        ...baseMeta,
+        section: L(lang, "INTERACTIVE GAME", "പഠന ഗെയിം"),
+        sourceNarration:
+          str(c.prompt) ||
+          L(lang, "Arrange the stages in the correct order and check your answer!", "ഘട്ടങ്ങൾ ശരിയായ ക്രമത്തിൽ അടുക്കൂ!"),
+        kind: "interaction",
+        visual: {
+          kind: "game",
+          heading: scene.title,
+          prompt: str(c.prompt) || scene.learning_objective,
+          options: gameOptions,
+          questionId: dragQ?.id ?? null,
+        },
+      });
+    }
   }
 
   // Parameter simulation
@@ -630,6 +753,7 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
       ? (c.thresholds as Array<{ max: number; state: string; note: string }>)
       : [];
     mk("sim", {
+      ...baseMeta,
       section: L(lang, "TRY IT YOURSELF", "സ്വയം ശ്രമിക്കൂ"),
       sourceNarration: L(
         lang,
@@ -649,14 +773,28 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
     });
   }
 
-  // 3D model
+  // 3D model (do not duplicate onto introduction hook scenes)
   const a3 = action3d?.asset_id;
-  const assetId: Approved3DSceneId | null = is3D(c.asset_id) ? c.asset_id : is3D(a3) ? a3 : null;
+  const assetId: Approved3DSceneId | null =
+    scene.scene_type === "introduction"
+      ? null
+      : is3D(c.asset_3d_id)
+      ? c.asset_3d_id
+      : is3D(c.asset_id)
+      ? c.asset_id
+      : is3D(a3)
+      ? a3
+      : null;
+  const secondaryAssetId: Approved3DSceneId | null = is3D(c.secondary_asset_id)
+    ? c.secondary_asset_id
+    : null;
   if (assetId) {
     const def3 = SCENE_3D_LIBRARY[assetId];
     mk("model", {
-      section: L(lang, "3D VIEW", "3D കാഴ്ച"),
+      ...baseMeta,
+      section: L(lang, "3D BOTANICAL LAB", "3D കാഴ്ച"),
       sourceNarration:
+        (isTextbookStructured && introNarration) ||
         str(c.caption) ||
         L(
           lang,
@@ -666,8 +804,9 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
       kind: "interaction",
       visual: {
         kind: "model3d",
-        heading: lang === "ml" ? def3.titleMl : def3.titleEn,
+        heading: isTextbookStructured ? scene.title : lang === "ml" ? def3.titleMl : def3.titleEn,
         assetId,
+        secondaryAssetId,
       },
     });
   }
@@ -783,9 +922,13 @@ export function compileTimeline(input: CompileInput): Segment[] {
   const family = detectFamily(`${input.lessonTitle} ${input.subjectName}`);
   const drafts: Draft[] = [];
 
+  const hasTextbookScenes = input.scenes.some(
+    (s) => Boolean((s.content as Record<string, unknown> | undefined)?.textbook_card)
+  );
+
   input.scenes.forEach((scene, idx) => {
     const ds = sceneDrafts(scene, idx, input);
-    if (idx === 0) {
+    if (idx === 0 && !hasTextbookScenes) {
       const nonQuiz = ds.filter((d) => d.gate !== "quiz");
       const quiz = ds.filter((d) => d.gate === "quiz");
       drafts.push(...nonQuiz, ...personalizationDrafts(scene, idx, family, input), ...quiz);

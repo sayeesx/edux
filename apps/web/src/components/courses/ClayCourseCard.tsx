@@ -25,23 +25,23 @@ export interface ClayCourseCardData {
 }
 
 const PALETTES = [
-  { frame: "#6E2CF4", soft: "#F3EDFF", img: "/images/dashboard/course-fractions.jpg" },
+  { frame: "#057A4B", soft: "#ECFDF5", img: "/images/dashboard/course-science.jpg" },
   { frame: "#9C3D0E", soft: "#FFF2EB", img: "/images/dashboard/course-science.jpg" },
+  { frame: "#6E2CF4", soft: "#F3EDFF", img: "/images/dashboard/course-fractions.jpg" },
   { frame: "#7E0C5E", soft: "#FDF0F9", img: "/images/dashboard/course-geometry.jpg" },
-  { frame: "#0052CC", soft: "#EEF4FF", img: "/images/dashboard/course-fractions.jpg" },
-  { frame: "#057A4B", soft: "#ECFDF5", img: "/images/dashboard/mastery-badge.jpg" },
+  { frame: "#0052CC", soft: "#EEF4FF", img: "/images/dashboard/mastery-badge.jpg" },
 ];
 
 export function pickCourseArtwork(title: string, subjectCode: string, index: number) {
   const s = `${title} ${subjectCode}`.toLowerCase();
+  if (/(photo|plant|leaf|bio|science|water)/.test(s)) {
+    return { frame: "#057A4B", img: "/images/dashboard/course-science.jpg" };
+  }
   if (/(fraction|decimal|ഭിന്ന)/.test(s)) {
     return { frame: "#6E2CF4", img: "/images/dashboard/course-fractions.jpg" };
   }
   if (/(geometry|solid|3d|area|ജ്യാമിത)/.test(s)) {
     return { frame: "#7E0C5E", img: "/images/dashboard/course-geometry.jpg" };
-  }
-  if (/(water|science|plant|photo)/.test(s)) {
-    return { frame: "#9C3D0E", img: "/images/dashboard/course-science.jpg" };
   }
   if (/(factor|prime|number)/.test(s)) {
     return { frame: "#0052CC", img: "/images/dashboard/mastery-badge.jpg" };
@@ -50,9 +50,8 @@ export function pickCourseArtwork(title: string, subjectCode: string, index: num
 }
 
 /**
- * Signature Clay University colored-frame course card:
- * Bold colored outer shell + white top-right arrow button + crisp white rounded interior
- * featuring a glossy 3D cover image and clickable lesson preview rows.
+ * Restored signature colored-frame course card with real glossy 3D cover image,
+ * white top-right arrow button, and crisp white rounded inner card with clickable chapter rows.
  */
 export function ClayCourseCard({
   course,
@@ -69,9 +68,10 @@ export function ClayCourseCard({
 }) {
   const { frame, img } = pickCourseArtwork(course.title_en, course.subject_code, index);
   const title = language === "ml" && course.title_ml ? course.title_ml : course.title_en;
-  const levelLabel = `${
-    course.curriculum_code === "KERALA_STATE" ? "Kerala SCERT" : "CBSE"
-  } · Class ${course.grade}`;
+  const levelLabel =
+    language === "ml"
+      ? `സസ്യ ജീവശാസ്ത്രം · ${course.lesson_count} അധ്യായങ്ങൾ`
+      : `Plant Biology · ${course.lesson_count} ${course.lesson_count === 1 ? "chapter" : "chapters"}`;
 
   return (
     <div
@@ -98,9 +98,8 @@ export function ClayCourseCard({
           <h3 className="truncate text-[18px] font-bold leading-snug tracking-[-0.025em] sm:text-[20px]">
             {title}
           </h3>
-          <p className="mt-0.5 text-[12.5px] font-medium text-white/80">
-            {levelLabel} · {course.lesson_count}{" "}
-            {course.lesson_count === 1 ? "class" : "classes"}
+          <p className="mt-0.5 text-[12.5px] font-medium text-white/85">
+            {levelLabel} · {course.total_minutes} {language === "ml" ? "മിനിറ്റ്" : "min"}
           </p>
         </div>
 
@@ -113,7 +112,7 @@ export function ClayCourseCard({
         </Link>
       </div>
 
-      {/* Rounded White Inner Card Body */}
+      {/* Rounded White Inner Card Body with Glossy Cover Image */}
       <div className="grid flex-1 gap-4 rounded-[17px] bg-white p-3.5 sm:grid-cols-12 sm:p-4">
         <Link
           href={`/courses/${course.id}`}
@@ -122,12 +121,16 @@ export function ClayCourseCard({
           <img
             src={img}
             alt={title}
-            className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:aspect-auto sm:min-h-[195px]"
+            className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:aspect-auto sm:min-h-[210px]"
           />
+          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-[#141413]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+            <i className="bi bi-box-seam text-emerald-300" aria-hidden="true" />
+            {language === "ml" ? "3D & ലാബ്" : "Interactive 3D Course"}
+          </span>
         </Link>
 
         <div className="flex min-w-0 flex-col justify-between gap-3 sm:col-span-7">
-          <p className="line-clamp-2 text-[13.5px] leading-relaxed text-[#4E4C47]">
+          <p className="line-clamp-3 text-[13.5px] leading-relaxed text-[#4E4C47]">
             {course.description}
           </p>
 
@@ -143,8 +146,12 @@ export function ClayCourseCard({
                     {language === "ml" && les.title_ml ? les.title_ml : les.title}
                   </div>
                   <div className="text-[11px] text-[#7A7872]">
-                    Lesson {li + 1} of {course.lesson_count}
-                    {les.estimated_minutes ? ` · ${les.estimated_minutes} min` : ""}
+                    {language === "ml"
+                      ? `അധ്യായം ${li + 1} / ${course.lesson_count}`
+                      : `Chapter ${li + 1} of ${course.lesson_count}`}
+                    {les.estimated_minutes
+                      ? ` · ${les.estimated_minutes} ${language === "ml" ? "മിനിറ്റ്" : "min"}`
+                      : ""}
                   </div>
                 </div>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E2E0DA] bg-white text-[#141413]">
@@ -156,7 +163,7 @@ export function ClayCourseCard({
             {course.lessons.length === 0 && (
               <Link
                 href={`/courses/${course.id}`}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0052CC] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#057A4B] hover:underline"
               >
                 Explore syllabus <i className="bi bi-arrow-right" />
               </Link>

@@ -23,9 +23,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
       })
   );
 
-  const { setUser, highContrast, largeTextMode } = useAppStore();
+  const { setUser, setLanguage, language, highContrast, largeTextMode } = useAppStore();
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const saved = window.localStorage.getItem("edux_language");
+      if (saved === "en" || saved === "ml") {
+        setLanguage(saved);
+      }
+    }
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker
         .register("/sw.js")
@@ -42,13 +48,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
       .catch(() => {
         clearClientSessionTokens();
       });
-  }, [setUser]);
+  }, [setUser, setLanguage]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
+    document.documentElement.lang = language === "ml" ? "ml" : "en";
     document.body.classList.toggle("edux-high-contrast", highContrast);
     document.body.classList.toggle("edux-large-text", largeTextMode);
-  }, [highContrast, largeTextMode]);
+  }, [language, highContrast, largeTextMode]);
 
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import type { LessonQuestion, LessonScene, VideoInteractionItem } from "@edux/schemas";
 import { apiFetch } from "@/lib/api";
 import { type LessonMeta, SceneLessonPlayer } from "@/components/lesson/SceneLessonPlayer";
@@ -10,7 +10,9 @@ import { Button, Card } from "@/components/ui/Primitives";
 
 export default function StudentLessonPage() {
   const params = useParams<{ lessonId: string }>();
+  const searchParams = useSearchParams();
   const lessonId = params.lessonId;
+  const initialMode = searchParams?.get("mode") === "practice" ? "practice" : "video";
 
   const [bundle, setBundle] = useState<{
     lesson: LessonMeta;
@@ -66,6 +68,7 @@ export default function StudentLessonPage() {
         questions={bundle.questions}
         videoInteractions={bundle.video_interactions}
         initialProgress={bundle.progress}
+        initialMode={initialMode}
       />
     </div>
   );

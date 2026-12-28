@@ -114,7 +114,7 @@ export function ExpressiveTeacherAvatar({
         }`}
         style={{ background: ringGrad }}
       >
-        <div className="flex h-[44px] w-[44px] items-end justify-center overflow-hidden rounded-[15px] bg-gradient-to-b from-[#1A1D2E] to-[#0D0F18] sm:h-[clamp(64px,8vw,108px)] sm:w-[clamp(64px,8vw,108px)] sm:rounded-[18px]">
+        <div className="flex h-[44px] w-[44px] items-end justify-center overflow-hidden rounded-[15px] bg-gradient-to-b from-[#1A1D2E] to-[#0D0F18] sm:h-[72px] sm:w-[72px] sm:rounded-[16px]">
           <svg viewBox="0 0 100 100" className="h-[94%] w-[94%]" aria-hidden="true">
             {/* Shoulders & blazer */}
             <path d="M16 100C16 78 31 68 50 68C69 68 84 78 84 100Z" fill="#F8FAFC" />

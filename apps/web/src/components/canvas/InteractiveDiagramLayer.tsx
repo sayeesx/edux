@@ -7,6 +7,12 @@ import type {
   CanvasAnnotationItem,
   DiagramNodeSpec,
 } from "@edux/visual-engine";
+import { AccurateDiagramPlate } from "./AccurateTextbookDiagrams";
+import { FunctionMachineLab, LogicGatesLab } from "@/components/cinema/LogicAndFunctionLabs";
+import {
+  isPhotosynthesisLabDiagram,
+  PhotosynthesisLabView,
+} from "@/components/photosynthesis";
 
 /**
  * 60fps Hydrological Physics Simulation Canvas for "water-cycle"
@@ -598,9 +604,11 @@ export function InteractiveDiagramLayer({
       {/* Specialized Real-Motion Visual Simulations */}
       {diagram.id === "water-cycle" ? (
         <div className="space-y-2.5">
-          <WaterCycleMotionCanvas
-            temperatureC={effectiveParam}
-            activeNodeId={selectedNode?.id ?? highlightedTargetId}
+          <AccurateDiagramPlate
+            diagramId="water-cycle"
+            paramValue={effectiveParam}
+            activeId={selectedNode?.id ?? highlightedTargetId}
+            lang={language}
           />
           <div className="flex flex-wrap gap-1.5">
             {diagram.nodes.map((node) => {
@@ -612,8 +620,8 @@ export function InteractiveDiagramLayer({
                   onClick={() => setSelectedNode(node)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
                     active
-                      ? "border-slate-900 bg-slate-900 text-white shadow-sm"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                      ? "border-[#14241E] bg-[#14241E] text-white"
+                      : "border-[#DFDBD2] bg-white text-slate-700 hover:border-slate-400"
                   }`}
                 >
                   {language === "ml" ? node.labelMl : node.label}
@@ -624,7 +632,7 @@ export function InteractiveDiagramLayer({
         </div>
       ) : diagram.id === "photosynthesis" ? (
         <div className="space-y-2.5">
-          <PhotosynthesisMotionCanvas sunlightPct={effectiveParam} />
+          <AccurateDiagramPlate diagramId="photosynthesis" paramValue={effectiveParam} lang={language} />
           <div className="flex flex-wrap gap-1.5">
             {diagram.nodes.map((node) => {
               const active = selectedNode?.id === node.id;
@@ -635,8 +643,8 @@ export function InteractiveDiagramLayer({
                   onClick={() => setSelectedNode(node)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
                     active
-                      ? "border-emerald-800 bg-emerald-800 text-white shadow-sm"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                      ? "border-[#184E3B] bg-[#184E3B] text-white"
+                      : "border-[#DFDBD2] bg-white text-slate-700 hover:border-slate-400"
                   }`}
                 >
                   {language === "ml" ? node.labelMl : node.label}
@@ -645,6 +653,17 @@ export function InteractiveDiagramLayer({
             })}
           </div>
         </div>
+      ) : diagram.id === "function-machine" ? (
+        <FunctionMachineLab />
+      ) : diagram.id === "logic-gates" ? (
+        <LogicGatesLab />
+      ) : diagram.id === "electric-circuit" ||
+        diagram.id === "number-line" ||
+        diagram.id === "kerala-rivers-map" ||
+        diagram.id === "food-chain" ||
+        diagram.id === "human-digestive-system" ||
+        diagram.id === "plant-parts" ? (
+        <AccurateDiagramPlate diagramId={diagram.id} lang={language} />
       ) : diagram.id === "fraction-bars" ? (
         /* Framer Motion Spring Equivalent Fractions Manipulator */
         <div className="relative space-y-4 rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm">
@@ -728,6 +747,8 @@ export function InteractiveDiagramLayer({
             </div>
           </div>
         </div>
+      ) : isPhotosynthesisLabDiagram(diagram.id) ? (
+        <PhotosynthesisLabView diagramId={diagram.id} highlightedId={highlightedTargetId} />
       ) : diagram.id === "states-of-matter" ? (
         <StatesOfMatterMotionCanvas tempC={effectiveParam} />
       ) : (

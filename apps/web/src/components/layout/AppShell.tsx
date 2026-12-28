@@ -60,11 +60,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <div className="min-h-screen bg-[#FEFDFB]">{children}</div>;
   }
 
-  const toggleLanguage = async () => {
+  const toggleLanguage = () => {
     const nextLang = language === "en" ? "ml" : "en";
     setLanguage(nextLang);
     if (user) {
-      await apiFetch("/api/v1/auth/preferences", {
+      void apiFetch("/api/v1/auth/preferences", {
         method: "PATCH",
         body: JSON.stringify({ preferred_language: nextLang }),
       }).catch(() => undefined);
@@ -106,14 +106,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       : "/student";
 
   const primaryNav: Array<{ href: string; label: string; bi: string; externalStyle?: boolean }> = [
-    { href: dashboardHref, label: "Overview", bi: "bi-grid-1x2-fill" },
-    { href: "/courses", label: "Courses", bi: "bi-collection-play" },
-    { href: "/ask", label: "Ask AI Tutor", bi: "bi-stars" },
+    { href: dashboardHref, label: language === "ml" ? "ഹോം" : "Overview", bi: "bi-grid-1x2-fill" },
+    { href: "/courses", label: language === "ml" ? "പ്രകാശസംശ്ലേഷണം" : "Photosynthesis", bi: "bi-flower1" },
+    { href: "/ask", label: language === "ml" ? "AI അധ്യാപകൻ" : "AI Teacher", bi: "bi-stars" },
     ...(user?.role === "teacher" || user?.role === "admin" || !user
-      ? [{ href: "/teacher", label: "Teacher Studio", bi: "bi-easel2" }]
+      ? [{ href: "/teacher", label: language === "ml" ? "ടീച്ചർ സ്റ്റുഡിയോ" : "Teacher Studio", bi: "bi-easel2" }]
       : []),
     ...(user?.role === "parent" || user?.role === "admin" || !user
-      ? [{ href: "/parent", label: "Parent Controls", bi: "bi-shield-check" }]
+      ? [{ href: "/parent", label: language === "ml" ? "രക്ഷിതാക്കൾ" : "Parent Controls", bi: "bi-shield-check" }]
       : []),
     ...(user?.role === "admin"
       ? [{ href: "/admin", label: "Admin CMS", bi: "bi-sliders2" }]
@@ -195,15 +195,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Compact Accessibility & Account Footer */}
       <div className="mt-auto space-y-2 border-t border-[#E6E4DF] p-3">
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => void toggleLanguage()}
-            aria-label="Toggle curriculum track"
-            className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E5E3DD] bg-white px-2 text-xs font-medium text-[#141413] hover:bg-[#F3F2EE]"
+          <div
+            role="group"
+            aria-label="Language switch"
+            className="inline-flex h-8 flex-1 items-center rounded-lg border border-[#E5E3DD] bg-[#F4F2EC] p-0.5 text-[11px] font-semibold"
           >
-            <i className="bi bi-translate text-[#035D44]" aria-hidden="true" />
-            {language === "en" ? "CBSE" : "SCERT"}
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (language !== "en") void toggleLanguage();
+              }}
+              data-testid="sidebar-lang-en"
+              className={`h-7 flex-1 rounded-md transition-colors ${
+                language === "en"
+                  ? "bg-[#14241E] text-white"
+                  : "text-[#575550] hover:text-[#141413]"
+              }`}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (language !== "ml") void toggleLanguage();
+              }}
+              data-testid="sidebar-lang-ml"
+              className={`h-7 flex-1 rounded-md transition-colors ${
+                language === "ml"
+                  ? "bg-[#14241E] text-white"
+                  : "text-[#575550] hover:text-[#141413]"
+              }`}
+            >
+              മലയാളം
+            </button>
+          </div>
           <button
             type="button"
             aria-label="Toggle high contrast accessibility mode"

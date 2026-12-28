@@ -26,11 +26,11 @@ export function TopNav() {
     return null;
   }
 
-  const toggleLanguage = async () => {
+  const toggleLanguage = () => {
     const nextLang = language === "en" ? "ml" : "en";
     setLanguage(nextLang);
     if (user) {
-      await apiFetch("/api/v1/auth/preferences", {
+      void apiFetch("/api/v1/auth/preferences", {
         method: "PATCH",
         body: JSON.stringify({ preferred_language: nextLang }),
       }).catch(() => undefined);
@@ -62,22 +62,48 @@ export function TopNav() {
           <EduxLogo size={26} />
           <div className="flex items-center gap-2">
             <span className="text-[15px] font-semibold tracking-[-0.025em]">EduX</span>
-            <span className="hidden rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 sm:inline">
-              CBSE · SCERT
+            <span className="hidden rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 sm:inline">
+              Photosynthesis · Interactive Biology
             </span>
           </div>
         </Link>
 
         <nav aria-label="Main controls" className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => void toggleLanguage()}
-            aria-label="Switch language between English and Malayalam"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950"
+          <div
+            role="group"
+            aria-label="Language switch"
+            className="inline-flex h-8 items-center rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs font-semibold"
           >
-            <Globe className="h-3.5 w-3.5 text-zinc-500" />
-            {language === "en" ? "CBSE" : "SCERT"}
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (language !== "en") void toggleLanguage();
+              }}
+              data-testid="lang-btn-en"
+              className={`inline-flex h-7 items-center gap-1 rounded-md px-2.5 transition-colors ${
+                language === "en"
+                  ? "bg-[#14241E] text-white shadow-xs"
+                  : "text-zinc-600 hover:text-zinc-950"
+              }`}
+            >
+              <Globe className="h-3 w-3" />
+              English
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (language !== "ml") void toggleLanguage();
+              }}
+              data-testid="lang-btn-ml"
+              className={`inline-flex h-7 items-center rounded-md px-2.5 transition-colors ${
+                language === "ml"
+                  ? "bg-[#14241E] text-white shadow-xs"
+                  : "text-zinc-600 hover:text-zinc-950"
+              }`}
+            >
+              മലയാളം
+            </button>
+          </div>
 
           <button
             type="button"

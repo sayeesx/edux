@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s · EduX",
   },
   description:
-    "Visual Mathematics & Science courses, interactive 2D/3D discovery labs, and a friendly AI teacher for CBSE & Kerala SCERT.",
+    "Interactive English, Mathematics, Logic & Science courses with scientifically accurate 2D diagrams and bilingual narration in English and Malayalam.",
   applicationName: "EduX",
   keywords: [
     "EduX",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     siteName: "EduX",
     title: "EduX — Make learning feel like magic",
     description:
-      "Visual Mathematics & Science courses, interactive 2D/3D discovery labs, and a friendly bilingual AI teacher in English and Malayalam.",
+      "Interactive English, Mathematics, Logic & Science courses with accurate 2D textbook diagrams and bilingual narration in English and Malayalam.",
     images: [
       {
         url: "/opengraph-image.png",
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "EduX — Make learning feel like magic",
     description:
-      "Visual Mathematics & Science courses, interactive 2D/3D discovery labs, and a friendly bilingual AI teacher in English and Malayalam.",
+      "Interactive English, Mathematics, Logic & Science courses with accurate 2D textbook diagrams and bilingual narration in English and Malayalam.",
     images: ["/twitter-image.png"],
   },
 };
