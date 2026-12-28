@@ -1,4 +1,76 @@
-import type { LessonScene, VideoInteractionItem } from "@edux/schemas";
+import {
+  type LessonScene,
+  type NarrativeStage,
+  type VideoInteractionItem,
+  NarrativeStageSchema,
+  resolveImmersiveMode,
+} from "@edux/schemas";
+
+export const NARRATIVE_ARC_LABELS: Record<
+  NarrativeStage,
+  { shortEn: string; shortMl: string; fullEn: string }
+> = {
+  opening_hook: { shortEn: "Hook", shortMl: "തുടക്കം", fullEn: "Opening Hook" },
+  problem_intro: { shortEn: "Problem", shortMl: "ചോദ്യം", fullEn: "Problem Introduction" },
+  discovery: { shortEn: "Discover", shortMl: "കണ്ടെത്തൽ", fullEn: "Discovery" },
+  explanation: { shortEn: "Explain", shortMl: "വിവരണം", fullEn: "Animated Explanation" },
+  demonstration: { shortEn: "3D Demo", shortMl: "3D മാതൃക", fullEn: "Demonstration" },
+  student_interaction: { shortEn: "Experiment", shortMl: "പരീക്ഷണം", fullEn: "Student Interaction" },
+  challenge: { shortEn: "Game", shortMl: "കളി", fullEn: "Challenge" },
+  verification: { shortEn: "Verify", shortMl: "പരിശോധന", fullEn: "Knowledge Verification" },
+  conclusion: { shortEn: "Wrap-up", shortMl: "സംഗ്രഹം", fullEn: "Conclusion" },
+};
+
+export interface NarrativeArcStep {
+  sceneId: string;
+  sceneIndex: number;
+  title: string;
+  stage: NarrativeStage;
+  shortLabelEn: string;
+  shortLabelMl: string;
+  immersiveMode: ReturnType<typeof resolveImmersiveMode>;
+}
+
+export function buildNarrativeArcSummary(scenes: LessonScene[]): NarrativeArcStep[] {
+  const n = scenes.length;
+  return scenes.map((scene, idx) => {
+    const content = scene.content as Record<string, unknown>;
+    const parsedStage = NarrativeStageSchema.safeParse(content?.narrative_stage);
+    const immersiveMode = resolveImmersiveMode(scene);
+
+    let stage: NarrativeStage;
+    if (parsedStage.success) {
+      stage = parsedStage.data;
+    } else if (idx === 0) {
+      stage = "opening_hook";
+    } else if (immersiveMode === "3d_exploration") {
+      stage = "demonstration";
+    } else if (immersiveMode === "virtual_experiment" || immersiveMode === "interactive_simulation") {
+      stage = "student_interaction";
+    } else if (immersiveMode === "educational_game") {
+      stage = "challenge";
+    } else if (immersiveMode === "knowledge_challenge") {
+      stage = "verification";
+    } else if (immersiveMode === "teacher_discussion" || idx === n - 1) {
+      stage = "conclusion";
+    } else if (idx === 1) {
+      stage = "explanation";
+    } else {
+      stage = "discovery";
+    }
+
+    const labels = NARRATIVE_ARC_LABELS[stage];
+    return {
+      sceneId: scene.id,
+      sceneIndex: idx,
+      title: scene.title,
+      stage,
+      shortLabelEn: labels.shortEn,
+      shortLabelMl: labels.shortMl,
+      immersiveMode,
+    };
+  });
+}
 
 export interface LessonRuntimeState {
   lessonId: string;

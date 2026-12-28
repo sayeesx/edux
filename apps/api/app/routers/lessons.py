@@ -95,7 +95,7 @@ def list_lessons(
     if language:
         stmt = stmt.where(Lesson.language == language)
 
-    lessons = db.scalars(stmt.order_by(Lesson.updated_at.desc())).all()
+    lessons = db.scalars(stmt.order_by(Lesson.created_at.asc())).all()
 
     student_progress_map: Dict[str, Progress] = {}
     if user.role == "student":

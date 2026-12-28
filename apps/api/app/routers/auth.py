@@ -110,15 +110,15 @@ def register_parent(
 
     existing = db.scalar(
         select(User).where(
-            or_(User.email == payload.email.lower(), User.username == payload.username.lower())
+            or_(User.email == payload.email.strip().lower(), User.username == payload.username.strip().lower())
         )
     )
     if existing:
         raise HTTPException(status_code=409, detail="Email or username is already registered.")
 
     user = User(
-        email=payload.email.lower(),
-        username=payload.username.lower(),
+        email=payload.email.strip().lower(),
+        username=payload.username.strip().lower(),
         password_hash=hash_password(payload.password),
         role="parent",
         display_name=payload.display_name.strip(),
@@ -153,15 +153,15 @@ def register_teacher(
 
     existing = db.scalar(
         select(User).where(
-            or_(User.email == payload.email.lower(), User.username == payload.username.lower())
+            or_(User.email == payload.email.strip().lower(), User.username == payload.username.strip().lower())
         )
     )
     if existing:
         raise HTTPException(status_code=409, detail="Email or username is already registered.")
 
     user = User(
-        email=payload.email.lower(),
-        username=payload.username.lower(),
+        email=payload.email.strip().lower(),
+        username=payload.username.strip().lower(),
         password_hash=hash_password(payload.password),
         role="teacher",
         display_name=payload.display_name.strip(),
@@ -211,15 +211,15 @@ def register_admin(
 
     existing = db.scalar(
         select(User).where(
-            or_(User.email == payload.email.lower(), User.username == payload.username.lower())
+            or_(User.email == payload.email.strip().lower(), User.username == payload.username.strip().lower())
         )
     )
     if existing:
         raise HTTPException(status_code=409, detail="Email or username is already registered.")
 
     user = User(
-        email=payload.email.lower(),
-        username=payload.username.lower(),
+        email=payload.email.strip().lower(),
+        username=payload.username.strip().lower(),
         password_hash=hash_password(payload.password),
         role="admin",
         display_name=payload.display_name.strip(),
@@ -263,12 +263,14 @@ def register_student_with_parent_consent(
             detail="Verifiable parental consent is required to create a child student account.",
         )
 
-    existing_student = db.scalar(select(User).where(User.username == payload.username.lower()))
+    clean_student_username = payload.username.strip().lower()
+    clean_parent_email = payload.parent_email.strip().lower()
+    existing_student = db.scalar(select(User).where(User.username == clean_student_username))
     if existing_student:
         raise HTTPException(status_code=409, detail="Student username is already taken.")
 
     # Resolve or create parent account
-    parent_user = db.scalar(select(User).where(User.email == payload.parent_email.lower()))
+    parent_user = db.scalar(select(User).where(User.email == clean_parent_email))
     if parent_user:
         if parent_user.role != "parent" or not verify_password(payload.parent_password, parent_user.password_hash):
             raise HTTPException(
@@ -281,11 +283,11 @@ def register_student_with_parent_consent(
             db.add(parent_profile)
             db.flush()
     else:
-        parent_username = f"parent_{payload.username.lower()}"[:60]
+        parent_username = f"parent_{clean_student_username}"[:60]
         if db.scalar(select(User).where(User.username == parent_username)):
-            parent_username = f"parent_{payload.username.lower()}_{ip_hash[:4]}"[:60]
+            parent_username = f"parent_{clean_student_username}_{ip_hash[:4]}"[:60]
         parent_user = User(
-            email=payload.parent_email.lower(),
+            email=clean_parent_email,
             username=parent_username,
             password_hash=hash_password(payload.parent_password),
             role="parent",
@@ -302,7 +304,7 @@ def register_student_with_parent_consent(
 
     student_user = User(
         email=None,  # Minimal child PII collection: no child personal email collected!
-        username=payload.username.lower(),
+        username=clean_student_username,
         password_hash=hash_password(payload.password),
         role="student",
         display_name=payload.display_name.strip(),

@@ -79,8 +79,8 @@ class RegisterStudentWithConsentRequest(StrictInput):
     username: str = Field(min_length=3, max_length=60, pattern=r"^[a-zA-Z0-9_.-]+$")
     password: str = Field(min_length=6, max_length=128)
     display_name: str = Field(min_length=2, max_length=80)
-    grade: int = Field(ge=3, le=10, default=5)
-    age_years: int = Field(ge=8, le=15, default=10)
+    grade: int = Field(ge=1, le=12, default=5)
+    age_years: int = Field(ge=5, le=18, default=10)
     curriculum_code: Literal["CBSE", "KERALA_STATE"] = "CBSE"
     preferred_language: LanguageCode = "en"
     parent_email: EmailStr
@@ -97,7 +97,7 @@ class LoginRequest(StrictInput):
 class UpdatePreferencesRequest(StrictInput):
     preferred_language: Optional[LanguageCode] = None
     curriculum_code: Optional[Literal["CBSE", "KERALA_STATE"]] = None
-    grade: Optional[int] = Field(default=None, ge=3, le=10)
+    grade: Optional[int] = Field(default=None, ge=1, le=12)
     low_perf_3d_fallback: Optional[bool] = None
     high_contrast: Optional[bool] = None
     large_text_mode: Optional[bool] = None
@@ -108,8 +108,8 @@ class CreateChildByParentRequest(StrictInput):
     username: str = Field(min_length=3, max_length=60, pattern=r"^[a-zA-Z0-9_.-]+$")
     password: str = Field(min_length=6, max_length=128)
     display_name: str = Field(min_length=2, max_length=80)
-    grade: int = Field(ge=3, le=10, default=5)
-    age_years: int = Field(ge=8, le=15, default=10)
+    grade: int = Field(ge=1, le=12, default=5)
+    age_years: int = Field(ge=5, le=18, default=10)
     curriculum_code: Literal["CBSE", "KERALA_STATE"] = "CBSE"
     preferred_language: LanguageCode = "en"
     daily_limit_minutes: int = Field(default=60, ge=15, le=240)
@@ -120,7 +120,7 @@ class CreateChildByParentRequest(StrictInput):
 
 class UpdateChildControlsRequest(StrictInput):
     preferred_language: Optional[LanguageCode] = None
-    grade: Optional[int] = Field(default=None, ge=3, le=10)
+    grade: Optional[int] = Field(default=None, ge=1, le=12)
     curriculum_code: Optional[Literal["CBSE", "KERALA_STATE"]] = None
     daily_limit_minutes: Optional[int] = Field(default=None, ge=15, le=240)
     microphone_allowed: Optional[bool] = None
@@ -255,7 +255,7 @@ class SaveVideoTimelineRequest(StrictInput):
 # --- AI Lesson Generation Studio ---
 class GenerateLessonRequest(StrictInput):
     topic: str = Field(min_length=3, max_length=180)
-    grade: int = Field(ge=3, le=10, default=5)
+    grade: int = Field(ge=1, le=12, default=5)
     curriculum_code: Literal["CBSE", "KERALA_STATE"] = "CBSE"
     subject_id: str
     chapter_id: Optional[str] = None
@@ -283,7 +283,8 @@ class TutorTurnRequest(StrictInput):
 class SynthesizeSpeechRequest(StrictInput):
     text: str = Field(min_length=2, max_length=1200)
     language: LanguageCode = "en"
-    voice: Optional[Literal["female", "male"]] = None
+    voice: Optional[str] = Field(default=None, max_length=64)
+    speed: float = Field(default=1.0, ge=0.75, le=1.4)
 
 
 class RegisterAdminRequest(StrictInput):

@@ -53,11 +53,33 @@ export interface Part3DSpec {
   detail: string;
 }
 
+export interface CameraPreset3D {
+  id: string;
+  label: string;
+  position: [number, number, number];
+  target: [number, number, number];
+  focusPart?: string;
+}
+
+export interface SimulationControl3D {
+  key: string;
+  label: string;
+  min: number;
+  max: number;
+  defaultValue: number;
+  unit: string;
+}
+
 export interface Approved3DAssetDefinition {
   id: Approved3DSceneId;
   titleEn: string;
   titleMl: string;
   fallbackDiagramId: ApprovedDiagramId;
+  glbUrl?: string;
+  license: string;
+  verifiedFileSizeBytes?: number;
+  cameraPresets: CameraPreset3D[];
+  simulationControl?: SimulationControl3D;
   parts: Part3DSpec[];
 }
 
@@ -242,6 +264,224 @@ export const DIAGRAM_LIBRARY: Record<ApprovedDiagramId, ApprovedDiagramDefinitio
       { from: "liquid", to: "gas", label: "+ Heat" },
     ],
   },
+  "function-machine": {
+    id: "function-machine",
+    titleEn: "Function Machine: Input → Rule f(x) → Output",
+    titleMl: "ഫംഗ്ഷൻ മെഷീൻ: ഇൻപുട്ട് → നിയമം f(x) → ഔട്ട്പുട്ട്",
+    adjustableParameter: {
+      key: "input_x",
+      label: "Input Value (x)",
+      min: 0,
+      max: 12,
+      defaultValue: 4,
+      unit: "",
+    },
+    nodes: [
+      { id: "input_x", label: "Input (Domain x)", labelMl: "ഇൻപുട്ട് (x)", x: 80, y: 215, width: 185, height: 68, color: "#0284C7", description: "Every valid input value x enters the function machine.", shape: "pill" },
+      { id: "rule_fx", label: "Rule f(x) = 2x + 3", labelMl: "നിയമം f(x) = 2x + 3", x: 340, y: 205, width: 220, height: 86, color: "#0F766E", description: "A deterministic rule maps each input x to exactly ONE output.", shape: "rounded" },
+      { id: "output_y", label: "Unique Output f(x)", labelMl: "ഔട്ട്പുട്ട് f(x)", x: 635, y: 215, width: 195, height: 68, color: "#D97706", description: "The output value produced in the range.", shape: "ellipse" },
+    ],
+    edges: [
+      { from: "input_x", to: "rule_fx", label: "Feed x" },
+      { from: "rule_fx", to: "output_y", label: "Produces 1 value" },
+    ],
+  },
+  "logic-gates": {
+    id: "logic-gates",
+    titleEn: "Boolean Logic Gates (AND, OR, NOT)",
+    titleMl: "ബൂളിയൻ ലോജിക് ഗേറ്റുകൾ (AND, OR, NOT)",
+    nodes: [
+      { id: "input_a", label: "Switch A (True / False)", labelMl: "സ്വിച്ച് A", x: 75, y: 120, width: 200, height: 62, color: "#0284C7", description: "First binary truth input (1 = True, 0 = False).", shape: "pill" },
+      { id: "input_b", label: "Switch B (True / False)", labelMl: "സ്വിച്ച് B", x: 75, y: 295, width: 200, height: 62, color: "#0284C7", description: "Second binary truth input (1 = True, 0 = False).", shape: "pill" },
+      { id: "logic_gate", label: "Logic Gate (AND / OR)", labelMl: "ലോജിക് ഗേറ്റ്", x: 355, y: 205, width: 210, height: 78, color: "#0F766E", description: "AND requires both inputs True; OR needs at least one True.", shape: "rounded" },
+      { id: "lamp_out", label: "Truth Output (1 / 0)", labelMl: "ഔട്ട്പുട്ട് (ശരി / തെറ്റ്)", x: 640, y: 212, width: 195, height: 66, color: "#D97706", description: "Lights up when the Boolean condition evaluates to True.", shape: "ellipse" },
+    ],
+    edges: [
+      { from: "input_a", to: "logic_gate", label: "Bit A" },
+      { from: "input_b", to: "logic_gate", label: "Bit B" },
+      { from: "logic_gate", to: "lamp_out", label: "Evaluates" },
+    ],
+  },
+  "leaf-cross-section-lab": {
+    id: "leaf-cross-section-lab",
+    titleEn: "Histological Cross-Section of a Dicot Leaf",
+    titleMl: "ഇലയുടെ ആന്തരിക ഘടന",
+    nodes: [
+      { id: "cuticle", label: "Waxy Cuticle", labelMl: "മെഴുകുപടലം", x: 90, y: 40, width: 170, height: 48, color: "#65A30D", description: "Waterproof lipid layer that minimizes uncontrolled evaporation from the leaf surface.", shape: "rounded" },
+      { id: "upper_epidermis", label: "Upper Epidermis", labelMl: "മേൽപ്പുറ പാളി", x: 300, y: 40, width: 180, height: 48, color: "#16A34A", description: "Transparent protective cell layer that transmits sunlight directly into mesophyll tissues.", shape: "rounded" },
+      { id: "palisade_mesophyll", label: "Palisade Mesophyll", labelMl: "പാലിസേഡ് മീസോഫിൽ", x: 90, y: 130, width: 210, height: 64, color: "#15803D", description: "Tightly packed columnar cells densely loaded with chloroplasts—primary site of light absorption.", shape: "rounded" },
+      { id: "spongy_mesophyll", label: "Spongy Mesophyll", labelMl: "സ്പോഞ്ചി മീസോഫിൽ", x: 90, y: 245, width: 205, height: 60, color: "#22C55E", description: "Loosely arranged photosynthetic cells separated by interconnecting air spaces for CO₂ diffusion.", shape: "ellipse" },
+      { id: "air_spaces", label: "Intercellular Air Spaces", labelMl: "വായു അറകൾ", x: 340, y: 250, width: 195, height: 56, color: "#0284C7", description: "Internal gas-diffusion channels allowing CO₂ to reach mesophyll cell surfaces rapidly.", shape: "pill" },
+      { id: "vein", label: "Vascular Bundle (Vein)", labelMl: "സിരകൾ", x: 580, y: 120, width: 210, height: 56, color: "#0F766E", description: "Protective bundle sheath housing both water-carrying xylem and sugar-carrying phloem.", shape: "rounded" },
+      { id: "xylem", label: "Xylem Vessels", labelMl: "സൈലം", x: 580, y: 205, width: 170, height: 52, color: "#0369A1", description: "Lignified dead hollow tubes delivering water and dissolved minerals upward from roots.", shape: "pill" },
+      { id: "phloem", label: "Phloem Sieve Tubes", labelMl: "ഫ്ലോയം", x: 580, y: 280, width: 185, height: 52, color: "#D97706", description: "Living vascular conduits exporting sucrose synthesized from photosynthesis to growing tissues.", shape: "pill" },
+      { id: "lower_epidermis", label: "Lower Epidermis", labelMl: "കീഴ്പ്പുറ പാളി", x: 90, y: 360, width: 185, height: 50, color: "#16A34A", description: "Protective underside skin studded with microscopic stomatal pores.", shape: "rounded" },
+      { id: "guard_cells", label: "Guard Cells", labelMl: "കാവൽ കോശങ്ങൾ", x: 325, y: 360, width: 175, height: 50, color: "#059669", description: "Paired bean-shaped cells that swell or relax with water turgor to open and close stomata.", shape: "ellipse" },
+      { id: "stomata", label: "Stomata (Pore)", labelMl: "ആസ്യരന്ധ്രം", x: 550, y: 360, width: 185, height: 50, color: "#0284C7", description: "Regulated microscopic pores admitting CO₂ while releasing O₂ and water vapour.", shape: "pill" },
+    ],
+    edges: [
+      { from: "stomata", to: "air_spaces", label: "CO₂ enters" },
+      { from: "air_spaces", to: "palisade_mesophyll", label: "Diffuses" },
+      { from: "xylem", to: "palisade_mesophyll", label: "H₂O" },
+      { from: "palisade_mesophyll", to: "phloem", label: "Sucrose" },
+    ],
+  },
+  "water-transport-pathway": {
+    id: "water-transport-pathway",
+    titleEn: "Water Ascent: Soil to Leaf Transpiration",
+    titleMl: "സസ്യങ്ങളിലെ ജലസഞ്ചാരം",
+    adjustableParameter: {
+      key: "water_stage",
+      label: "Follow H₂O Molecule Stage",
+      min: 1,
+      max: 8,
+      defaultValue: 1,
+      unit: "/ 8",
+    },
+    nodes: [
+      { id: "soil_water", label: "1. Soil Water Film", labelMl: "മണ്ണിലെ ജലം", x: 70, y: 370, width: 175, height: 54, color: "#0369A1", description: "Water coats soil particles with higher water potential than root cytoplasm.", shape: "rounded" },
+      { id: "root_hairs", label: "2. Root Hairs (Osmosis)", labelMl: "വേരുരോമങ്ങൾ", x: 270, y: 370, width: 195, height: 54, color: "#0284C7", description: "Microscopic single-cell extensions maximize surface area for osmotic water absorption.", shape: "pill" },
+      { id: "root_cortex", label: "3. Root Tissues", labelMl: "വേര് കലകൾ", x: 495, y: 370, width: 175, height: 54, color: "#0F766E", description: "Water moves across root cortex cells and endodermis into the central vascular stele.", shape: "rounded" },
+      { id: "xylem", label: "4. Xylem Vessels", labelMl: "സൈലം കുഴലുകൾ", x: 495, y: 245, width: 180, height: 56, color: "#0EA5E9", description: "Continuous lignified hollow vessels pull water upward via cohesion-tension.", shape: "rounded" },
+      { id: "leaf_veins", label: "5. Leaf Veins & Mesophyll", labelMl: "ഇല ഞരമ്പുകൾ", x: 260, y: 155, width: 205, height: 56, color: "#15803D", description: "Xylem branches through midrib and fine veins, bathing photosynthetic mesophyll cells.", shape: "rounded" },
+      { id: "transpiration", label: "6. Transpiration Pull", labelMl: "സസ്യസ്വേദനം", x: 260, y: 50, width: 205, height: 54, color: "#38BDF8", description: "Evaporation of water vapour through stomata generates negative tension pulling the water column upward.", shape: "ellipse" },
+    ],
+    edges: [
+      { from: "soil_water", to: "root_hairs", label: "Osmosis" },
+      { from: "root_hairs", to: "root_cortex" },
+      { from: "root_cortex", to: "xylem" },
+      { from: "xylem", to: "leaf_veins", label: "Cohesion-Tension" },
+      { from: "leaf_veins", to: "transpiration", label: "Evaporates" },
+    ],
+  },
+  "sunlight-absorption-spectrum": {
+    id: "sunlight-absorption-spectrum",
+    titleEn: "Photosynthetic Pigment Absorption Spectrum (400–700 nm)",
+    titleMl: "സൂര്യപ്രകാശ ആഗിരണ സ്പെക്ട്രം",
+    adjustableParameter: {
+      key: "wavelength_nm",
+      label: "Light Wavelength",
+      min: 400,
+      max: 700,
+      defaultValue: 450,
+      unit: "nm",
+    },
+    nodes: [
+      { id: "blue_absorbed", label: "Blue Light (430–450 nm) Absorbed", labelMl: "നീല പ്രകാശം ആഗിരണം", x: 80, y: 90, width: 230, height: 60, color: "#2563EB", description: "Chlorophyll a, chlorophyll b, and carotenoids strongly absorb high-energy blue-violet wavelengths.", shape: "rounded" },
+      { id: "green_reflected", label: "Green Light (500–570 nm) Reflected", labelMl: "പച്ച പ്രകാശം പ്രതിഫലനം", x: 335, y: 90, width: 235, height: 60, color: "#16A34A", description: "Chlorophyll absorbs green light poorly—so green wavelengths reflect and transmit, making leaves look green.", shape: "ellipse" },
+      { id: "red_absorbed", label: "Red Light (640–680 nm) Absorbed", labelMl: "ചുവപ്പ് പ്രകാശം ആഗിരണം", x: 595, y: 90, width: 225, height: 60, color: "#DC2626", description: "Chlorophyll a and b peak strongly in red wavelengths, driving electron excitation in PSII and PSI.", shape: "rounded" },
+    ],
+    edges: [],
+  },
+  "stomata-gas-exchange": {
+    id: "stomata-gas-exchange",
+    titleEn: "Stomatal Aperture, Gas Exchange & Transpiration Trade-Off",
+    titleMl: "ആസ്യരന്ധ്രവും വാതക വിനിമയവും",
+    adjustableParameter: {
+      key: "turgor_pct",
+      label: "Guard Cell Water Turgor",
+      min: 0,
+      max: 100,
+      defaultValue: 82,
+      unit: "%",
+    },
+    nodes: [
+      { id: "guard_cells", label: "Guard Cells (Turgor)", labelMl: "കാവൽ കോശങ്ങൾ", x: 330, y: 205, width: 210, height: 66, color: "#15803D", description: "Potassium ion uptake draws water in by osmosis, making guard cells bow outward to open the pore.", shape: "ellipse" },
+      { id: "co2_in", label: "CO₂ Diffuses In", labelMl: "CO₂ അകത്തേക്ക്", x: 90, y: 120, width: 185, height: 56, color: "#475569", description: "Enters down its concentration gradient as mesophyll cells fix carbon in the Calvin cycle.", shape: "pill" },
+      { id: "o2_out", label: "O₂ Diffuses Out", labelMl: "O₂ പുറത്തേക്ക്", x: 600, y: 120, width: 185, height: 56, color: "#059669", description: "Byproduct of water-splitting in Photosystem II exits into the atmosphere.", shape: "pill" },
+      { id: "water_vapour", label: "H₂O Vapour Escapes Faster", labelMl: "ജലബാഷ്പം പുറത്തേക്ക്", x: 600, y: 295, width: 215, height: 58, color: "#0284C7", description: "Because inside leaf air spaces are ~100% humid, hundreds of water molecules escape per CO₂ gained.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "co2_in", to: "guard_cells", label: "Inward" },
+      { from: "guard_cells", to: "o2_out", label: "Outward" },
+      { from: "guard_cells", to: "water_vapour", label: "Transpiration" },
+    ],
+  },
+  "light-dependent-reactions": {
+    id: "light-dependent-reactions",
+    titleEn: "Stage 1: Light-Dependent Reactions in the Thylakoid Membrane",
+    titleMl: "പ്രകാശ പ്രതിപ്രവർത്തനങ്ങൾ (തൈലക്കോയിഡ്)",
+    nodes: [
+      { id: "psii", label: "Photosystem II (P680)", labelMl: "ഫോട്ടോസിസ്റ്റം II", x: 75, y: 180, width: 180, height: 64, color: "#15803D", description: "Absorbs photons to energize electrons and splits 2 H₂O into 4 H⁺ + 4 e⁻ + O₂.", shape: "rounded" },
+      { id: "etc", label: "Electron Transport & Cyt b₆f", labelMl: "ഇലക്ട്രോൺ ശൃംഖല", x: 280, y: 180, width: 195, height: 64, color: "#7C3AED", description: "Transfers high-energy electrons while pumping H⁺ protons from stroma into the thylakoid lumen.", shape: "rounded" },
+      { id: "psi", label: "Photosystem I (P700) → NADPH", labelMl: "ഫോട്ടോസിസ്റ്റം I → NADPH", x: 500, y: 180, width: 195, height: 64, color: "#0D9488", description: "Re-energizes electrons with a second photon to reduce NADP⁺ + H⁺ into NADPH.", shape: "rounded" },
+      { id: "atp_synthase", label: "ATP Synthase (H⁺ Gradient → ATP)", labelMl: "ATP സിന്തേസ്", x: 715, y: 180, width: 150, height: 64, color: "#EA580C", description: "Protons flow down their electrochemical gradient through ATP synthase, phosphorylating ADP into ATP.", shape: "ellipse" },
+    ],
+    edges: [
+      { from: "psii", to: "etc", label: "e⁻" },
+      { from: "etc", to: "psi", label: "e⁻" },
+      { from: "etc", to: "atp_synthase", label: "H⁺ gradient" },
+    ],
+  },
+  "calvin-cycle-stroma": {
+    id: "calvin-cycle-stroma",
+    titleEn: "Stage 2: The Calvin Cycle in the Chloroplast Stroma",
+    titleMl: "കാൽവിൻ ചക്രം (സ്ട്രോമ)",
+    nodes: [
+      { id: "fixation", label: "1. Carbon Fixation (RuBisCO)", labelMl: "കാർബൺ സ്ഥിരീകരണം", x: 325, y: 55, width: 230, height: 64, color: "#0F766E", description: "RuBisCO attaches 3 CO₂ to 3 five-carbon RuBP molecules, yielding 6 three-carbon 3-PGA molecules.", shape: "rounded" },
+      { id: "reduction", label: "2. Reduction (ATP + NADPH → G3P)", labelMl: "റിഡക്ഷൻ (G3P)", x: 560, y: 240, width: 245, height: 68, color: "#2563EB", description: "6 ATP and 6 NADPH reduce 6 3-PGA into 6 G3P; 1 net G3P exits to synthesize carbohydrates.", shape: "rounded" },
+      { id: "regeneration", label: "3. Regeneration of RuBP (3 ATP)", labelMl: "RuBP പുനരുജ്ജീവനം", x: 80, y: 240, width: 240, height: 68, color: "#D97706", description: "5 G3P molecules are rearranged using 3 ATP to regenerate 3 RuBP so the cycle can continue.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "fixation", to: "reduction", label: "6 × 3-PGA" },
+      { from: "reduction", to: "regeneration", label: "5 × G3P remain" },
+      { from: "regeneration", to: "fixation", label: "3 × RuBP" },
+    ],
+  },
+  "glucose-metabolic-fate": {
+    id: "glucose-metabolic-fate",
+    titleEn: "How Plants Use Carbohydrates Built from G3P & Glucose",
+    titleMl: "ഗ്ലൂക്കോസിന്റെ ഉപയോഗങ്ങൾ",
+    nodes: [
+      { id: "respiration", label: "Cellular Respiration (ATP)", labelMl: "കോശശ്വസനം", x: 80, y: 80, width: 205, height: 58, color: "#EA580C", description: "Mitochondria oxidize glucose day and night to produce ATP for active transport and living processes.", shape: "rounded" },
+      { id: "starch", label: "Storage as Starch", labelMl: "അന്നജമായി സംഭരണം", x: 340, y: 80, width: 195, height: 58, color: "#CA8A04", description: "Excess glucose polymerizes into insoluble starch grains in chloroplasts, roots, tubers, and seeds.", shape: "ellipse" },
+      { id: "cellulose", label: "Cellulose Cell Walls", labelMl: "സെല്ലുലോസ്", x: 590, y: 80, width: 205, height: 58, color: "#15803D", description: "β-glucose chains form rigid cellulose microfibrils giving plant stems and leaves structural strength.", shape: "rounded" },
+      { id: "growth", label: "Growth & New Tissues", labelMl: "വളർച്ച", x: 190, y: 270, width: 200, height: 58, color: "#0F766E", description: "Phloem exports sucrose to meristems to construct new roots, stems, leaves, and flowers.", shape: "pill" },
+      { id: "organic_compounds", label: "Amino Acids & Lipids", labelMl: "പ്രോട്ടീനുകളും കൊഴുപ്പും", x: 470, y: 270, width: 225, height: 58, color: "#7C3AED", description: "Carbon skeletons combine with soil nitrates and minerals to make proteins, oils, chlorophyll, and DNA.", shape: "rounded" },
+    ],
+    edges: [],
+  },
+  "limiting-factors-sim": {
+    id: "limiting-factors-sim",
+    titleEn: "Environmental Limiting Factors Interactive Simulation",
+    titleMl: "പ്രകാശസംശ്ലേഷണത്തെ സ്വാധീനിക്കുന്ന ഘടകങ്ങൾ",
+    adjustableParameter: {
+      key: "light_intensity",
+      label: "Light Intensity",
+      min: 0,
+      max: 100,
+      defaultValue: 70,
+      unit: "%",
+    },
+    nodes: [
+      { id: "light", label: "Light Intensity", labelMl: "പ്രകാശതീവ്രത", x: 80, y: 120, width: 170, height: 58, color: "#D97706", description: "Drives light-dependent ATP & NADPH supply until another factor becomes limiting.", shape: "ellipse" },
+      { id: "co2", label: "CO₂ Concentration", labelMl: "CO₂ അളവ്", x: 280, y: 120, width: 180, height: 58, color: "#475569", description: "Substrate for RuBisCO in the Calvin cycle; low CO₂ caps carbon fixation rate.", shape: "pill" },
+      { id: "water", label: "Water Availability", labelMl: "ജലലഭ്യത", x: 490, y: 120, width: 175, height: 58, color: "#0284C7", description: "Water deficit triggers stomatal closure, restricting CO₂ entry even in bright sun.", shape: "rounded" },
+      { id: "temperature", label: "Temperature (°C)", labelMl: "താപനില", x: 690, y: 120, width: 165, height: 58, color: "#DC2626", description: "Governs Calvin cycle enzyme speed; excessive heat denatures enzymes and increases photorespiration.", shape: "rounded" },
+    ],
+    edges: [],
+  },
+  "complete-photosynthesis-journey": {
+    id: "complete-photosynthesis-journey",
+    titleEn: "Complete Photosynthesis System: Whole Plant to Molecule",
+    titleMl: "പ്രകാശസംശ്ലേഷണത്തിന്റെ സമ്പൂർണ്ണ യാത്ര",
+    nodes: [
+      { id: "sunlight", label: "1. Sunlight Reaches Leaf", labelMl: "സൂര്യപ്രകാശം", x: 70, y: 70, width: 195, height: 54, color: "#D97706", description: "Photons enter transparent upper epidermis and excite chlorophyll pigments in palisade chloroplasts.", shape: "ellipse" },
+      { id: "water_xylem", label: "2. Roots & Xylem Water", labelMl: "വേരുകളും സൈലവും", x: 70, y: 200, width: 195, height: 54, color: "#0284C7", description: "Root hairs absorb soil water by osmosis; cohesion-tension pulls it up xylem vessels into leaf veins.", shape: "rounded" },
+      { id: "stomata_co2", label: "3. Stomata Admit CO₂", labelMl: "ആസ്യരന്ധ്രം CO₂", x: 70, y: 330, width: 195, height: 54, color: "#475569", description: "Open guard cells let atmospheric CO₂ diffuse through air spaces into mesophyll stroma.", shape: "pill" },
+      { id: "light_rxn", label: "4. Light Reactions (Thylakoid)", labelMl: "പ്രകാശ ഘട്ടം", x: 345, y: 120, width: 225, height: 64, color: "#15803D", description: "Splits H₂O, releases O₂, and generates ATP & NADPH.", shape: "rounded" },
+      { id: "calvin", label: "5. Calvin Cycle (Stroma)", labelMl: "കാൽവിൻ ചക്രം", x: 345, y: 270, width: 225, height: 64, color: "#0F766E", description: "Uses ATP & NADPH to fix CO₂ into G3P, which builds glucose and plant biomass.", shape: "rounded" },
+      { id: "outputs", label: "6. Carbohydrates & O₂", labelMl: "ഗ്ലൂക്കോസും ഓക്സിജനും", x: 645, y: 195, width: 200, height: 68, color: "#059669", description: "Fuels plant growth, starch storage, cellulose walls, and replenishes atmospheric oxygen.", shape: "ellipse" },
+    ],
+    edges: [
+      { from: "sunlight", to: "light_rxn" },
+      { from: "water_xylem", to: "light_rxn" },
+      { from: "light_rxn", to: "calvin", label: "ATP + NADPH" },
+      { from: "stomata_co2", to: "calvin" },
+      { from: "calvin", to: "outputs", label: "G3P → Sugars" },
+      { from: "light_rxn", to: "outputs", label: "O₂" },
+    ],
+  },
 };
 
 export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefinition> = {
@@ -250,6 +490,22 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     titleEn: "3D Solar System Orbits",
     titleMl: "3D സൗരയൂഥ മാതൃക",
     fallbackDiagramId: "states-of-matter",
+    glbUrl: "/models/solar-system.glb",
+    license: "CC0-1.0 / EduX Original Procedural Blender Asset",
+    verifiedFileSizeBytes: 662312,
+    cameraPresets: [
+      { id: "wide", label: "Overview", position: [0, 6.2, 11.5], target: [0, 0, 0] },
+      { id: "top_down", label: "Top Orbits", position: [0, 13.5, 0.5], target: [0, 0, 0] },
+      { id: "closeup", label: "Inner Planets", position: [3.4, 2.1, 4.8], target: [1.5, 0, 0], focusPart: "earth" },
+    ],
+    simulationControl: {
+      key: "orbital_speed",
+      label: "Orbital Time Speed",
+      min: 0.2,
+      max: 3.0,
+      defaultValue: 1.0,
+      unit: "x",
+    },
     parts: [
       { id: "sun", labelEn: "Sun", labelMl: "സൂര്യൻ", geometry: "sphere", position: [0, 0, 0], scale: [1.35, 1.35, 1.35], color: "#F59E0B", detail: "Star at the center holding 99.8% of Solar System mass." },
       { id: "mercury", labelEn: "Mercury", labelMl: "ബുധൻ", geometry: "sphere", position: [2.1, 0, 0], scale: [0.24, 0.24, 0.24], color: "#94A3B8", orbitRadius: 2.1, orbitSpeed: 1.6, detail: "Closest rocky planet to the Sun." },
@@ -264,6 +520,22 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     titleEn: "3D Watershed & Cloud Cycle",
     titleMl: "3D ജലചക്ര ഭൂപ്രകൃതി",
     fallbackDiagramId: "water-cycle",
+    glbUrl: "/models/water-cycle-3d.glb",
+    license: "CC0-1.0 / EduX Original Procedural Blender Asset",
+    verifiedFileSizeBytes: 438188,
+    cameraPresets: [
+      { id: "wide", label: "Overview", position: [0.4, 2.8, 6.8], target: [0, 0, 0] },
+      { id: "closeup", label: "Cloud Ridge", position: [2.8, 2.9, 3.6], target: [0.8, 1.1, 0], focusPart: "cloud" },
+      { id: "top_down", label: "Watershed Map", position: [0, 7.6, 2.2], target: [0, 0, 0] },
+    ],
+    simulationControl: {
+      key: "temperature_c",
+      label: "Solar Heat",
+      min: 10,
+      max: 45,
+      defaultValue: 28,
+      unit: "°C",
+    },
     parts: [
       { id: "sun_3d", labelEn: "Solar Heat", labelMl: "സൂര്യൻ", geometry: "sphere", position: [-3.2, 2.8, -1.5], scale: [0.8, 0.8, 0.8], color: "#F59E0B", detail: "Warms ocean water to drive evaporation." },
       { id: "sea_basin", labelEn: "Sea Basin", labelMl: "സമുദ്രം", geometry: "box", position: [-1.8, -1.1, 0], scale: [3.2, 0.5, 3.2], color: "#0284C7", detail: "Surface water reservoir." },
@@ -276,6 +548,14 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     titleEn: "3D Water Molecule (H₂O)",
     titleMl: "3D ജല തന്മാത്ര (H₂O)",
     fallbackDiagramId: "water-cycle",
+    glbUrl: "/models/molecule-h2o.glb",
+    license: "CC0-1.0 / EduX Original Procedural Blender Asset",
+    verifiedFileSizeBytes: 299052,
+    cameraPresets: [
+      { id: "wide", label: "Bond Angle", position: [0, 1.4, 5.8], target: [0, 0, 0] },
+      { id: "closeup", label: "Oxygen Core", position: [1.2, 0.9, 3.2], target: [0, 0.1, 0], focusPart: "oxygen_atom" },
+      { id: "top_down", label: "Top View", position: [0, 5.6, 0.8], target: [0, 0, 0] },
+    ],
     parts: [
       { id: "oxygen_atom", labelEn: "Oxygen Atom (O)", labelMl: "ഓക്സിജൻ ആറ്റം", geometry: "sphere", position: [0, 0.3, 0], scale: [1.1, 1.1, 1.1], color: "#DC2626", detail: "Central oxygen atom sharing electrons." },
       { id: "hydrogen_1", labelEn: "Hydrogen Atom 1 (H)", labelMl: "ഹൈഡ്രജൻ 1", geometry: "sphere", position: [-1.35, -0.75, 0], scale: [0.68, 0.68, 0.68], color: "#0284C7", detail: "Bonded at ~104.5° angle." },
@@ -287,6 +567,14 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     titleEn: "3D Plant Cell & Chloroplasts",
     titleMl: "3D സസ്യകോശം",
     fallbackDiagramId: "photosynthesis",
+    glbUrl: "/models/plant-cell.glb",
+    license: "CC0-1.0 / EduX Original Procedural Blender Asset",
+    verifiedFileSizeBytes: 267772,
+    cameraPresets: [
+      { id: "wide", label: "Overview", position: [0, 3.2, 6.4], target: [0, 0, 0] },
+      { id: "closeup", label: "Chloroplasts", position: [2.5, 2.0, 2.8], target: [0.6, 0.2, -0.3], focusPart: "chloroplast" },
+      { id: "top_down", label: "Cross-Section", position: [0, 7.2, 0.6], target: [0, 0, 0] },
+    ],
     parts: [
       { id: "cell_wall", labelEn: "Rigid Cell Wall", labelMl: "കോശഭിത്തി", geometry: "box", position: [0, 0, 0], scale: [4.2, 0.7, 3.0], color: "#166534", detail: "Gives plant cells strength and box-like shape." },
       { id: "vacuole", labelEn: "Central Vacuole", labelMl: "ഫേനം (Vacuole)", geometry: "box", position: [-0.6, 0.45, 0], scale: [1.8, 0.55, 1.5], color: "#38BDF8", detail: "Stores water and maintains turgor pressure." },
@@ -299,6 +587,14 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     titleEn: "3D Four-Chamber Heart Model",
     titleMl: "3D ഹൃദയ മാതൃക",
     fallbackDiagramId: "human-digestive-system",
+    glbUrl: "/models/human-heart.glb",
+    license: "CC0-1.0 / EduX Original Procedural Blender Asset",
+    verifiedFileSizeBytes: 225040,
+    cameraPresets: [
+      { id: "wide", label: "Anterior View", position: [0, 1.8, 6.2], target: [0, 0, 0] },
+      { id: "closeup", label: "Aorta Arch", position: [1.8, 2.2, 3.2], target: [0.1, 0.8, 0], focusPart: "aorta" },
+      { id: "top_down", label: "Valves Top", position: [0, 6.0, 1.2], target: [0, 0, 0] },
+    ],
     parts: [
       { id: "left_ventricle", labelEn: "Left Ventricle (Oxygenated)", labelMl: "ഇടത് വെൻട്രിക്കിൾ", geometry: "cone", position: [0.7, -0.6, 0], scale: [1.1, 1.8, 1.1], color: "#DC2626", detail: "Pumps oxygen-rich blood to the entire body." },
       { id: "right_ventricle", labelEn: "Right Ventricle", labelMl: "വലത് വെൻട്രിക്കിൾ", geometry: "cone", position: [-0.7, -0.6, 0], scale: [1.0, 1.7, 1.0], color: "#0284C7", detail: "Pumps blood to the lungs to pick up oxygen." },
@@ -310,6 +606,14 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     titleEn: "3D Geometric Solids (Faces, Edges, Vertices)",
     titleMl: "3D ജ്യാമിതീയ രൂപങ്ങൾ",
     fallbackDiagramId: "fraction-bars",
+    glbUrl: "/models/geometry-solids.glb",
+    license: "CC0-1.0 / EduX Original Procedural Blender Asset",
+    verifiedFileSizeBytes: 230468,
+    cameraPresets: [
+      { id: "wide", label: "All Solids", position: [0, 2.2, 6.8], target: [0, 0, 0] },
+      { id: "closeup", label: "Cube Faces", position: [-2.4, 1.8, 3.6], target: [-1.4, 0, 0], focusPart: "cube" },
+      { id: "top_down", label: "Plan View", position: [0, 7.2, 0.8], target: [0, 0, 0] },
+    ],
     parts: [
       { id: "cube", labelEn: "Cube (6 Faces, 12 Edges, 8 Vertices)", labelMl: "സമചതുരക്കട്ട", geometry: "box", position: [-2.4, 0, 0], scale: [1.4, 1.4, 1.4], color: "#0F766E", detail: "All 6 faces are congruent squares." },
       { id: "cylinder", labelEn: "Cylinder", labelMl: "വൃത്തസ്തംഭം", geometry: "cylinder", position: [0, 0, 0], scale: [0.9, 1.6, 0.9], color: "#0284C7", detail: "Two flat circular bases joined by one curved surface." },
@@ -321,6 +625,14 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     titleEn: "3D Simple Machine: First-Class Lever",
     titleMl: "3D ഉത്തോലകം (Lever)",
     fallbackDiagramId: "electric-circuit",
+    glbUrl: "/models/simple-lever.glb",
+    license: "CC0-1.0 / EduX Original Procedural Blender Asset",
+    verifiedFileSizeBytes: 116756,
+    cameraPresets: [
+      { id: "wide", label: "Side Elevation", position: [0, 2.0, 6.8], target: [0, 0, 0] },
+      { id: "closeup", label: "Fulcrum Pivot", position: [0.8, 0.9, 3.4], target: [0, -0.4, 0], focusPart: "fulcrum" },
+      { id: "top_down", label: "Beam Balance", position: [0, 6.8, 1.2], target: [0, 0, 0] },
+    ],
     parts: [
       { id: "fulcrum", labelEn: "Fulcrum (Pivot)", labelMl: "ആധാരം (Fulcrum)", geometry: "cone", position: [0, -0.8, 0], scale: [0.9, 1.1, 0.9], color: "#475569", detail: "Fixed pivot point supporting the beam." },
       { id: "beam", labelEn: "Rigid Lever Arm", labelMl: "ഉത്തോലക ദണ്ഡ്", geometry: "box", position: [0, -0.15, 0], scale: [5.0, 0.22, 0.7], color: "#0F766E", detail: "Transfers effort force to lift heavy load." },
@@ -333,10 +645,219 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     titleEn: "3D Interior Layers of Earth",
     titleMl: "ഭൂമിയുടെ ആന്തരിക പാളികൾ",
     fallbackDiagramId: "kerala-rivers-map",
+    glbUrl: "/models/earth-layers.glb",
+    license: "CC0-1.0 / EduX Original Procedural Blender Asset",
+    verifiedFileSizeBytes: 200452,
+    cameraPresets: [
+      { id: "wide", label: "Cutaway", position: [2.8, 2.2, 5.8], target: [0, 0, 0] },
+      { id: "closeup", label: "Inner Core", position: [1.4, 1.0, 3.2], target: [0, 0, 0], focusPart: "core" },
+      { id: "top_down", label: "Concentric Rings", position: [0, 6.8, 0.6], target: [0, 0, 0] },
+    ],
     parts: [
       { id: "crust", labelEn: "Outer Crust", labelMl: "ഭൂവൽക്കം (Crust)", geometry: "torus", position: [0, 0, 0], scale: [2.2, 2.2, 0.5], color: "#0284C7", detail: "Thin rocky outer shell where continents and oceans rest." },
       { id: "mantle", labelEn: "Hot Silicate Mantle", labelMl: "മാന്റിൽ", geometry: "torus", position: [0, 0, 0], scale: [1.5, 1.5, 0.6], color: "#EA580C", detail: "Thick semi-solid rock layer driving tectonic plates." },
       { id: "core", labelEn: "Iron-Nickel Core", labelMl: "കാമ്പ് (Core)", geometry: "sphere", position: [0, 0, 0], scale: [0.85, 0.85, 0.85], color: "#FACC15", detail: "Dense metallic center generating Earth's magnetic field." },
+    ],
+  },
+  "function-machine-3d": {
+    id: "function-machine-3d",
+    titleEn: "3D Interactive Function Machine f(x)",
+    titleMl: "3D ഫംഗ്ഷൻ മെഷീൻ f(x)",
+    fallbackDiagramId: "function-machine",
+    glbUrl: "/models/function-machine-3d.glb",
+    license: "CC0-1.0 / EduX Original Procedural Blender Asset",
+    verifiedFileSizeBytes: 478792,
+    cameraPresets: [
+      { id: "wide", label: "Full Machine", position: [0.5, 2.4, 6.8], target: [0, 0, 0] },
+      { id: "closeup", label: "Logic Gears", position: [0.8, 1.3, 3.4], target: [0, 0, 0], focusPart: "gear_cluster" },
+      { id: "top_down", label: "Input→Output", position: [0, 7.2, 1.2], target: [0, 0, 0] },
+    ],
+    simulationControl: {
+      key: "input_x",
+      label: "Input x",
+      min: 0,
+      max: 10,
+      defaultValue: 4,
+      unit: "",
+    },
+    parts: [
+      { id: "input_hopper", labelEn: "Input Hopper (Domain x)", labelMl: "ഇൻപുട്ട് ഹോപ്പർ (x)", geometry: "cone", position: [-2.35, 0.95, 0], scale: [0.8, 0.95, 0.8], color: "#38BDF8", detail: "Accepts each input value x from the domain." },
+      { id: "transform_core", labelEn: "Rule Core f(x) = 2x + 3", labelMl: "നിയമ കേന്ദ്രം f(x)", geometry: "box", position: [0, 0, 0], scale: [2.2, 1.9, 1.5], color: "#0F766E", detail: "Applies the exact deterministic mathematical rule to every input." },
+      { id: "gear_cluster", labelEn: "Interlocking Logic Gears", labelMl: "ലോജിക് ഗിയറുകൾ", geometry: "cylinder", position: [0, 0.1, 0], scale: [0.6, 0.4, 0.6], color: "#F59E0B", detail: "Multiplies and shifts x consistently with zero ambiguity." },
+      { id: "output_chute", labelEn: "Output Chute (Range f(x))", labelMl: "ഔട്ട്പുട്ട് ചൂട്ട് f(x)", geometry: "cylinder", position: [2.2, -0.5, 0], scale: [0.6, 1.1, 0.6], color: "#FACC15", detail: "Delivers exactly one unique output value f(x) for each input." },
+    ],
+  },
+  "living-plant": {
+    id: "living-plant",
+    titleEn: "Living Dicot Plant Anatomy (3D)",
+    titleMl: "ജീവനുള്ള സസ്യത്തിന്റെ 3D ഘടന",
+    fallbackDiagramId: "plant-parts",
+    glbUrl: "/models/living-plant.glb",
+    license: "CC0-1.0 / EduX Original Botanical Blender Asset",
+    verifiedFileSizeBytes: 522900,
+    cameraPresets: [
+      { id: "wide", label: "Full Plant", position: [0.4, 2.2, 6.4], target: [0, 0.35, 0] },
+      { id: "closeup", label: "Zoom into Leaf", position: [2.4, 2.1, 2.9], target: [0.7, 1.05, 0.2], focusPart: "leaves" },
+      { id: "roots", label: "Root System", position: [0.0, -0.4, 4.2], target: [0, -1.1, 0], focusPart: "roots" },
+      { id: "cells", label: "Cells & Chlorophyll", position: [2.9, 1.5, 2.5], target: [1.55, 1.18, -0.45], focusPart: "chlorophyll" },
+    ],
+    parts: [
+      { id: "roots", labelEn: "Roots & Root Hairs", labelMl: "വേരുകൾ", geometry: "cylinder", position: [0, -1.0, 0], scale: [1.4, 1.2, 1.0], color: "#D6B78C", detail: "Anchor the plant in soil and absorb water plus dissolved mineral ions via microscopic root hairs." },
+      { id: "stem", labelEn: "Stem (Vascular Axis)", labelMl: "തണ്ട്", geometry: "cylinder", position: [0, 0.7, 0], scale: [0.25, 2.1, 0.25], color: "#2F6D34", detail: "Supports leaves toward sunlight and houses xylem (upward water transport) and phloem (sugar transport)." },
+      { id: "leaves", labelEn: "Leaves (Solar Collectors)", labelMl: "ഇലകൾ", geometry: "box", position: [0.6, 1.0, 0.2], scale: [1.5, 0.15, 0.8], color: "#216E39", detail: "Broad, thin solar organs maximized for light capture, gas diffusion, and photosynthesis." },
+      { id: "leaf_veins", labelEn: "Leaf Veins (Xylem & Phloem)", labelMl: "ഇല ഞരമ്പുകൾ", geometry: "cylinder", position: [0.6, 1.05, 0.2], scale: [1.2, 0.08, 0.08], color: "#68B04D", detail: "Branching vascular network supplying water to every leaf cell and exporting newly made sugars." },
+      { id: "flower", labelEn: "Flower (Reproduction)", labelMl: "പൂവ്", geometry: "sphere", position: [0, 2.15, 0], scale: [0.85, 0.4, 0.85], color: "#F59E0B", detail: "Reproductive structure fueled by carbohydrates produced in the leaves to form seeds and fruit." },
+      { id: "plant_cells", labelEn: "Plant Cells (Cell Wall & Vacuole)", labelMl: "സസ്യകോശങ്ങൾ", geometry: "box", position: [1.55, 1.18, -0.45], scale: [0.56, 0.68, 0.42], color: "#15803D", detail: "Rigid cellulose walls and water-filled central vacuoles maintain turgor and hold chloroplasts in optimal light." },
+      { id: "chlorophyll", labelEn: "Chlorophyll Pigments", labelMl: "ഹരിതകം", geometry: "sphere", position: [1.55, 1.25, -0.45], scale: [0.3, 0.2, 0.3], color: "#10B981", detail: "Light-harvesting green pigment molecules inside chloroplasts that absorb blue and red photons." },
+    ],
+  },
+  "plant-water-transport": {
+    id: "plant-water-transport",
+    titleEn: "3D Plant Cutaway: Water Transport & Transpiration",
+    titleMl: "സസ്യത്തിലെ ജലസഞ്ചാരം (3D കട്ട്‌എവേ)",
+    fallbackDiagramId: "water-transport-pathway",
+    glbUrl: "/models/plant-water-transport.glb",
+    license: "CC0-1.0 / EduX Original Botanical Blender Asset",
+    verifiedFileSizeBytes: 290904,
+    cameraPresets: [
+      { id: "wide", label: "Full Cutaway", position: [0.2, 1.2, 6.8], target: [0, 0.2, 0] },
+      { id: "roots", label: "Root Hairs & Osmosis", position: [0.0, -1.1, 3.6], target: [0, -1.15, 0], focusPart: "root_hairs" },
+      { id: "xylem", label: "Stem Xylem Vessels", position: [0.3, 0.4, 3.3], target: [0, 0.4, 0], focusPart: "xylem" },
+      { id: "leaf", label: "Leaf Veins & Transpiration", position: [0.4, 2.2, 3.8], target: [0.2, 1.65, 0], focusPart: "transpiration" },
+    ],
+    simulationControl: {
+      key: "flow_speed",
+      label: "Transpiration Pull Rate",
+      min: 0.2,
+      max: 2.5,
+      defaultValue: 1.0,
+      unit: "x",
+    },
+    parts: [
+      { id: "soil_water", labelEn: "1. Water in Soil", labelMl: "മണ്ണിലെ ജലം", geometry: "box", position: [0, -1.25, 0], scale: [3.1, 1.35, 1.35], color: "#0284C7", detail: "Thin films of water surrounding soil grains hold higher water potential than inside root cells." },
+      { id: "root_hairs", labelEn: "2. Root Hairs (Osmosis)", labelMl: "വേരുരോമങ്ങൾ", geometry: "cylinder", position: [-0.6, -1.1, -0.25], scale: [0.7, 0.12, 0.12], color: "#F5E6CA", detail: "Single-cell tubular outgrowths dramatically expand absorbing surface area so water enters by osmosis." },
+      { id: "root_cortex", labelEn: "3. Root Cortex Tissues", labelMl: "വേര് കലകൾ", geometry: "cylinder", position: [0, -1.18, 0], scale: [0.55, 1.3, 0.55], color: "#D7B98E", detail: "Water travels cell-to-cell across the root cortex and regulated endodermis toward the central xylem." },
+      { id: "xylem", labelEn: "4. Xylem Vessels", labelMl: "സൈലം കുഴലുകൾ", geometry: "cylinder", position: [0, 0.4, -0.08], scale: [0.22, 3.4, 0.22], color: "#0EA5E9", detail: "Hollow lignified conduits carrying a continuous upward column of water via cohesion and adhesion." },
+      { id: "stem_cutaway", labelEn: "5. Stem Vascular Axis", labelMl: "തണ്ട്", geometry: "cylinder", position: [0, 0.72, 0.14], scale: [0.52, 2.55, 0.3], color: "#2E6F3A", detail: "Cutaway stem exposing the internal vascular cylinder conducting water upward against gravity." },
+      { id: "leaf_veins", labelEn: "6. Leaf Veins", labelMl: "ഇല ഞരമ്പുകൾ", geometry: "cylinder", position: [0.7, 1.65, 0], scale: [1.3, 0.1, 0.1], color: "#38BDF8", detail: "Xylem branches into midrib and fine leaf veins, distributing water directly to photosynthetic cells." },
+      { id: "leaf_mesophyll", labelEn: "7. Leaf Mesophyll Tissues", labelMl: "ഇലയിലെ കോശങ്ങൾ", geometry: "box", position: [-0.7, 1.35, 0], scale: [1.5, 0.15, 0.8], color: "#1F7A3F", detail: "Water enters mesophyll chloroplasts to donate electrons during light-dependent reactions and moisten cell walls." },
+      { id: "transpiration", labelEn: "8. Transpiration Vapour", labelMl: "സസ്യസ്വേദനം", geometry: "sphere", position: [1.1, 2.1, -0.15], scale: [0.4, 0.4, 0.4], color: "#7DD3FC", detail: "Evaporation of water vapour through leaf stomata creates negative pressure (transpiration pull) that lifts water from the soil." },
+      { id: "water_flow", labelEn: "Ascending H₂O Molecules", labelMl: "ജല തന്മാത്രകളുടെ പ്രവാഹം", geometry: "sphere", position: [0, 0.8, -0.12], scale: [0.16, 0.16, 0.16], color: "#38BDF8", detail: "Cohesive hydrogen bonds link ascending water molecules into an unbroken tensioned chain from root to leaf." },
+    ],
+  },
+  "leaf-cross-section": {
+    id: "leaf-cross-section",
+    titleEn: "3D Anatomical Cross-Section of a Leaf",
+    titleMl: "ഇലയുടെ 3D ആന്തരിക ഛേദം",
+    fallbackDiagramId: "leaf-cross-section-lab",
+    glbUrl: "/models/leaf-cross-section.glb",
+    license: "CC0-1.0 / EduX Original Botanical Blender Asset",
+    verifiedFileSizeBytes: 636852,
+    cameraPresets: [
+      { id: "wide", label: "Full Cross-Section", position: [0.2, 0.6, 6.2], target: [0, 0, 0] },
+      { id: "palisade", label: "Palisade Mesophyll", position: [-0.8, 1.1, 3.6], target: [-0.5, 0.5, 0], focusPart: "palisade_mesophyll" },
+      { id: "vein", label: "Vein (Xylem & Phloem)", position: [2.2, 0.1, 3.5], target: [0.92, -0.28, 0], focusPart: "vein" },
+      { id: "stomata", label: "Lower Stomata & Guard Cells", position: [0.0, -1.6, 3.4], target: [0.0, -1.15, 0], focusPart: "stomata" },
+    ],
+    parts: [
+      { id: "cuticle", labelEn: "Waxy Cuticle", labelMl: "മെഴുകുപടലം", geometry: "box", position: [0, 1.32, 0], scale: [4.4, 0.12, 1.8], color: "#D9F99D", detail: "Acellular hydrophobic waxy layer protecting the leaf surface and preventing uncontrolled water loss." },
+      { id: "upper_epidermis", labelEn: "Upper Epidermis", labelMl: "മേൽപ്പുറ പാളി", geometry: "box", position: [0, 1.09, 0], scale: [4.4, 0.28, 1.8], color: "#BBF7D0", detail: "Transparent single-cell skin lacking chloroplasts so sunlight passes cleanly into the palisade cells below." },
+      { id: "palisade_mesophyll", labelEn: "Palisade Mesophyll", labelMl: "പാലിസേഡ് മീസോഫിൽ", geometry: "cylinder", position: [-0.5, 0.44, 0], scale: [3.8, 0.96, 1.6], color: "#15803D", detail: "Elongated vertical cells tightly packed beneath the upper surface; packed with chloroplasts for maximal light absorption." },
+      { id: "spongy_mesophyll", labelEn: "Spongy Mesophyll", labelMl: "സ്പോഞ്ചി മീസോഫിൽ", geometry: "sphere", position: [-1.0, -0.45, 0], scale: [1.8, 0.7, 1.4], color: "#4ADE80", detail: "Irregularly rounded photosynthetic cells forming a loose mesh around gas diffusion chambers." },
+      { id: "air_spaces", labelEn: "Intercellular Air Spaces", labelMl: "വായു അറകൾ", geometry: "sphere", position: [-0.4, -0.58, -0.2], scale: [1.0, 0.5, 0.8], color: "#7DD3FC", detail: "Open air channels connecting lower stomata directly to moist mesophyll cell walls for rapid CO₂ diffusion." },
+      { id: "vein", labelEn: "Vein (Bundle Sheath)", labelMl: "ഇല ഞരമ്പ്", geometry: "cylinder", position: [0.92, -0.28, 0], scale: [1.2, 1.2, 1.8], color: "#86EFAC", detail: "Protective ring of bundle sheath cells enclosing the leaf's vascular transport pipes." },
+      { id: "xylem", labelEn: "Xylem (Upper Vein)", labelMl: "സൈലം", geometry: "cylinder", position: [0.92, -0.12, 0], scale: [0.55, 0.4, 1.9], color: "#0284C7", detail: "Adaxial (upper-side) thick-walled water vessels delivering H₂O and minerals from the roots." },
+      { id: "phloem", labelEn: "Phloem (Lower Vein)", labelMl: "ഫ്ലോയം", geometry: "cylinder", position: [0.92, -0.46, 0], scale: [0.55, 0.35, 1.9], color: "#D97706", detail: "Abaxial (lower-side) living sieve tubes loading and exporting newly synthesized sugars to the rest of the plant." },
+      { id: "lower_epidermis", labelEn: "Lower Epidermis", labelMl: "കീഴ്പ്പുറ പാളി", geometry: "box", position: [-1.2, -1.16, 0], scale: [4.2, 0.26, 1.8], color: "#BBF7D0", detail: "Underside protective layer containing most of the leaf's gas-exchange stomata." },
+      { id: "guard_cells", labelEn: "Guard Cells", labelMl: "കാവൽ കോശങ്ങൾ", geometry: "sphere", position: [0.25, -1.17, -0.15], scale: [0.55, 0.25, 0.65], color: "#16A34A", detail: "Paired chloroplast-containing epidermal cells that change turgor pressure to open or close the stoma." },
+      { id: "stomata", labelEn: "Stomata (Stomatal Pore)", labelMl: "ആസ്യരന്ധ്രം", geometry: "torus", position: [0, -1.20, -0.15], scale: [0.3, 0.3, 0.3], color: "#38BDF8", detail: "Microscopic adjustable aperture admitting CO₂ while allowing O₂ and transpirational water vapour to exit." },
+    ],
+  },
+  "chloroplast-3d": {
+    id: "chloroplast-3d",
+    titleEn: "3D Chloroplast Cutaway Organelle",
+    titleMl: "3D ഹരിതകണ ഘടന",
+    fallbackDiagramId: "light-dependent-reactions",
+    glbUrl: "/models/chloroplast-3d.glb",
+    license: "CC0-1.0 / EduX Original Botanical Blender Asset",
+    verifiedFileSizeBytes: 649128,
+    cameraPresets: [
+      { id: "wide", label: "Organelle Cutaway", position: [0.2, 1.4, 5.8], target: [0, 0, 0] },
+      { id: "inside", label: "Zoom Inside Stroma", position: [0.1, 0.35, 3.1], target: [0.0, 0.0, 0.0], focusPart: "grana" },
+      { id: "pigments", label: "Pigment Complexes", position: [-0.8, 0.6, 2.5], target: [-0.35, 0.25, -0.25], focusPart: "photosynthetic_pigments" },
+    ],
+    parts: [
+      { id: "outer_membrane", labelEn: "Outer Membrane", labelMl: "ബാഹ്യ സ്തരം", geometry: "sphere", position: [0, 0, 0.6], scale: [2.4, 1.25, 1.5], color: "#166534", detail: "Smooth, porous outer envelope lipid bilayer permeable to small molecules and ions." },
+      { id: "inner_membrane", labelEn: "Inner Membrane", labelMl: "ആന്തരിക സ്തരം", geometry: "sphere", position: [0, 0, 0.45], scale: [2.2, 1.1, 1.35], color: "#22C55E", detail: "Selectively permeable inner envelope controlling transport of triose phosphates, CO₂, and metabolites." },
+      { id: "stroma", labelEn: "Stroma (Calvin Cycle Fluid)", labelMl: "സ്ട്രോമ", geometry: "sphere", position: [0.9, -0.4, 0], scale: [2.0, 0.38, 1.1], color: "#FEF08A", detail: "Enzyme-rich aqueous matrix containing RuBisCO, chloroplast DNA, ribosomes, and starch granules—site of the Calvin cycle." },
+      { id: "thylakoids", labelEn: "Thylakoid Discs", labelMl: "തൈലക്കോയിഡുകൾ", geometry: "cylinder", position: [-0.35, 0.45, -0.08], scale: [0.68, 0.35, 0.68], color: "#15803D", detail: "Flattened internal membrane sacs enclosing the acidic thylakoid lumen where protons accumulate." },
+      { id: "grana", labelEn: "Grana (Thylakoid Stacks)", labelMl: "ഗ്രാന", geometry: "cylinder", position: [0.55, 0.15, 0.08], scale: [0.7, 0.9, 0.7], color: "#10B981", detail: "Coin-like stacks of thylakoids packing immense light-harvesting membrane surface area inside a tiny volume." },
+      { id: "thylakoid_membrane", labelEn: "Thylakoid Membrane & Lamellae", labelMl: "തൈലക്കോയിഡ് സ്തരം", geometry: "cylinder", position: [0.1, 0.2, 0.0], scale: [1.1, 0.12, 0.12], color: "#4ADE80", detail: "Interconnecting stromal lamellae and thylakoid membranes hosting Photosystems II & I, ETC, and ATP synthase." },
+      { id: "photosynthetic_pigments", labelEn: "Photosynthetic Pigments (Chlorophyll)", labelMl: "പ്രകാശസംശ്ലേഷണ വർണ്ണകങ്ങൾ", geometry: "sphere", position: [-0.35, 0.3, -0.42], scale: [0.22, 0.22, 0.22], color: "#FACC15", detail: "Antenna arrays of chlorophyll a, chlorophyll b, and carotenoids funneling captured photon energy to reaction centers." },
+    ],
+  },
+  "stomata-closeup": {
+    id: "stomata-closeup",
+    titleEn: "3D Stomata & Guard Cell Gas Exchange",
+    titleMl: "3D ആസ്യരന്ധ്രവും വാതക വിനിമയവും",
+    fallbackDiagramId: "stomata-gas-exchange",
+    glbUrl: "/models/stomata-closeup.glb",
+    license: "CC0-1.0 / EduX Original Botanical Blender Asset",
+    verifiedFileSizeBytes: 235928,
+    cameraPresets: [
+      { id: "wide", label: "Surface Perspective", position: [0.2, 3.6, 4.4], target: [0, 0, 0] },
+      { id: "top_down", label: "Pore Top View", position: [0.0, 5.2, 0.4], target: [0, 0, 0], focusPart: "stomatal_pore" },
+      { id: "guard", label: "Guard Cell Closeup", position: [1.8, 1.8, 2.8], target: [0.6, 0.1, 0], focusPart: "guard_cells" },
+    ],
+    simulationControl: {
+      key: "aperture_speed",
+      label: "Stomatal Cycle Speed",
+      min: 0.0,
+      max: 2.5,
+      defaultValue: 1.0,
+      unit: "x",
+    },
+    parts: [
+      { id: "epidermis", labelEn: "Lower Epidermal Cells", labelMl: "എപ്പിഡെർമിസ് കോശങ്ങൾ", geometry: "sphere", position: [-1.8, -0.15, 0], scale: [1.2, 0.35, 1.0], color: "#86EFAC", detail: "Interlocking pavement cells forming the protective waterproof skin around each stoma." },
+      { id: "guard_cells", labelEn: "Guard Cells (Open / Close)", labelMl: "കാവൽ കോശങ്ങൾ", geometry: "cylinder", position: [0.7, 0.1, 0], scale: [0.55, 0.4, 1.8], color: "#15803D", detail: "Bean-shaped cells with thicker inner walls; water turgor bends them apart to open the pore and loss of turgor closes it." },
+      { id: "stomatal_pore", labelEn: "Stomatal Pore", labelMl: "ആസ്യരന്ധ്രം", geometry: "cylinder", position: [0, -0.3, 0], scale: [0.9, 0.4, 0.9], color: "#334155", detail: "Adjustable microscopic gateway leading directly into the leaf's humid sub-stomatal air cavity." },
+      { id: "co2_in", labelEn: "CO₂ Entering Leaf", labelMl: "CO₂ അകത്തേക്ക്", geometry: "sphere", position: [-0.2, 0.9, 0], scale: [0.18, 0.18, 0.18], color: "#CBD5E1", detail: "Atmospheric carbon dioxide diffuses inward along its concentration gradient to feed the Calvin cycle." },
+      { id: "o2_out", labelEn: "O₂ Leaving Leaf", labelMl: "O₂ പുറത്തേക്ക്", geometry: "sphere", position: [0.3, 0.95, 0.3], scale: [0.18, 0.18, 0.18], color: "#10B981", detail: "Oxygen produced from water splitting diffuses out of the air spaces into the atmosphere." },
+      { id: "water_vapour", labelEn: "H₂O Vapour (Transpiration)", labelMl: "ജലബാഷ്പം", geometry: "sphere", position: [0.1, 1.15, -0.35], scale: [0.15, 0.15, 0.15], color: "#38BDF8", detail: "Water vapour escapes rapidly from saturated internal leaf air—forcing plants to balance CO₂ intake against water loss." },
+    ],
+  },
+  "thylakoid-reactions": {
+    id: "thylakoid-reactions",
+    titleEn: "3D Thylakoid Membrane: Light-Dependent Reactions",
+    titleMl: "3D തൈലക്കോയിഡ് സ്തരം: പ്രകാശ ഘട്ടം",
+    fallbackDiagramId: "light-dependent-reactions",
+    glbUrl: "/models/thylakoid-reactions.glb",
+    license: "CC0-1.0 / EduX Original Botanical Blender Asset",
+    verifiedFileSizeBytes: 623000,
+    cameraPresets: [
+      { id: "wide", label: "Full Membrane View", position: [0.0, 1.4, 6.2], target: [0, 0.1, 0] },
+      { id: "psii", label: "PSII & Water Splitting", position: [-1.95, 0.2, 3.2], target: [-1.95, -0.1, 0], focusPart: "psii" },
+      { id: "psi", label: "PSI & NADPH", position: [0.9, 0.8, 3.1], target: [0.9, 0.35, 0], focusPart: "psi" },
+      { id: "atp", label: "ATP Synthase Turbine", position: [2.3, 0.9, 3.0], target: [2.15, 0.35, 0], focusPart: "atp_synthase" },
+    ],
+    simulationControl: {
+      key: "light_flux",
+      label: "Electron & Proton Flow Speed",
+      min: 0.2,
+      max: 2.5,
+      defaultValue: 1.0,
+      unit: "x",
+    },
+    parts: [
+      { id: "thylakoid_bilayer", labelEn: "Thylakoid Membrane Bilayer", labelMl: "തൈലക്കോയിഡ് സ്തരം", geometry: "box", position: [0, 0, 0], scale: [5.5, 0.65, 1.0], color: "#F59E0B", detail: "Impermeable lipid bilayer separating the outer stroma (top) from the acidic thylakoid lumen (bottom), preserving the H⁺ gradient." },
+      { id: "psii", labelEn: "Photosystem II (P680)", labelMl: "ഫോട്ടോസിസ്റ്റം II", geometry: "cylinder", position: [-1.95, 0.04, 0], scale: [0.88, 1.2, 0.88], color: "#15803D", detail: "Captures photons to excite chlorophyll electrons to a high-energy state, initiating photosynthetic electron flow." },
+      { id: "water_splitting", labelEn: "Water-Splitting Complex", labelMl: "ജലവിഘടന കേന്ദ്രം", geometry: "sphere", position: [-1.95, -0.72, -0.12], scale: [0.5, 0.4, 0.4], color: "#0284C7", detail: "Splits 2 H₂O into 4 electrons (replacing those lost by P680), 4 H⁺ protons (acidifying the lumen), and O₂ gas." },
+      { id: "etc", labelEn: "Electron Transport Chain (Cyt b₆f)", labelMl: "ഇലക്ട്രോൺ ശൃംഖല", geometry: "cylinder", position: [-0.62, 0.0, 0], scale: [0.72, 1.24, 0.72], color: "#7C3AED", detail: "Shuttles electrons from PSII to PSI via plastoquinone, cytochrome b₆f, and plastocyanin—pumping H⁺ into the lumen." },
+      { id: "psi", labelEn: "Photosystem I (P700)", labelMl: "ഫോട്ടോസിസ്റ്റം I", geometry: "cylinder", position: [0.68, 0.06, 0], scale: [0.84, 1.18, 0.84], color: "#0D9488", detail: "Absorbs a second photon to boost electrons from plastocyanin to high energy for NADP⁺ reduction." },
+      { id: "nadph_production", labelEn: "NADP⁺ Reductase → NADPH", labelMl: "NADPH നിർമ്മാണം", geometry: "cylinder", position: [1.34, 0.68, 0], scale: [0.48, 0.48, 0.48], color: "#2563EB", detail: "Transfers energized electrons and a stromal H⁺ to NADP⁺, producing NADPH—the reducing power for the Calvin cycle." },
+      { id: "proton_gradient", labelEn: "Proton (H⁺) Gradient", labelMl: "പ്രോട്ടോൺ ഗ്രേഡിയന്റ്", geometry: "sphere", position: [0.6, -1.0, -0.3], scale: [0.2, 0.2, 0.2], color: "#F43F5E", detail: "High H⁺ concentration in the lumen (from water splitting + Cyt b₆f pumping) stores electrochemical potential energy." },
+      { id: "atp_synthase", labelEn: "ATP Synthase (Chemiosmosis)", labelMl: "ATP സിന്തേസ്", geometry: "cylinder", position: [2.15, 0.4, 0], scale: [0.7, 1.4, 0.7], color: "#EA580C", detail: "Molecular rotor turned by H⁺ flowing back to the stroma, driving synthesis of ATP from ADP + inorganic phosphate." },
+      { id: "oxygen_release", labelEn: "Oxygen (O₂) Release", labelMl: "ഓക്സിജൻ പുറത്തുവിടൽ", geometry: "sphere", position: [-2.35, -1.05, -0.38], scale: [0.22, 0.22, 0.22], color: "#34D399", detail: "Molecular oxygen formed from split water molecules diffuses out of the chloroplast and leaves through stomata." },
     ],
   },
 };
@@ -383,10 +904,10 @@ export interface CanvasVisualState {
 
 export function createInitialCanvasState(): CanvasVisualState {
   return {
-    activeLayer: "diagram",
-    activeDiagramId: "water-cycle",
-    diagramTitle: "The Water Cycle",
-    active3DAssetId: "water-cycle-3d",
+    activeLayer: "3d",
+    activeDiagramId: "photosynthesis",
+    diagramTitle: "Photosynthesis in a Green Leaf",
+    active3DAssetId: "living-plant",
     focusPartId: null,
     hiddenParts: [],
     show3DLabels: true,

@@ -62,6 +62,17 @@ export const APPROVED_DIAGRAM_IDS = [
   "plant-parts",
   "food-chain",
   "states-of-matter",
+  "function-machine",
+  "logic-gates",
+  "leaf-cross-section-lab",
+  "water-transport-pathway",
+  "sunlight-absorption-spectrum",
+  "stomata-gas-exchange",
+  "light-dependent-reactions",
+  "calvin-cycle-stroma",
+  "glucose-metabolic-fate",
+  "limiting-factors-sim",
+  "complete-photosynthesis-journey",
 ] as const;
 
 export const ApprovedDiagramIdSchema = z.enum(APPROVED_DIAGRAM_IDS);
@@ -76,6 +87,13 @@ export const APPROVED_3D_SCENE_IDS = [
   "molecule-h2o",
   "simple-lever",
   "earth-layers",
+  "function-machine-3d",
+  "living-plant",
+  "plant-water-transport",
+  "leaf-cross-section",
+  "chloroplast-3d",
+  "stomata-closeup",
+  "thylakoid-reactions",
 ] as const;
 
 export const Approved3DSceneIdSchema = z.enum(APPROVED_3D_SCENE_IDS);
@@ -269,6 +287,215 @@ export const LessonSceneSchema = z.object({
   visual_actions: z.array(z.record(z.unknown())).default([]),
 });
 export type LessonScene = z.infer<typeof LessonSceneSchema>;
+
+// --- Immersive Scene-Based Learning Engine Contracts (Zero Arbitrary HTML) ---
+export const IMMERSIVE_SCENE_MODES = [
+  "cinematic_storytelling",
+  "3d_exploration",
+  "animated_explanation",
+  "interactive_simulation",
+  "virtual_experiment",
+  "educational_game",
+  "historical_reconstruction",
+  "interactive_diagram",
+  "mathematical_visualisation",
+  "knowledge_challenge",
+  "teacher_discussion",
+] as const;
+
+export const ImmersiveSceneModeSchema = z.enum(IMMERSIVE_SCENE_MODES);
+export type ImmersiveSceneMode = z.infer<typeof ImmersiveSceneModeSchema>;
+
+export const NARRATIVE_STAGES = [
+  "opening_hook",
+  "problem_intro",
+  "discovery",
+  "explanation",
+  "demonstration",
+  "student_interaction",
+  "challenge",
+  "verification",
+  "conclusion",
+] as const;
+
+export const NarrativeStageSchema = z.enum(NARRATIVE_STAGES);
+export type NarrativeStage = z.infer<typeof NarrativeStageSchema>;
+
+export const ATMOSPHERE_THEMES = [
+  "monsoon_sky",
+  "lab_obsidian",
+  "cosmos_deep",
+  "editorial_parchment",
+  "forest_canopy",
+  "heritage_warm",
+] as const;
+
+export const AtmosphereThemeSchema = z.enum(ATMOSPHERE_THEMES);
+export type AtmosphereTheme = z.infer<typeof AtmosphereThemeSchema>;
+
+export const SceneVisualAssetSchema = z.object({
+  id: z.string().min(1).max(80).regex(SafeIdPattern),
+  kind: z.enum(["glb_3d", "svg_diagram", "canvas_sim", "illustrated_backdrop"]),
+  asset_ref: z.string().min(1).max(200),
+  label: z.string().min(1).max(120),
+  fallback_label: z.string().min(1).max(140).default("Interactive 2D Fallback"),
+  license: z.string().min(1).max(120).default("CC0-1.0 / EduX Original"),
+});
+export type SceneVisualAsset = z.infer<typeof SceneVisualAssetSchema>;
+
+export const AnimationCueSchema = z.object({
+  at_sec: z.number().min(0).max(300),
+  target: z.string().min(1).max(80).regex(SafeIdPattern),
+  effect: z.enum([
+    "fade_in",
+    "slide_up",
+    "spotlight",
+    "pulse",
+    "camera_focus",
+    "reveal_callout",
+    "flow_activate",
+  ]),
+  duration_sec: z.number().min(0.1).max(15).default(0.6),
+  ease: z.string().max(40).optional(),
+  note: z.string().max(220).optional(),
+});
+export type AnimationCue = z.infer<typeof AnimationCueSchema>;
+
+export const CameraInstructionSchema = z.object({
+  preset: z.enum(["wide", "orbit", "closeup", "top_down", "hero_dolly", "custom"]).default("wide"),
+  position: z.tuple([z.number(), z.number(), z.number()]).optional(),
+  target: z.tuple([z.number(), z.number(), z.number()]).optional(),
+  fov: z.number().min(20).max(85).optional(),
+  zoom: z.number().min(0.5).max(3).optional(),
+  pan_x: z.number().min(-400).max(400).optional(),
+  pan_y: z.number().min(-300).max(300).optional(),
+  duration_sec: z.number().min(0.2).max(10).optional(),
+});
+export type CameraInstruction = z.infer<typeof CameraInstructionSchema>;
+
+export const InteractionDefinitionSchema = z.object({
+  id: z.string().min(1).max(80).regex(SafeIdPattern),
+  kind: z.enum([
+    "slider",
+    "hotspot",
+    "toggle",
+    "experiment_trial",
+    "drag_order",
+    "choice",
+    "camera_preset",
+    "model_switch",
+    "quiz",
+    "discussion_prompt",
+  ]),
+  label: z.string().min(1).max(140),
+  parameter_key: z.string().max(60).optional(),
+  min: z.number().optional(),
+  max: z.number().optional(),
+  unit: z.string().max(24).optional(),
+  target_id: z.string().max(80).optional(),
+  teacher_reaction: z.string().max(260).optional(),
+});
+export type InteractionDefinition = z.infer<typeof InteractionDefinitionSchema>;
+
+export const TransitionBehaviourSchema = z.object({
+  kind: z
+    .enum(["cinematic_fade", "camera_dolly", "iris_reveal", "parallax_sweep", "cross_dissolve"])
+    .default("cinematic_fade"),
+  duration_ms: z.number().int().min(120).max(1600).default(480),
+});
+export type TransitionBehaviour = z.infer<typeof TransitionBehaviourSchema>;
+
+export const SceneAccessibilitySchema = z.object({
+  alt_text: z.string().min(1).max(400).default("Interactive visual learning scene"),
+  reduced_motion_summary: z
+    .string()
+    .min(1)
+    .max(400)
+    .default("Static clear view of the educational diagram and narration."),
+  keyboard_hints: z
+    .string()
+    .max(240)
+    .default("Space to play or pause, Left/Right arrows to seek."),
+  high_contrast_safe: z.boolean().default(true),
+});
+export type SceneAccessibility = z.infer<typeof SceneAccessibilitySchema>;
+
+export const CinematicSceneConfigSchema = z.object({
+  immersive_mode: ImmersiveSceneModeSchema,
+  narrative_stage: NarrativeStageSchema,
+  atmosphere: AtmosphereThemeSchema.default("monsoon_sky"),
+  visual_assets: z.array(SceneVisualAssetSchema).max(12).default([]),
+  animation_timeline: z.array(AnimationCueSchema).max(24).default([]),
+  camera_instructions: CameraInstructionSchema.default({ preset: "wide" }),
+  interaction_definitions: z.array(InteractionDefinitionSchema).max(16).default([]),
+  transition_behaviour: TransitionBehaviourSchema.default({
+    kind: "cinematic_fade",
+    duration_ms: 480,
+  }),
+  accessibility: SceneAccessibilitySchema.default({
+    alt_text: "Interactive visual learning scene",
+    reduced_motion_summary: "Static clear view of the educational diagram and narration.",
+    keyboard_hints: "Space to play or pause, Left/Right arrows to seek.",
+    high_contrast_safe: true,
+  }),
+});
+export type CinematicSceneConfig = z.infer<typeof CinematicSceneConfigSchema>;
+
+export function validateCinematicSceneConfig(raw: unknown): {
+  valid: boolean;
+  config: CinematicSceneConfig | null;
+  error?: string;
+} {
+  const parsed = CinematicSceneConfigSchema.safeParse(raw);
+  if (parsed.success) {
+    return { valid: true, config: parsed.data };
+  }
+  return {
+    valid: false,
+    config: null,
+    error: parsed.error.issues[0]?.message ?? "Invalid cinematic scene config",
+  };
+}
+
+export function resolveImmersiveMode(scene: LessonScene): ImmersiveSceneMode {
+  const c = scene.content as Record<string, unknown>;
+  const explicit = ImmersiveSceneModeSchema.safeParse(c?.immersive_mode);
+  if (explicit.success) return explicit.data;
+
+  switch (scene.scene_type) {
+    case "introduction":
+      return "cinematic_storytelling";
+    case "interactive_3d":
+      return "3d_exploration";
+    case "simulation":
+      return "virtual_experiment";
+    case "drag_and_drop":
+      return "educational_game";
+    case "mathematics":
+    case "formula":
+      return "mathematical_visualisation";
+    case "timeline":
+      return "historical_reconstruction";
+    case "diagram":
+    case "interactive_2d":
+    case "flowchart":
+      return "interactive_diagram";
+    case "quiz":
+    case "assessment":
+      return "knowledge_challenge";
+    case "revision":
+      return "teacher_discussion";
+    case "comparison":
+    case "table":
+    case "text_explanation":
+    case "audio_explanation":
+    case "image":
+    case "video":
+    case "interactive_video":
+    default:
+      return "animated_explanation";
+  }
+}
 
 export const LessonQuestionSchema = z.object({
   id: z.string(),

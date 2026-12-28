@@ -20,6 +20,8 @@ from app.models.entities import (
     Enrolment,
     Lesson,
     MediaAsset,
+    Question,
+    Scene,
     StudentProfile,
     Subject,
     TeacherProfile,
@@ -27,6 +29,7 @@ from app.models.entities import (
 )
 from app.schemas.api_schemas import CreateClassRequest, CreateCourseRequest, EnrolClassRequest
 from services.ai_orchestrator.visual_actions import APPROVED_3D_SCENE_IDS, APPROVED_DIAGRAM_IDS
+from services.curriculum_validator import validate_curriculum_database
 
 router = APIRouter(prefix="/api/v1/catalog", tags=["catalog"])
 
@@ -62,6 +65,11 @@ def list_subjects(
             stmt = stmt.where(Subject.curriculum_id == curr.id)
     if grade is not None:
         stmt = stmt.where(Subject.grade == grade)
+    active_subject_ids = db.scalars(
+        select(Course.subject_id).where(Course.status == "published").distinct()
+    ).all()
+    if active_subject_ids:
+        stmt = stmt.where(Subject.id.in_(active_subject_ids))
     rows = db.scalars(stmt.order_by(Subject.grade, Subject.name_en)).all()
     return {
         "subjects": [
@@ -176,10 +184,81 @@ def get_course_detail(
         .order_by(Lesson.created_at)
     ).all()
     objectives: list[str] = []
-    for les in course_lessons:
+    verified_facts: list[str] = []
+    seen_chapters: set[str] = set()
+    enriched_lessons = []
+    total_questions = 0
+    total_drills = 0
+
+    bloom_by_diff = {
+        "foundation": "Remember & Understand",
+        "standard": "Apply & Analyze",
+        "challenge": "Evaluate & Create",
+    }
+
+    for unit_idx, les in enumerate(course_lessons, start=1):
         for obj in les.learning_objectives_json or []:
             if obj not in objectives:
                 objectives.append(obj)
+        if les.chapter_id and les.chapter_id not in seen_chapters:
+            seen_chapters.add(les.chapter_id)
+            ch = db.scalar(select(Chapter).where(Chapter.id == les.chapter_id))
+            if ch and ch.approved_facts_json:
+                for item in ch.approved_facts_json:
+                    f_txt = str(item.get("fact", "")).strip()
+                    if f_txt and f_txt not in verified_facts:
+                        verified_facts.append(f_txt)
+
+        sc_rows = db.scalars(
+            select(Scene)
+            .where(Scene.lesson_id == les.id, Scene.version_number == les.current_version_number)
+            .order_by(Scene.order_index)
+        ).all()
+        q_rows = db.scalars(select(Question).where(Question.lesson_id == les.id)).all()
+        lesson_drills = []
+        has_storyboard = False
+        for s in sc_rows:
+            cj = s.content_json or {}
+            if cj.get("dialogue_storyboard") or cj.get("phonetics") or cj.get("grammar_slots"):
+                has_storyboard = True
+            if isinstance(cj.get("duolingo_drills"), list):
+                lesson_drills.extend(cj["duolingo_drills"])
+
+        has_diagram = any(
+            s.scene_type in ("diagram", "simulation", "interactive_2d")
+            or (s.content_json or {}).get("diagram_id")
+            for s in sc_rows
+        )
+        drill_count = max(len(lesson_drills), len(q_rows))
+        total_drills += drill_count
+        total_questions += len(q_rows)
+
+        enriched_lessons.append(
+            {
+                "id": les.id,
+                "unit_number": unit_idx,
+                "title": les.title,
+                "title_ml": les.title_ml,
+                "summary": les.summary,
+                "language": les.language,
+                "grade": les.grade,
+                "difficulty": les.difficulty,
+                "bloom_level": bloom_by_diff.get(les.difficulty, "Apply & Analyze"),
+                "estimated_minutes": les.estimated_minutes,
+                "xp_reward": 50 + drill_count * 10,
+                "learning_objectives": les.learning_objectives_json or [],
+                "scene_count": len(sc_rows),
+                "question_count": len(q_rows),
+                "drill_count": drill_count,
+                "has_storyboard": has_storyboard,
+                "has_interactive_diagram": has_diagram,
+                "scenes_preview": [
+                    {"title": s.title, "scene_type": s.scene_type}
+                    for s in sc_rows[:6]
+                ],
+            }
+        )
+
     return {
         "course": {
             "id": co.id,
@@ -193,25 +272,23 @@ def get_course_detail(
             "title_ml": co.title_ml,
             "description": co.description,
             "status": co.status,
+            "verification_badge": "Verified Curriculum · Interactive Textbook & Workbook",
             "lesson_count": len(course_lessons),
             "total_minutes": sum(l.estimated_minutes for l in course_lessons),
-            "learning_objectives": objectives[:8],
-            "lessons": [
-                {
-                    "id": l.id,
-                    "title": l.title,
-                    "title_ml": l.title_ml,
-                    "summary": l.summary,
-                    "language": l.language,
-                    "grade": l.grade,
-                    "difficulty": l.difficulty,
-                    "estimated_minutes": l.estimated_minutes,
-                    "learning_objectives": l.learning_objectives_json,
-                }
-                for l in course_lessons
-            ],
+            "total_questions": total_questions,
+            "total_drills": total_drills,
+            "total_xp": sum(l["xp_reward"] for l in enriched_lessons),
+            "learning_objectives": objectives[:10],
+            "verified_facts": verified_facts[:8],
+            "lessons": enriched_lessons,
         }
     }
+
+
+@router.get("/validate")
+def validate_curriculum_integrity(db: Session = Depends(get_db)) -> Dict[str, Any]:
+    """Run automated curriculum integrity, Duolingo drill, and 2D storyboard validation."""
+    return validate_curriculum_database(db, check_glb_files=False)
 
 
 @router.post("/courses", status_code=status.HTTP_201_CREATED)

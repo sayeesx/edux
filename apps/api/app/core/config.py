@@ -68,9 +68,9 @@ class Settings(BaseSettings):
     gemini_stt_model: str = Field(default="gemini-transcribe-1", alias="GEMINI_STT_MODEL")
 
     ollama_base_url: str = Field(default="http://127.0.0.1:11434", alias="OLLAMA_BASE_URL")
-    ollama_tutor_model: str = Field(default="deepseek-coder:latest", alias="OLLAMA_TUTOR_MODEL")
+    ollama_tutor_model: str = Field(default="qwen3.5:9b", alias="OLLAMA_TUTOR_MODEL")
     ollama_generator_model: str = Field(
-        default="deepseek-coder:latest", alias="OLLAMA_GENERATOR_MODEL"
+        default="qwen3.5:9b", alias="OLLAMA_GENERATOR_MODEL"
     )
 
     openai_compat_base_url: str = Field(default="", alias="OPENAI_COMPAT_BASE_URL")
@@ -82,9 +82,9 @@ class Settings(BaseSettings):
         default="gpt-4o-mini", alias="OPENAI_COMPAT_GENERATOR_MODEL"
     )
 
-    stt_provider: str = Field(default="browser_fallback", alias="STT_PROVIDER")
+    stt_provider: str = Field(default="hybrid", alias="STT_PROVIDER")
     faster_whisper_model: str = Field(default="tiny", alias="FASTER_WHISPER_MODEL")
-    tts_provider: str = Field(default="indic_tiny_tts", alias="TTS_PROVIDER")
+    tts_provider: str = Field(default="hybrid_neural", alias="TTS_PROVIDER")
     indic_tiny_tts_en_model: str = Field(
         default="sulabhkatiyar/indic-tiny-tts-english", alias="INDIC_TINY_TTS_EN_MODEL"
     )

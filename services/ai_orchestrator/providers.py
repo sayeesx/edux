@@ -3,7 +3,10 @@
 Uses `google-genai >= 3.8.0` Interactions API (`gemini-helium`) with `store=False` for child privacy by design.
 """
 import asyncio
+import hashlib
 import json
+from pathlib import Path
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any, AsyncIterator, Dict, List, Optional
@@ -36,6 +39,7 @@ class TutorContext:
     difficulty: str = "standard"
     intent_hint: Optional[str] = None
     prior_messages: List[Dict[str, str]] = field(default_factory=list)
+    adaptive_plan: Optional[Dict[str, Any]] = None
 
 
 @dataclass
@@ -95,7 +99,19 @@ class _GeminiTutorTurnOutput(BaseModel):
 
 class _GeminiGeneratedSceneItem(BaseModel):
     scene_type: str = Field(
-        description="One of: introduction, diagram, simulation, mathematics, comparison, interactive_3d, revision, quiz"
+        description="One of: introduction, diagram, simulation, mathematics, comparison, interactive_3d, drag_and_drop, revision, quiz"
+    )
+    immersive_mode: Optional[str] = Field(
+        default=None,
+        description="One of: cinematic_storytelling, 3d_exploration, animated_explanation, interactive_simulation, virtual_experiment, educational_game, historical_reconstruction, interactive_diagram, mathematical_visualisation, knowledge_challenge, teacher_discussion",
+    )
+    narrative_stage: Optional[str] = Field(
+        default=None,
+        description="One of: opening_hook, problem_intro, discovery, explanation, demonstration, student_interaction, challenge, verification, conclusion",
+    )
+    atmosphere: Optional[str] = Field(
+        default=None,
+        description="One of: monsoon_sky, lab_obsidian, cosmos_deep, editorial_parchment, forest_canopy, heritage_warm",
     )
     title: str
     learning_objective: str
@@ -180,19 +196,27 @@ def _normalize_proposed_action(raw: Dict[str, Any], fallback_title: str) -> Dict
 
 def _pick_relevant_visuals(topic_text: str) -> tuple[str, str]:
     t = topic_text.lower()
-    if any(k in t for k in ("water", "rain", "evaporat", "condens", "cloud", "monsoon", "ജല", "മഴ")):
-        return "water-cycle", "water-cycle-3d"
-    if any(k in t for k in ("plant", "photo", "leaf", "chlorophyll", "സസ്യ", "പ്രകാശ", "ഇല")):
-        return "photosynthesis", "plant-cell"
-    if any(k in t for k in ("fraction", "math", "number", "divide", "half", "ഭിന്ന", "ഗണിത")):
-        return "fraction-bars", "geometry-solids"
-    if any(k in t for k in ("solar", "planet", "earth", "space", "orbit", "സൗര", "ഭൂമി", "ഗ്രഹ")):
-        return "states-of-matter", "solar-system"
-    if any(k in t for k in ("heart", "body", "blood", "digest", "മനുഷ്യ", "ഹൃദയ")):
-        return "human-digestive-system", "human-heart"
-    if any(k in t for k in ("circuit", "electric", "machine", "lever")):
-        return "electric-circuit", "simple-lever"
-    return "water-cycle", "molecule-h2o"
+    if any(k in t for k in ("calvin", "rubisco", "3-pga", "g3p", "rubp", "stroma", "carbon fixation")):
+        return "calvin-cycle-stroma", "chloroplast-3d"
+    if any(k in t for k in ("psii", "psi", "photosystem", "thylakoid", "atp synthase", "nadph", "electron", "proton", "photolysis", "light-dependent")):
+        return "light-dependent-reactions", "thylakoid-reactions"
+    if any(k in t for k in ("stoma", "guard cell", "pore", "gas exchange", "co2 enter")):
+        return "stomata-gas-exchange", "stomata-closeup"
+    if any(k in t for k in ("wavelength", "spectrum", "green light", "reflect", "pigment", "carotenoid", "capture sunlight")):
+        return "sunlight-absorption-spectrum", "chloroplast-3d"
+    if any(k in t for k in ("chloroplast", "grana", "granum", "lamella")):
+        return "light-dependent-reactions", "chloroplast-3d"
+    if any(k in t for k in ("palisade", "spongy", "cuticle", "epidermis", "mesophyll", "air space", "cross-section", "inside the leaf", "phloem")):
+        return "leaf-cross-section-lab", "leaf-cross-section"
+    if any(k in t for k in ("root hair", "osmosis", "xylem", "transpiration", "water travel", "water transport", "soil")):
+        return "water-transport-pathway", "plant-water-transport"
+    if any(k in t for k in ("starch", "cellulose", "respiration", "glucose is used", "carbohydrate", "growth")):
+        return "glucose-metabolic-fate", "living-plant"
+    if any(k in t for k in ("limiting", "temperature", "affects photosynthesis", "factor", "drought")):
+        return "limiting-factors-sim", "living-plant"
+    if any(k in t for k in ("complete", "journey", "equation", "photosynthesis", "living plant", "plant", "leaf", "chlorophyll", "സസ്യ", "പ്രകാശ", "ഇല")):
+        return "complete-photosynthesis-journey", "living-plant"
+    return "complete-photosynthesis-journey", "living-plant"
 
 
 def _build_tutor_system_prompt(ctx: TutorContext) -> str:
@@ -201,6 +225,16 @@ def _build_tutor_system_prompt(ctx: TutorContext) -> str:
     history_block = "\n".join(
         f"{m['sender'].upper()}: {m['text']}" for m in ctx.prior_messages[-4:]
     )
+    adaptive_block = ""
+    if ctx.adaptive_plan:
+        ap = ctx.adaptive_plan
+        misc = ", ".join(ap.get("active_misconceptions") or []) or "None detected"
+        adaptive_block = (
+            f"ADAPTIVE LEARNER STATE (BKT): Mastery={ap.get('mastery_pct', 30)}% | "
+            f"ZPD={ap.get('zpd_band', 'scaffold')} | Strategy={ap.get('strategy_label', 'Visual Scaffolding')}\n"
+            f"ACTIVE MISCONCEPTIONS: {misc}\n"
+            f"PEDAGOGICAL DIRECTIVE: {ap.get('teaching_directive', '')}\n"
+        )
     return (
         f"You are EduX AI Teacher, a warm, articulate, Socratic school teacher guiding {ctx.student_name} "
         f"(Grade {ctx.grade}, {ctx.curriculum_code} {ctx.subject_name}).\n"
@@ -211,6 +245,7 @@ def _build_tutor_system_prompt(ctx: TutorContext) -> str:
         "3. Ask AT MOST ONE thoughtful guiding question at the end.\n"
         "4. Give a concrete everyday Indian example (monsoon rain, kitchen cooking, cricket, chapati fractions, Kerala rivers) and offer hints before revealing answers.\n"
         "5. Always include 1 relevant visual_actions item using ONLY the approved IDs below.\n"
+        f"{adaptive_block}"
         f"LESSON: {ctx.lesson_title} | SCENE: {ctx.current_scene_title} ({ctx.current_scene_type})\n"
         f"LEARNING OBJECTIVE: {ctx.learning_objective}\n"
         f"STUDENT INTENT: {ctx.intent_hint or 'ask'}\n"
@@ -234,23 +269,71 @@ def _curriculum_grounded_tutor_turn(student_message: str, ctx: TutorContext) -> 
         else f"In {ctx.lesson_title}, we focus on {ctx.learning_objective or ctx.current_scene_title}."
     )
 
+    # Detect specific photosynthesis misconceptions and pick synchronized target structure
+    misconception_reply: Optional[str] = None
+    focus_part: Optional[str] = None
+    if "green" in msg_lower and any(w in msg_lower for w in ("absorb", "use", "why", "color", "colour")):
+        misconception_reply = (
+            "Great catch—this surprises almost everyone! Chlorophyll actually absorbs violet-blue and red light "
+            "most strongly, and reflects or transmits green wavelengths back to our eyes. Look at the valley around "
+            "535 nm on the spectrum—which colours show the tallest absorption peaks?"
+        )
+        focus_part = "photosynthetic_pigments"
+    elif "oxygen" in msg_lower and ("co2" in msg_lower or "carbon dioxide" in msg_lower or "come from" in msg_lower):
+        misconception_reply = (
+            "Careful—that is a famous biology misconception! The oxygen gas released by plants comes from splitting "
+            "water molecules (H2O) at Photosystem II in the thylakoid membrane, not from carbon dioxide. "
+            "Can you spot the water-splitting complex on the lumen side of PSII?"
+        )
+        focus_part = "water_splitting"
+    elif "calvin" in msg_lower and "glucose" in msg_lower:
+        misconception_reply = (
+            "The Calvin cycle does not build a 6-carbon glucose molecule in a single step. Instead, three turns fix "
+            "3 CO2 into one net 3-carbon G3P molecule—and two G3P molecules (six turns total) combine downstream "
+            "to form one glucose. How many ATP and NADPH molecules power the reduction phase?"
+        )
+        focus_part = "stroma"
+    elif any(w in msg_lower for w in ("eat soil", "mass from soil", "soil food")):
+        misconception_reply = (
+            "Plants absorb water and trace mineral ions from the soil, but most of a plant's dry mass actually comes "
+            "from carbon dioxide in the air fixed during the Calvin cycle! Where inside the leaf does CO2 enter first?"
+        )
+        focus_part = "stomata"
+    elif "root" in msg_lower or "osmosis" in msg_lower or "xylem" in msg_lower:
+        focus_part = "root_hairs" if "root" in msg_lower or "osmosis" in msg_lower else "xylem"
+    elif "palisade" in msg_lower or "spongy" in msg_lower or "cuticle" in msg_lower:
+        focus_part = "palisade_mesophyll" if "palisade" in msg_lower else "spongy_mesophyll"
+    elif "stoma" in msg_lower or "guard" in msg_lower:
+        focus_part = "guard_cells"
+    elif "grana" in msg_lower or "thylakoid" in msg_lower:
+        focus_part = "grana"
+
     actions: List[Dict[str, Any]] = []
-    is_3d_request = any(w in msg_lower for w in ("3d", "model", "rotate", "molecule", "planet", "cell"))
+    is_3d_request = any(w in msg_lower for w in ("3d", "model", "rotate", "zoom", "cell", "chloroplast", "root", "xylem", "stoma"))
     is_hint_request = ctx.intent_hint == "hint" or any(w in msg_lower for w in ("hint", "clue", "stuck", "സഹായം"))
     is_simplify = ctx.intent_hint == "simplify" or any(
         w in msg_lower for w in ("simplify", "easier", "don't understand", "confused", "മനസ്സിലായില്ല", "ലളിത")
     )
 
-    if is_3d_request:
+    if is_3d_request or focus_part:
         actions.append(
             {
                 "action": "show_3d_scene",
                 "asset_id": scene_3d_id,
-                "focus_part": None,
+                "focus_part": focus_part,
                 "hidden_parts": [],
                 "show_labels": True,
             }
         )
+        if focus_part:
+            actions.append(
+                {
+                    "action": "highlight_object",
+                    "target_id": focus_part,
+                    "color": "amber",
+                    "pulse": True,
+                }
+            )
     else:
         actions.append(
             {
@@ -265,35 +348,37 @@ def _curriculum_grounded_tutor_turn(student_message: str, ctx: TutorContext) -> 
         if is_hint_request:
             reply = (
                 f"ഒരു ചെറിയ സൂചന തരാം: {fact} "
-                "ചിത്രത്തിലെ ചലനം ശ്രദ്ധിച്ചു നോക്കൂ, അടുത്ത ഘട്ടം എന്തായിരിക്കും എന്ന് പറയാമോ?"
+                "ചിത്രത്തിലെ ജീവശാസ്ത്ര ഘടന ശ്രദ്ധിച്ചു നോക്കൂ, അടുത്ത ഘട്ടം എന്തായിരിക്കും എന്ന് പറയാമോ?"
             )
             actions.append({"action": "show_hint", "hint_text": fact[:240], "level": 1})
         elif is_simplify:
             reply = (
                 f"നമുക്കിത് വളരെ ലളിതമായി മനസ്സിലാക്കാം: {fact} "
-                "നമ്മുടെ വീട്ടിലെ ദൈനംദിന അനുഭവവുമായി ഇതിനെ താരതമ്യം ചെയ്താൽ ഇവിടെ ആദ്യം എന്ത് മാറ്റമാണ് നടക്കുന്നത്?"
+                "ചെടിയുടെ ഇലയിലെ ഈ ഭാഗം എങ്ങനെയാണ് സസ്യത്തെ സഹായിക്കുന്നത് എന്ന് പറയാമോ?"
             )
         else:
             reply = (
                 f"നല്ല ചോദ്യം. {fact} "
-                "ബോർഡിലെ ദൃശ്യം നിരീക്ഷിച്ച് ഇതിലെ പ്രധാന മാറ്റം നിങ്ങളുടെ വാക്കുകളിൽ പറയാമോ?"
+                "ദൃശ്യത്തിലെ പ്രധാന ഘടന തിരഞ്ഞെടുത്ത് അതിന്റെ ധർമ്മം നിങ്ങളുടെ വാക്കുകളിൽ പറയാമോ?"
             )
     else:
-        if is_hint_request:
+        if misconception_reply:
+            reply = misconception_reply
+        elif is_hint_request:
             reply = (
                 f"Here is a clue without giving away the answer: {fact} "
-                "Watch the active simulation on the board—what changes right after that step?"
+                "Watch the active biological model on stage—which structure performs that step?"
             )
             actions.append({"action": "show_hint", "hint_text": fact[:240], "level": 1})
         elif is_simplify:
             reply = (
-                f"Let us make this simple with an everyday example: {fact} "
-                "Imagine watching a pot of water warm up in your kitchen—which part changes first?"
+                f"Let us break this down simply: {fact} "
+                "Think of a leaf like a tiny solar-powered kitchen where water arrives through pipes and air enters through vents—which part brings in the sunlight?"
             )
         else:
             reply = (
-                f"Good question on {ctx.current_scene_title}. {fact} "
-                "Looking at the live demonstration on the board, what do you notice happening first?"
+                f"Great question on {ctx.current_scene_title}. {fact} "
+                "Explore the highlighted structure in the visual model—what role do you see it playing?"
             )
 
     valid_actions, _ = validate_visual_actions(actions)
@@ -302,7 +387,7 @@ def _curriculum_grounded_tutor_turn(student_message: str, ctx: TutorContext) -> 
         reply_text=reply,
         visual_actions=valid_actions,
         provider_used="curriculum_grounded",
-        model_name="edux-pedagogy-v1",
+        model_name="edux-botany-pedagogy-v2",
         prompt_tokens=len(student_message.split()) * 2,
         completion_tokens=len(reply.split()) * 2,
         estimated_cost_usd=0.0,
@@ -514,30 +599,132 @@ class AIOrchestrator:
         return all_p
 
     async def translate_texts(self, texts: List[str], target_language: str) -> tuple[List[str], str]:
-        """Translate lesson narration for children; returns (translations, provider). Falls back to originals."""
-        cleaned = [t[:1100] for t in texts]
-        if not self.gemini_api_key:
-            return cleaned, "none"
-        lang_name = "Malayalam (മലയാളം)" if target_language == "ml" else "English"
-        system_prompt = (
-            f"Translate each item into natural, simple {lang_name} suitable for a spoken school lesson "
-            "for children aged 8-12. Keep numbers, units, chemical formulas and proper nouns accurate. "
-            "If an item is already in the target language, return it unchanged. "
-            "Return exactly one translation per input item, in the same order."
-        )
-        user_prompt = json.dumps({"items": cleaned}, ensure_ascii=False)
-        result = await self._call_gemini_structured(
-            system_prompt,
-            user_prompt,
-            self.gemini_tutor_model,
-            _GeminiTranslationOutput.model_json_schema(),
-        )
-        if not result:
-            return cleaned, "none"
-        out = result[0].get("translations")
-        if not isinstance(out, list) or len(out) != len(cleaned):
-            return cleaned, "none"
-        return [str(x).strip() or src for x, src in zip(out, cleaned)], "gemini"
+        """Translate lesson text (English <-> Malayalam) with disk caching, Gemini, and free Google GTX fallback."""
+        cleaned = [t[:1100].strip() for t in texts]
+        if not cleaned:
+            return [], "none"
+
+        tl = "ml" if target_language == "ml" else "en"
+        cache_dir = Path(__file__).resolve().parents[2] / "storage" / "translation_cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_file = cache_dir / f"{tl}.json"
+
+        disk_cache: Dict[str, str] = {}
+        if cache_file.exists():
+            try:
+                disk_cache = json.loads(cache_file.read_text(encoding="utf-8"))
+            except Exception:
+                disk_cache = {}
+
+        results: List[Optional[str]] = []
+        missing_indices: List[int] = []
+        for idx, item in enumerate(cleaned):
+            if not item:
+                results.append("")
+                continue
+            key = hashlib.sha256(item.encode("utf-8")).hexdigest()[:24]
+            cached_val = disk_cache.get(key)
+            if cached_val:
+                results.append(cached_val)
+            else:
+                results.append(None)
+                missing_indices.append(idx)
+
+        if not missing_indices:
+            return [r or src for r, src in zip(results, cleaned)], "cache"
+
+        missing_texts = [cleaned[i] for i in missing_indices]
+        translated_missing: Optional[List[str]] = None
+        provider_used = "none"
+
+        # 1. Try Gemini when API key is configured
+        if self.gemini_api_key:
+            lang_name = "Malayalam (മലയാളം)" if tl == "ml" else "English"
+            system_prompt = (
+                f"Translate each item into natural, clear {lang_name} suitable for a school lesson. "
+                "Keep numbers, units, chemical formulas, and proper nouns accurate. "
+                "Return exactly one translation per input item, in the same order."
+            )
+            user_prompt = json.dumps({"items": missing_texts}, ensure_ascii=False)
+            g_res = await self._call_gemini_structured(
+                system_prompt,
+                user_prompt,
+                self.gemini_tutor_model,
+                _GeminiTranslationOutput.model_json_schema(),
+            )
+            if g_res:
+                out = g_res[0].get("translations")
+                if isinstance(out, list) and len(out) == len(missing_texts):
+                    translated_missing = [str(x).strip() or src for x, src in zip(out, missing_texts)]
+                    provider_used = "gemini"
+
+        # 2. Reliable FREE Google Translate GTX batched fallback (works with zero API keys!)
+        if translated_missing is None:
+            translated_missing = []
+            try:
+                async with httpx.AsyncClient(timeout=12.0) as client:
+                    # Batch into chunks <= 1800 chars separated by a unique marker
+                    batch: List[str] = []
+                    batch_len = 0
+
+                    async def _flush_batch(items: List[str]) -> List[str]:
+                        if not items:
+                            return []
+                        sep = "\n|||EDUX_SEP|||\n"
+                        joined = sep.join(items)
+                        resp = await client.get(
+                            "https://translate.googleapis.com/translate_a/single",
+                            params={"client": "gtx", "sl": "auto", "tl": tl, "dt": "t", "q": joined},
+                        )
+                        if resp.status_code != 200:
+                            return items
+                        data = resp.json()
+                        full = "".join(seg[0] for seg in (data[0] or []) if seg and seg[0])
+                        parts = [p.strip() for p in full.split("|||EDUX_SEP|||")]
+                        if len(parts) == len(items):
+                            return [p or orig for p, orig in zip(parts, items)]
+                        # Fallback individual translation if marker was altered
+                        singles: List[str] = []
+                        for orig in items:
+                            r2 = await client.get(
+                                "https://translate.googleapis.com/translate_a/single",
+                                params={"client": "gtx", "sl": "auto", "tl": tl, "dt": "t", "q": orig},
+                            )
+                            if r2.status_code == 200:
+                                d2 = r2.json()
+                                singles.append("".join(seg[0] for seg in (d2[0] or []) if seg and seg[0]).strip() or orig)
+                            else:
+                                singles.append(orig)
+                        return singles
+
+                    for txt in missing_texts:
+                        if batch and batch_len + len(txt) > 1600:
+                            translated_missing.extend(await _flush_batch(batch))
+                            batch = []
+                            batch_len = 0
+                        batch.append(txt)
+                        batch_len += len(txt) + 20
+                    if batch:
+                        translated_missing.extend(await _flush_batch(batch))
+                if len(translated_missing) == len(missing_texts):
+                    provider_used = "google_gtx"
+                else:
+                    translated_missing = None
+            except Exception:
+                translated_missing = None
+
+        if translated_missing is not None:
+            for idx, tr in zip(missing_indices, translated_missing):
+                results[idx] = tr
+                key = hashlib.sha256(cleaned[idx].encode("utf-8")).hexdigest()[:24]
+                if tr and tr != cleaned[idx]:
+                    disk_cache[key] = tr
+            try:
+                cache_file.write_text(json.dumps(disk_cache, ensure_ascii=False), encoding="utf-8")
+            except Exception:
+                pass
+
+        return [r or src for r, src in zip(results, cleaned)], provider_used
 
     async def generate_tutor_turn(self, student_message: str, ctx: TutorContext) -> TutorAIResponse:
         t0 = time.perf_counter()
@@ -754,6 +941,41 @@ class AIOrchestrator:
                             "body": str(sc_item.get("body_text") or ""),
                             "diagram_id": diag,
                             "asset_id": a3d,
+                            "immersive_mode": str(
+                                sc_item.get("immersive_mode")
+                                or (
+                                    "cinematic_storytelling"
+                                    if stype == "introduction"
+                                    else "3d_exploration"
+                                    if stype == "interactive_3d"
+                                    else "virtual_experiment"
+                                    if stype == "simulation"
+                                    else "knowledge_challenge"
+                                    if stype == "quiz"
+                                    else "animated_explanation"
+                                )
+                            ),
+                            "narrative_stage": str(
+                                sc_item.get("narrative_stage")
+                                or (
+                                    "opening_hook"
+                                    if idx == 0
+                                    else "demonstration"
+                                    if stype == "interactive_3d"
+                                    else "verification"
+                                    if stype == "quiz"
+                                    else "explanation"
+                                )
+                            ),
+                            "atmosphere": str(sc_item.get("atmosphere") or "monsoon_sky"),
+                            "camera_instructions": {"preset": "closeup" if stype == "interactive_3d" else "wide"},
+                            "transition_behaviour": {"kind": "cinematic_fade", "duration_ms": 420},
+                            "accessibility": {
+                                "alt_text": f"Interactive visual scene for {str(sc_item.get('title') or topic)}",
+                                "reduced_motion_summary": str(sc_item.get("body_text") or sc_item.get("narration_text") or topic)[:240],
+                                "keyboard_hints": "Space to play or pause, Left/Right arrows to seek.",
+                                "high_contrast_safe": True,
+                            },
                         },
                         "teacher_instructions_json": {"note": "Verify alignment with classroom pacing before publishing."},
                         "interactions_json": [],

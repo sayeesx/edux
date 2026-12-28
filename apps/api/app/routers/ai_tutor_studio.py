@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -25,6 +26,7 @@ from app.models.entities import (
     AIUsage,
     Chapter,
     Curriculum,
+    LearningState,
     Lesson,
     LessonVersion,
     Question,
@@ -44,6 +46,11 @@ from app.schemas.api_schemas import (
     SynthesizeSpeechRequest,
     TranslateNarrationRequest,
     TutorTurnRequest,
+)
+from services.ai_orchestrator.adaptive_engine import (
+    AttemptObservation,
+    ConceptObservation,
+    compute_adaptive_teaching_plan,
 )
 from services.ai_orchestrator.providers import AIOrchestrator, TutorContext
 from services.ai_orchestrator.safety import moderate_student_input
@@ -155,12 +162,47 @@ def _assemble_tutor_context(
         select(StudentAttempt)
         .where(StudentAttempt.student_id == student.id)
         .order_by(StudentAttempt.created_at.desc())
-        .limit(3)
+        .limit(8)
     ).all()
     attempts_summary = "; ".join(
         f"{'Correct' if a.is_correct else f'Incorrect ({a.misconception_note})'}"
-        for a in recent_attempts
+        for a in recent_attempts[:4]
     )
+
+    ls_stmt = select(LearningState).where(LearningState.student_id == student.id)
+    if subj:
+        ls_stmt = ls_stmt.where(LearningState.subject_id == subj.id)
+    ls_rows = db.scalars(ls_stmt).all()
+
+    concept_obs = [
+        ConceptObservation(
+            concept_tag=ls.concept_tag,
+            mastery_status=ls.mastery_status,
+            correct_attempts=ls.correct_attempts,
+            incorrect_attempts=ls.incorrect_attempts,
+            consecutive_correct=ls.consecutive_correct,
+            repeated_mistakes_count=ls.repeated_mistakes_count,
+            hints_used_total=ls.hints_used_total,
+            evidence_accuracy_pct=ls.evidence_accuracy_pct,
+        )
+        for ls in ls_rows
+    ]
+    attempt_obs = [
+        AttemptObservation(
+            concept_tag=str(a.question_id or "general"),
+            is_correct=a.is_correct,
+            misconception_note=a.misconception_note or "",
+            hints_used=a.hints_used,
+            response_time_ms=a.response_time_ms,
+        )
+        for a in recent_attempts
+    ]
+    adaptive = compute_adaptive_teaching_plan(
+        concept_obs,
+        attempt_obs,
+        intent_hint=intent_hint,
+    )
+    tutor_session.difficulty_level = adaptive.recommended_difficulty
 
     prior_msgs = db.scalars(
         select(TutorMessage)
@@ -184,9 +226,10 @@ def _assemble_tutor_context(
         ),
         approved_facts=facts,
         recent_attempts_summary=attempts_summary,
-        difficulty=tutor_session.difficulty_level,
+        difficulty=adaptive.recommended_difficulty,
         intent_hint=intent_hint,
         prior_messages=[{"sender": m.sender, "text": m.content_text} for m in reversed(prior_msgs)],
+        adaptive_plan=adaptive.to_dict(),
     )
 
 
@@ -207,31 +250,73 @@ async def get_ai_and_speech_capabilities() -> Dict[str, Any]:
     }
 
 
+@router.get("/voices")
+async def list_neural_voices() -> Dict[str, Any]:
+    """Return available studio neural TTS voices (Kokoro-82M ONNX + Edge Neural + Offline Indic Tiny)."""
+    speech = _build_speech_service()
+    return {
+        "voices": speech.list_voices(),
+        "capabilities": speech.capabilities(),
+    }
+
+
 @router.post("/tts")
 async def synthesize_classroom_narration(
     payload: SynthesizeSpeechRequest,
     user: User = Depends(get_current_user_released),
 ) -> Dict[str, Any]:
-    """Synthesize natural neural teacher speech via configured TTS provider (Indic Tiny TTS / Gemini / Piper / OpenAI)."""
-    rate_limiter.check(f"tts:{user.id}", limit=60, window_seconds=60)
+    """Synthesize studio neural teacher speech with word-level karaoke timings."""
+    rate_limiter.check(f"tts:{user.id}", limit=80, window_seconds=60)
     speech = _build_speech_service()
-    synth = await speech.synthesize_segment_base64(
-        payload.text, language=payload.language, voice=payload.voice
+    res = await speech.synthesize_rich(
+        payload.text,
+        language=payload.language,
+        voice=payload.voice,
+        speed=payload.speed,
     )
-    if not synth:
+    if not res:
         return {
             "audio_base64": None,
             "mime_type": None,
             "provider": "browser_fallback",
+            "voice_used": None,
+            "duration_sec": 0.0,
+            "word_timings": [],
             "rate_limited": speech.is_gemini_tts_cooling_down(),
         }
-    b64_audio, mime_type = synth
     return {
-        "audio_base64": b64_audio,
-        "mime_type": mime_type,
-        "provider": speech.capabilities()["effective_tts"],
+        "audio_base64": res.audio_base64,
+        "mime_type": res.mime_type,
+        "provider": res.provider,
+        "voice_used": res.voice_used,
+        "duration_sec": res.duration_sec,
+        "word_timings": res.word_timings,
         "rate_limited": False,
     }
+
+
+@router.post("/tts/stream")
+async def stream_classroom_narration(
+    payload: SynthesizeSpeechRequest,
+    user: User = Depends(get_current_user_released),
+) -> StreamingResponse:
+    """Stream neural teacher audio chunks directly over HTTP for minimal time-to-first-audio."""
+    rate_limiter.check(f"tts_stream:{user.id}", limit=80, window_seconds=60)
+    speech = _build_speech_service()
+    media_type, byte_iter = await speech.stream_audio_bytes(
+        payload.text,
+        language=payload.language,
+        voice=payload.voice,
+        speed=payload.speed,
+    )
+    return StreamingResponse(
+        byte_iter,
+        media_type=media_type,
+        headers={
+            "Cache-Control": "private, max-age=3600",
+            "X-EduX-TTS-Engine": speech.capabilities()["effective_tts"],
+        },
+    )
 
 
 @router.post("/translate")
@@ -584,7 +669,26 @@ async def post_tutor_turn(
         "safety_flagged": False,
         "provider_used": ai_resp.provider_used,
         "latency_ms": ai_resp.latency_ms,
+        "adaptive_state": ctx.adaptive_plan,
     }
+
+
+@router.get("/tutor/sessions/{session_id}/learner-state")
+def get_tutor_learner_state(
+    session_id: str,
+    user: User = Depends(get_current_user),
+    student: StudentProfile = Depends(get_current_student_profile),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    """Return the live Bayesian Knowledge Tracing (BKT) adaptive learner state for a tutor session."""
+    ts = db.scalar(
+        select(TutorSession).where(TutorSession.id == session_id, TutorSession.student_id == student.id)
+    )
+    if not ts:
+        raise HTTPException(status_code=404, detail="Tutor session not found.")
+    ctx = _assemble_tutor_context(db, student=student, student_user=user, tutor_session=ts)
+    db.commit()
+    return {"session_id": ts.id, "adaptive_state": ctx.adaptive_plan}
 
 
 @router.post("/tutor/sessions/{session_id}/end")
@@ -631,6 +735,7 @@ async def tutor_live_streaming_websocket(websocket: WebSocket, session_id: str) 
             return
         mic_allowed = student.microphone_allowed
         session_lang = ts.language
+        session_voice: Optional[str] = settings.indic_tiny_tts_voice or "af_heart"
 
     await websocket.accept()
     orchestrator = _build_orchestrator()
@@ -722,19 +827,27 @@ async def tutor_live_streaming_websocket(websocket: WebSocket, session_id: str) 
                     override_scene_id=scene_id,
                     intent_hint=intent_hint,
                 )
+                turn_db.commit()
+
+            if ctx.adaptive_plan:
+                await websocket.send_json({"type": "adaptive_state", "plan": ctx.adaptive_plan})
 
             async for event in orchestrator.stream_tutor_turn(mod.redacted_text, ctx):
                 if event["type"] == "tts_segment":
-                    synth = await speech.synthesize_segment_base64(
-                        event["text"], language=event["language"]
+                    res = await speech.synthesize_rich(
+                        event["text"],
+                        language=event["language"],
+                        voice=session_voice,
                     )
                     await websocket.send_json(
                         {
                             "type": "tts_segment",
                             "text": event["text"],
                             "language": event["language"],
-                            "audio_base64": synth[0] if synth else None,
-                            "mime_type": synth[1] if synth else None,
+                            "audio_base64": res.audio_base64 if res else None,
+                            "mime_type": res.mime_type if res else None,
+                            "provider": res.provider if res else "browser_fallback",
+                            "word_timings": res.word_timings if res else [],
                         }
                     )
                 elif event["type"] == "turn_complete":
@@ -834,6 +947,12 @@ async def tutor_live_streaming_websocket(websocket: WebSocket, session_id: str) 
                         intent_hint=frame.get("intent_hint"),
                     )
                 )
+
+            elif ftype == "set_voice":
+                new_voice = str(frame.get("voice") or "").strip()[:64]
+                if new_voice:
+                    session_voice = new_voice
+                    await websocket.send_json({"type": "voice_updated", "voice": session_voice})
 
             elif ftype == "set_language":
                 new_lang = frame.get("language")

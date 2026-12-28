@@ -10,16 +10,19 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.deps import get_storage
 from app.core.security import hash_password
-from app.db.seed_maths_courses import seed_maths_courses
+from app.db.seed_photosynthesis_course import seed_photosynthesis_course
 from app.models.entities import (
     Chapter,
+    ConsentRecord,
     Course,
     Curriculum,
     Lesson,
     LessonVersion,
     MediaAsset,
+    ParentProfile,
     Question,
     Scene,
+    StudentProfile,
     Subject,
     TeacherProfile,
     User,
@@ -28,31 +31,125 @@ from app.models.entities import (
 
 
 def _ensure_dev_admin(db: Session) -> None:
-    """Create a local development admin user when EDUX_ENV != production (idempotent)."""
+    """Create idempotent local development test accounts when EDUX_ENV != production.
+
+    Does NOT create fake progress, scores, chats, or analytics.
+    """
     settings = get_settings()
     if settings.edux_env == "production":
         return
-    existing = db.scalar(select(User).where(User.username == "admin"))
-    if existing:
-        return
-    admin_user = User(
-        email="admin@edux.local",
-        username="admin",
-        password_hash=hash_password(settings.admin_bootstrap_password),
-        role="admin",
-        display_name="EduX Platform Admin",
-        preferred_language="en",
-    )
-    db.add(admin_user)
-    db.flush()
-    db.add(
-        TeacherProfile(
-            user_id=admin_user.id,
-            specialization="Platform Administration",
-            is_verified_teacher=True,
+
+    changed = False
+
+    # 1. Admin account
+    admin_user = db.scalar(select(User).where(User.username == "admin"))
+    if not admin_user:
+        admin_user = User(
+            email="admin@edux.local",
+            username="admin",
+            password_hash=hash_password(settings.admin_bootstrap_password),
+            role="admin",
+            display_name="EduX Platform Admin",
+            preferred_language="en",
         )
-    )
-    db.commit()
+        db.add(admin_user)
+        db.flush()
+        db.add(
+            TeacherProfile(
+                user_id=admin_user.id,
+                specialization="Platform Administration",
+                is_verified_teacher=True,
+            )
+        )
+        changed = True
+
+    # 2. Demo Parent account
+    parent_user = db.scalar(select(User).where(User.username == "parent"))
+    if not parent_user:
+        parent_user = User(
+            email="parent@edux.local",
+            username="parent",
+            password_hash=hash_password("ParentEduX123!"),
+            role="parent",
+            display_name="Demo Parent",
+            preferred_language="en",
+        )
+        db.add(parent_user)
+        db.flush()
+        parent_profile = ParentProfile(user_id=parent_user.id, verified_adult=True)
+        db.add(parent_profile)
+        db.flush()
+        changed = True
+    else:
+        parent_profile = db.scalar(select(ParentProfile).where(ParentProfile.user_id == parent_user.id))
+        if not parent_profile:
+            parent_profile = ParentProfile(user_id=parent_user.id, verified_adult=True)
+            db.add(parent_profile)
+            db.flush()
+            changed = True
+
+    # 3. Demo Student account (linked to demo parent with DPDP consent, zero fake activity)
+    student_user = db.scalar(select(User).where(User.username == "student"))
+    if not student_user:
+        cbse = db.scalar(select(Curriculum).where(Curriculum.code == "CBSE"))
+        student_user = User(
+            email=None,
+            username="student",
+            password_hash=hash_password("StudentEduX123!"),
+            role="student",
+            display_name="Demo Student",
+            preferred_language="en",
+        )
+        db.add(student_user)
+        db.flush()
+        student_profile = StudentProfile(
+            user_id=student_user.id,
+            parent_id=parent_profile.id,
+            curriculum_id=cbse.id if cbse else None,
+            grade=5,
+            age_years=10,
+            parental_consent_verified=True,
+            microphone_allowed=True,
+            ai_tutor_allowed=True,
+        )
+        db.add(student_profile)
+        db.flush()
+        for consent_kind in ("account_creation", "ai_tutor", "voice_microphone", "progress_analytics"):
+            db.add(
+                ConsentRecord(
+                    parent_id=parent_profile.id,
+                    student_id=student_profile.id,
+                    consent_type=consent_kind,
+                    granted=True,
+                    ip_hash="local-dev-seed",
+                )
+            )
+        changed = True
+
+    # 4. Demo Teacher account
+    teacher_user = db.scalar(select(User).where(User.username == "teacher"))
+    if not teacher_user:
+        teacher_user = User(
+            email="teacher@edux.local",
+            username="teacher",
+            password_hash=hash_password("TeacherEduX123!"),
+            role="teacher",
+            display_name="Demo Teacher",
+            preferred_language="en",
+        )
+        db.add(teacher_user)
+        db.flush()
+        db.add(
+            TeacherProfile(
+                user_id=teacher_user.id,
+                specialization="Science & Mathematics",
+                is_verified_teacher=True,
+            )
+        )
+        changed = True
+
+    if changed:
+        db.commit()
 
 
 def _generate_minimal_valid_mp4_or_vtt() -> bytes:
@@ -70,6 +167,10 @@ def _generate_minimal_valid_mp4_or_vtt() -> bytes:
 
 
 def seed_initial_catalog(db: Session) -> None:
+    _ensure_dev_admin(db)
+    seed_photosynthesis_course(db)
+    return
+
     existing_cbse = db.scalar(select(Curriculum).where(Curriculum.code == "CBSE"))
     if existing_cbse:
         # Clean up any legacy bracketed prefixes on existing sample lessons
@@ -82,6 +183,10 @@ def seed_initial_catalog(db: Session) -> None:
                 les.title_ml = les.title_ml.replace("[മാതൃകാ പാഠം] ", "", 1)
         db.commit()
         seed_maths_courses(db)
+        seed_logic_functions_course(db)
+        seed_english_course(db)
+        seed_class1_courses(db)
+        _upgrade_flagship_cinematic_lessons(db)
         _ensure_dev_admin(db)
         return
 
@@ -932,4 +1037,197 @@ def seed_initial_catalog(db: Session) -> None:
     )
     db.commit()
     seed_maths_courses(db)
+    seed_logic_functions_course(db)
+    seed_english_course(db)
+    seed_class1_courses(db)
+    _upgrade_flagship_cinematic_lessons(db)
     _ensure_dev_admin(db)
+
+
+def _upgrade_flagship_cinematic_lessons(db: Session) -> None:
+    """Idempotently enrich flagship demonstration lessons with validated cinematic scene metadata.
+
+    Preserves exact scene counts (e.g., 6 scenes for Water Cycle), scene keys, and question IDs.
+    """
+    water_lesson = db.scalar(select(Lesson).where(Lesson.slug == "sample-cbse-g5-water-cycle"))
+    if water_lesson:
+        scenes = db.scalars(
+            select(Scene)
+            .where(Scene.lesson_id == water_lesson.id, Scene.version_number == water_lesson.current_version_number)
+            .order_by(Scene.order_index)
+        ).all()
+
+        upgrades = {
+            "intro-water": {
+                "immersive_mode": "cinematic_storytelling",
+                "narrative_stage": "opening_hook",
+                "atmosphere": "monsoon_sky",
+                "camera_instructions": {"preset": "hero_dolly", "zoom": 1.04, "duration_sec": 1.6},
+                "transition_behaviour": {"kind": "cinematic_fade", "duration_ms": 500},
+                "visual_assets": [
+                    {
+                        "id": "water-cycle-backdrop",
+                        "kind": "illustrated_backdrop",
+                        "asset_ref": "monsoon_sky",
+                        "label": "Monsoon Atmosphere Scene",
+                        "fallback_label": "High-contrast title banner",
+                        "license": "CC0-1.0 / EduX Original",
+                    }
+                ],
+                "animation_timeline": [
+                    {"at_sec": 0.2, "target": "headline", "effect": "slide_up", "duration_sec": 0.7},
+                    {"at_sec": 1.5, "target": "sub", "effect": "fade_in", "duration_sec": 0.6},
+                ],
+                "accessibility": {
+                    "alt_text": "Atmospheric monsoon landscape with drifting clouds, sunlight beams, Western Ghats ridges, and rising water vapour.",
+                    "reduced_motion_summary": "Static monsoon scene introducing how rain puddles cycle into clouds.",
+                    "keyboard_hints": "Space to play or pause, Left/Right arrows to seek.",
+                    "high_contrast_safe": True,
+                },
+            },
+            "diagram-stages": {
+                "immersive_mode": "animated_explanation",
+                "narrative_stage": "explanation",
+                "atmosphere": "monsoon_sky",
+                "camera_instructions": {"preset": "wide", "duration_sec": 0.8},
+                "transition_behaviour": {"kind": "parallax_sweep", "duration_ms": 420},
+                "visual_assets": [
+                    {
+                        "id": "water-cycle-diagram",
+                        "kind": "svg_diagram",
+                        "asset_ref": "water-cycle",
+                        "label": "Hydrological Water Cycle Cross-Section",
+                        "fallback_label": "Stage list summary",
+                        "license": "CC0-1.0 / EduX Original",
+                    }
+                ],
+                "animation_timeline": [
+                    {"at_sec": 0.5, "target": "evaporation", "effect": "spotlight", "duration_sec": 1.2},
+                    {"at_sec": 2.4, "target": "condensation", "effect": "spotlight", "duration_sec": 1.2},
+                    {"at_sec": 4.4, "target": "precipitation", "effect": "spotlight", "duration_sec": 1.2},
+                    {"at_sec": 6.2, "target": "collection", "effect": "spotlight", "duration_sec": 1.2},
+                ],
+                "accessibility": {
+                    "alt_text": "Interactive cross-section diagram tracing evaporation, condensation, precipitation, and collection.",
+                    "reduced_motion_summary": "Labeled static diagram of the four water cycle stages.",
+                    "keyboard_hints": "Tab to jump across interactive hotspots and press Enter to zoom in.",
+                    "high_contrast_safe": True,
+                },
+            },
+            "sim-temperature": {
+                "immersive_mode": "virtual_experiment",
+                "narrative_stage": "student_interaction",
+                "atmosphere": "lab_obsidian",
+                "camera_instructions": {"preset": "wide", "duration_sec": 0.6},
+                "transition_behaviour": {"kind": "cross_dissolve", "duration_ms": 380},
+                "visual_assets": [
+                    {
+                        "id": "states-canvas-sim",
+                        "kind": "canvas_sim",
+                        "asset_ref": "states-of-matter",
+                        "label": "Molecular States of Water Simulation",
+                        "fallback_label": "Temperature phase table",
+                        "license": "CC0-1.0 / EduX Original",
+                    }
+                ],
+                "interaction_definitions": [
+                    {
+                        "id": "temp-slider",
+                        "kind": "slider",
+                        "label": "Temperature (°C)",
+                        "parameter_key": "temperature_c",
+                        "min": -10,
+                        "max": 110,
+                        "unit": "°C",
+                        "teacher_reaction": "Observe particle speed as you cross 0°C and 100°C!",
+                    },
+                    {
+                        "id": "record-trial",
+                        "kind": "experiment_trial",
+                        "label": "Record Observation Trial",
+                    },
+                ],
+                "accessibility": {
+                    "alt_text": "Interactive particle motion lab where students control temperature from -10°C ice to 110°C steam.",
+                    "reduced_motion_summary": "Adjustable temperature readout showing Solid, Liquid, or Gas thresholds.",
+                    "keyboard_hints": "Use Left/Right arrow keys on the slider to change temperature.",
+                    "high_contrast_safe": True,
+                },
+            },
+            "3d-water-molecule": {
+                "immersive_mode": "3d_exploration",
+                "narrative_stage": "demonstration",
+                "atmosphere": "lab_obsidian",
+                "secondary_asset_id": "molecule-h2o",
+                "camera_instructions": {"preset": "orbit", "position": [0.4, 2.8, 6.8], "target": [0, 0, 0], "duration_sec": 1.0},
+                "transition_behaviour": {"kind": "camera_dolly", "duration_ms": 480},
+                "visual_assets": [
+                    {
+                        "id": "water-cycle-glb",
+                        "kind": "glb_3d",
+                        "asset_ref": "/models/water-cycle-3d.glb",
+                        "label": "3D Watershed & Cloud Cycle",
+                        "fallback_label": "Interactive 2D Water Cycle Plate",
+                        "license": "CC0-1.0 / EduX Original Procedural Blender Asset",
+                    },
+                    {
+                        "id": "molecule-h2o-glb",
+                        "kind": "glb_3d",
+                        "asset_ref": "/models/molecule-h2o.glb",
+                        "label": "3D Water Molecule (H2O)",
+                        "fallback_label": "H2O Atomic Composition Card",
+                        "license": "CC0-1.0 / EduX Original Procedural Blender Asset",
+                    },
+                ],
+                "accessibility": {
+                    "alt_text": "Interactive 3D Blender models of a watershed terrain and an H2O water molecule.",
+                    "reduced_motion_summary": "2D Lite fallback diagram showing labeled watershed stages.",
+                    "keyboard_hints": "Click any part button or camera preset to inspect.",
+                    "high_contrast_safe": True,
+                },
+            },
+            "drag-order-cycle": {
+                "immersive_mode": "educational_game",
+                "narrative_stage": "challenge",
+                "atmosphere": "lab_obsidian",
+                "transition_behaviour": {"kind": "cinematic_fade", "duration_ms": 380},
+                "accessibility": {
+                    "alt_text": "Interactive sequence ordering game for the four water cycle stages.",
+                    "reduced_motion_summary": "Use the Move Up and Move Down buttons to order the stages.",
+                    "keyboard_hints": "Tab to Move Up / Move Down buttons and press Enter.",
+                    "high_contrast_safe": True,
+                },
+            },
+            "quiz-water": {
+                "immersive_mode": "knowledge_challenge",
+                "narrative_stage": "verification",
+                "atmosphere": "lab_obsidian",
+                "transition_behaviour": {"kind": "cinematic_fade", "duration_ms": 380},
+                "accessibility": {
+                    "alt_text": "Knowledge verification quiz with hints and server-graded feedback.",
+                    "reduced_motion_summary": "Multiple-choice and numerical check questions with instant feedback.",
+                    "keyboard_hints": "Tab between options and press Enter to submit.",
+                    "high_contrast_safe": True,
+                },
+            },
+        }
+
+        for sc in scenes:
+            patch = upgrades.get(sc.scene_key)
+            if patch:
+                merged = dict(sc.content_json or {})
+                merged.update(patch)
+                sc.content_json = merged
+
+    # Tag fractions lesson for mathematical_visualisation and solar system for cosmos_deep
+    frac_lesson = db.scalar(select(Lesson).where(Lesson.slug == "sample-cbse-g5-equivalent-fractions"))
+    if frac_lesson:
+        for sc in db.scalars(select(Scene).where(Scene.lesson_id == frac_lesson.id)).all():
+            if sc.scene_type in ("mathematics", "formula"):
+                merged = dict(sc.content_json or {})
+                merged.setdefault("immersive_mode", "mathematical_visualisation")
+                merged.setdefault("narrative_stage", "demonstration")
+                merged.setdefault("atmosphere", "lab_obsidian")
+                sc.content_json = merged
+
+    db.commit()

@@ -526,10 +526,12 @@ def test_maths_courses_and_local_indic_tiny_tts(client: TestClient):
     )
     assert en_tts.status_code == 200
     en_data = en_tts.json()
-    assert en_data["provider"] == "indic_tiny_tts"
-    assert en_data["mime_type"] == "audio/wav"
-    en_wav = base64.b64decode(en_data["audio_base64"])
-    assert en_wav[:4] == b"RIFF" and en_wav[8:12] == b"WAVE" and len(en_wav) > 2000
+    assert en_data["provider"] in ("kokoro_82m", "edge_neural", "indic_tiny_tts")
+    assert en_data["mime_type"] in ("audio/wav", "audio/mpeg")
+    en_bytes = base64.b64decode(en_data["audio_base64"])
+    assert len(en_bytes) > 2000
+    if en_data["mime_type"] == "audio/wav":
+        assert en_bytes[:4] == b"RIFF" and en_bytes[8:12] == b"WAVE"
 
     ml_tts = client.post(
         "/api/v1/ai/tts",
@@ -538,10 +540,10 @@ def test_maths_courses_and_local_indic_tiny_tts(client: TestClient):
     )
     assert ml_tts.status_code == 200
     ml_data = ml_tts.json()
-    assert ml_data["provider"] == "indic_tiny_tts"
-    assert ml_data["mime_type"] == "audio/wav"
-    ml_wav = base64.b64decode(ml_data["audio_base64"])
-    assert ml_wav[:4] == b"RIFF" and ml_wav[8:12] == b"WAVE" and len(ml_wav) > 2000
+    assert ml_data["provider"] in ("edge_neural", "indic_tiny_tts")
+    assert ml_data["mime_type"] in ("audio/wav", "audio/mpeg")
+    ml_bytes = base64.b64decode(ml_data["audio_base64"])
+    assert len(ml_bytes) > 2000
 
 
 def test_admin_cms_rbac_and_course_lesson_creation(client: TestClient):

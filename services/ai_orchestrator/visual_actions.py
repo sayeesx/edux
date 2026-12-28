@@ -18,6 +18,17 @@ APPROVED_DIAGRAM_IDS = frozenset(
         "plant-parts",
         "food-chain",
         "states-of-matter",
+        "function-machine",
+        "logic-gates",
+        "leaf-cross-section-lab",
+        "water-transport-pathway",
+        "sunlight-absorption-spectrum",
+        "stomata-gas-exchange",
+        "light-dependent-reactions",
+        "calvin-cycle-stroma",
+        "glucose-metabolic-fate",
+        "limiting-factors-sim",
+        "complete-photosynthesis-journey",
     }
 )
 
@@ -31,6 +42,13 @@ APPROVED_3D_SCENE_IDS = frozenset(
         "molecule-h2o",
         "simple-lever",
         "earth-layers",
+        "function-machine-3d",
+        "living-plant",
+        "plant-water-transport",
+        "leaf-cross-section",
+        "chloroplast-3d",
+        "stomata-closeup",
+        "thylakoid-reactions",
     }
 )
 
@@ -71,6 +89,17 @@ class ShowDiagramAction(_StrictActionBase):
         "plant-parts",
         "food-chain",
         "states-of-matter",
+        "function-machine",
+        "logic-gates",
+        "leaf-cross-section-lab",
+        "water-transport-pathway",
+        "sunlight-absorption-spectrum",
+        "stomata-gas-exchange",
+        "light-dependent-reactions",
+        "calvin-cycle-stroma",
+        "glucose-metabolic-fate",
+        "limiting-factors-sim",
+        "complete-photosynthesis-journey",
     ]
     title: str = Field(min_length=1, max_length=140)
     visible_layers: List[str] = Field(default_factory=list, max_length=12)
@@ -136,6 +165,13 @@ class Show3DSceneAction(_StrictActionBase):
         "molecule-h2o",
         "simple-lever",
         "earth-layers",
+        "function-machine-3d",
+        "living-plant",
+        "plant-water-transport",
+        "leaf-cross-section",
+        "chloroplast-3d",
+        "stomata-closeup",
+        "thylakoid-reactions",
     ]
     focus_part: Optional[str] = Field(default=None, max_length=60)
     hidden_parts: List[str] = Field(default_factory=list, max_length=10)
