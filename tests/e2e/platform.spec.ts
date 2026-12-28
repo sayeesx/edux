@@ -14,12 +14,13 @@ test.describe("EduX End-to-End Platform Workflows (Student, Teacher, Parent & Mo
     await page.locator("#reg-name").fill("Ananya Nair");
     await page.locator("#reg-username").fill(`ananya_${uid}`);
     await page.locator("#reg-password").fill("StudentPass123");
+    await page.getByTestId("next-parent-step-btn").click();
     await page.locator("#reg-p-name").fill("Deepa Nair");
     await page.locator("#reg-p-email").fill(`deepa_${uid}@example.com`);
     await page.locator("#reg-p-pass").fill("ParentStrong123!");
-    await page.getByTestId("parental-consent-checkbox").check();
+    await page.getByTestId("parent-consent-checkbox").check();
 
-    await page.getByRole("button", { name: /Create student Account/i }).click();
+    await page.getByTestId("complete-student-signup-btn").click();
     await expect(page).toHaveURL(/\/student/);
     await expect(page.getByText(/Ananya Nair/i).first()).toBeVisible();
 
@@ -66,10 +67,13 @@ test.describe("EduX End-to-End Platform Workflows (Student, Teacher, Parent & Mo
 
     // Ask the AI tutor: pauses the video and opens the live tutor board
     await page.getByTestId("ask-me-btn").click();
-    await expect(page.getByRole("region", { name: /Interactive Teaching Canvas/i })).toBeVisible();
-    await page.getByRole("button", { name: /2D Sketchboard/i }).click();
+    await expect(page.getByRole("region", { name: /Interactive 3D and 2D Teaching Smartboard/i })).toBeVisible();
+    await page.getByTestId("tab-3d-lab").click();
+    await expect(page.getByTestId("three-3d-canvas")).toBeVisible();
+    await page.getByTestId("toggle-exploded-3d").click();
+    await page.getByTestId("tab-sketchboard").click();
     await expect(page.getByTestId("konva-2d-layer")).toBeVisible();
-    await page.getByRole("button", { name: /Interactive Diagram/i }).click();
+    await page.getByTestId("tab-2d-lab").click();
     await expect(page.getByTestId("interactive-diagram-layer")).toBeVisible();
     await page.getByTestId("start-tutor-btn").click();
     await page.getByTestId("tutor-input").fill("Can you explain this concept simply?");
