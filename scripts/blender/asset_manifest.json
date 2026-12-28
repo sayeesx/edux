@@ -1,0 +1,91 @@
+{
+  "pipeline": "EduX Blender 5.x Procedural PBR Educational Asset Pipeline",
+  "script": "scripts/blender/build_edux_3d_assets.py",
+  "validator": "scripts/blender/validate_assets.py",
+  "models_dir": "apps/web/public/models",
+  "budget_bytes_per_model": 2097152,
+  "license_default": "CC0-1.0 / EduX Original Procedural Blender Asset",
+  "assets": [
+    {
+      "id": "solar-system",
+      "file": "solar-system.glb",
+      "url": "/models/solar-system.glb",
+      "size_bytes": 662312,
+      "parts": ["sun", "mercury", "venus", "earth", "mars", "jupiter"],
+      "animated": true,
+      "license": "CC0-1.0 / EduX Original Procedural Blender Asset"
+    },
+    {
+      "id": "water-cycle-3d",
+      "file": "water-cycle-3d.glb",
+      "url": "/models/water-cycle-3d.glb",
+      "size_bytes": 438188,
+      "parts": ["sun_3d", "sea_basin", "mountain", "cloud"],
+      "animated": true,
+      "license": "CC0-1.0 / EduX Original Procedural Blender Asset"
+    },
+    {
+      "id": "molecule-h2o",
+      "file": "molecule-h2o.glb",
+      "url": "/models/molecule-h2o.glb",
+      "size_bytes": 299052,
+      "parts": ["oxygen_atom", "hydrogen_1", "hydrogen_2"],
+      "animated": true,
+      "license": "CC0-1.0 / EduX Original Procedural Blender Asset"
+    },
+    {
+      "id": "plant-cell",
+      "file": "plant-cell.glb",
+      "url": "/models/plant-cell.glb",
+      "size_bytes": 267772,
+      "parts": ["cell_wall", "vacuole", "nucleus", "chloroplast"],
+      "animated": true,
+      "license": "CC0-1.0 / EduX Original Procedural Blender Asset"
+    },
+    {
+      "id": "human-heart",
+      "file": "human-heart.glb",
+      "url": "/models/human-heart.glb",
+      "size_bytes": 225040,
+      "parts": ["left_ventricle", "right_ventricle", "aorta"],
+      "animated": true,
+      "license": "CC0-1.0 / EduX Original Procedural Blender Asset"
+    },
+    {
+      "id": "geometry-solids",
+      "file": "geometry-solids.glb",
+      "url": "/models/geometry-solids.glb",
+      "size_bytes": 230468,
+      "parts": ["cube", "cylinder", "cone"],
+      "animated": true,
+      "license": "CC0-1.0 / EduX Original Procedural Blender Asset"
+    },
+    {
+      "id": "simple-lever",
+      "file": "simple-lever.glb",
+      "url": "/models/simple-lever.glb",
+      "size_bytes": 116756,
+      "parts": ["fulcrum", "beam", "load", "effort"],
+      "animated": true,
+      "license": "CC0-1.0 / EduX Original Procedural Blender Asset"
+    },
+    {
+      "id": "earth-layers",
+      "file": "earth-layers.glb",
+      "url": "/models/earth-layers.glb",
+      "size_bytes": 200452,
+      "parts": ["crust", "mantle", "core"],
+      "animated": true,
+      "license": "CC0-1.0 / EduX Original Procedural Blender Asset"
+    },
+    {
+      "id": "function-machine-3d",
+      "file": "function-machine-3d.glb",
+      "url": "/models/function-machine-3d.glb",
+      "size_bytes": 478792,
+      "parts": ["input_hopper", "transform_core", "gear_cluster", "output_chute"],
+      "animated": true,
+      "license": "CC0-1.0 / EduX Original Procedural Blender Asset"
+    }
+  ]
+}
