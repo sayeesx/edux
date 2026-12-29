@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Play, Pause, RotateCcw } from "lucide-react";
+import { Play, Pause, RotateCcw } from "@/components/ui/EduxIcons";
 import { EngelmannActionSpectrumChart } from "./NcertScientificCharts";
+import { SculptedSunSvg, SculptedDicotLeafSvg, SculptedAquaticPlantSvg } from "./BotanicalArtPrimitives";
 
 /**
  * Editorial interactive animated laboratories faithfully aligned to
@@ -41,11 +42,8 @@ export function NcertStarchKohLab() {
       <div className="flex flex-col justify-between md:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] pb-2.5">
           <div>
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6B6860]">
-              NCERT Section 11.1 · Classic Starch Experiments
-            </div>
-            <div className="text-sm font-bold text-[#1B1A18]">
-              Prove Chlorophyll, Light &amp; CO₂ Are Essential
+            <div className="text-sm font-semibold text-[#1F1B16]">
+              Chlorophyll, light, and CO₂ starch tests
             </div>
           </div>
           <div className="flex gap-1">
@@ -77,60 +75,53 @@ export function NcertStarchKohLab() {
 
         {/* Live Animated Experimental Plate */}
         <svg viewBox="0 0 540 270" className="my-2 w-full rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
-          {/* Animated Sun Rays when Sunlight ON */}
-          {sunlightOn && (
-            <g>
-              <circle cx="482" cy="42" r="22" fill="#EAB308" opacity="0.88" />
-              {[0, 1, 2, 3].map((i) => (
-                <motion.line
-                  key={i}
-                  x1={452 - i * 16}
-                  y1={56 + i * 6}
-                  x2={310 - i * 38}
-                  y2={125 + i * 10}
-                  stroke="#D97706"
-                  strokeWidth="2"
-                  strokeDasharray="6 6"
-                  animate={{ strokeDashoffset: [0, -24] }}
-                  transition={{ duration: 1.4, repeat: Infinity, ease: "linear" }}
-                  opacity="0.65"
-                />
-              ))}
-              <text x="482" y="78" textAnchor="middle" fill="#854D0E" fontSize="10" fontWeight="700">
-                Sunlight ON
-              </text>
-            </g>
-          )}
-          {!sunlightOn && (
-            <text x="462" y="46" textAnchor="middle" fill="#6B6860" fontSize="11" fontWeight="700">
-              Darkness (No Light)
-            </text>
-          )}
+          {/* Sculpted Photosphere Sun + Volumetric Golden Photon Beams */}
+          <SculptedSunSvg
+            cx={472}
+            cy={52}
+            r={28}
+            intensity={sunlightOn ? 1.15 : 0.25}
+            active={sunlightOn}
+            label={sunlightOn ? "Sunlight ON" : "Darkness"}
+            raysTo={
+              sunlightOn
+                ? [
+                    { x: 180, y: 120 },
+                    { x: 240, y: 138 },
+                    { x: 300, y: 148 },
+                  ]
+                : undefined
+            }
+          />
 
           {/* Setup 1: Variegated Leaf */}
           {setup === "variegated" && (
-            <g transform="translate(80, 48)">
-              <path
-                d="M15 95 C45 20 190 12 295 88 C205 168 55 162 15 95 Z"
-                fill={exposedFill}
-                stroke="#1B1A18"
-                strokeWidth="2"
+            <g transform="translate(86, 138)">
+              <SculptedDicotLeafSvg
+                x={0}
+                y={0}
+                scale={1.12}
+                fillTop={exposedFill}
+                fillBottom={iodineTested ? (exposedHasStarch ? "#0F2544" : "#B59A57") : "#166534"}
+                veinColor="#E5E1D4"
+                strokeColor="#1B1A18"
               />
               {/* Non-green white variegated margins (lack chlorophyll) */}
               <path
-                d="M75 44 C122 32 182 32 232 54 C198 76 125 76 75 44 Z"
+                d="M72,-44 C126,-56 190,-52 240,-24 C198,-6 122,-10 72,-44 Z"
                 fill={maskedFill}
                 stroke="#8A8882"
                 strokeWidth="1.2"
+                opacity="0.94"
               />
               <path
-                d="M82 132 C135 148 195 142 238 118 C195 104 130 106 82 132 Z"
+                d="M84,38 C138,54 202,48 242,18 C198,6 130,10 84,38 Z"
                 fill={maskedFill}
                 stroke="#8A8882"
                 strokeWidth="1.2"
+                opacity="0.94"
               />
-              <path d="M10 95 Q155 92 288 88" fill="none" stroke="#E6E3DC" strokeWidth="2.4" opacity="0.8" />
-              <text x="155" y="182" textAnchor="middle" fill="#1B1A18" fontSize="11" fontWeight="700">
+              <text x="148" y="88" textAnchor="middle" fill="#1B1A18" fontSize="11" fontWeight="700">
                 Green chlorophyll zone vs. pale non-green patches
               </text>
             </g>
@@ -138,35 +129,38 @@ export function NcertStarchKohLab() {
 
           {/* Setup 2: Partially Covered with Black Paper */}
           {setup === "black_paper" && (
-            <g transform="translate(80, 48)">
-              <path
-                d="M15 95 C45 20 190 12 295 88 C205 168 55 162 15 95 Z"
-                fill={exposedFill}
-                stroke="#1B1A18"
-                strokeWidth="2"
+            <g transform="translate(86, 138)">
+              <SculptedDicotLeafSvg
+                x={0}
+                y={0}
+                scale={1.12}
+                fillTop={exposedFill}
+                fillBottom={iodineTested ? (exposedHasStarch ? "#0F2544" : "#B59A57") : "#166534"}
+                veinColor="#E5E1D4"
+                strokeColor="#1B1A18"
               />
               {/* Central black paper strip */}
               <rect
-                x="118"
-                y="26"
-                width="68"
-                height="132"
-                rx="4"
+                x="114"
+                y="-68"
+                width="74"
+                height="136"
+                rx="5"
                 fill={maskedFill}
                 stroke="#1B1A18"
                 strokeWidth="1.8"
               />
               <text
-                x="152"
-                y="96"
+                x="151"
+                y="4"
                 textAnchor="middle"
                 fill={iodineTested ? "#1B1A18" : "#FEFDFB"}
-                fontSize="10"
+                fontSize="10.5"
                 fontWeight="700"
               >
                 {iodineTested ? "No Starch" : "Black Paper"}
               </text>
-              <text x="155" y="182" textAnchor="middle" fill="#1B1A18" fontSize="11" fontWeight="700">
+              <text x="148" y="88" textAnchor="middle" fill="#1B1A18" fontSize="11" fontWeight="700">
                 Only the uncovered leaf regions receive light
               </text>
             </g>
@@ -266,10 +260,7 @@ export function NcertStarchKohLab() {
       {/* Editorial Findings Panel */}
       <div className="flex flex-col justify-between rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] p-4 md:col-span-5">
         <div className="space-y-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#035D44]">
-            Experimental Result
-          </div>
-          <h3 className="text-base font-bold text-[#1B1A18]">
+          <h3 className="text-base font-semibold text-[#1F1B16]">
             {setup === "variegated"
               ? "Chlorophyll Is Required"
               : setup === "black_paper"
@@ -325,11 +316,8 @@ export function NcertEarlyExperimentsLab() {
       <div className="flex flex-col justify-between md:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] pb-2.5">
           <div>
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6B6860]">
-              NCERT Section 11.2 · Historical Breakthroughs
-            </div>
-            <div className="text-sm font-bold text-[#1B1A18]">
-              How Scientists Discovered Photosynthesis
+            <div className="text-sm font-semibold text-[#1F1B16]">
+              Early photosynthesis experiments
             </div>
           </div>
           <div className="flex gap-1">
@@ -360,9 +348,9 @@ export function NcertEarlyExperimentsLab() {
         {exp === "priestley" && (
           <div className="relative my-2 overflow-hidden rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
             <img
-              src="/images/photosynthesis/ch02-priestley-belljar.jpg"
-              alt="Joseph Priestley's 1770 bell jar experiment showing mint plant, lit candle, and mouse"
-              className={`h-[245px] w-full object-cover transition-all duration-500 ${
+              src="/images/photosynthesis/people/ch02-priestley-1770-lab.jpg"
+              alt="Joseph Priestley in 1770 inspecting his bell jar experiment with mint plant, lit candle, and mouse"
+              className={`h-[245px] w-full object-cover object-top transition-[filter,opacity] duration-500 ${
                 hasMint ? "brightness-100 saturate-100" : "brightness-75 grayscale-[45%]"
               }`}
             />
@@ -376,51 +364,46 @@ export function NcertEarlyExperimentsLab() {
             )}
             <div className="absolute left-2.5 top-2.5 rounded-md border border-[#E6E3DC] bg-[#FEFDFB]/95 px-2.5 py-1 text-[10.5px] font-bold text-[#1B1A18]">
               {hasMint
-                ? "Fig. 11.1 (c–d) · With Mint Plant: Candle Burns & Mouse Lives"
+                ? "Fig. 11.1 (c–d) · Joseph Priestley (1770) With Mint Plant"
                 : "Fig. 11.1 (a–b) · Without Mint Plant: Air Fouled"}
             </div>
           </div>
         )}
 
         {exp === "ingenhousz" && (
-          <svg viewBox="0 0 540 270" className="my-2 w-full rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
-            {/* Water Beaker */}
-            <rect x="130" y="64" width="280" height="176" rx="12" fill="#E0F2FE" stroke="#0369A1" strokeWidth="2" />
-            <line x1="130" y1="90" x2="410" y2="90" stroke="#0284C7" strokeWidth="1.5" strokeDasharray="5 4" />
-            {/* Aquatic Plant Shoot */}
-            <path d="M270 232 Q265 180 272 122" stroke="#15803D" strokeWidth="4" fill="none" />
-            {[140, 165, 190, 212].map((y, idx) => (
-              <g key={y}>
-                <ellipse cx={250} cy={y} rx="18" ry="6" transform={`rotate(-18 250 ${y})`} fill="#2E7D32" />
-                <ellipse cx={290} cy={y - 4} rx="18" ry="6" transform={`rotate(18 290 ${y - 4})`} fill="#2E7D32" />
-                {sunOn && (
-                  <motion.circle
-                    cx={246 + (idx % 2) * 46}
-                    cy={y - 6}
-                    r="4"
-                    fill="#FFFFFF"
-                    stroke="#0284C7"
-                    strokeWidth="1.3"
-                    animate={{ y: [0, -78], opacity: [0.95, 0.95, 0] }}
-                    transition={{ duration: 1.9 + idx * 0.25, delay: idx * 0.35, repeat: Infinity }}
-                  />
-                )}
-              </g>
-            ))}
-            {sunOn ? (
-              <g>
-                <circle cx="478" cy="44" r="20" fill="#EAB308" />
-                <text x="478" y="76" textAnchor="middle" fill="#854D0E" fontSize="10" fontWeight="700">
-                  Bright Sunlight
-                </text>
-              </g>
-            ) : (
-              <rect x="130" y="64" width="280" height="176" rx="12" fill="#1B1A18" fillOpacity="0.28" />
-            )}
-            <text x="270" y="34" textAnchor="middle" fill="#1B1A18" fontSize="11.5" fontWeight="700">
-              Jan Ingenhousz (1779) — {sunOn ? "Oxygen Bubbles Rise Only Around Green Parts in Sunlight" : "In Darkness: Zero Oxygen Bubbles Released"}
-            </text>
-          </svg>
+          <div className="my-2 grid flex-1 items-stretch gap-3 sm:grid-cols-12">
+            <div className="relative overflow-hidden rounded-lg border border-[#E6E3DC] sm:col-span-5">
+              <img
+                src="/images/photosynthesis/people/ch02-ingenhousz-aquatic-sun.jpg"
+                alt="Jan Ingenhousz holding a sunlit beaker of aquatic plant releasing oxygen bubbles"
+                className="h-full min-h-[290px] w-full object-cover object-top"
+              />
+              <div className="absolute bottom-2 left-2 right-2 rounded bg-[#1B1A18]/85 px-2 py-1 text-[10px] font-bold text-[#F7F6F2] backdrop-blur-sm">
+                Jan Ingenhousz (1779) · Sunlight Test
+              </div>
+            </div>
+            <svg viewBox="0 0 380 265" className="h-full min-h-[290px] w-full rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] sm:col-span-7">
+              <SculptedSunSvg
+                cx={326}
+                cy={48}
+                r={26}
+                intensity={sunOn ? 1.15 : 0.18}
+                active={sunOn}
+                label={sunOn ? "Sunlight" : "Dark"}
+                raysTo={sunOn ? [{ x: 155, y: 132 }, { x: 195, y: 175 }] : undefined}
+              />
+              {/* Water Beaker */}
+              <rect x="54" y="70" width="222" height="174" rx="14" fill="#E0F2FE" stroke="#0369A1" strokeWidth="2.2" />
+              <ellipse cx="165" cy="82" rx="108" ry="8" fill="#BAE6FD" opacity="0.7" />
+              <SculptedAquaticPlantSvg cx={165} baseY={234} sunOn={sunOn} />
+              {!sunOn && (
+                <rect x="54" y="70" width="222" height="174" rx="14" fill="#1B1A18" fillOpacity="0.34" />
+              )}
+              <text x="165" y="38" textAnchor="middle" fill="#1B1A18" fontSize="11.5" fontWeight="700">
+                {sunOn ? "O₂ Bubbles Rise Only in Bright Sunlight" : "Darkness: Zero Oxygen Bubbles"}
+              </text>
+            </svg>
+          </div>
         )}
 
         {exp === "engelmann" && (
@@ -474,9 +457,6 @@ export function NcertEarlyExperimentsLab() {
       {/* Key Takeaway Sidebar */}
       <div className="flex flex-col justify-between rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] p-4 md:col-span-5">
         <div className="space-y-2.5">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#035D44]">
-            What This Experiment Proved
-          </div>
           {exp === "priestley" && (
             <>
               <h3 className="text-base font-bold text-[#1B1A18]">Joseph Priestley (1770)</h3>
@@ -552,7 +532,7 @@ export function NcertChloroplastAlignmentLab() {
       <div className="flex flex-col justify-between md:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] pb-2">
           <div>
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6B6860]">
+            <div className="text-[11px] font-medium text-[#6B6860]">
               NCERT Section 11.3 · Figure 11.2 Ultrastructure &amp; Alignment
             </div>
             <div className="text-sm font-bold text-[#1B1A18]">
@@ -600,7 +580,7 @@ export function NcertChloroplastAlignmentLab() {
                     aria-label={`${pin.num}. ${FIG_11_2_PARTS.find((p) => p.id === pin.id)?.label ?? pin.id}`}
                     onClick={() => setActivePart(pin.id)}
                     style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                    className={`absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 font-mono text-[10px] font-extrabold shadow transition-transform hover:scale-110 ${
+                    className={`absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 font-mono text-[10px] font-semibold shadow-sm transition-colors ${
                       sel
                         ? "z-20 scale-115 border-[#C5E000] bg-[#035D44] text-white ring-4 ring-[#035D44]/25"
                         : "z-10 border-white bg-[#1B1A18]/85 text-white hover:bg-[#035D44]"
@@ -679,7 +659,7 @@ export function NcertChloroplastAlignmentLab() {
       {/* NCERT Fig 11.2 Structure Selector */}
       <div className="flex flex-col justify-between rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] p-3.5 md:col-span-5">
         <div>
-          <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#035D44]">
+          <div className="mb-2 text-[11px] font-semibold text-[#035D44]">
             Figure 11.2 · Division of Labour
           </div>
           <div className="grid grid-cols-2 gap-1.5">
@@ -738,7 +718,7 @@ export function NcertLhcPhotosystemsLab() {
       <div className="flex flex-col justify-between md:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] pb-2">
           <div>
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6B6860]">
+            <div className="text-[11px] font-medium text-[#6B6860]">
               NCERT Section 11.5 · Figure 11.4 Light Harvesting Complex
             </div>
             <div className="text-sm font-bold text-[#1B1A18]">
@@ -876,7 +856,7 @@ export function NcertLhcPhotosystemsLab() {
 
       <div className="flex flex-col justify-between rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] p-4 md:col-span-5">
         <div className="space-y-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#035D44]">
+          <div className="text-[11px] font-semibold text-[#035D44]">
             Photosystem Architecture
           </div>
           <h3 className="text-base font-bold text-[#1B1A18]">
@@ -939,7 +919,7 @@ export function NcertC4KranzLab() {
       <div className="flex flex-col justify-between md:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] pb-2">
           <div>
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6B6860]">
+            <div className="text-[11px] font-medium text-[#6B6860]">
               NCERT Section 11.8 · Figure 11.9 Hatch &amp; Slack Pathway
             </div>
             <div className="text-sm font-bold text-[#1B1A18]">
@@ -1093,7 +1073,7 @@ export function NcertC4KranzLab() {
 
       <div className="flex flex-col justify-between rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] p-3.5 md:col-span-5">
         <div className="space-y-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#035D44]">
+          <div className="text-[11px] font-semibold text-[#035D44]">
             Stage Details
           </div>
           <div className="space-y-1.5">
@@ -1117,8 +1097,16 @@ export function NcertC4KranzLab() {
           </p>
         </div>
 
-        <div className="mt-2 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB] p-2.5 text-[11px] text-[#4A4842]">
-          <strong>Examples:</strong> Maize, sorghum, and sugarcane (adapted to dry tropical climates; tolerate higher temperatures and lack photorespiration).
+        <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB] p-2">
+          <img
+            src="/images/photosynthesis/people/ch08-agronomist-maize-field.jpg"
+            alt="Tropical crop agronomist examining C4 maize leaf veins"
+            className="h-12 w-16 shrink-0 rounded-md object-cover object-top"
+          />
+          <div className="text-[10.5px] leading-snug text-[#4A4842]">
+            <strong className="block text-[#1B1A18]">Tropical C₄ Crops</strong>
+            Maize, sorghum &amp; sugarcane thrive in high light &amp; heat with zero photorespiration.
+          </div>
         </div>
       </div>
     </div>
@@ -1307,7 +1295,7 @@ export function NcertPhotorespirationLab() {
 
           <div className="flex flex-col justify-between rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] p-3.5 md:col-span-5">
             <div className="space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#035D44]">
+              <div className="text-[11px] font-semibold text-[#035D44]">
                 Why C₄ Crops Have Higher Yield
               </div>
               <p className="text-xs leading-relaxed text-[#4A4842]">

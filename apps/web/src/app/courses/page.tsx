@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Clock, Leaf, Play } from "lucide-react";
+import { BookOpen, Clock, Film, Leaf, Play, Sparkles, Glyph } from "@/components/ui/EduxIcons";
 import { apiFetch } from "@/lib/api";
 import { ClayCourseCard, type ClayCourseCardData } from "@/components/courses/ClayCourseCard";
 import { EduxPageLoader } from "@/components/ui/EduxLoader";
@@ -20,7 +20,19 @@ export default function CoursesIndexPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const primaryCourse = courses[0] ?? null;
+  const filteredCourses = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return courses;
+    return courses.filter(
+      (c) =>
+        c.title_en.toLowerCase().includes(term) ||
+        c.description.toLowerCase().includes(term) ||
+        c.lessons.some((l) => l.title.toLowerCase().includes(term))
+    );
+  }, [courses, q]);
+
+  const primaryCourse =
+    courses.find((c) => /photosynthesis/i.test(c.title_en)) ?? courses[0] ?? null;
 
   const matchingChapters = useMemo(() => {
     if (!primaryCourse) return [];
@@ -33,33 +45,30 @@ export default function CoursesIndexPage() {
 
   return (
     <ProtectedContent className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E6E3DC] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1F1B16]/10 pb-5">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#035D44]">
-            <Leaf className="h-3.5 w-3.5" />
-            NCERT Class XI Biology · Unit 4: Plant Physiology · Chapter 11
+          <p className="text-[13px] font-normal text-[#7B7266]">
+            CBSE NCERT Interactive Curriculum · Class 3 &amp; Class 11
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-[#1B1A18] sm:text-3xl">
-            Photosynthesis in Higher Plants
+          <h1 className="mt-1 text-2xl font-semibold tracking-[-0.025em] text-[#1F1B16] sm:text-3xl">
+            Course Library
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#57534E]">
-            Complete 10-section interactive textbook covering Sections 11.1 through 11.10 with
-            hyperrealistic 3D botanical specimens, animated physiological experiments, and NCERT exercises.
+          <p className="mt-1.5 max-w-2xl text-sm text-[#5E554A]">
+            Explore interactive 3D lessons, tactile labs, and animated films — from Class 3 Maths Mela Toy Joy to Class 11 Plant Physiology.
           </p>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <i
-            className="bi bi-search pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[13px] text-[#7A756B]"
+        <div className="relative w-full sm:w-64">
+          <Glyph name="bi-search" className="inline-block h-4 w-4 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7B7266]"
             aria-hidden="true"
-          />
+           />
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search sections 11.1 – 11.10..."
+            placeholder="Search sections"
             aria-label="Search Photosynthesis sections"
-            className="h-10 w-full rounded-xl border border-[#E6E3DC] bg-white pl-9 pr-4 text-sm text-[#1B1A18] placeholder:text-[#8A8882] focus:border-[#035D44] focus:outline-none"
+            className="h-10 w-full rounded-lg border border-[#1F1B16]/15 bg-[#FDFBF7] pl-9 pr-4 text-sm text-[#1F1B16] placeholder:text-[#7B7266] focus:border-[#0A5C43] focus:bg-white focus:outline-none"
           />
         </div>
       </div>
@@ -70,7 +79,39 @@ export default function CoursesIndexPage() {
         </div>
       ) : primaryCourse ? (
         <div className="space-y-6">
-          <ClayCourseCard course={primaryCourse} index={0} language="en" />
+          {/* Editorial Single-Take Chapter Film Banner (Unslopped dark graphite) */}
+          <Link
+            href="/student/overview"
+            data-testid="courses-launch-master-film"
+            className="group flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-white/10 bg-[#141415] p-6 text-[#EDEDED] transition-colors hover:border-white/20"
+          >
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs text-[#85858B]">
+                Chapter 11 overview · 8 acts
+              </p>
+              <h2 className="mt-1.5 text-xl font-medium tracking-[-0.02em] text-[#EDEDED]">
+                Photosynthesis: Every breath you take is plant exhaust
+              </h2>
+              <p className="mt-1.5 text-sm text-[#A1A1A6]">
+                From solar water-splitting and the 9,000 rpm ATP turbine to C₄ Kranz anatomy and Blackman&apos;s law in one interactive film.
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#EDEDED] px-4 py-2.5 text-[13px] font-medium text-[#141415] transition-colors group-hover:bg-white">
+              <Play className="h-3.5 w-3.5 fill-current" />
+              Play film
+            </span>
+          </Link>
+
+          <div className="space-y-5">
+            {filteredCourses.map((courseItem, idx) => (
+              <ClayCourseCard
+                key={courseItem.id}
+                course={courseItem}
+                index={idx}
+                language="en"
+              />
+            ))}
+          </div>
 
           <section className="rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -96,7 +137,7 @@ export default function CoursesIndexPage() {
                 <Link
                   key={les.id}
                   href={`/student/lessons/${les.id}`}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-[#E6E3DC] bg-white px-4 py-3.5 transition-all hover:border-[#035D44] hover:shadow-xs"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-[#E6E3DC] bg-white px-4 py-3.5 transition-colors hover:border-[#035D44]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF6F2] font-mono text-xs font-bold text-[#035D44]">
@@ -114,7 +155,7 @@ export default function CoursesIndexPage() {
                       </div>
                     </div>
                   </div>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1B1A18] text-white transition-transform group-hover:scale-105">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1A18] text-white transition-colors group-hover:bg-[#035D44]">
                     <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                   </span>
                 </Link>

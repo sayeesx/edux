@@ -10,7 +10,7 @@ import {
   RotateCcw,
   Sparkles,
   Trophy,
-} from "lucide-react";
+} from "@/components/ui/EduxIcons";
 import type { LessonQuestion } from "@edux/schemas";
 import type { Lang } from "@/components/cinema/composition";
 import { emitStudentInteraction, useLessonDirector } from "@/components/cinema/lessonDirector";
@@ -106,11 +106,11 @@ export function EducationalGameScene({
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 pr-[150px]">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.16em] text-amber-300">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-amber-300">
             <Gamepad2 className="h-4 w-4" />
-            {lang === "ml" ? "പഠന ഗെയിം" : "Interactive Challenge Game"}
+            {lang === "ml" ? "പഠന ഗെയിം" : "Interactive challenge"}
           </span>
-          <h2 className="mt-1 text-[40px] font-extrabold leading-tight tracking-[-0.02em] text-white">
+          <h2 className="mt-1 text-[40px] font-semibold leading-tight tracking-[-0.025em] text-white">
             {heading}
           </h2>
           <p className="mt-1 text-[19px] text-slate-300">{prompt}</p>
@@ -141,7 +141,7 @@ export function EducationalGameScene({
             className="flex items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#0E1729]/95 px-5 py-4 text-white shadow-lg"
           >
             <div className="flex items-center gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-500/20 font-mono text-[20px] font-extrabold text-teal-300">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-500/20 font-mono text-[20px] font-semibold tabular-nums text-teal-300">
                 {idx + 1}
               </span>
               <span className="text-[22px] font-bold">{item.label}</span>
@@ -177,7 +177,7 @@ export function EducationalGameScene({
           data-testid="submit-game-sequence-btn"
           disabled={busy}
           onClick={() => void checkSequence()}
-          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-500 px-8 py-4 text-[19px] font-extrabold text-[#041819] shadow-lg transition-transform hover:scale-[1.02] disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#4CC38A] px-7 py-3.5 text-[18px] font-semibold text-[#0B1612] transition-colors hover:bg-[#5CD198] disabled:opacity-60"
         >
           <Trophy className="h-5 w-5" />
           {busy ? "Checking..." : lang === "ml" ? "ക്രമം പരിശോധിക്കാം" : "Check My Sequence"}

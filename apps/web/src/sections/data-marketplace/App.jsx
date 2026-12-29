@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -125,10 +126,9 @@ function CurriculumStories() {
             aria-label={`Show ${c.name}`}
             aria-pressed={active === id}
           >
-            <i
-              className={`bi ${c.bi}`}
+            <Glyph name={c.bi} className="inline-block h-4 w-4"
               style={{ fontSize: 18, color: "#1668ff", opacity: active === id ? 1 : 0.4 }}
-            />
+             />
           </button>
         ))}
       </div>

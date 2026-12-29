@@ -52,7 +52,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "relative inline-flex items-center justify-center gap-2 rounded-xl tracking-[-0.01em] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 disabled:opacity-45 disabled:pointer-events-none",
+        "relative inline-flex items-center justify-center gap-2 rounded-xl tracking-[-0.01em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 disabled:opacity-45 disabled:pointer-events-none",
         loading && "disabled:opacity-90",
         variants[variant],
         sizes[size],
@@ -142,7 +142,7 @@ export function ProgressBar({
         className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECEAE4]"
       >
         <div
-          className="h-full rounded-full bg-[#0052CC] transition-all duration-300 ease-out"
+          className="h-full rounded-full bg-[#0052CC] transition-[width] duration-300 ease-out"
           style={{ width: `${clamped}%` }}
         />
       </div>

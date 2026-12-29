@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import katex from "katex";
-import { Calculator } from "lucide-react";
+import { Calculator } from "@/components/ui/EduxIcons";
 
 /**
  * Interactive Mathematical Visualisation scene pairing live KaTeX symbolic math
@@ -83,7 +83,7 @@ export function MathVisualisationScene({
 
       {/* Live Proportional Bar Mirror */}
       {isFractionLesson && (
-        <div className="mt-6 space-y-3 rounded-2xl border border-white/12 bg-[#0D1526] p-5">
+        <div className="mt-6 space-y-3 rounded-2xl border border-white/15 bg-[#0D1526] p-5">
           {[
             { label: "1/2", parts: 2, take: 1, color: "#0EA5E9" },
             { label: `${multiplier}/${multiplier * 2}`, parts: multiplier * 2, take: multiplier, color: "#14B8A6" },

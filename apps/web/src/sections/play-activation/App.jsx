@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -85,10 +86,9 @@ export default function PlayActivation() {
                     aria-label={`Read ${c.name}`}
                     aria-pressed={selected === id}
                   >
-                    <i
-                      className={`bi ${c.bi}`}
+                    <Glyph name={c.bi} className="inline-block h-4 w-4"
                       style={{ fontSize: 18, color: "#cc089e", opacity: id === selected ? 1 : 0.4 }}
-                    />
+                     />
                   </button>
                 ))}
               </div>

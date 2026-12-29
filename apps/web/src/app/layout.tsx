@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Plus_Jakarta_Sans } from "next/font/google";
 import "katex/dist/katex.min.css";
-import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
 import { AppShell } from "@/components/layout/AppShell";

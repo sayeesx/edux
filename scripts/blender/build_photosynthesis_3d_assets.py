@@ -1397,8 +1397,177 @@ def build_stomata_closeup() -> None:
 
 
 # ==============================================================================
-# 5. LIVING DICOT PLANT ANATOMY (living-plant.glb)
-# Parts: soil_base, roots, stem, leaves, leaf_veins, flower, plant_cells, chlorophyll
+# SHARED STOMATA-GRADE SCULPTED 3D SUN BUILDER (`sun` + golden photon packets)
+# ==============================================================================
+def build_sculpted_sun(sun_pos: tuple[float, float, float], sun_radius: float, target_points: list[tuple[float, float, float]]):
+    """Build a Voronoi/convection-granule displaced 3D Sun with coronal prominence loops
+    and keyframe-animated golden 3D photon wave-packets streaming onto leaf blades."""
+    photo_mat = make_mat(
+        "SolarPhotosphere",
+        "#D97706",
+        roughness=0.28,
+        coat=0.25,
+        emission_hex="#EA580C",
+        emission_strength=0.42,
+    )
+    granule_mat = make_mat(
+        "SolarGranuleCore",
+        "#FBBF24",
+        roughness=0.22,
+        emission_hex="#F59E0B",
+        emission_strength=0.68,
+    )
+    sunspot_mat = make_mat(
+        "SolarUmbraSpot",
+        "#9A3412",
+        roughness=0.45,
+        emission_hex="#C2410C",
+        emission_strength=0.22,
+    )
+    corona_loop_mat = make_mat(
+        "SolarProminenceLoop",
+        "#EA580C",
+        roughness=0.22,
+        emission_hex="#F59E0B",
+        emission_strength=0.72,
+    )
+    halo_inner_mat = make_mat(
+        "SolarCoronaInner",
+        "#F59E0B",
+        roughness=0.2,
+        emission_hex="#F59E0B",
+        emission_strength=0.35,
+        alpha=0.14,
+    )
+    halo_outer_mat = make_mat(
+        "SolarCoronaOuter",
+        "#FDE68A",
+        roughness=0.2,
+        emission_hex="#FBBF24",
+        emission_strength=0.25,
+        alpha=0.07,
+    )
+    photon_mat = make_mat(
+        "SolarPhotonPacket",
+        "#F59E0B",
+        roughness=0.12,
+        coat=0.4,
+        emission_hex="#FBBF24",
+        emission_strength=0.92,
+    )
+
+    sx, sy, sz = sun_pos
+    sun_parent = bpy.data.objects.new("sun", None)
+    bpy.context.collection.objects.link(sun_parent)
+
+    # Displaced granulated photosphere (cellular organic relief matching stomata-closeup)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=56, ring_count=36, radius=sun_radius, location=(0, 0, 0))
+    core = bpy.context.active_object
+    bm = bmesh.new()
+    bm.from_mesh(core.data)
+    for v in bm.verts:
+        p = v.co.normalized()
+        convection = (
+            0.048 * math.sin(p.x * 13.0 + p.y * 9.0) * math.cos(p.z * 11.0)
+            + 0.028 * math.cos(p.y * 19.0 - p.z * 15.0)
+            + 0.016 * math.sin(p.x * 23.0 + p.z * 17.0)
+        )
+        v.co *= 1.0 + convection
+    bm.to_mesh(core.data)
+    bm.free()
+    smooth_obj(core)
+    assign_mat(core, photo_mat)
+
+    parts = [core]
+    # Surface-aligned golden convection granules + darker amber sunspot dimples
+    for k in range(28):
+        phi = math.acos(1.0 - 2.0 * ((k + 0.5) / 28.0))
+        theta = k * 2.39996
+        normal = Vector((
+            math.sin(phi) * math.cos(theta),
+            math.sin(phi) * math.sin(theta),
+            math.cos(phi),
+        )).normalized()
+        is_spot = (k % 7 == 0)
+        r_nod = sun_radius * (0.14 if is_spot else (0.11 + (k % 3) * 0.028))
+        pos = normal * (sun_radius * (0.94 if is_spot else 0.955))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=r_nod, location=pos)
+        nod = bpy.context.active_object
+        # Flatten along the sphere surface normal so granules hug the curvature smoothly
+        rot_q = Vector((0, 0, 1)).rotation_difference(normal)
+        nod.rotation_mode = "QUATERNION"
+        nod.rotation_quaternion = rot_q
+        nod.scale = (1.15, 0.92, 0.32)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        smooth_obj(nod)
+        assign_mat(nod, sunspot_mat if is_spot else granule_mat)
+        parts.append(nod)
+
+    # Sculpted tapered solar corona rays & delicate flare filaments radiating from limb
+    for k in range(14):
+        ang = (k / 14.0) * 2.0 * math.pi + 0.14
+        dir_x = math.cos(ang)
+        dir_z = math.sin(ang)
+        is_long = (k % 2 == 0)
+        ray_len = sun_radius * (0.46 if is_long else 0.28)
+        base_r = sun_radius * 0.98
+        mid_r = sun_radius + ray_len * 0.52
+        tip_r = sun_radius + ray_len
+        pts = [
+            (dir_x * base_r, 0.0, dir_z * base_r),
+            (dir_x * mid_r + math.sin(k) * 0.035, 0.0, dir_z * mid_r + math.cos(k) * 0.035),
+            (dir_x * tip_r, 0.0, dir_z * tip_r),
+        ]
+        radii = [sun_radius * 0.068, sun_radius * 0.036, sun_radius * 0.006]
+        ray = create_tube(f"sun_flare_{k}", pts, radii, corona_loop_mat if is_long else granule_mat, segs=8)
+        parts.append(ray)
+
+    sun_mesh = join_objs(parts, "sun_photosphere")
+    sun_mesh.location = sun_pos
+    sun_mesh.parent = sun_parent
+
+    # Gentle solar axial rotation + magnetic pulse
+    for step in range(9):
+        frac = step / 8.0
+        f = int(round(1 + frac * (LOOP_FRAMES - 1)))
+        sun_mesh.rotation_euler = (0.0, 0.0, frac * 2.0 * math.pi * 0.35)
+        sc = 1.0 + 0.025 * math.sin(frac * 2.0 * math.pi)
+        sun_mesh.scale = (sc, sc, sc)
+        sun_mesh.keyframe_insert(data_path="rotation_euler", frame=f)
+        sun_mesh.keyframe_insert(data_path="scale", frame=f)
+
+    # Dual feathered soft corona glow shells (avoids hard ring edge on light backdrop)
+    for label, mult, mat in (
+        ("sun_corona_inner", 1.24, halo_inner_mat),
+        ("sun_corona_outer", 1.56, halo_outer_mat),
+    ):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=30, ring_count=20, radius=sun_radius * mult, location=sun_pos)
+        halo = bpy.context.active_object
+        halo.name = label
+        smooth_obj(halo)
+        assign_mat(halo, mat)
+        halo.parent = sun_parent
+
+    # Animated 3D golden photon wave-packets streaming from photosphere straight to leaf blades
+    for idx, tgt in enumerate(target_points):
+        for wave in range(2):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.048)
+            ph = bpy.context.active_object
+            ph.name = f"sun_photon_{idx}_{wave}"
+            smooth_obj(ph)
+            assign_mat(ph, photon_mat)
+            ph.parent = sun_parent
+            dir_v = (Vector(tgt) - Vector(sun_pos)).normalized()
+            start_pt = tuple(Vector(sun_pos) + dir_v * (sun_radius * 1.12))
+            mid_pt = tuple(Vector(start_pt).lerp(Vector(tgt), 0.5) + Vector((0.0, -0.06, 0.05)))
+            keyframe_loop(ph, [start_pt, mid_pt, tgt], phase=(idx * 0.27 + wave * 0.5) % 1.0, steps=18, edge_mult=7.0)
+
+    return sun_parent
+
+
+# ==============================================================================
+# 5. LIVING DICOT PLANT ANATOMY (living-plant.glb) — Stomata-Grade + 3D Sun
+# Parts: sun, soil_base, roots, stem, leaves, leaf_veins, flower, plant_cells, chlorophyll
 # ==============================================================================
 def build_living_plant() -> None:
     reset_scene()
@@ -1495,17 +1664,34 @@ def build_living_plant() -> None:
     vacuole_mat = make_mat("CentralTurgorVacuole", "#93C5FD", roughness=0.14, coat=0.5, alpha=0.48)
     chloro_mat = make_mat("CellChloroplastOrganelle", "#15803D", roughness=0.24, coat=0.35)
 
-    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=1.42, depth=1.22, location=(0, 0.0, -0.80))
+    # Sculpted 3D Sun radiating golden photon streams onto the dicot leaf canopy
+    build_sculpted_sun(
+        sun_pos=(-1.55, -0.15, 2.02),
+        sun_radius=0.38,
+        target_points=[
+            (-0.68, -0.22, 1.38),
+            (-0.22, -0.10, 1.06),
+            (0.65, -0.05, 1.15),
+            (0.32, 0.12, 0.62),
+        ],
+    )
+
+    # Richly subdivided Voronoi-clodded soil terrarium mound (matches stomata-closeup organic relief)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=1.42, depth=1.22, location=(0, 0.0, -0.80))
     soil_cyl = bpy.context.active_object
     bm = bmesh.new()
     bm.from_mesh(soil_cyl.data)
     for v in bm.verts:
         r = math.sqrt(v.co.x**2 + v.co.y**2)
         if v.co.z > -0.3:
-            v.co.z += 0.10 * math.cos((r / 1.45) * (math.pi * 0.5)) + 0.025 * math.sin(v.co.x * 5.0) * math.cos(v.co.y * 5.0)
+            clod = (
+                0.048 * math.sin(v.co.x * 7.5 + v.co.y * 5.2)
+                + 0.032 * math.cos(v.co.x * 13.0 - v.co.y * 11.0)
+            )
+            v.co.z += 0.12 * math.cos((r / 1.45) * (math.pi * 0.5)) + clod
         else:
-            v.co.x *= 0.86
-            v.co.y *= 0.86
+            v.co.x *= 0.88
+            v.co.y *= 0.88
     bm.to_mesh(soil_cyl.data)
     bm.free()
 
@@ -1520,9 +1706,35 @@ def build_living_plant() -> None:
     bpy.context.view_layer.objects.active = soil_cyl
     bpy.ops.object.modifier_apply(modifier=bmod.name)
     bpy.data.objects.remove(soil_cut, do_unlink=True)
-    soil_cyl.name = "soil_base"
+    soil_parts = [soil_cyl]
     smooth_obj(soil_cyl)
     assign_mat(soil_cyl, soil_dark_mat)
+
+    # Embedded mineral soil pebbles & glossy capillary H2O menisci in front cutaway
+    pebble_mat = make_mat("SoilMineralPebble", "#6F5947", roughness=0.72, coat=0.15)
+    water_film_mat = make_mat("CapillaryWaterMeniscus", "#0284C7", roughness=0.12, coat=0.8, emission_hex="#38BDF8", emission_strength=0.35, alpha=0.68)
+    for idx, (px, py, pz, pr) in enumerate([
+        (-0.92, -0.10, -0.78, 0.085), (-0.54, -0.09, -1.04, 0.072),
+        (0.46, -0.10, -0.90, 0.082), (0.86, -0.09, -0.76, 0.076),
+        (-0.34, -0.10, -0.62, 0.064), (0.28, -0.10, -1.16, 0.068),
+    ]):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=pr, location=(px, py, pz))
+        peb = bpy.context.active_object
+        peb.scale = (1.25, 0.65, 0.85)
+        peb.rotation_euler = (idx * 0.6, idx * 0.4, idx * 0.9)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        smooth_obj(peb)
+        assign_mat(peb, pebble_mat)
+        soil_parts.append(peb)
+
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=pr * 1.42, location=(px, py - 0.01, pz))
+        wf = bpy.context.active_object
+        wf.scale = (1.22, 0.58, 0.92)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(wf)
+        assign_mat(wf, water_film_mat)
+        soil_parts.append(wf)
+    join_objs(soil_parts, "soil_base")
 
     root_parts = [create_tube("taproot", [(0, 0, -0.14), (0.03, -0.05, -0.52), (-0.03, -0.07, -0.98), (0.02, -0.06, -1.36)], [0.095, 0.072, 0.042, 0.012], root_mat, segs=12)]
     lat_roots = [
@@ -1584,8 +1796,8 @@ def build_living_plant() -> None:
 
     leaves_joined = join_objs(leaf_blades, "leaves")
     veins_joined = join_objs(leaf_veins, "leaf_veins")
-    keyframe_sway(leaves_joined, 0.018, 0.015)
-    keyframe_sway(veins_joined, 0.018, 0.015)
+    keyframe_sway(leaves_joined, 0.068, 0.052)
+    keyframe_sway(veins_joined, 0.068, 0.052)
 
     def make_sculpted_petal(name, length=0.44, width=0.30, cup=0.06, mat=petal_mat):
         mesh = bpy.data.meshes.new(f"{name}_m")
@@ -1667,39 +1879,67 @@ def build_living_plant() -> None:
         fl_parts.append(anth)
 
     fl_obj = join_objs(fl_parts, "flower")
-    keyframe_sway(fl_obj, 0.024, 0.020)
+    keyframe_sway(fl_obj, 0.075, 0.062)
 
-    cc = Vector((1.55, -0.45, 1.18))
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.26, depth=0.44, location=cc)
-    hex_wall = bpy.context.active_object
-    bev_c = hex_wall.modifiers.new("B", "BEVEL")
-    bev_c.width = 0.025
-    bev_c.segments = 2
-    bpy.context.view_layer.objects.active = hex_wall
-    bpy.ops.object.modifier_apply(modifier=bev_c.name)
-    smooth_obj(hex_wall)
-    assign_mat(hex_wall, cell_wall_mat)
+    # Sculpted rounded cutaway mesophyll cell cluster (replaces clunky floating green cube!)
+    cc = Vector((1.52, -0.25, 1.08))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=20, radius=0.34, location=cc)
+    cell_outer = bpy.context.active_object
+    cell_outer.scale = (1.12, 0.78, 1.24)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    # Flatten front face slightly for crisp anatomical lens-cutaway window
+    bm_co = bmesh.new()
+    bm_co.from_mesh(cell_outer.data)
+    for v in bm_co.verts:
+        if v.co.y < cc.y - 0.14:
+            v.co.y = cc.y - 0.14
+    bm_co.to_mesh(cell_outer.data)
+    bm_co.free()
+    smooth_obj(cell_outer)
+    assign_mat(cell_outer, cell_wall_mat)
 
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.14, location=cc + Vector((0, 0.02, -0.02)))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=22, ring_count=16, radius=0.18, location=cc + Vector((0, 0.03, -0.02)))
     cvac = bpy.context.active_object
-    cvac.scale = (0.95, 0.85, 1.25)
+    cvac.scale = (1.02, 0.76, 1.25)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     smooth_obj(cvac)
     assign_mat(cvac, vacuole_mat)
-    join_objs([hex_wall, cvac], "plant_cells")
+    # Thin curved petiole-lens tether connecting cell inset cleanly toward the upper right leaf
+    cell_tether = create_tube(
+        "cell_tether",
+        [(0.96, -0.02, 1.12), (1.18, -0.14, 1.10), (1.28, -0.22, 1.08)],
+        [0.014, 0.012, 0.010],
+        vein_mat,
+        segs=8,
+    )
+    join_objs([cell_outer, cvac, cell_tether], "plant_cells")
 
+    chl_parent = bpy.data.objects.new("chlorophyll", None)
+    bpy.context.collection.objects.link(chl_parent)
     chl_objs = []
     for k in range(8):
         ang = (k / 8.0) * 2.0 * math.pi
-        pos = cc + Vector((math.cos(ang) * 0.17, math.sin(ang) * 0.15, -0.13 + (k % 4) * 0.085))
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.044, location=pos, rotation=(0.3, 0, ang))
+        pos = cc + Vector((math.cos(ang) * 0.22, -0.08 + math.sin(ang) * 0.10, math.sin(ang * 2.0) * 0.18))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.048, location=pos, rotation=(0.3, 0, ang))
         co = bpy.context.active_object
         co.scale = (1.35, 0.85, 0.55)
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
         smooth_obj(co)
         assign_mat(co, chloro_mat)
         chl_objs.append(co)
-    join_objs(chl_objs, "chlorophyll")
+    chl_mesh = join_objs(chl_objs, "chlorophyll_organelles")
+    chl_mesh.parent = chl_parent
+    # Subtle cytoplasmic streaming orbit around central vacuole
+    bpy.context.scene.cursor.location = cc
+    bpy.ops.object.select_all(action="DESELECT")
+    chl_mesh.select_set(True)
+    bpy.context.view_layer.objects.active = chl_mesh
+    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    for s in range(9):
+        frac = s / 8.0
+        f = int(round(1 + frac * (LOOP_FRAMES - 1)))
+        chl_mesh.rotation_euler = (0.0, frac * 2.0 * math.pi * 0.35, 0.0)
+        chl_mesh.keyframe_insert(data_path="rotation_euler", frame=f)
 
     export_glb("living-plant.glb")
 
@@ -1788,6 +2028,17 @@ def build_plant_water_transport() -> None:
     h2o_ox_mat = make_mat("WaterMolOxygen", "#0284C7", roughness=0.14, coat=0.6, emission_hex="#38BDF8", emission_strength=0.55)
     h2o_hy_mat = make_mat("WaterMolHydrogen", "#F8FAFC", roughness=0.22)
     vapour_mat = make_mat("TranspirationMist", "#7DD3FC", roughness=0.16, emission_hex="#BAE6FD", emission_strength=0.5, alpha=0.68)
+
+    # 0. Sculpted 3D Sun driving stomatal opening & transpiration pull
+    build_sculpted_sun(
+        sun_pos=(-1.42, -0.12, 2.38),
+        sun_radius=0.35,
+        target_points=[
+            (-0.92, -0.08, 1.48),
+            (-0.36, -0.06, 1.28),
+            (0.96, -0.08, 1.76),
+        ],
+    )
 
     # 1. SOIL_WATER behind Y = +0.05 so front cutaway root cortex, Casparian endodermis & root hairs are unobstructed
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.48, -1.20))
@@ -2000,18 +2251,24 @@ def build_plant_water_transport() -> None:
 
 
 def main() -> None:
+    import sys
+    only = set(sys.argv[sys.argv.index("--") + 1 :]) if "--" in sys.argv else set()
     builders = [
-        build_chloroplast_3d,
-        build_leaf_cross_section,
-        build_thylakoid_reactions,
-        build_stomata_closeup,
-        build_living_plant,
-        build_plant_water_transport,
+        ("chloroplast-3d", build_chloroplast_3d),
+        ("leaf-cross-section", build_leaf_cross_section),
+        ("thylakoid-reactions", build_thylakoid_reactions),
+        ("stomata-closeup", build_stomata_closeup),
+        ("living-plant", build_living_plant),
+        ("plant-water-transport", build_plant_water_transport),
     ]
-    for fn in builders:
+    ran = 0
+    for name, fn in builders:
+        if only and name not in only:
+            continue
         print(f"Building {fn.__name__}...")
         fn()
-    print(f"All {len(builders)} Photosynthesis Blender 3D GLB assets built in {OUT_DIR}")
+        ran += 1
+    print(f"Built {ran} Photosynthesis Blender 3D GLB assets in {OUT_DIR}")
 
 
 if __name__ == "__main__":

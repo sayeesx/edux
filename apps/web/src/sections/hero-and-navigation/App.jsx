@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -10,6 +11,14 @@ const counts = [
   [4, 4, 3, 5],
 ];
 
+function Arrow() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M4 12h16M13 5l7 7-7 7" />
+    </svg>
+  );
+}
+
 function CTA({ demo = false, small = false }) {
   return (
     <Link
@@ -18,9 +27,13 @@ function CTA({ demo = false, small = false }) {
     >
       <span>{demo ? "Explore courses" : "Start learning free"}</span>
       {!small && (
-        <span className="arrow" aria-hidden="true">
-          <i className="bi bi-arrow-right" />
-          <i className="bi bi-arrow-right" />
+        <span className="arrow-track" aria-hidden="true">
+          <span className="arrow">
+            <Arrow />
+          </span>
+          <span className="arrow">
+            <Arrow />
+          </span>
         </span>
       )}
     </Link>
@@ -202,7 +215,7 @@ export default function HeroAndNavigation() {
               onClick={() => setMobile(!mobile)}
               aria-label="Toggle menu"
             >
-              <i className={`bi ${mobile ? "bi-x-lg" : "bi-list"}`} aria-hidden="true" />
+              <Glyph name={mobile ? "bi-x-lg" : "bi-list"} className="inline-block h-4 w-4" aria-hidden="true"  />
             </button>
           </div>
         </nav>
@@ -222,7 +235,7 @@ export default function HeroAndNavigation() {
                           className="menu-icon"
                           style={{ background: l.bg || "#f4f3f0", color: l.fg || "#1b1a18" }}
                         >
-                          <i className={`bi ${l.bi || "bi-circle"}`} style={{ fontSize: 16 }} />
+                          <Glyph name={l.bi || "bi-circle"} className="inline-block h-4 w-4" style={{ fontSize: 16 }}  />
                         </span>
                         <span>{l.title}</span>
                       </Link>
@@ -302,7 +315,7 @@ export default function HeroAndNavigation() {
         >
           <div className="search-dialog" role="dialog" aria-label="Search EduX">
             <div className="search-top">
-              <span><i className="bi bi-search" aria-hidden="true" /></span>
+              <span><Glyph name="bi-search" className="inline-block h-4 w-4" aria-hidden="true"  /></span>
               <input
                 ref={input}
                 role="combobox"
@@ -325,7 +338,7 @@ export default function HeroAndNavigation() {
                     className={mode === m ? "selected" : ""}
                     onClick={() => setMode(m)}
                   >
-                    <i className={`bi ${m === "Search" ? "bi-search" : "bi-stars"}`} aria-hidden="true" style={{ marginRight: 4 }} />
+                    <Glyph name={m === "Search" ? "bi-search" : "bi-stars"} className="inline-block h-4 w-4" aria-hidden="true" style={{ marginRight: 4 }}  />
                     {m}
                   </button>
                 ))}
@@ -358,7 +371,7 @@ export default function HeroAndNavigation() {
                   {results.map((l, i) => (
                     <Link key={l.url + i} href={l.url} onClick={() => setSearch(false)}>
                       <small>EduX</small>
-                      <p><i className="bi bi-house-door" aria-hidden="true" style={{ marginRight: 6 }} />{l.title}</p>
+                      <p><Glyph name="bi-house-door" className="inline-block h-4 w-4" aria-hidden="true" style={{ marginRight: 6 }}  />{l.title}</p>
                       <small>Open {l.title} in EduX</small>
                     </Link>
                   ))}

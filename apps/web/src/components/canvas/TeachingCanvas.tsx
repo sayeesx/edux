@@ -2,7 +2,7 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import { Box, Layers, PenTool, Lightbulb } from "lucide-react";
+import { Box, Layers, PenTool, Lightbulb } from "@/components/ui/EduxIcons";
 import { DIAGRAM_LIBRARY, SCENE_3D_LIBRARY } from "@edux/visual-engine";
 import type { Approved3DSceneId } from "@edux/schemas";
 import { useAppStore } from "@/store/useAppStore";

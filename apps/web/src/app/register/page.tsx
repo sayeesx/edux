@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck, UserPlus } from "@/components/ui/EduxIcons";
 import { apiFetch, setClientSessionTokens } from "@/lib/api";
 import { type AuthenticatedUser, useAppStore } from "@/store/useAppStore";
 import { Button } from "@/components/ui/Primitives";
@@ -153,7 +153,7 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-md py-6 sm:py-10">
-      <div className="overflow-hidden rounded-[22px] bg-[#14241E] p-[5px] shadow-sm">
+      <div className="overflow-hidden rounded-2xl bg-[#14241E] p-1 shadow-sm">
         {/* Identical Header Bar to Sign In */}
         <div className="flex items-center justify-between gap-3 px-5 py-3.5 text-white">
           <div className="flex items-center gap-3">
@@ -168,7 +168,7 @@ export default function RegisterPage() {
                     : "Step 1 of 2 · Student Details"
                   : "EduX Account"}
               </div>
-              <h1 className="text-[22px] font-bold tracking-[-0.03em]">
+              <h1 className="text-[22px] font-semibold tracking-[-0.03em]">
                 {isParentStep ? "Parent Verification" : "Create your account"}
               </h1>
             </div>
@@ -190,7 +190,7 @@ export default function RegisterPage() {
           )}
         </div>
 
-        <div className="rounded-[17px] bg-white p-5 sm:p-6">
+        <div className="rounded-xl bg-white p-5 sm:p-6">
           {/* Step 1: Role Switcher + Account Fields */}
           {!isParentStep ? (
             <>
@@ -217,9 +217,9 @@ export default function RegisterPage() {
                       setStep(1);
                       setError("");
                     }}
-                    className={`h-9 rounded-lg text-xs font-semibold capitalize transition-all ${
+                    className={`h-9 rounded-lg text-xs font-semibold capitalize transition-colors ${
                       tab === r
-                        ? "bg-[#14241E] text-white shadow-xs"
+                        ? "bg-[#14241E] text-white"
                         : "text-[#575550] hover:text-[#141413]"
                     }`}
                   >

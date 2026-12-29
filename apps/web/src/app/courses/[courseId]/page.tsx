@@ -12,7 +12,7 @@ import {
   Play,
   ShieldCheck,
   Volume2,
-} from "lucide-react";
+} from "@/components/ui/EduxIcons";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { ProtectedContent } from "@/components/ui/ProtectedContent";
@@ -159,7 +159,7 @@ export default function CourseDetailPage() {
 
         <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#ECE8DF] pt-5 sm:grid-cols-4">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7A756B]">
+            <div className="text-[11px] font-medium text-[#7A756B]">
               {isMl ? "അധ്യായങ്ങൾ" : "Chapters"}
             </div>
             <div className="mt-0.5 font-mono text-base font-bold text-[#161816]">
@@ -167,7 +167,7 @@ export default function CourseDetailPage() {
             </div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7A756B]">
+            <div className="text-[11px] font-medium text-[#7A756B]">
               {isMl ? "പഠന സമയം" : "Study Time"}
             </div>
             <div className="mt-0.5 font-mono text-base font-bold text-[#161816]">
@@ -175,7 +175,7 @@ export default function CourseDetailPage() {
             </div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7A756B]">
+            <div className="text-[11px] font-medium text-[#7A756B]">
               {isMl ? "പരിശീലന ചോദ്യങ്ങൾ" : "Exercises"}
             </div>
             <div className="mt-0.5 font-mono text-base font-bold text-[#161816]">
@@ -183,7 +183,7 @@ export default function CourseDetailPage() {
             </div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7A756B]">
+            <div className="text-[11px] font-medium text-[#7A756B]">
               Voice &amp; Text
             </div>
             <div className="mt-0.5 text-sm font-bold text-[#184E3B]">English Studio Audio</div>
@@ -274,7 +274,7 @@ export default function CourseDetailPage() {
         <aside className="space-y-4 lg:sticky lg:top-6 lg:col-span-4">
           {course.verified_facts && course.verified_facts.length > 0 && (
             <div className="rounded-2xl border border-[#DFDBD2] bg-[#F4F1EA] p-5">
-              <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[#184E3B]">
+              <h3 className="flex items-center gap-2 text-xs font-semibold text-[#184E3B]">
                 <ShieldCheck className="h-4 w-4" />
                 {isMl ? "അംഗീകൃത പാഠ്യവസ്തുതകൾ" : "Verified Curriculum Reference"}
               </h3>

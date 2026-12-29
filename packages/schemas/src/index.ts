@@ -79,6 +79,11 @@ export const APPROVED_DIAGRAM_IDS = [
   "ncert-lhc-photosystems-lab",
   "ncert-c4-kranz-lab",
   "ncert-photorespiration-lab",
+  "toy-joy-shapes-craft",
+  "toy-joy-rocket-engine",
+  "toy-joy-sort-properties",
+  "toy-joy-dice-builder",
+  "toy-joy-board-game",
 ] as const;
 
 export const ApprovedDiagramIdSchema = z.enum(APPROVED_DIAGRAM_IDS);

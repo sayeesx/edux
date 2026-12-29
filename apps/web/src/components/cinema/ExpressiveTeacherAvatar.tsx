@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import React from "react";
 import type { StageVisual } from "./composition";
@@ -100,7 +101,7 @@ export function ExpressiveTeacherAvatar({
         data-testid="teacher-expression-badge"
         className="mb-1 hidden items-center gap-1.5 rounded-full border border-white/15 bg-[#09090B]/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-tight text-white shadow-md backdrop-blur-sm sm:inline-flex"
       >
-        <i className={`bi ${reactionIcon} text-[#FACC15]`} aria-hidden="true" />
+        <Glyph name={reactionIcon} className="inline-block h-4 w-4 text-[#FACC15]" aria-hidden="true"  />
         <span>{reactionLabel}</span>
       </div>
 

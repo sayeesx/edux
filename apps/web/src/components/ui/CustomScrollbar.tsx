@@ -115,8 +115,8 @@ export function CustomScrollbar() {
           dragging
             ? "w-[5px] bg-[#1b1a18]/65 opacity-100"
             : active
-            ? "w-[4px] bg-[#1b1a18]/38 opacity-100 hover:w-[5px] hover:bg-[#1b1a18]/55"
-            : "w-[3px] bg-[#1b1a18]/20 opacity-65 hover:w-[5px] hover:bg-[#1b1a18]/48 hover:opacity-100"
+            ? "w-[4px] bg-[#1b1a18]/40 opacity-100 hover:w-[5px] hover:bg-[#1b1a18]/60"
+            : "w-[3px] bg-[#1b1a18]/20 opacity-65 hover:w-[5px] hover:bg-[#1b1a18]/50 hover:opacity-100"
         }`}
       />
     </div>

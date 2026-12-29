@@ -12,7 +12,7 @@ import {
   RefreshCw,
   Sun,
   Zap,
-} from "lucide-react";
+} from "@/components/ui/EduxIcons";
 import { emitStudentInteraction, useLessonDirector } from "@/components/cinema/lessonDirector";
 import { useReducedMotion } from "@/components/cinema/useReducedMotion";
 import {
@@ -347,6 +347,18 @@ export function CalvinCycleLab() {
               {ph.title}
             </button>
           ))}
+        </div>
+
+        <div className="flex items-center gap-2.5 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] p-2">
+          <img
+            src="/images/photosynthesis/people/ch07-melvin-calvin-lollipop.jpg"
+            alt="Melvin Calvin inspecting illuminated Chlorella algae vessel"
+            className="h-14 w-20 shrink-0 rounded-lg object-cover object-top"
+          />
+          <div className="text-[10.5px] leading-snug text-[#4A4842]">
+            <strong className="block text-[#1B1A18]">Melvin Calvin (1961 Nobel)</strong>
+            Traced C-14 in glowing algae to map this 3-phase cycle.
+          </div>
         </div>
 
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-snug text-amber-950">
@@ -721,8 +733,19 @@ export function LimitingFactorsLab() {
         </div>
       </div>
 
-      {/* Right Recharts Figure 11.10 + C3 vs C4 CO2/Temp Curves */}
-      <div className="flex flex-col justify-center gap-3.5 lg:col-span-7">
+      {/* Right Recharts Figure 11.10 + C3 vs C4 CO2/Temp Curves + Glasshouse Physiologist Card */}
+      <div className="flex flex-col justify-center gap-3 lg:col-span-7">
+        <div className="flex items-center gap-3 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] p-2.5">
+          <img
+            src="/images/photosynthesis/people/ch10-blackman-glasshouse.jpg"
+            alt="Plant physiologist measuring CO2 uptake and light intensity inside a glasshouse"
+            className="h-14 w-24 shrink-0 rounded-lg object-cover object-top"
+          />
+          <div className="text-[11px] leading-snug text-[#4A4842]">
+            <strong className="block text-[#1B1A18]">F.F. Blackman (1905) · Law of Limiting Factors</strong>
+            If a process is controlled by several factors, its rate is capped by the factor nearest its minimal value.
+          </div>
+        </div>
         <BlackmanLimitingFactorsChart
           light={light}
           curvePoints={curvePoints}
@@ -800,7 +823,7 @@ export function CompleteJourneyLab() {
                 setStepIdx(idx);
                 setPlaying(false);
               }}
-              className={`rounded-xl border p-2.5 text-left transition-all ${
+              className={`rounded-xl border p-2.5 text-left transition-colors ${
                 isCur
                   ? "scale-[1.02] border-[#035D44] bg-[#ECFDF5] shadow-md"
                   : isPast
@@ -810,7 +833,7 @@ export function CompleteJourneyLab() {
             >
               <div className="flex items-center gap-2">
                 <span
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold text-white"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white"
                   style={{ backgroundColor: st.color }}
                 >
                   {idx + 1}
@@ -828,12 +851,12 @@ export function CompleteJourneyLab() {
       </div>
 
       {/* Active Stage Spotlight Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#CFE0D6] bg-white px-4 py-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#CFE0D6] bg-white px-4 py-3 shadow-sm">
         <div className="space-y-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#035D44]">
+          <div className="text-[11px] font-semibold text-[#035D44]">
             Step {stepIdx + 1} of 8
           </div>
-          <h3 className="text-base font-extrabold text-[#1B1A18]">{active.title}</h3>
+          <h3 className="text-base font-semibold text-[#1B1A18]">{active.title}</h3>
           <p className="max-w-2xl text-xs leading-relaxed text-[#4E5C54]">{active.detail}</p>
         </div>
         <div className="flex items-center gap-2">

@@ -17,7 +17,7 @@ import {
   Trash2,
   Users,
   Volume2,
-} from "lucide-react";
+} from "@/components/ui/EduxIcons";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { Badge, Button, Card } from "@/components/ui/Primitives";
@@ -145,7 +145,7 @@ export default function AdminPortalPage() {
       scene_type: "introduction",
       title: "Introduction & Real-World Hook",
       learning_objective: "Understand the core concept visually",
-      narration_text: "Welcome! Let us explore this exciting concept step by step with visual examples.",
+      narration_text: "Let us explore this concept step by step with visual examples.",
       body_text: "Every big mathematical or scientific idea starts with an everyday observation you already know.",
       formula_latex: "",
       diagram_id: "fraction-bars",
@@ -186,7 +186,7 @@ export default function AdminPortalPage() {
   const [qExplain, setQExplain] = useState("");
 
   // Local Indic Tiny TTS tester state
-  const [ttsText, setTtsText] = useState("Welcome to EduX! One half plus one quarter equals three quarters.");
+  const [ttsText, setTtsText] = useState("One half plus one quarter equals three quarters.");
   const [ttsLang, setTtsLang] = useState<"en" | "ml">("en");
   const [ttsVoice, setTtsVoice] = useState<"female" | "male">("female");
   const [ttsBusy, setTtsBusy] = useState(false);
@@ -255,7 +255,7 @@ export default function AdminPortalPage() {
       setCTitleEn("");
       setCTitleMl("");
       setCDesc("");
-      flash(`Course "${res.title_en}" created and live!`);
+      flash(`Course "${res.title_en}" created.`);
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create course.");
@@ -305,7 +305,7 @@ export default function AdminPortalPage() {
       setLTitle("");
       setLTitleMl("");
       setLSummary("");
-      flash(`Lesson "${res.title}" published with ${lScenes.length} interactive scenes!`);
+      flash(`Lesson "${res.title}" created with ${lScenes.length} scenes.`);
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create lesson.");
@@ -410,7 +410,7 @@ export default function AdminPortalPage() {
       setQOptC("");
       setQHint("");
       setQExplain("");
-      flash("Graded question added to lesson!");
+      flash("Graded question added to lesson.");
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to add question.");
@@ -431,7 +431,7 @@ export default function AdminPortalPage() {
       if (res.audio_base64) {
         const audio = new Audio(`data:${res.mime_type || "audio/wav"};base64,${res.audio_base64}`);
         await audio.play();
-        flash(`Played live ${res.provider} (${ttsLang.toUpperCase()} / ${ttsVoice}) audio!`);
+        flash(`Played ${res.provider} (${ttsLang.toUpperCase()} / ${ttsVoice}) audio.`);
       } else {
         setError("TTS returned no audio.");
       }
@@ -465,15 +465,15 @@ export default function AdminPortalPage() {
 
   return (
     <div className="space-y-6">
-      {/* Clay University Admin CMS Header */}
-      <section className="overflow-hidden rounded-[22px] bg-[#0052CC] p-[5px]">
+      {/* Admin CMS Header */}
+      <section className="overflow-hidden rounded-2xl bg-[#14241E] p-1">
         <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 text-white sm:px-5">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80">
               <Shield className="h-3.5 w-3.5" />
               Admin Content Studio · {user?.display_name ?? "Administrator"}
             </div>
-            <h1 className="mt-0.5 text-[22px] font-bold tracking-[-0.03em] sm:text-[26px]">
+            <h1 className="mt-0.5 text-[22px] font-semibold tracking-[-0.03em] sm:text-[26px]">
               Courses, Lessons &amp; Curriculum CMS
             </h1>
           </div>
@@ -492,7 +492,7 @@ export default function AdminPortalPage() {
           </div>
         </div>
 
-        <div className="rounded-[17px] bg-white p-4 sm:p-5">
+        <div className="rounded-xl bg-white p-4 sm:p-5">
           <p className="text-xs text-[#575550]">
             Create courses, author interactive multi-scene lessons, attach 2D/3D labs, manage
             questions, and test local Indic Tiny TTS voices.
@@ -508,8 +508,8 @@ export default function AdminPortalPage() {
                 { label: "Users", val: Object.values(overview.users_by_role).reduce((a, b) => a + b, 0) },
               ].map((m) => (
                 <div key={m.label} className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] px-3 py-2.5">
-                  <div className="text-[11px] font-semibold text-[#6E6C66]">{m.label}</div>
-                  <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-[#141413]">
+                  <div className="text-[11px] font-medium text-[#6E6C66]">{m.label}</div>
+                  <div className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-[#141413]">
                     {m.val}
                   </div>
                 </div>
@@ -549,9 +549,9 @@ export default function AdminPortalPage() {
               type="button"
               data-testid={`admin-tab-${t.id}`}
               onClick={() => setTab(t.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                 tab === t.id
-                  ? "border-[#141413] bg-[#141413] text-white"
+                  ? "border-[#14241E] bg-[#14241E] text-white"
                   : "border-[#E6E4DF] bg-white text-[#575550] hover:bg-[#FAF9F6] hover:text-[#141413]"
               }`}
             >
@@ -565,7 +565,7 @@ export default function AdminPortalPage() {
       {/* TAB 1: COURSES MANAGER */}
       {tab === "courses" && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <Card className="border-2 border-zinc-950 lg:col-span-5">
+          <Card className="border border-[#E6E4DF] lg:col-span-5">
             <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950">
               Create New Course
             </h2>
@@ -703,7 +703,7 @@ export default function AdminPortalPage() {
       {/* TAB 2: LESSONS & SCENE BUILDER */}
       {tab === "lessons" && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <Card className="border-2 border-zinc-950 lg:col-span-6">
+          <Card className="border border-[#E6E4DF] lg:col-span-6">
             <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950">
               Create Interactive Lesson &amp; Scenes
             </h2>
@@ -808,9 +808,9 @@ export default function AdminPortalPage() {
                 className="w-full rounded-lg border border-zinc-300 p-2.5 text-xs"
               />
 
-              <div className="space-y-2.5 border-t border-zinc-200 pt-3">
+              <div className="space-y-2.5 border-t border-[#E6E4DF] pt-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-semibold uppercase text-zinc-600">
+                  <span className="font-mono text-xs font-medium tabular-nums text-[#575550]">
                     Scenes ({lScenes.length})
                   </span>
                   <Button
@@ -837,10 +837,10 @@ export default function AdminPortalPage() {
                 </div>
 
                 {lScenes.map((sc, idx) => (
-                  <div key={idx} className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3">
+                  <div key={idx} className="space-y-2 rounded-lg border border-[#E6E4DF] bg-[#FAF9F6] p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-bold text-zinc-500">
-                        SCENE {idx + 1}
+                      <span className="font-mono text-[11px] font-semibold tabular-nums text-[#575550]">
+                        Scene {idx + 1}
                       </span>
                       <select
                         value={sc.scene_type}
@@ -959,7 +959,7 @@ export default function AdminPortalPage() {
                       <Badge tone={les.status === "published" ? "emerald" : "amber"}>{les.status}</Badge>
                       <Badge tone="slate">{les.curriculum_code} G{les.grade}</Badge>
                       <Badge tone="blue">{les.language.toUpperCase()}</Badge>
-                      <span className="font-mono text-[10px] text-zinc-500">{les.scene_count} scenes</span>
+                      <span className="font-mono text-[11px] tabular-nums text-zinc-500">{les.scene_count} scenes</span>
                     </div>
                     <h3 className="mt-1.5 text-sm font-semibold text-zinc-950">{les.title}</h3>
                   </div>
@@ -1020,7 +1020,7 @@ export default function AdminPortalPage() {
       {/* TAB 3: SUBJECTS, CHAPTERS & QUESTION BANK */}
       {tab === "catalog" && (
         <div className="grid gap-5 md:grid-cols-3">
-          <Card className="border-2 border-zinc-950">
+          <Card className="border border-[#E6E4DF]">
             <h2 className="text-sm font-semibold text-zinc-950">Add Subject</h2>
             <form onSubmit={handleCreateSubject} className="mt-3 space-y-2.5">
               <div className="grid grid-cols-2 gap-2">
@@ -1067,7 +1067,7 @@ export default function AdminPortalPage() {
             </form>
           </Card>
 
-          <Card className="border-2 border-zinc-950">
+          <Card className="border border-[#E6E4DF]">
             <h2 className="text-sm font-semibold text-zinc-950">Add Approved Chapter</h2>
             <form onSubmit={handleCreateChapter} className="mt-3 space-y-2.5">
               <select
@@ -1107,7 +1107,7 @@ export default function AdminPortalPage() {
             </form>
           </Card>
 
-          <Card className="border-2 border-zinc-950">
+          <Card className="border border-[#E6E4DF]">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold text-zinc-950">
               <HelpCircle className="h-4 w-4" />
               Add Quiz Question to Lesson
@@ -1183,7 +1183,7 @@ export default function AdminPortalPage() {
       {/* TAB 4: LOCAL INDIC TINY TTS STUDIO TESTER + AUDIT LOGS */}
       {tab === "overview" && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <Card className="border-2 border-zinc-950 lg:col-span-5">
+          <Card className="border border-[#E6E4DF] lg:col-span-5">
             <h2 className="flex items-center gap-2 text-base font-semibold text-zinc-950">
               <Volume2 className="h-4 w-4 text-emerald-700" />
               Local Indic Tiny TTS Lab
@@ -1199,9 +1199,9 @@ export default function AdminPortalPage() {
                     const next = e.target.value as "en" | "ml";
                     setTtsLang(next);
                     if (next === "ml") {
-                      setTtsText("Hello! Today we will learn fractions and 3D shapes together.");
+                      setTtsText("Today we will learn fractions and 3D shapes together.");
                     } else {
-                      setTtsText("Welcome to EduX! One half plus one quarter equals three quarters.");
+                      setTtsText("One half plus one quarter equals three quarters.");
                     }
                   }}
                   className="h-9 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-medium"
@@ -1242,7 +1242,7 @@ export default function AdminPortalPage() {
                       ({a.actor_role} · {a.target_type || "system"})
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] text-zinc-400">
+                  <span className="font-mono text-[11px] tabular-nums text-zinc-400">
                     {new Date(a.created_at).toLocaleString()}
                   </span>
                 </div>
@@ -1258,7 +1258,7 @@ export default function AdminPortalPage() {
           <h2 className="text-base font-semibold text-zinc-950">Registered Platform Users ({users.length})</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-200 text-[10px] font-semibold uppercase text-zinc-500">
+              <thead className="border-b border-[#E6E4DF] text-xs font-medium text-[#6B6860]">
                 <tr>
                   <th className="py-2 pr-3">Name</th>
                   <th className="py-2 pr-3">Username</th>

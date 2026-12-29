@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Volume2 } from "lucide-react";
+import { Volume2 } from "@/components/ui/EduxIcons";
 import { apiFetch } from "@/lib/api";
 
 export interface DialogueLine {
@@ -94,13 +94,13 @@ export function DigitalTeacherStoryboard({
   return (
     <div className="space-y-4">
       {storyboard && lines.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] shadow-xs">
+        <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E2D9] bg-[#F4F1EA] px-5 py-3">
             <div>
-              <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#184E3B]">
-                Situational Dialogue Script · {storyboard.setting}
+              <span className="text-xs font-medium capitalize text-[#184E3B]">
+                Situational dialogue · {storyboard.setting}
               </span>
-              <h3 className="text-base font-bold text-[#161816]">{storyboard.title}</h3>
+              <h3 className="text-base font-semibold text-[#161816]">{storyboard.title}</h3>
             </div>
             <span className="text-xs font-medium text-[#6B6860]">
               Click any line to listen
@@ -129,7 +129,7 @@ export function DigitalTeacherStoryboard({
                   }`}
                 >
                   <span
-                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${roleAccent(
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${roleAccent(
                       line.role
                     )}`}
                   >
@@ -137,10 +137,10 @@ export function DigitalTeacherStoryboard({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#184E3B]">
+                      <span className="text-xs font-semibold text-[#184E3B]">
                         {line.speaker}
                       </span>
-                      <span className="font-mono text-[10px] text-[#8A857B]">0{idx + 1}</span>
+                      <span className="font-mono text-[11px] tabular-nums text-[#8A857B]">0{idx + 1}</span>
                     </div>
                     <div className="mt-0.5 text-[16px] font-semibold leading-snug text-[#161816]">
                       {line.text}
@@ -174,15 +174,15 @@ export function DigitalTeacherStoryboard({
               key={p.word}
               type="button"
               onClick={() => void speakLine(p.word, 0.88)}
-              className="flex items-start gap-3 rounded-xl border border-[#DFDBD2] bg-white p-4 text-left transition hover:border-[#184E3B]"
+              className="flex items-start gap-3 rounded-xl border border-[#DFDBD2] bg-white p-4 text-left transition-colors hover:border-[#184E3B]"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF4F0] text-[#184E3B]">
                 <Volume2 className="h-4 w-4" />
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base font-bold text-[#161816]">{p.word}</span>
-                  <span className="rounded bg-[#F4F1EA] px-2 py-0.5 font-mono text-xs font-semibold text-[#B44C2E]">
+                  <span className="text-base font-semibold text-[#161816]">{p.word}</span>
+                  <span className="rounded bg-[#F4F1EA] px-2 py-0.5 font-mono text-xs font-medium text-[#B44C2E]">
                     {p.syllables}
                   </span>
                 </div>
@@ -198,8 +198,8 @@ export function DigitalTeacherStoryboard({
 
       {grammarSlots && grammarSlots.length > 0 && (
         <div className="overflow-hidden rounded-xl border border-[#DFDBD2] bg-white">
-          <div className="border-b border-[#E6E2D9] bg-[#14241E] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#F8F6F0]">
-            Grammatical Structure Reference (Subject · Verb · Object)
+          <div className="border-b border-[#E6E2D9] bg-[#14241E] px-4 py-2 text-xs font-medium text-[#F8F6F0]">
+            Grammatical structure reference (Subject · Verb · Object)
           </div>
           <div className="divide-y divide-[#EFECE4] p-3">
             {grammarSlots.map((row, idx) => (

@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -224,12 +225,12 @@ export default function TeacherWorkspacePage() {
 
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => setActiveTab("ai_generator")} data-testid="open-ai-generator-btn">
-              <i className="bi bi-stars" aria-hidden="true" />
+              <Glyph name="bi-stars" className="inline-block h-4 w-4" aria-hidden="true"  />
               AI Lesson Studio
             </Button>
             <Link href="/teacher/studio/new">
               <Button variant="outline">
-                <i className="bi bi-plus-lg" aria-hidden="true" />
+                <Glyph name="bi-plus-lg" className="inline-block h-4 w-4" aria-hidden="true"  />
                 Blank Lesson Editor
               </Button>
             </Link>
@@ -277,7 +278,7 @@ export default function TeacherWorkspacePage() {
                 >
                   <div className="flex items-center justify-between text-xs font-semibold text-[#6E6C66]">
                     <span>{m.label}</span>
-                    <i className={`bi ${m.bi}`} style={{ color: m.accent }} aria-hidden="true" />
+                    <Glyph name={m.bi} className="inline-block h-4 w-4" style={{ color: m.accent }} aria-hidden="true"  />
                   </div>
                   <div
                     className="mt-2 font-mono text-[26px] font-bold tracking-tight"
@@ -311,7 +312,7 @@ export default function TeacherWorkspacePage() {
                 : "border-[#E6E4DF] bg-white text-[#575550] hover:bg-[#FAF9F6] hover:text-[#141413]"
             }`}
           >
-            <i className={`bi ${t.bi}`} aria-hidden="true" />
+            <Glyph name={t.bi} className="inline-block h-4 w-4" aria-hidden="true"  />
             {t.label}
           </button>
         ))}
@@ -367,18 +368,18 @@ export default function TeacherWorkspacePage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link href={`/teacher/studio/${les.id}`}>
                     <Button size="sm" variant="outline">
-                      <i className="bi bi-pencil" aria-hidden="true" />
+                      <Glyph name="bi-pencil" className="inline-block h-4 w-4" aria-hidden="true"  />
                       Edit &amp; Preview
                     </Button>
                   </Link>
                   <Link href={`/teacher/video/${les.id}`}>
                     <Button size="sm" variant="outline">
-                      <i className="bi bi-camera-video" aria-hidden="true" />
+                      <Glyph name="bi-camera-video" className="inline-block h-4 w-4" aria-hidden="true"  />
                       Video Timeline
                     </Button>
                   </Link>
                   <Button size="sm" variant="outline" onClick={() => void handleDuplicate(les.id)}>
-                    <i className="bi bi-copy" aria-hidden="true" />
+                    <Glyph name="bi-copy" className="inline-block h-4 w-4" aria-hidden="true"  />
                     Duplicate
                   </Button>
                   {les.status !== "published" ? (
@@ -387,7 +388,7 @@ export default function TeacherWorkspacePage() {
                       onClick={() => void handleStatusChange(les.id, "published")}
                       data-testid={`publish-lesson-btn-${les.id}`}
                     >
-                      <i className="bi bi-check-circle" aria-hidden="true" />
+                      <Glyph name="bi-check-circle" className="inline-block h-4 w-4" aria-hidden="true"  />
                       Approve &amp; Publish
                     </Button>
                   ) : (
@@ -406,7 +407,7 @@ export default function TeacherWorkspacePage() {
                       aria-label="Archive lesson"
                       onClick={() => void handleStatusChange(les.id, "archived")}
                     >
-                      <i className="bi bi-archive" aria-hidden="true" />
+                      <Glyph name="bi-archive" className="inline-block h-4 w-4" aria-hidden="true"  />
                     </Button>
                   )}
                 </div>
@@ -563,7 +564,7 @@ export default function TeacherWorkspacePage() {
                 loading={generating}
                 disabled={!effectiveSubjectId}
               >
-                <i className="bi bi-stars" aria-hidden="true" />
+                <Glyph name="bi-stars" className="inline-block h-4 w-4" aria-hidden="true"  />
                 {!effectiveSubjectId
                   ? "Loading Curriculum Catalog..."
                   : "Generate Lesson Draft"}
@@ -658,7 +659,7 @@ export default function TeacherWorkspacePage() {
 
           <Card className="space-y-3.5">
             <h3 className="flex items-center gap-2 text-[16px] font-bold text-[#141413]">
-              <i className="bi bi-folder-plus text-[#0052CC]" aria-hidden="true" />
+              <Glyph name="bi-folder-plus" className="inline-block h-4 w-4 text-[#0052CC]" aria-hidden="true"  />
               Create Course Unit
             </h3>
             <form onSubmit={handleCreateCourse} className="space-y-3">

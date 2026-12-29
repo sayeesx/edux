@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { Eye, EyeOff, LogIn } from "@/components/ui/EduxIcons";
 import { apiFetch, setClientSessionTokens } from "@/lib/api";
 import { type AuthenticatedUser, useAppStore } from "@/store/useAppStore";
 import { Button } from "@/components/ui/Primitives";

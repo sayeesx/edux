@@ -9,13 +9,14 @@ import {
   RotateCcw,
   Sun,
   Wind,
-} from "lucide-react";
+} from "@/components/ui/EduxIcons";
 import { emitStudentInteraction, useLessonDirector } from "@/components/cinema/lessonDirector";
 import { useReducedMotion } from "@/components/cinema/useReducedMotion";
 import {
   AbsorptionActionSpectraChart,
   computePigmentValues,
 } from "./NcertScientificCharts";
+import { SculptedSunSvg, SculptedDicotLeafSvg } from "./BotanicalArtPrimitives";
 
 /* ============================================================================
  * CHAPTER 02: FOLLOW ONE WATER MOLECULE — 8-STAGE ANATOMICAL CUTAWAY LAB
@@ -143,7 +144,7 @@ export function WaterTransportPathwayLab({
     >
       {/* Left Interactive Cutaway Botanical Plate */}
       <div className="relative flex flex-col overflow-hidden rounded-xl border border-[#CFE0D6] bg-gradient-to-b from-[#E7F4FA] via-[#F2F9F4] to-[#4A3222] lg:col-span-8">
-        <div className="flex items-center justify-between gap-2 border-b border-[#CFE0D6]/80 bg-white/85 px-3.5 py-2 backdrop-blur-xs">
+        <div className="flex items-center justify-between gap-2 border-b border-[#CFE0D6]/80 bg-white/85 px-3.5 py-2 backdrop-blur-sm">
           <div className="flex items-center gap-2 text-xs font-bold text-[#143326]">
             <Droplets className="h-4 w-4 text-[#0284C7]" />
             <span>Follow One Water Molecule (H₂O) · Soil to Transpiration</span>
@@ -185,8 +186,20 @@ export function WaterTransportPathwayLab({
             </linearGradient>
           </defs>
 
-          {/* Sky & Soil Split */}
+          {/* Sky & Soil Split + Sculpted 3D-style Sun driving Transpiration */}
           <rect x="0" y="0" width="600" height="292" fill="url(#wt-sky)" />
+          <SculptedSunSvg
+            cx={88}
+            cy={58}
+            r={30}
+            intensity={1.15}
+            active={true}
+            label="Solar Heat"
+            raysTo={[
+              { x: 420, y: 118 },
+              { x: 488, y: 108 },
+            ]}
+          />
           <rect x="0" y="292" width="600" height="128" fill="url(#wt-soil)" />
           <path d="M0 292 Q150 284 300 292 T600 290 L600 302 L0 302 Z" fill="#3F6212" opacity="0.72" />
 
@@ -338,7 +351,7 @@ export function WaterTransportPathwayLab({
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#6B7A72]">
+          <div className="text-[11px] font-medium text-[#6B7A72]">
             Click any station along the water pathway
           </div>
           <div className="grid grid-cols-2 gap-1.5">
@@ -531,7 +544,7 @@ export function LeafCrossSectionLab({
                 aria-label={`${hs.num}. ${label}`}
                 onClick={() => pick(hs.id)}
                 style={{ left: `${hs.x}%`, top: `${hs.y}%` }}
-                className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 font-mono text-[11px] font-extrabold shadow-md transition-transform hover:scale-110 ${
+                className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 font-mono text-[11px] font-semibold shadow-sm transition-colors ${
                   isSel
                     ? "z-20 scale-115 border-[#C5E000] bg-[#035D44] text-white ring-4 ring-[#035D44]/25"
                     : "z-10 border-white bg-[#1B1A18]/85 text-white hover:bg-[#035D44]"
@@ -558,7 +571,7 @@ export function LeafCrossSectionLab({
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B6860]">
+          <div className="text-[11px] font-medium text-[#6B6860]">
             All 11 Anatomical Structures
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -668,7 +681,15 @@ export function SunlightAbsorptionLab() {
                 <text x="16" y="26" fill={beamColor} fontSize="11.5" fontWeight="800">{wavelength} nm Beam</text>
               </g>
             )}
-            <path d="M150 66 Q290 48 435 68 Q290 88 150 66 Z" fill="#035D44" stroke="#024936" strokeWidth="1.8" />
+            <SculptedDicotLeafSvg
+              x={160}
+              y={66}
+              scale={1.0}
+              fillTop="#0B7A57"
+              fillBottom="#035D44"
+              veinColor="#BFE3B4"
+              strokeColor="#024936"
+            />
             <ellipse cx="278" cy="67" rx="52" ry="9" fill={mode === "white" ? "#C5E000" : beamColor} opacity={mode === "white" ? 0.85 : metrics.absorbed * 0.9} />
             <text x="278" y="70" textAnchor="middle" fill="#1B1A18" fontSize="9.5" fontWeight="800">
               ABSORBED ({Math.round((mode === "white" ? 0.78 : metrics.absorbed) * 100)}%)

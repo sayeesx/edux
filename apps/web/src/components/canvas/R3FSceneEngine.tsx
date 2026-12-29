@@ -22,7 +22,7 @@ import {
   Box,
   Expand,
   Video,
-} from "lucide-react";
+} from "@/components/ui/EduxIcons";
 import {
   DIAGRAM_LIBRARY,
   type Approved3DAssetDefinition,
@@ -54,6 +54,7 @@ type FunctionFlowKind =
 
 const PART_FUNCTION_META: Record<string, { fn: string; flow: FunctionFlowKind }> = {
   // 1. Living Plant
+  sun: { fn: "Radiates 400–700 nm photons powering photosynthesis", flow: "photon_capture" },
   roots: { fn: "Absorbs soil H₂O & mineral ions", flow: "water_uptake" },
   stem: { fn: "Conducts water upward & elevates leaves", flow: "vascular_ascent" },
   leaves: { fn: "Broad solar blades capturing photons", flow: "photon_capture" },
@@ -194,8 +195,10 @@ function buildExplodeEntries(objects: Map<string, THREE.Object3D>): ExplodeEntry
 }
 
 /**
- * Live 3D functional particle visualiser showing biological activity directly on the active 3D structure:
- * osmotic water uptake, xylem sap ascent, photon absorption, gas exchange, electron/proton flow, or sugar export.
+ * Live 3D functional particle visualiser using smooth glossy `InstancedMesh` 3D spheres
+ * (ZERO ugly square `PointsMaterial` pixels!). Visually demonstrates biological activity
+ * directly on the active 3D structure: osmotic water uptake, xylem sap ascent, photon
+ * capture, gas exchange, electron/proton flow, or sugar export.
  */
 function ActiveFunctionFlow3D({
   center,
@@ -208,29 +211,25 @@ function ActiveFunctionFlow3D({
   flow: FunctionFlowKind;
   paused: boolean;
 }) {
-  const pointsRef = useRef<THREE.Points | null>(null);
+  const meshRef = useRef<THREE.InstancedMesh | null>(null);
   const ringRef = useRef<THREE.Mesh | null>(null);
-  const count = 28;
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const count = 24;
   const rScale = Math.max(0.45, Math.min(1.65, radius));
 
-  const { geo, seeds, colorHex } = useMemo(() => {
-    const pos = new Float32Array(count * 3);
+  const { seeds, colorHex } = useMemo(() => {
     const s = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2;
-      const b = ((i * 7) % count) / count;
-      s[i * 3] = a;
-      s[i * 3 + 1] = b;
+      s[i * 3] = (i / count) * Math.PI * 2;
+      s[i * 3 + 1] = ((i * 7) % count) / count;
       s[i * 3 + 2] = 0.65 + ((i * 3) % 5) * 0.14;
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
 
     const col =
       flow === "water_uptake" || flow === "vascular_ascent"
         ? "#0EA5E9"
         : flow === "photon_capture"
-        ? "#EAB308"
+        ? "#F59E0B"
         : flow === "gas_exchange"
         ? "#10B981"
         : flow === "electron_proton"
@@ -238,185 +237,163 @@ function ActiveFunctionFlow3D({
         : flow === "sugar_export"
         ? "#D97706"
         : "#035D44";
-    return { geo: g, seeds: s, colorHex: col };
+    return { seeds: s, colorHex: col };
   }, [flow]);
-
-  useEffect(() => {
-    return () => geo.dispose();
-  }, [geo]);
 
   useFrame((state) => {
     const t = paused ? 0.5 : state.clock.elapsedTime;
     if (ringRef.current) {
-      const pulse = 0.92 + 0.12 * Math.sin(t * 2.8);
+      const pulse = 0.94 + 0.08 * Math.sin(t * 2.2);
       ringRef.current.scale.setScalar(pulse);
     }
-    if (!pointsRef.current) return;
-    const attr = pointsRef.current.geometry.attributes.position as THREE.BufferAttribute;
+    const inst = meshRef.current;
+    if (!inst) return;
     const [cx, cy, cz] = center;
 
     for (let i = 0; i < count; i++) {
       const ang = seeds[i * 3]!;
       const phaseOffset = seeds[i * 3 + 1]!;
       const spd = seeds[i * 3 + 2]!;
-      const u = (t * 0.42 * spd + phaseOffset) % 1;
+      const u = (t * 0.36 * spd + phaseOffset) % 1;
+      const envScale = Math.max(0.05, Math.sin(u * Math.PI));
 
       let px = cx;
       let py = cy;
       let pz = cz;
 
       if (flow === "water_uptake") {
-        // Converge radially inward from soil toward root hairs / stele & lift slightly
-        const dist = (1 - u) * rScale * 1.15;
+        const dist = (1 - u) * rScale * 1.1;
         px = cx + Math.cos(ang) * dist;
         py = cy - 0.25 * (1 - u) + u * 0.28;
-        pz = cz + Math.sin(ang) * dist * 0.55 + 0.12;
+        pz = cz + Math.sin(ang) * dist * 0.52 + 0.14;
       } else if (flow === "vascular_ascent") {
-        // Stream cohesively upward along vascular axis
-        const spread = 0.16 * rScale;
+        const spread = 0.14 * rScale;
         px = cx + Math.cos(ang) * spread;
-        py = cy - rScale * 0.85 + u * rScale * 1.7;
-        pz = cz + Math.sin(ang) * spread * 0.5 + 0.14;
+        py = cy - rScale * 0.8 + u * rScale * 1.65;
+        pz = cz + Math.sin(ang) * spread * 0.48 + 0.16;
       } else if (flow === "photon_capture") {
-        // Diagonal golden sunlight photons descending onto chlorophyll / PSII / PSI
+        // Golden solar photons streaming diagonally onto leaves / PSII / PSI
         const fall = 1 - u;
-        px = cx + Math.cos(ang) * rScale * 0.55 - fall * 0.45;
-        py = cy + fall * rScale * 1.25;
-        pz = cz + Math.sin(ang) * rScale * 0.35 + 0.18;
+        px = cx + Math.cos(ang) * rScale * 0.45 - fall * 0.65;
+        py = cy + fall * rScale * 1.15;
+        pz = cz + Math.sin(ang) * rScale * 0.28 + 0.18;
       } else if (flow === "gas_exchange") {
-        // Half diffuse inward (CO2), half rise outward (O2 & H2O vapour)
         if (i % 2 === 0) {
-          const d = (1 - u) * rScale * 0.95;
+          const d = (1 - u) * rScale * 0.9;
           px = cx + Math.cos(ang) * d * 0.5;
-          py = cy + (1 - u) * 0.55 - u * 0.15;
-          pz = cz + d * 0.45 + 0.12;
+          py = cy + (1 - u) * 0.52 - u * 0.15;
+          pz = cz + d * 0.42 + 0.14;
         } else {
-          const d = u * rScale * 1.1;
-          px = cx + Math.cos(ang) * d * 0.65;
-          py = cy + u * 0.78;
-          pz = cz + Math.sin(ang) * d * 0.4 + 0.15;
+          const d = u * rScale * 1.05;
+          px = cx + Math.cos(ang) * d * 0.62;
+          py = cy + u * 0.72;
+          pz = cz + Math.sin(ang) * d * 0.36 + 0.16;
         }
       } else if (flow === "electron_proton") {
-        // Helical orbital energy stream around thylakoid / ATP synthase
-        const spin = ang + t * 2.2;
-        const rad = rScale * (0.32 + 0.25 * Math.sin(u * Math.PI));
+        const spin = ang + t * 2.0;
+        const rad = rScale * (0.3 + 0.22 * Math.sin(u * Math.PI));
         px = cx + Math.cos(spin) * rad;
-        py = cy - rScale * 0.45 + u * rScale * 0.95;
-        pz = cz + Math.sin(spin) * rad * 0.7 + 0.12;
+        py = cy - rScale * 0.42 + u * rScale * 0.9;
+        pz = cz + Math.sin(spin) * rad * 0.65 + 0.14;
       } else if (flow === "sugar_export") {
-        // Radiate outward from stroma / phloem / blossom
-        const dist = u * rScale * 1.05;
+        const dist = u * rScale * 1.0;
         px = cx + Math.cos(ang) * dist;
-        py = cy + Math.sin(ang * 2) * 0.18 * dist;
-        pz = cz + Math.sin(ang) * dist * 0.55 + 0.14;
+        py = cy + Math.sin(ang * 2) * 0.16 * dist;
+        pz = cz + Math.sin(ang) * dist * 0.5 + 0.14;
       } else {
-        // Subtle architectural halo points
-        const spin = ang + t * 0.45;
-        px = cx + Math.cos(spin) * rScale * 0.62;
-        py = cy + Math.sin(spin * 2) * 0.08;
-        pz = cz + Math.sin(spin) * rScale * 0.42 + 0.12;
+        const spin = ang + t * 0.35;
+        px = cx + Math.cos(spin) * rScale * 0.58;
+        py = cy + Math.sin(spin * 2) * 0.06;
+        pz = cz + Math.sin(spin) * rScale * 0.38 + 0.14;
       }
 
-      attr.setXYZ(i, px, py, pz);
+      dummy.position.set(px, py, pz);
+      dummy.scale.setScalar(0.65 + envScale * 0.85);
+      dummy.updateMatrix();
+      inst.setMatrixAt(i, dummy.matrix);
     }
-    attr.needsUpdate = true;
+    inst.instanceMatrix.needsUpdate = true;
   });
 
   return (
     <group>
-      <points ref={pointsRef} geometry={geo}>
-        <pointsMaterial
+      <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
+        <sphereGeometry args={[0.036, 14, 10]} />
+        <meshPhysicalMaterial
           color={colorHex}
-          size={0.082}
+          emissive={colorHex}
+          emissiveIntensity={0.65}
+          roughness={0.14}
+          clearcoat={0.9}
           transparent
-          opacity={0.86}
-          depthWrite={false}
+          opacity={0.92}
         />
-      </points>
+      </instancedMesh>
       <mesh ref={ringRef} position={[center[0], center[1], center[2] + 0.08]}>
-        <ringGeometry args={[Math.max(0.16, rScale * 0.26), Math.max(0.19, rScale * 0.30), 36]} />
-        <meshBasicMaterial color={colorHex} transparent opacity={0.42} side={THREE.DoubleSide} />
+        <ringGeometry args={[Math.max(0.16, rScale * 0.25), Math.max(0.185, rScale * 0.285), 48]} />
+        <meshBasicMaterial color={colorHex} transparent opacity={0.34} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );
 }
 
 /**
- * In-3D atmospheric vapour + rain particles for legacy water-cycle-3d scene.
+ * In-3D atmospheric vapour + rain glossy spheres for water-cycle-3d scene (zero square pixels!).
  */
 function WaterCycleAtmosphereFX({ temperatureC }: { temperatureC: number }) {
   const heatNorm = Math.max(0.15, Math.min(1.5, (temperatureC - 8) / 26));
-  const vapourRef = useRef<THREE.Points | null>(null);
-  const rainRef = useRef<THREE.Points | null>(null);
+  const vapourRef = useRef<THREE.InstancedMesh | null>(null);
+  const rainRef = useRef<THREE.InstancedMesh | null>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const vCount = 34;
+  const rCount = 38;
 
-  const { vapourGeo, rainGeo } = useMemo(() => {
-    const vCount = 70;
-    const vPos = new Float32Array(vCount * 3);
-    for (let i = 0; i < vCount; i++) {
-      vPos[i * 3] = -2.2 + ((i * 0.37) % 2.4);
-      vPos[i * 3 + 1] = -0.8 + ((i * 0.19) % 2.8);
-      vPos[i * 3 + 2] = -1.1 + ((i * 0.53) % 2.2);
-    }
-    const vg = new THREE.BufferGeometry();
-    vg.setAttribute("position", new THREE.BufferAttribute(vPos, 3));
-
-    const rCount = 80;
-    const rPos = new Float32Array(rCount * 3);
-    for (let i = 0; i < rCount; i++) {
-      rPos[i * 3] = 0.25 + ((i * 0.29) % 1.9);
-      rPos[i * 3 + 1] = -0.7 + ((i * 0.23) % 2.7);
-      rPos[i * 3 + 2] = -0.9 + ((i * 0.41) % 1.8);
-    }
-    const rg = new THREE.BufferGeometry();
-    rg.setAttribute("position", new THREE.BufferAttribute(rPos, 3));
-    return { vapourGeo: vg, rainGeo: rg };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      vapourGeo.dispose();
-      rainGeo.dispose();
-    };
-  }, [vapourGeo, rainGeo]);
-
-  useFrame((_, rawDelta) => {
-    const dt = Math.min(rawDelta, 0.08);
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
     if (vapourRef.current) {
-      const attr = vapourRef.current.geometry.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < attr.count; i++) {
-        let y = attr.getY(i) + dt * (0.55 + heatNorm * 0.95);
-        if (y > 2.1) y = -0.7;
-        attr.setY(i, y);
+      for (let i = 0; i < vCount; i++) {
+        const x = -2.2 + ((i * 0.37) % 2.4);
+        const y = -0.7 + ((i * 0.19 + t * (0.45 + heatNorm * 0.5)) % 2.8);
+        const z = -1.0 + ((i * 0.53) % 2.0);
+        dummy.position.set(x, y, z);
+        dummy.scale.setScalar(0.85);
+        dummy.updateMatrix();
+        vapourRef.current.setMatrixAt(i, dummy.matrix);
       }
-      attr.needsUpdate = true;
+      vapourRef.current.instanceMatrix.needsUpdate = true;
     }
     if (rainRef.current) {
-      const attr = rainRef.current.geometry.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < attr.count; i++) {
-        let y = attr.getY(i) - dt * (1.2 + heatNorm * 1.3);
-        if (y < -0.8) y = 1.95;
-        attr.setY(i, y);
+      for (let i = 0; i < rCount; i++) {
+        const x = 0.25 + ((i * 0.29) % 1.9);
+        const y = 1.95 - ((i * 0.23 + t * (1.0 + heatNorm * 0.9)) % 2.75);
+        const z = -0.85 + ((i * 0.41) % 1.7);
+        dummy.position.set(x, y, z);
+        dummy.scale.set(0.55, 1.8, 0.55);
+        dummy.updateMatrix();
+        rainRef.current.setMatrixAt(i, dummy.matrix);
       }
-      attr.needsUpdate = true;
+      rainRef.current.instanceMatrix.needsUpdate = true;
     }
   });
 
   return (
     <group>
-      <points ref={vapourRef} geometry={vapourGeo}>
-        <pointsMaterial color="#5EEAD4" size={0.075} transparent opacity={0.55} depthWrite={false} />
-      </points>
-      <points ref={rainRef} geometry={rainGeo}>
-        <pointsMaterial color="#60A5FA" size={0.068} transparent opacity={0.62} depthWrite={false} />
-      </points>
+      <instancedMesh ref={vapourRef} args={[undefined, undefined, vCount]}>
+        <sphereGeometry args={[0.042, 10, 8]} />
+        <meshStandardMaterial color="#5EEAD4" emissive="#5EEAD4" emissiveIntensity={0.45} transparent opacity={0.65} />
+      </instancedMesh>
+      <instancedMesh ref={rainRef} args={[undefined, undefined, rCount]}>
+        <sphereGeometry args={[0.032, 10, 8]} />
+        <meshStandardMaterial color="#38BDF8" emissive="#0284C7" emissiveIntensity={0.3} transparent opacity={0.78} />
+      </instancedMesh>
     </group>
   );
 }
 
 /**
- * @fern-tv Virtual Documentary Camera Director:
- * Continuously glides, pushes in, tracks, and sweeps across the front cutaway hemisphere
- * toward each active structure's real 3D coordinates in sync with the video timeline.
+ * @fern-tv Virtual Documentary Camera Director (`motion-doctrine`: "Camera with intent —
+ * establish wide → travel → arrive on subject; NO idle sine wobble!").
+ * Deterministically tracks along each structure's shot arc from `tourProgress`.
  */
 function DocumentaryCameraDirector({
   controlsRef,
@@ -427,6 +404,7 @@ function DocumentaryCameraDirector({
   autoCamEnabled,
   manualHoldRef,
   reducedMotion,
+  shotProgress,
 }: {
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
   asset: Approved3DAssetDefinition;
@@ -436,50 +414,52 @@ function DocumentaryCameraDirector({
   autoCamEnabled: boolean;
   manualHoldRef: React.MutableRefObject<number>;
   reducedMotion: boolean;
+  shotProgress: number;
 }) {
   const { camera } = useThree();
   const goalCam = useRef(new THREE.Vector3());
   const goalTgt = useRef(new THREE.Vector3());
 
-  useFrame((state, rawDelta) => {
+  useFrame((_, rawDelta) => {
     if (!autoCamEnabled) return;
     if (performance.now() < manualHoldRef.current) return;
 
     const dt = Math.min(rawDelta, 0.08);
-    const elapsed = state.clock.elapsedTime;
     const wide = asset.cameraPresets[0] ?? { position: [0.2, 1.8, 6.2], target: [0, 0, 0] };
+    // Smooth eased arc progress within the current shot (0 = slightly wider establish, 1 = close macro arrival)
+    const u = Math.max(0, Math.min(1, shotProgress));
+    const eased = 1 - Math.pow(1 - u, 3);
 
     if (overviewMode || !activePart) {
-      // Wide @fern-tv drone establishing arc across front cutaway hemisphere
-      const sweep = reducedMotion ? 0 : Math.sin(elapsed * 0.34) * 1.45;
-      const bob = reducedMotion ? 0 : Math.cos(elapsed * 0.26) * 0.28;
-      goalCam.current.set(wide.position[0] + sweep, wide.position[1] + bob, wide.position[2]);
+      // Purposeful establishing dolly push-in across front hemisphere (no back-and-forth wobble!)
+      const pushZ = reducedMotion ? 0 : -eased * 0.9;
+      const panX = reducedMotion ? 0 : (eased - 0.5) * 1.1;
+      goalCam.current.set(wide.position[0] + panX, wide.position[1] + (1 - eased) * 0.35, wide.position[2] + pushZ);
       goalTgt.current.set(wide.target[0], wide.target[1], wide.target[2]);
     } else {
-      // Check if asset defines a dedicated preset for this part; otherwise compute exact 3D macro shot
       const matchingPreset = asset.cameraPresets.find((p) => p.focusPart === activePart.id);
       const center = activeBounds?.center ?? activePart.position;
       const rad = activeBounds?.radius ?? 0.85;
 
       if (matchingPreset) {
-        const sweepX = reducedMotion ? 0 : Math.sin(elapsed * 0.48) * 0.72;
-        const sweepY = reducedMotion ? 0 : Math.cos(elapsed * 0.36) * 0.22;
+        const dollyIn = reducedMotion ? 0 : (1 - eased) * 0.72;
+        const arcOffset = reducedMotion ? 0 : (eased - 0.5) * 0.42;
         goalCam.current.set(
-          matchingPreset.position[0] + sweepX,
-          matchingPreset.position[1] + sweepY,
-          Math.max(2.3, matchingPreset.position[2])
+          matchingPreset.position[0] + arcOffset,
+          matchingPreset.position[1] + (1 - eased) * 0.16,
+          Math.max(2.25, matchingPreset.position[2] + dollyIn)
         );
         goalTgt.current.set(center[0], center[1], center[2]);
       } else {
-        // Compute clean front-hemisphere macro tracking shot so cutaway interiors are never occluded
-        const dist = Math.max(2.55, Math.min(4.65, rad * 2.35 + 1.55));
-        const lateralBias = Math.max(-1.6, Math.min(1.6, center[0] * 0.55));
-        const droneArc = reducedMotion ? 0 : Math.sin(elapsed * 0.46) * 0.82;
-        const lift = asset.id === "stomata-closeup" ? 1.85 : 0.65 + rad * 0.28;
+        const baseDist = Math.max(2.55, Math.min(4.75, rad * 2.35 + 1.55));
+        const dist = reducedMotion ? baseDist : baseDist + (1 - eased) * 0.85;
+        const lateralBias = Math.max(-1.4, Math.min(1.4, center[0] * 0.52));
+        const arcX = reducedMotion ? 0 : (eased - 0.5) * 0.55;
+        const lift = asset.id === "stomata-closeup" ? 1.8 : 0.55 + rad * 0.25;
         goalCam.current.set(
-          center[0] + lateralBias * 0.45 + droneArc,
-          center[1] + lift + (reducedMotion ? 0 : Math.cos(elapsed * 0.32) * 0.18),
-          Math.max(2.35, center[2] + dist)
+          center[0] + lateralBias * 0.45 + arcX,
+          center[1] + lift + (1 - eased) * 0.18,
+          Math.max(2.3, center[2] + dist)
         );
         goalTgt.current.set(center[0], center[1], center[2]);
       }
@@ -494,9 +474,8 @@ function DocumentaryCameraDirector({
       return;
     }
 
-    // Silky cinematic camera damping (virtual dolly / macro crane feel)
-    const camLambda = 2.4;
-    const tgtLambda = 3.1;
+    const camLambda = 3.2;
+    const tgtLambda = 3.8;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, goalCam.current.x, camLambda, dt);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, goalCam.current.y, camLambda, dt);
     camera.position.z = THREE.MathUtils.damp(camera.position.z, goalCam.current.z, camLambda, dt);
@@ -556,12 +535,12 @@ function SpatialTrackedCallout({
     <Html position={[pos[0], pos[1] + 0.22, pos[2]]} center zIndexRange={[20, 0]}>
       <div className="pointer-events-none flex flex-col items-center select-none">
         <div className="rounded-lg border border-[#1B1A18]/15 bg-[#1B1A18]/90 px-3 py-1.5 text-left text-white shadow-xl backdrop-blur-md">
-          <div className="flex items-center gap-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#C5E000]">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium tabular-nums text-[#C5E000]">
             <span>{String(stepNum).padStart(2, "0")}</span>
             <span>·</span>
             <span>{part.labelEn.replace(/^\d+\.\s*/, "").split("(")[0]?.trim()}</span>
           </div>
-          <div className="mt-0.5 whitespace-nowrap text-[11.5px] font-semibold tracking-tight text-[#F7F6F2]">
+          <div className="mt-0.5 whitespace-nowrap text-xs font-medium tracking-tight text-[#F7F6F2]">
             {meta.fn}
           </div>
         </div>
@@ -973,8 +952,8 @@ export default function R3FSceneEngine({
     return () => window.clearTimeout(timer);
   }, [hasVideoTimeline, timelinePlaying, manualPartId, timelineTime]);
 
-  // Compute time-driven active part & overview establishing phases from video clock
-  const { activePart, stepIndex, overviewMode, tourProgress } = useMemo(() => {
+  // Compute time-driven active part, overview establishing phases & shotProgress from video clock
+  const { activePart, stepIndex, overviewMode, tourProgress, shotProgress } = useMemo(() => {
     const parts = asset.parts;
     const n = Math.max(1, parts.length);
 
@@ -986,13 +965,13 @@ export default function R3FSceneEngine({
           stepIndex: idx,
           overviewMode: false,
           tourProgress: (idx + 1) / n,
+          shotProgress: 0.72,
         };
       }
     }
 
     if (hasVideoTimeline && timelineDuration) {
       const prog = Math.max(0, Math.min(1, (timelineTime ?? 0) / timelineDuration));
-      // Opening 9% & closing 7% = wide documentary establishing shot; middle 84% tours every structure & its function
       if (prog < 0.09 || prog > 0.93) {
         const edgePart = prog < 0.09 ? parts[0] ?? null : parts[n - 1] ?? null;
         return {
@@ -1000,15 +979,18 @@ export default function R3FSceneEngine({
           stepIndex: prog < 0.09 ? 0 : n - 1,
           overviewMode: true,
           tourProgress: prog,
+          shotProgress: prog < 0.09 ? prog / 0.09 : (prog - 0.93) / 0.07,
         };
       }
       const norm = (prog - 0.09) / 0.84;
-      const idx = Math.min(n - 1, Math.floor(norm * n));
+      const scaled = norm * n;
+      const idx = Math.min(n - 1, Math.floor(scaled));
       return {
         activePart: parts[idx] ?? parts[0] ?? null,
         stepIndex: idx,
         overviewMode: false,
         tourProgress: prog,
+        shotProgress: Math.max(0, Math.min(1, scaled - idx)),
       };
     }
 
@@ -1018,6 +1000,7 @@ export default function R3FSceneEngine({
       stepIndex: idx,
       overviewMode: false,
       tourProgress: (idx + 1) / n,
+      shotProgress: 0.65,
     };
   }, [asset.parts, manualPartId, hasVideoTimeline, timelineTime, timelineDuration, standaloneIdx]);
 
@@ -1092,7 +1075,7 @@ export default function R3FSceneEngine({
               <button
                 type="button"
                 onClick={() => setAccessibility({ lowPerf3dFallback: false })}
-                className="ml-1 rounded bg-[#035D44] px-2 py-0.5 text-[10.5px] font-bold text-white"
+                className="ml-1 rounded bg-[#035D44] px-2 py-0.5 text-[11px] font-semibold text-white"
               >
                 3D
               </button>
@@ -1283,6 +1266,7 @@ export default function R3FSceneEngine({
             autoCamEnabled={autoRotate}
             manualHoldRef={manualHoldUntilRef}
             reducedMotion={reducedMotion}
+            shotProgress={shotProgress}
           />
         </Canvas>
 
@@ -1302,7 +1286,7 @@ export default function R3FSceneEngine({
               type="button"
               data-testid="switch-3d-model-btn"
               onClick={() => setUseSecondary((u) => !u)}
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-[#E6E3DC] bg-[#FEFDFB]/90 px-2.5 text-[10.5px] font-bold text-[#1B1A18] backdrop-blur-md hover:bg-white"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-[#E6E3DC] bg-[#FEFDFB]/90 px-2.5 text-[11px] font-medium text-[#1B1A18] backdrop-blur-md hover:bg-white"
             >
               <Box className="h-3 w-3 text-[#035D44]" />
               {useSecondary ? primaryAsset.titleEn.replace("3D ", "") : secondaryAsset.titleEn.replace("3D ", "")}
@@ -1321,7 +1305,7 @@ export default function R3FSceneEngine({
               }
             }}
             title={autoRotate ? "Pause automatic 3D camera movement" : "Resume automatic 3D camera movement"}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[10.5px] font-bold tracking-wide backdrop-blur-md transition-colors ${
+            className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium backdrop-blur-md transition-colors ${
               autoRotate
                 ? "border-[#1B1A18] bg-[#1B1A18]/90 text-[#F7F6F2]"
                 : "border-[#E6E3DC] bg-[#FEFDFB]/90 text-[#4A4842] hover:bg-white"
@@ -1335,7 +1319,7 @@ export default function R3FSceneEngine({
             data-testid="toggle-exploded-3d"
             onClick={() => setExploded((e) => !e)}
             title="Toggle exploded anatomy view"
-            className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[10.5px] font-bold backdrop-blur-md transition-colors ${
+            className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium backdrop-blur-md transition-colors ${
               exploded
                 ? "border-[#035D44] bg-[#035D44] text-white"
                 : "border-[#E6E3DC] bg-[#FEFDFB]/90 text-[#1B1A18] hover:bg-white"
@@ -1352,26 +1336,26 @@ export default function R3FSceneEngine({
             data-testid="active-3d-function-card"
             className="pointer-events-none absolute bottom-4 left-4 max-w-[340px] rounded-xl border border-[#E6E3DC] bg-[#FEFDFB]/95 px-4 py-3 shadow-sm backdrop-blur-md"
           >
-            <div className="flex items-center justify-between gap-4 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
+            <div className="flex items-center justify-between gap-4 font-mono text-[11px] font-medium tabular-nums text-[#035D44]">
               <span>
                 {overviewMode
-                  ? `OVERVIEW · ${asset.parts.length} STRUCTURES`
+                  ? `Overview · ${asset.parts.length} structures`
                   : `${String(stepIndex + 1).padStart(2, "0")} / ${String(asset.parts.length).padStart(2, "0")}`}
               </span>
               <span className="h-1.5 w-1.5 rounded-full bg-[#035D44]" />
             </div>
-            <div className="mt-1 text-[16px] font-black leading-tight tracking-[-0.02em] text-[#1B1A18]">
+            <div className="mt-1 text-base font-semibold leading-tight tracking-[-0.02em] text-[#1B1A18]">
               {overviewMode
                 ? asset.titleEn.replace(/^3D\s+/i, "")
                 : activePart.labelEn.replace(/^\d+\.\s*/, "").split("(")[0]?.trim()}
             </div>
-            <div className="mt-0.5 text-[12px] font-medium leading-snug text-[#4A4842]">
+            <div className="mt-0.5 text-xs font-medium leading-snug text-[#4A4842]">
               {overviewMode ? "Virtual camera touring anatomical functions" : activeMeta.fn}
             </div>
             <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-full bg-[#E6E3DC]">
               <div
-                className="h-full bg-[#035D44] transition-[width] duration-300"
-                style={{ width: `${Math.round(tourProgress * 100)}%` }}
+                className="h-full w-full origin-left bg-[#035D44] transition-transform duration-300"
+                style={{ transform: `scaleX(${Math.max(0, Math.min(1, tourProgress))})` }}
               />
             </div>
           </div>
@@ -1383,9 +1367,9 @@ export default function R3FSceneEngine({
             data-no-stage-pause="true"
             className="absolute bottom-4 right-4 flex w-48 flex-col gap-1 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB]/90 px-3 py-2 text-[#1B1A18] backdrop-blur-md"
           >
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#4A4842]">
+            <div className="flex items-center justify-between text-[11px] font-medium text-[#4A4842]">
               <span>{asset.simulationControl.label}</span>
-              <span className="font-mono text-[#035D44]">
+              <span className="font-mono tabular-nums text-[#035D44]">
                 {effectiveSimVal}
                 {asset.simulationControl.unit}
               </span>

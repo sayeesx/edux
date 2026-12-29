@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -41,7 +42,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [sidebarCourses, setSidebarCourses] = useState<SidebarCourse[]>([]);
 
   const isPublicFullBleed =
-    pathname === "/" || pathname?.startsWith("/student/lessons/");
+    pathname === "/" ||
+    pathname?.startsWith("/student/lessons/") ||
+    pathname?.startsWith("/student/overview");
 
   useEffect(() => {
     if (isPublicFullBleed) return;
@@ -94,6 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const primaryNav: Array<{ href: string; label: string; bi: string; externalStyle?: boolean }> = [
     { href: dashboardHref, label: "Overview", bi: "bi-grid-1x2-fill" },
+    { href: "/student/overview", label: "Chapter 11 Film", bi: "bi-film" },
     { href: "/courses", label: "Photosynthesis", bi: "bi-flower1" },
     { href: "/ask", label: "Study Tutor", bi: "bi-chat-left-text" },
     { href: "/settings", label: "Settings", bi: "bi-sliders" },
@@ -128,16 +132,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={`${item.href}-${item.label}`}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium transition-all ${
+              className={`flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium transition-colors ${
                 active
                   ? "border border-[#E5E3DD] bg-white font-semibold text-[#141413] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
                   : "border border-transparent text-[#3F3E3A] hover:bg-[#F0EFEA] hover:text-[#141413]"
               }`}
             >
-              <i
-                className={`bi ${item.bi} text-[14px] ${
-                  active ? "text-[#035D44]" : "text-[#6E6C66]"
-                }`}
+              <Glyph
+                name={item.bi}
+                className={`h-4 w-4 ${active ? "text-[#035D44]" : "text-[#6E6C66]"}`}
                 aria-hidden="true"
               />
               <span className="truncate">{item.label}</span>
@@ -149,7 +152,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Dynamic Courses List matching Clay University sidebar */}
       {sidebarCourses.length > 0 && (
         <div className="edux-thin-scroll mt-5 flex-1 overflow-y-auto px-3 pb-4">
-          <div className="mb-2 px-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#8A8882]">
+          <div className="mb-2 px-3 text-[11px] font-medium text-[#8A8882]">
             Courses
           </div>
           <div className="space-y-0.5">
@@ -166,10 +169,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       : "text-[#3F3E3A] hover:bg-[#F0EFEA] hover:text-[#141413]"
                   }`}
                 >
-                  <i
-                    className={`bi ${courseIcon(co.subject_code, co.title_en)} text-[13px] text-[#6E6C66]`}
+                  <Glyph name={courseIcon(co.subject_code, co.title_en)} className="inline-block h-3.5 w-3.5 text-[13px] text-[#6E6C66]"
                     aria-hidden="true"
-                  />
+                   />
                   <span className="truncate">{co.title_en}</span>
                 </Link>
               );
@@ -187,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setMobileOpen(false)}
             className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E5E3DD] bg-white px-2.5 text-[11.5px] font-semibold text-[#141413] transition-colors hover:bg-[#F0EFEA]"
           >
-            <i className="bi bi-sliders text-[12px] text-[#035D44]" aria-hidden="true" />
+            <Glyph name="bi-sliders" className="inline-block h-3.5 w-3.5 text-[12px] text-[#035D44]" aria-hidden="true"  />
             Voice &amp; Style
           </Link>
           <button
@@ -200,7 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 : "border-[#E5E3DD] bg-white text-[#575550] hover:text-[#141413]"
             }`}
           >
-            <i className="bi bi-eye" aria-hidden="true" />
+            <Glyph name="bi-eye" className="inline-block h-4 w-4" aria-hidden="true"  />
           </button>
           <button
             type="button"
@@ -242,7 +244,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => void handleLogout()}
               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#6E6C66] hover:bg-red-50 hover:text-red-600"
             >
-              <i className="bi bi-box-arrow-right text-[14px]" aria-hidden="true" />
+              <Glyph name="bi-box-arrow-right" className="inline-block h-4 w-4 text-[14px]" aria-hidden="true"  />
             </button>
           </div>
         )}
@@ -261,7 +263,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setMobileOpen((o) => !o)}
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E6E4DF] bg-[#FAF9F6] text-[#141413] lg:hidden"
           >
-            <i className={`bi ${mobileOpen ? "bi-x-lg" : "bi-list"} text-[18px]`} aria-hidden="true" />
+            <Glyph name={mobileOpen ? "bi-x-lg" : "bi-list"} className="inline-block h-5 w-5 text-[18px]" aria-hidden="true"  />
           </button>
           <Link href="/" className="flex items-center gap-2">
             <EduxLogo size={28} />
@@ -301,7 +303,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Submit search"
               className="absolute right-2 flex h-6 w-6 items-center justify-center rounded-md text-[#6E6C66] hover:text-[#141413]"
             >
-              <i className="bi bi-search text-[13px]" aria-hidden="true" />
+              <Glyph name="bi-search" className="inline-block h-3.5 w-3.5 text-[13px]" aria-hidden="true"  />
             </button>
           </div>
         </form>
@@ -314,7 +316,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href="/settings"
                 className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#E6E4DF] bg-[#FAF9F6] px-3 text-xs font-semibold text-[#141413] hover:bg-[#F0EFEA] sm:inline-flex"
               >
-                <i className="bi bi-sliders text-[#035D44]" aria-hidden="true" />
+                <Glyph name="bi-sliders" className="inline-block h-4 w-4 text-[#035D44]" aria-hidden="true"  />
                 Settings
               </Link>
               <button
@@ -363,7 +365,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setMobileOpen(false)}
                 className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F0EFEA] text-[#141413]"
               >
-                <i className="bi bi-x-lg text-sm" aria-hidden="true" />
+                <Glyph name="bi-x-lg" className="inline-block h-4 w-4 text-sm" aria-hidden="true"  />
               </button>
             </div>
             <form onSubmit={handleSearchSubmit} className="border-b border-[#E6E4DF] p-3">

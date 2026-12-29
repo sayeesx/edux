@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import Link from "next/link";
 
@@ -56,7 +57,7 @@ export default function SanaLearn() {
                 style={{ "--icon-tint": f.tint, color: f.color }}
                 aria-hidden="true"
               >
-                <i className={`bi ${f.bi}`} style={{ fontSize: 21 }} />
+                <Glyph name={f.bi} className="inline-block h-4 w-4" style={{ fontSize: 21 }}  />
               </span>
               <strong>{f.title}</strong>
               <span>{f.description}</span>
@@ -71,7 +72,7 @@ export default function SanaLearn() {
             alt="Polished EduX Learn course dashboard displaying interactive Fractions, 3D Geometry Solids, Water Cycle, and AI Tutor course cards"
           />
           <Link className="compact-pill" href="/courses">
-            CBSE &amp; Kerala SCERT · Interactive 2D &amp; 3D <i className="bi bi-arrow-right" />
+            CBSE &amp; Kerala SCERT · Interactive 2D &amp; 3D <Glyph name="bi-arrow-right" className="inline-block h-4 w-4"  />
           </Link>
         </div>
       </section>

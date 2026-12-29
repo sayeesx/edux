@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import Link from "next/link";
 import { EduxLogo } from "@/components/ui/EduxLogo";
@@ -87,16 +88,16 @@ export default function Footer() {
                 </div>
                 <div className="social_list">
                   <Link className="social_link" href="/courses" aria-label="Courses">
-                    <i className="bi bi-book-half" style={{ fontSize: 18, color: "#1b1a18" }} />
+                    <Glyph name="bi-book-half" className="inline-block h-4 w-4" style={{ fontSize: 18, color: "#1b1a18" }}  />
                   </Link>
                   <Link className="social_link" href="/ask" aria-label="Ask AI Tutor">
-                    <i className="bi bi-stars" style={{ fontSize: 18, color: "#1b1a18" }} />
+                    <Glyph name="bi-stars" className="inline-block h-4 w-4" style={{ fontSize: 18, color: "#1b1a18" }}  />
                   </Link>
                   <Link className="social_link" href="/teacher" aria-label="Teacher Studio">
-                    <i className="bi bi-mortarboard-fill" style={{ fontSize: 18, color: "#1b1a18" }} />
+                    <Glyph name="bi-mortarboard-fill" className="inline-block h-4 w-4" style={{ fontSize: 18, color: "#1b1a18" }}  />
                   </Link>
                   <Link className="social_link" href="/parent" aria-label="Parent Dashboard">
-                    <i className="bi bi-shield-check" style={{ fontSize: 18, color: "#1b1a18" }} />
+                    <Glyph name="bi-shield-check" className="inline-block h-4 w-4" style={{ fontSize: 18, color: "#1b1a18" }}  />
                   </Link>
                 </div>
               </div>

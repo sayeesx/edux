@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Box,
+import { Box,
   CheckCircle2,
   Clock,
+  Film,
   Play,
   SlidersHorizontal,
-} from "lucide-react";
+  Sparkles, Glyph } from "@/components/ui/EduxIcons";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { LiveTutorPanel } from "@/components/tutor/LiveTutorPanel";
@@ -56,16 +56,16 @@ interface StudentDashboardData {
 }
 
 const CHAPTER_CARD_ART = [
-  { img: "/images/photosynthesis/hero-photosynthesis.jpg", tag: "11.1 Starch & KOH Lab", fig: "Foundations" },
-  { img: "/images/photosynthesis/ch02-priestley-belljar.jpg", tag: "11.2 Priestley & Engelmann", fig: "Fig. 11.1" },
-  { img: "/images/photosynthesis/ch03-chloroplast-cutaway.jpg", tag: "11.3 Chloroplast Ultrastructure", fig: "Fig. 11.2" },
-  { img: "/images/photosynthesis/ch04-chromatography-real.jpg", tag: "11.4 Pigments & Spectra", fig: "Fig. 11.3a–c" },
+  { img: "/images/photosynthesis/people/ch01-botanist-student-field.jpg", tag: "11.1 Starch & KOH Lab", fig: "Foundations" },
+  { img: "/images/photosynthesis/people/ch02-priestley-1770-lab.jpg", tag: "11.2 Priestley & Engelmann", fig: "Fig. 11.1" },
+  { img: "/images/photosynthesis/people/ch03-cell-biologist-microscope.jpg", tag: "11.3 Chloroplast Ultrastructure", fig: "Fig. 11.2" },
+  { img: "/images/photosynthesis/people/ch04-chromatography-chemist.jpg", tag: "11.4 Pigments & Spectra", fig: "Fig. 11.3a–c" },
   { img: "/images/photosynthesis/chloroplast-tem.png", tag: "11.5 LHC P680 & P700", fig: "Fig. 11.4" },
-  { img: "/images/photosynthesis/ch03-chloroplast-cutaway.jpg", tag: "11.6 Z-Scheme & Chemiosmosis", fig: "Fig. 11.5–11.7" },
-  { img: "/images/photosynthesis/hero-photosynthesis.jpg", tag: "11.7 Calvin Cycle", fig: "Fig. 11.8" },
-  { img: "/images/photosynthesis/ch08-c4-kranz-anatomy.jpg", tag: "11.8 C₄ & Kranz Anatomy", fig: "Fig. 11.9" },
+  { img: "/images/photosynthesis/people/ch06-biophysicist-thylakoid.jpg", tag: "11.6 Z-Scheme & Chemiosmosis", fig: "Fig. 11.5–11.7" },
+  { img: "/images/photosynthesis/people/ch07-melvin-calvin-lollipop.jpg", tag: "11.7 Calvin Cycle", fig: "Fig. 11.8" },
+  { img: "/images/photosynthesis/people/ch08-agronomist-maize-field.jpg", tag: "11.8 C₄ & Kranz Anatomy", fig: "Fig. 11.9" },
   { img: "/images/photosynthesis/leaf-cross-section-plate.jpg", tag: "11.9 Photorespiration & Table 11.1", fig: "Table 11.1" },
-  { img: "/images/photosynthesis/stomata-sem.jpg", tag: "11.10 Blackman's Law", fig: "Fig. 11.10" },
+  { img: "/images/photosynthesis/people/ch10-blackman-glasshouse.jpg", tag: "11.10 Blackman's Law", fig: "Fig. 11.10" },
 ];
 
 export default function StudentDashboardPage() {
@@ -117,15 +117,31 @@ export default function StudentDashboardPage() {
     }
   };
 
-  const course = courses[0] ?? null;
+  const photoCourse =
+    courses.find((c) => /photosynthesis/i.test(c.title_en)) ?? courses[0] ?? null;
   const q = searchQuery.trim().toLowerCase();
   const visibleChapters = lessons.filter((les) => {
+    const isPhoto = photoCourse ? les.course_id === photoCourse.id : true;
+    if (!isPhoto) return false;
     if (!q) return true;
     return `${les.title} ${les.summary}`.toLowerCase().includes(q);
   });
 
   const resumeItem = dashboard?.continue_learning[0] ?? null;
   const startLessonId = resumeItem?.lesson_id ?? lessons[0]?.id ?? null;
+  const resumeLessonIdx = resumeItem
+    ? lessons.findIndex((les) => les.id === resumeItem.lesson_id)
+    : -1;
+  const heroArt =
+    CHAPTER_CARD_ART[
+      resumeLessonIdx >= 0 ? resumeLessonIdx % CHAPTER_CARD_ART.length : 0
+    ]!;
+  const heroImg = heroArt.img.includes("/people/")
+    ? heroArt.img
+    : "/images/photosynthesis/people/ch01-botanist-student-field.jpg";
+  const heroAlt = resumeItem
+    ? `${resumeItem.title} — ${heroArt.tag}`
+    : "Photosynthesis in Higher Plants — botanist and student observing sunlit leaves in the field";
 
   if (loading) {
     return (
@@ -141,50 +157,58 @@ export default function StudentDashboardPage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[12.5px] font-medium text-[#7A7872]">
-              {dashboard?.student_name ?? user?.display_name ?? "Student"} · NCERT Unit 4 · Plant Physiology · Chapter 11
+            <p className="text-[13px] font-normal text-[#7B7266]">
+              NCERT Class XI Biology · Chapter 11
             </p>
-            <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-[-0.03em] text-[#141413] sm:text-[32px]">
+            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[#1F1B16] sm:text-[32px]">
               Photosynthesis in Higher Plants
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
+              href="/student/overview"
+              data-testid="launch-master-overview-film-btn"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#1F1B16] px-3.5 text-[13px] font-medium text-[#FDFBF7] transition-colors hover:bg-[#0A5C43]"
+            >
+              <Film className="h-4 w-4" />
+              Chapter film
+            </Link>
+
+            <Link
               href="/settings"
               data-testid="dashboard-settings-btn"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E6E4DF] bg-white px-3 text-xs font-semibold text-[#3F3E3A] hover:bg-[#FAF9F6]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#1F1B16]/10 bg-[#FDFBF7] px-3 text-[13px] font-medium text-[#5E554A] transition-colors hover:border-[#1F1B16]/25 hover:text-[#1F1B16]"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#035D44]" />
-              Voice &amp; Teacher Settings
+              <SlidersHorizontal className="h-4 w-4 text-[#7B7266]" />
+              Settings
             </Link>
 
             <button
               type="button"
               onClick={() => setShowBotanicalLab((s) => !s)}
               data-testid="toggle-3d-botanical-lab-btn"
-              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors ${
                 showBotanicalLab
-                  ? "border-[#035D44] bg-[#EFF6F2] text-[#035D44]"
-                  : "border-[#E6E4DF] bg-white text-[#3F3E3A] hover:bg-[#FAF9F6]"
+                  ? "border-[#0A5C43] bg-[#EFF6F2] text-[#0A5C43]"
+                  : "border-[#1F1B16]/10 bg-[#FDFBF7] text-[#5E554A] hover:border-[#1F1B16]/25 hover:text-[#1F1B16]"
               }`}
             >
-              <Box className="h-3.5 w-3.5 text-[#035D44]" />
-              {showBotanicalLab ? "Hide 3D Plant Lab" : "Open 3D Plant Lab"}
+              <Box className="h-4 w-4 text-[#7B7266]" />
+              {showBotanicalLab ? "Hide 3D lab" : "3D lab"}
             </button>
 
-            <div className="relative w-full sm:w-56">
-              <i
-                className="bi bi-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-[#7A7872]"
+            <div className="relative w-full sm:w-52">
+              <Glyph name="bi-search" className="inline-block h-4 w-4 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7B7266]"
                 aria-hidden="true"
-              />
+               />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search sections 11.1 – 11.10..."
+                placeholder="Search sections"
                 aria-label="Search Photosynthesis sections"
-                className="h-9 w-full rounded-xl border border-[#E6E4DF] bg-[#FAF9F6] pl-8 pr-3 text-xs text-[#141413] placeholder:text-[#8A8882] focus:border-[#141413] focus:bg-white focus:outline-none"
+                className="h-9 w-full rounded-lg border border-[#1F1B16]/10 bg-[#FDFBF7] pl-9 pr-3 text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:border-[#1F1B16]/35 focus:bg-white focus:outline-none"
               />
             </div>
           </div>
@@ -207,9 +231,9 @@ export default function StudentDashboardPage() {
                 <Link
                   href={`/student/lessons/${startLessonId}`}
                   aria-label="Open featured section"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#141413] transition-transform hover:scale-105"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#141413] transition-colors hover:bg-[#F5F4F0]"
                 >
-                  <i className="bi bi-arrow-up-right text-[16px]" aria-hidden="true" />
+                  <Glyph name="bi-arrow-up-right" className="inline-block h-4 w-4 text-[16px]" aria-hidden="true"  />
                 </Link>
               )}
             </div>
@@ -221,12 +245,12 @@ export default function StudentDashboardPage() {
                 className="group relative overflow-hidden rounded-[14px]"
               >
                 <img
-                  src="/images/photosynthesis/hero-photosynthesis.jpg"
-                  alt="Photosynthesis in Higher Plants — sunlit dicot leaf macro"
-                  className="aspect-[16/9] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  src={heroImg}
+                  alt={heroAlt}
+                  className="aspect-[16/9] w-full object-cover object-top"
                 />
-                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#141413]/90 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
-                  <i className="bi bi-play-fill text-[#C5E000]" aria-hidden="true" />
+                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#141413]/90 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+                  <Glyph name="bi-play-fill" className="inline-block h-4 w-4 text-[#C5E000]" aria-hidden="true"  />
                   {resumeItem ? `Resume (${resumeItem.completion_pct}%)` : "Start Section 11.1"}
                 </span>
               </Link>
@@ -242,39 +266,35 @@ export default function StudentDashboardPage() {
             </div>
           </div>
 
-          {/* Right Stacked Cards: Study Tutor + Classroom Code (Authentic EduX Emerald & Charcoal Theme) */}
+          {/* Right Stacked Cards: Study Tutor + Classroom Code */}
           <div className="flex flex-col gap-4 lg:col-span-5">
             <Link
               href="/ask"
-              className="group flex flex-1 flex-col overflow-hidden rounded-[22px] border border-[#E6E3DC] bg-[#FEFDFB] p-5 transition-all hover:-translate-y-0.5 hover:border-[#035D44] hover:shadow-md"
+              className="group flex flex-1 flex-col overflow-hidden rounded-2xl border border-[#1F1B16]/10 bg-[#FDFBF7] p-6 transition-colors hover:border-[#1F1B16]/25"
             >
               <div className="flex flex-1 flex-col justify-between">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6F2] px-2.5 py-1 text-[11px] font-bold text-[#035D44]">
-                    <span className="h-2 w-2 rounded-full bg-[#035D44]" />
-                    Plant Physiology Tutor
-                  </div>
-                  <h3 className="mt-3 text-xl font-bold tracking-tight text-[#1B1A18]">
-                    Ask a question anytime
+                  <h3 className="text-lg font-semibold tracking-[-0.02em] text-[#1F1B16]">
+                    Ask a question
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#575550]">
-                    Stuck on chemiosmosis, Kranz anatomy, or NCERT Table 11.1? Ask by voice or text—your saved Settings voice and teacher style apply automatically.
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-[#5E554A]">
+                    Ask about chemiosmosis, Kranz anatomy, or Table 11.1 by voice or text.
                   </p>
                 </div>
-                <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#035D44]">
-                  Open Study Tutor
-                  <i className="bi bi-arrow-right transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0A5C43]">
+                  Open tutor
+                  <Glyph name="bi-arrow-right" className="inline-block h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
             </Link>
 
-            <div className="overflow-hidden rounded-[22px] border border-[#E6E3DC] bg-[#F7F6F2] p-5">
-              <form onSubmit={handleJoinClass} className="space-y-2.5">
+            <div className="overflow-hidden rounded-2xl border border-[#1F1B16]/10 bg-[#FDFBF7] p-6">
+              <form onSubmit={handleJoinClass} className="space-y-3">
                 <label
                   htmlFor="class-invite-input"
-                  className="block text-xs font-bold text-[#1B1A18]"
+                  className="block text-[13px] font-medium text-[#1F1B16]"
                 >
-                  Have a Classroom Code?
+                  Classroom code
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -283,16 +303,16 @@ export default function StudentDashboardPage() {
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
                     placeholder="EDX-XXXXXX"
-                    className="h-9 flex-1 rounded-xl border border-[#E6E3DC] bg-white px-3 font-mono text-xs text-[#1B1A18] focus:border-[#035D44] focus:outline-none"
+                    className="h-9 flex-1 rounded-lg border border-[#1F1B16]/15 bg-white px-3 font-mono text-[13px] text-[#1F1B16] focus:border-[#0A5C43] focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="h-9 rounded-xl bg-[#035D44] px-4 text-xs font-bold text-white transition-colors hover:bg-[#024936]"
+                    className="h-9 rounded-lg bg-[#0A5C43] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#084A36]"
                   >
                     Join
                   </button>
                 </div>
-                {enrolMsg && <p className="text-[11px] font-semibold text-[#035D44]">{enrolMsg}</p>}
+                {enrolMsg && <p className="text-xs font-medium text-[#0A5C43]">{enrolMsg}</p>}
               </form>
             </div>
           </div>
@@ -311,11 +331,17 @@ export default function StudentDashboardPage() {
         </section>
       )}
 
-      {/* Main Course Card (Restored Clay Image Card UI) */}
-      {course && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold tracking-tight text-[#141413]">Your Course</h2>
-          <ClayCourseCard course={course} index={0} language="en" />
+      {/* Published Courses (Clay Image Card UI) */}
+      {courses.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold tracking-tight text-[#141413]">
+            {courses.length === 1 ? "Your Course" : "Your Courses"}
+          </h2>
+          <div className="space-y-5">
+            {courses.map((c, idx) => (
+              <ClayCourseCard key={c.id} course={c} index={idx} language="en" />
+            ))}
+          </div>
         </section>
       )}
 
@@ -323,7 +349,7 @@ export default function StudentDashboardPage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold tracking-[-0.025em] text-[#141413]">
+            <h2 className="text-xl font-semibold tracking-[-0.025em] text-[#141413]">
               All 10 Sections (NCERT 11.1 – 11.10)
             </h2>
             <p className="text-xs text-[#6B6860]">
@@ -341,62 +367,57 @@ export default function StudentDashboardPage() {
               <article
                 key={les.id}
                 data-testid={`chapter-card-${idx + 1}`}
-                className="group flex flex-col overflow-hidden rounded-[20px] border border-[#E6E3DC] bg-[#FEFDFB] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#035D44] hover:shadow-[0_12px_30px_rgba(3,93,68,0.08)]"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[#1F1B16]/10 bg-[#FDFBF7] transition-colors hover:border-[#1F1B16]/25"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-[#ECEAE3] bg-[#F7F6F2] px-4 py-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#035D44] font-mono text-[10.5px] font-extrabold text-[#C5E000]">
-                      {done ? <CheckCircle2 className="h-3.5 w-3.5 text-[#C5E000]" /> : String(idx + 1).padStart(2, "0")}
+                <div className="flex items-center justify-between gap-2 border-b border-[#1F1B16]/10 bg-[#F7F4EE] px-4 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="font-mono text-xs font-medium tabular-nums text-[#0A5C43]">
+                      {done ? <CheckCircle2 className="h-4 w-4 text-[#0A5C43]" /> : `11.${idx + 1}`}
                     </span>
-                    <span className="truncate text-xs font-bold text-[#1B1A18]">{art.tag}</span>
+                    <span className="truncate text-[13px] font-medium text-[#1F1B16]">{art.tag.replace(/^11\.\d+\s+/, "")}</span>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="rounded bg-[#EFF6F2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#035D44]">
-                      {art.fig}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#6B6860]">
-                      <Clock className="h-3 w-3" />
-                      {les.estimated_minutes}m
-                    </span>
+                  <div className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums text-[#7B7266]">
+                    <span>{art.fig}</span>
+                    <span>{les.estimated_minutes} min</span>
                   </div>
                 </div>
 
                 <div className="grid flex-1 gap-4 p-4 sm:grid-cols-12">
                   <Link
                     href={`/student/lessons/${les.id}`}
-                    className="relative overflow-hidden rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] sm:col-span-5"
+                    className="relative overflow-hidden rounded-xl border border-[#1F1B16]/10 bg-[#F7F4EE] sm:col-span-5"
                   >
                     <img
                       src={art.img}
                       alt={les.title}
-                      className="aspect-[16/10] h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="aspect-[16/10] h-full w-full object-cover object-top"
                     />
                   </Link>
 
-                  <div className="flex min-w-0 flex-col justify-between gap-2.5 sm:col-span-7">
+                  <div className="flex min-w-0 flex-col justify-between gap-3 sm:col-span-7">
                     <div>
-                      <h3 className="text-[15px] font-bold leading-snug text-[#1B1A18] group-hover:text-[#035D44]">
+                      <h3 className="text-[15px] font-semibold leading-snug text-[#1F1B16] group-hover:text-[#0A5C43]">
                         <Link href={`/student/lessons/${les.id}`}>{les.title}</Link>
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#575550]">
+                      <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-[#5E554A]">
                         {les.summary}
                       </p>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="text-[11px] font-semibold text-[#6B6860]">
-                        {pct > 0 ? `${pct}% done` : "3D · Lab · Check"}
+                      <span className="font-mono text-xs tabular-nums text-[#7B7266]">
+                        {pct > 0 ? `${pct}%` : ""}
                       </span>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <Link
                           href={`/student/lessons/${les.id}?mode=practice`}
-                          className="rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-2.5 py-1.5 text-[11px] font-semibold text-[#1B1A18] hover:bg-[#ECEAE3]"
+                          className="rounded-lg border border-[#1F1B16]/15 bg-[#F7F4EE] px-3 py-1.5 text-xs font-medium text-[#1F1B16] transition-colors hover:bg-[#EFE9DF]"
                         >
                           Workbook
                         </Link>
                         <Link
                           href={`/student/lessons/${les.id}`}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#035D44] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#024936]"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A5C43] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#084A36]"
                         >
                           <Play className="h-3 w-3 fill-current" />
                           {pct > 0 && !done ? "Resume" : "Explore"}

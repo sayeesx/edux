@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { RotateCcw, Home } from "lucide-react";
+import { RotateCcw, Home } from "@/components/ui/EduxIcons";
 import { Button, Card } from "@/components/ui/Primitives";
 
 export default function AppErrorBoundary({

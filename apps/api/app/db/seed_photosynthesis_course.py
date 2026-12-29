@@ -92,11 +92,14 @@ def archive_legacy_courses(
     archived_count = 0
 
     for co in db.scalars(select(Course)).all():
-        if co.id != active_course_id and co.status != "archived":
+        is_preserved = co.id == active_course_id or "toy joy" in (co.title_en or "").lower()
+        if not is_preserved and co.status != "archived":
             co.status = "archived"
             archived_count += 1
 
     for les in db.scalars(select(Lesson)).all():
+        if (les.slug or "").startswith("toy-joy-"):
+            continue
         is_legacy_course = les.course_id != active_course_id
         is_stale_slug = bool(active_lesson_slugs is not None and les.slug not in active_lesson_slugs)
         if (is_legacy_course or is_stale_slug) and les.status != "archived":
@@ -1589,8 +1592,11 @@ def seed_photosynthesis_course(db: Session) -> Course:
     if not curr:
         curr = Curriculum(
             code="CBSE",
-            name="NCERT / CBSE Plant Physiology",
-            description="Interactive NCERT Class XI Biology curriculum — Unit 4: Plant Physiology.",
+            name_en="CBSE (NCERT)",
+            name_ml="സിബിഎസ്ഇ (NCERT)",
+            description_en="Central Board of Secondary Education — NCERT Curriculum",
+            description_ml="സെൻട്രൽ ബോർഡ് ഓഫ് സെക്കൻഡറി എഡ്യൂക്കേഷൻ",
+            is_active=True,
         )
         db.add(curr)
         db.flush()

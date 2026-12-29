@@ -10,9 +10,11 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import {
-  ArrowLeft,
+  BackChevron,
   BookOpen,
   Captions,
   CheckCircle2,
@@ -37,7 +39,7 @@ import {
   VolumeX,
   WifiOff,
   X,
-} from "lucide-react";
+} from "@/components/ui/EduxIcons";
 import { buildNarrativeArcSummary } from "@edux/lesson-engine";
 import type {
   ApprovedDiagramId,
@@ -61,6 +63,8 @@ import {
   type Selectable,
 } from "@/components/cinema/composition";
 import { clamp01, reveal, StageVisualView, type StageContext } from "@/components/cinema/StageVisuals";
+import { computeSeamVector } from "@/components/cinema/vectorLedger";
+import { computeExitSeamTransform, type ExitSeamKind } from "@/components/cinema/remotionPhysics";
 import { useNarrationAudio, type WordTiming } from "@/components/cinema/useNarrationAudio";
 import {
   LessonDirectorProvider,
@@ -218,6 +222,80 @@ export function SceneLessonPlayer({
   const activeIndex = findSegmentIndex(segments, t);
   const active = activeIndex >= 0 ? segments[activeIndex] : undefined;
   const localT = active ? Math.max(0, Math.min(active.duration, t - active.start)) : 0;
+
+  // HyperFrames Vector Ledger Seam Engine (`cut-the-curve`, `zoom-through`, `inverse-zoom`)
+  const seamStageRef = useRef<HTMLDivElement | null>(null);
+  const seamInnerRef = useRef<HTMLDivElement | null>(null);
+  const seamSlamRef = useRef<HTMLDivElement | null>(null);
+  const prevSegRef = useRef<Segment | undefined>(undefined);
+
+  useGSAP(
+    () => {
+      const el = seamInnerRef.current;
+      if (!el || !active) return;
+      const prev = prevSegRef.current;
+      prevSegRef.current = active;
+
+      if (reducedMotion || !prev || prev.id === active.id) {
+        gsap.set(el, { x: 0, scale: 1, opacity: 1, filter: "blur(0px)" });
+        return;
+      }
+
+      const seam = computeSeamVector(prev, active);
+      gsap.killTweensOf(el);
+
+      if (seam.axis === "z") {
+        // Brag 2-frame obsidian slam shutter on Z-axis dives / payoff arrivals
+        if (seamSlamRef.current) {
+          gsap.fromTo(
+            seamSlamRef.current,
+            { opacity: 0.58 },
+            { opacity: 0, duration: 0.13, ease: "power2.out" }
+          );
+        }
+        // Z-axis velocity-matched zoom-through / inverse zoom (matched d(scale)/dt sign!)
+        gsap.fromTo(
+          el,
+          {
+            scale: seam.entryStartScale,
+            x: 0,
+            opacity: seam.entryStartOpacity,
+            filter: `blur(${seam.blurPx}px)`,
+          },
+          {
+            scale: 1,
+            x: 0,
+            opacity: 1,
+            filter: "blur(0px)",
+            duration: seam.entryDuration,
+            ease: seam.entryEase,
+            clearProps: "filter",
+          }
+        );
+      } else {
+        // Cut-the-curve along the film's current (LEFT forward / RIGHT backward)
+        gsap.fromTo(
+          el,
+          {
+            x: seam.travelPx,
+            scale: 1,
+            opacity: seam.entryStartOpacity,
+            filter: `blur(${seam.blurPx}px)`,
+          },
+          {
+            x: 0,
+            scale: 1,
+            opacity: 1,
+            filter: "blur(0px)",
+            duration: seam.entryDuration,
+            ease: seam.entryEase,
+            clearProps: "filter",
+          }
+        );
+      }
+    },
+    { scope: seamStageRef, dependencies: [active?.id, reducedMotion] }
+  );
 
   const isGateOpen = useCallback(
     (seg: Segment | undefined): boolean => {
@@ -775,6 +853,84 @@ export function SceneLessonPlayer({
     seek(clamp01((clientX - r.left) / r.width) * total);
   };
 
+  // HyperFrames `cut-the-curve` deterministic outgoing exit acceleration before segment cut
+  // (Kept above the early `!active` guard to satisfy React's Rules of Hooks.)
+  const nextSeg = activeIndex >= 0 ? segments[activeIndex + 1] : undefined;
+  const outgoingExitStyle = useMemo<React.CSSProperties | undefined>(() => {
+    if (reducedMotion || !playing || holding || !active || !nextSeg || isGateOpen(active)) {
+      return undefined;
+    }
+    const nextSeam = computeSeamVector(active, nextSeg);
+    if (nextSeam.exitDuration <= 0) return undefined;
+    const remainingSec = Math.max(0, active.duration - localT);
+    const kindMap: Record<typeof nextSeam.technique, ExitSeamKind> = {
+      cut_the_curve_left: "cut-the-curve-left",
+      cut_the_curve_right: "cut-the-curve-right",
+      zoom_through_forward: "zoom-through",
+      inverse_zoom_backward: "inverse-zoom",
+    };
+    const tr = computeExitSeamTransform(remainingSec, {
+      kind: kindMap[nextSeam.technique],
+      exitDurationSec: nextSeam.exitDuration,
+      travelPx: Math.abs(nextSeam.travelPx) || 148,
+      peakBlurPx: nextSeam.blurPx,
+      exitScale: nextSeam.exitScale,
+    });
+    if (!tr.active) return undefined;
+    return {
+      transform: `translate3d(${tr.x.toFixed(1)}px, 0, 0) scale(${tr.scale.toFixed(4)})`,
+      opacity: tr.opacity,
+      filter: tr.blurPx > 0.25 ? `blur(${tr.blurPx.toFixed(1)}px)` : undefined,
+    };
+  }, [reducedMotion, playing, holding, active, nextSeg, isGateOpen, localT]);
+
+  const speechProgress = active ? clamp01(localT / Math.max(0.5, active.speechSec)) : 0;
+  const caption = useMemo(() => {
+    if (!active) return { words: [] as string[], activeIdx: -1 };
+    const timings: WordTiming[] = audio.activeWordTimings;
+    if (timings.length > 0) {
+      let curIdx = timings.findIndex((w) => localT >= w.start && localT <= w.end + 0.08);
+      if (curIdx < 0) {
+        curIdx = timings.reduce((acc, w, i) => (localT >= w.start ? i : acc), 0);
+      }
+      const winSize = 8;
+      const startWin = Math.floor(curIdx / winSize) * winSize;
+      const slice = timings.slice(startWin, startWin + winSize);
+      return {
+        words: slice.map((s) => s.word),
+        activeIdx: Math.max(0, curIdx - startWin),
+      };
+    }
+    const raw = captionWindow(active.narration, speechProgress);
+    if (raw.words.length > 9) {
+      const start = Math.max(0, Math.min(raw.words.length - 9, raw.activeIdx - 4));
+      return {
+        words: raw.words.slice(start, start + 9),
+        activeIdx: raw.activeIdx - start,
+      };
+    }
+    return raw;
+  }, [audio.activeWordTimings, active, localT, speechProgress]);
+
+  const handleDirectorEvent = useCallback(
+    (ev: DirectorEvent) => {
+      if (ev.type === "interrupt_and_ask") {
+        setPlaying(false);
+        setSidebarOpen(true);
+        setRightTab("tutor");
+        if (ev.payload.prompt) {
+          setStudentActionSummary(ev.payload.prompt);
+        }
+      } else if (ev.type === "resume_lesson") {
+        setRightTab("transcript");
+        setPlaying(true);
+      } else if (ev.type === "student_interaction") {
+        setStudentActionSummary(`${ev.payload.label}: ${ev.payload.detail}`);
+      }
+    },
+    []
+  );
+
   if (!active) {
     return <div className="p-8 text-slate-300">This lesson has no scenes yet.</div>;
   }
@@ -805,62 +961,12 @@ export function SceneLessonPlayer({
     onVideoProgress: handleVideoProgress,
   };
 
-  // Segment enter/exit transitions (always clearly visible on frame 0)
-  const enter = reveal(visualT, 0, 0.42);
-  const exit = isGateOpen(active) ? 1 : clamp01((active.duration - localT) / 0.28);
-  const segOpacity = Math.min(0.88 + 0.12 * enter, Math.max(0.25, exit));
-
-  const speechProgress = clamp01(localT / Math.max(0.5, active.speechSec));
-  const caption = useMemo(() => {
-    const timings: WordTiming[] = audio.activeWordTimings;
-    if (timings.length > 0) {
-      let curIdx = timings.findIndex((w) => localT >= w.start && localT <= w.end + 0.08);
-      if (curIdx < 0) {
-        curIdx = timings.reduce((acc, w, i) => (localT >= w.start ? i : acc), 0);
-      }
-      const winSize = 8;
-      const startWin = Math.floor(curIdx / winSize) * winSize;
-      const slice = timings.slice(startWin, startWin + winSize);
-      return {
-        words: slice.map((s) => s.word),
-        activeIdx: Math.max(0, curIdx - startWin),
-      };
-    }
-    const raw = captionWindow(active.narration, speechProgress);
-    if (raw.words.length > 9) {
-      const start = Math.max(0, Math.min(raw.words.length - 9, raw.activeIdx - 4));
-      return {
-        words: raw.words.slice(start, start + 9),
-        activeIdx: raw.activeIdx - start,
-      };
-    }
-    return raw;
-  }, [audio.activeWordTimings, active.narration, localT, speechProgress]);
   const sceneTotal = scenes.length;
   const visibleSegments =
     filter === "commands" ? segments.filter((s) => s.kind !== "narration") : segments;
   const commandCount = segments.filter((s) => s.kind !== "narration").length;
   // Pure calm archival paper backdrop — strictly zero AI glow gradients
   const stageBg = "#F7F6F2";
-
-  const handleDirectorEvent = useCallback(
-    (ev: DirectorEvent) => {
-      if (ev.type === "interrupt_and_ask") {
-        setPlaying(false);
-        setSidebarOpen(true);
-        setRightTab("tutor");
-        if (ev.payload.prompt) {
-          setStudentActionSummary(ev.payload.prompt);
-        }
-      } else if (ev.type === "resume_lesson") {
-        setRightTab("transcript");
-        setPlaying(true);
-      } else if (ev.type === "student_interaction") {
-        setStudentActionSummary(`${ev.payload.label}: ${ev.payload.detail}`);
-      }
-    },
-    []
-  );
 
   if (learningMode === "practice") {
     return (
@@ -906,11 +1012,11 @@ export function SceneLessonPlayer({
               aria-label="Back to dashboard"
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6B6860] hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <BackChevron className="h-4 w-4" />
             </Link>
           )}
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="truncate text-sm font-extrabold tracking-tight text-[#1B1A18]">
+            <span className="truncate text-sm font-semibold tracking-tight text-[#1B1A18]">
               {lesson.title}
             </span>
             <span className="hidden text-[#C5BFB4] sm:inline">/</span>
@@ -1138,8 +1244,9 @@ export function SceneLessonPlayer({
             style={{ background: stageBg }}
             className="relative aspect-video w-full overflow-hidden transition-[background] duration-500 lg:aspect-auto lg:flex-1"
           >
-            {/* Scaled 1280x720 Seamless HTML Stage (transparent backdrop blends organically into #F7F6F2 page theme) */}
+            {/* Scaled 1280x720 Seamless HTML Stage with HyperFrames Vector-Ledger Seam Wrapper */}
             <div
+              ref={seamStageRef}
               data-testid="cinema-stage"
               className="absolute overflow-hidden"
               style={{
@@ -1149,21 +1256,23 @@ export function SceneLessonPlayer({
                 height: STAGE_H,
                 transform: `scale(${scale})`,
                 transformOrigin: "top left",
-                background: "transparent",
+                background: "#F7F6F2",
               }}
             >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={active.id}
-                  initial={reducedMotion ? { opacity: 1 } : { opacity: 0.4, scale: 0.99 }}
-                  animate={{ opacity: segOpacity, scale: reducedMotion ? 1 : 0.985 + 0.015 * enter }}
-                  exit={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.01 }}
-                  transition={{ duration: reducedMotion ? 0 : 0.3, ease: "easeOut" }}
-                  className="absolute inset-0"
-                >
+              <div
+                ref={seamInnerRef}
+                data-seam-segment={active.id}
+                className="absolute inset-0 will-change-transform"
+              >
+                <div className="h-full w-full" style={outgoingExitStyle}>
                   <StageVisualView ctx={stageCtx} />
-                </motion.div>
-              </AnimatePresence>
+                </div>
+              </div>
+              <div
+                ref={seamSlamRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 bg-[#1B1A18] opacity-0"
+              />
             </div>
 
             {/* Instant Click-to-Pause Visual Indicator */}
@@ -1172,7 +1281,7 @@ export function SceneLessonPlayer({
                 data-testid="stage-pause-flash"
                 className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
               >
-                <div className="flex items-center gap-2 rounded-lg bg-[#1B1A18]/90 px-5 py-2.5 text-sm font-bold text-white shadow-lg">
+                <div className="flex items-center gap-2 rounded-lg bg-[#1B1A18]/90 px-5 py-2.5 text-sm font-medium text-white shadow-sm">
                   {stageFlash === "paused" ? (
                     <>
                       <Pause className="h-4 w-4" />
@@ -1191,7 +1300,7 @@ export function SceneLessonPlayer({
             {/* Subtle Voice Sync pill aligned to stage box */}
             <div className="pointer-events-none absolute" style={stageBox}>
               {audio.buffering && (
-                <div className="absolute bottom-[4%] right-[3%] flex items-center gap-2 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB]/95 px-3 py-1.5 text-[11px] font-semibold text-[#1B1A18] shadow-xs">
+                <div className="absolute bottom-[4%] right-[3%] flex items-center gap-2 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB]/95 px-3 py-1.5 text-[11px] font-semibold text-[#1B1A18] shadow-sm">
                   <EduxLoader size={16} tone="default" label="Syncing audio" />
                   Syncing audio
                 </div>
@@ -1205,19 +1314,15 @@ export function SceneLessonPlayer({
                 className="absolute inset-0 z-30 flex items-center justify-center bg-[#F7F6F2]/85 p-6 backdrop-blur-[6px]"
               >
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.28 }}
-                  className="flex max-w-md flex-col items-start rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] px-8 py-7 text-left shadow-xl"
+                  transition={{ duration: 0.24 }}
+                  className="flex max-w-md flex-col items-start rounded-2xl border border-[#1F1B16]/10 bg-[#FDFBF7] px-8 py-7 text-left shadow-[0_8px_24px_rgba(31,27,22,0.08)]"
                 >
-                  <div className="flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#035D44]">
-                    <span className="h-2 w-2 rounded-full bg-[#C5E000]" aria-hidden="true" />
-                    <span>DOCUMENTARY · {lesson.estimated_minutes} MIN</span>
-                  </div>
-                  <h2 className="mt-2.5 text-2xl font-black leading-tight tracking-[-0.03em] text-[#1B1A18]">
+                  <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] text-[#1F1B16]">
                     {lesson.title}
                   </h2>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#57534E]">
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#5E554A]">
                     {lesson.summary.split(/(?<=[.!?])\s+/)[0]}
                   </p>
                   <button
@@ -1225,9 +1330,9 @@ export function SceneLessonPlayer({
                     data-testid="start-lesson-btn"
                     onClick={togglePlay}
                     aria-label="Start lesson"
-                    className="mt-5 inline-flex items-center gap-2.5 rounded-full bg-[#1B1A18] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#F7F6F2] transition-colors hover:bg-[#035D44]"
+                    className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#1F1B16] px-5 py-2.5 text-sm font-medium text-[#FDFBF7] transition-colors hover:bg-[#0A5C43]"
                   >
-                    <Play className="h-3.5 w-3.5 fill-current text-[#C5E000]" />
+                    <Play className="h-3.5 w-3.5 fill-current" />
                     Play
                   </button>
                 </motion.div>
@@ -1237,7 +1342,7 @@ export function SceneLessonPlayer({
             {/* Sleek @fern-tv Floating Lower-Third Subtitle Pill Inside Frame */}
             {showCaptions && started && caption.words.length > 0 && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-6">
-                <div className="rounded-lg bg-[#1B1A18]/90 px-4 py-1.5 text-center text-[14.5px] font-semibold tracking-tight text-[#F7F6F2] shadow-lg backdrop-blur-md">
+                <div className="rounded-lg border border-white/10 bg-[#1B1A18]/90 px-4 py-1.5 text-center text-[14px] font-medium tracking-tight text-[#F7F6F2] backdrop-blur-md">
                   {caption.words.map((w, i) => (
                     <span
                       key={`${w}-${i}`}
@@ -1458,10 +1563,10 @@ export function SceneLessonPlayer({
                   className="flex-1 space-y-3.5 overflow-y-auto p-4 text-xs text-[#3A3832]"
                 >
                   <div>
-                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#035D44]">
+                    <div className="font-mono text-[11px] font-medium tabular-nums text-[#035D44]">
                       0{active.sceneIndex + 1} / 0{scenes.length}
                     </div>
-                    <h3 className="mt-1 text-base font-extrabold leading-snug text-[#1B1A18]">
+                    <h3 className="mt-1 text-base font-semibold leading-snug text-[#1B1A18]">
                       {tb?.concept_title || curScene?.title || lesson.title}
                     </h3>
                   </div>
@@ -1553,7 +1658,7 @@ export function SceneLessonPlayer({
                     return (
                       <div key={s.id}>
                         {(!prev || prev.section !== s.section) && (
-                          <div className="mb-2 mt-5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#6B7A72]">
+                          <div className="mb-2 mt-5 text-[11px] font-medium text-[#6B7A72]">
                             {s.section}
                           </div>
                         )}
@@ -1591,10 +1696,10 @@ export function SceneLessonPlayer({
                     className="flex w-full items-center justify-between px-3.5 py-3 text-left"
                   >
                     <div>
-                      <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#057A4B]">
-                        CHAPTER SECTIONS
+                      <div className="font-mono text-[11px] font-medium text-[#057A4B]">
+                        Chapter sections
                       </div>
-                      <div className="mt-0.5 text-xs font-bold text-[#1B1A18]">
+                      <div className="mt-0.5 text-xs font-semibold text-[#1B1A18]">
                         {lesson.title}
                       </div>
                     </div>

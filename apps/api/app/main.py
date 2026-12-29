@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import get_settings
 from app.db.seed_curriculum import seed_initial_catalog
-from app.db.session import SessionLocal
+from app.db.session import Base, SessionLocal, engine
 from app.routers import admin, ai_tutor_studio, assessments, auth, curriculum, lessons, media_video, parents
 
 logger = logging.getLogger("edux.api")
@@ -18,6 +18,8 @@ logger = logging.getLogger("edux.api")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    if engine.url.get_backend_name() == "sqlite":
+        Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         seed_initial_catalog(db)
     yield

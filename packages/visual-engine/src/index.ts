@@ -568,6 +568,80 @@ export const DIAGRAM_LIBRARY: Record<ApprovedDiagramId, ApprovedDiagramDefinitio
       { from: "rubisco", to: "oxygenation", label: "High O₂ (C₃)" },
     ],
   },
+  "toy-joy-shapes-craft": {
+    id: "toy-joy-shapes-craft",
+    titleEn: "Toy Joy — Meet the 5 Solid Shapes & Craft Faces",
+    titleMl: "ടോയ് ജോയ് — 3D രൂപങ്ങളും മുഖങ്ങളും",
+    nodes: [
+      { id: "cube", label: "Cube (Pig Box)", labelMl: "സമചതുരക്കട്ട", x: 70, y: 120, width: 160, height: 64, color: "#2563EB", description: "6 flat square faces, 12 straight edges, 8 corners. A cube is a special cuboid!", shape: "rounded" },
+      { id: "cuboid", label: "Cuboid (Cat Box)", labelMl: "ചതുരക്കട്ട", x: 260, y: 120, width: 170, height: 64, color: "#F97316", description: "6 flat rectangular faces, 12 straight edges, 8 corners.", shape: "rounded" },
+      { id: "cylinder", label: "Cylinder (Puppy Bottle)", labelMl: "വൃത്തസ്തംഭം", x: 460, y: 120, width: 185, height: 64, color: "#6D28D9", description: "2 flat circular faces + 1 curved face, 2 curved edges, 0 corners.", shape: "pill" },
+      { id: "cone", label: "Cone (Bird Beak)", labelMl: "വൃത്തസ്തൂപിക", x: 160, y: 270, width: 175, height: 64, color: "#10B981", description: "1 flat circular face + 1 curved face, 1 curved edge, 1 pointed corner.", shape: "rounded" },
+      { id: "sphere", label: "Sphere (Glossy Ball)", labelMl: "ഗോളം", x: 380, y: 270, width: 175, height: 64, color: "#EAB308", description: "1 curved face, 0 flat faces, 0 edges, 0 corners — rolls in every direction!", shape: "ellipse" },
+    ],
+    edges: [
+      { from: "cube", to: "cuboid", label: "Special Cuboid" },
+      { from: "cylinder", to: "cone", label: "Flat + Curved" },
+      { from: "cone", to: "sphere", label: "Curved Faces" },
+    ],
+  },
+  "toy-joy-rocket-engine": {
+    id: "toy-joy-rocket-engine",
+    titleEn: "Toy Joy — Jaya's Rocket & Devika's Toy Engine",
+    titleMl: "ജയയുടെ റോക്കറ്റും ദേവികയുടെ കളിപ്പാട്ട എഞ്ചിനും",
+    nodes: [
+      { id: "rocket-cone", label: "Top Cone (Nose)", labelMl: "മുകളിലെ കോൺ", x: 260, y: 60, width: 180, height: 56, color: "#10B981", description: "Pointed cone sits on top of the blue cubes.", shape: "rounded" },
+      { id: "rocket-cubes", label: "Blue Cubes (Middle)", labelMl: "നീല സമചതുരക്കട്ടകൾ", x: 260, y: 150, width: 180, height: 56, color: "#2563EB", description: "Two cubes stacked right under the cone and on top of the orange cylinder.", shape: "rounded" },
+      { id: "rocket-cyl", label: "Orange Cylinder", labelMl: "ഓറഞ്ച് സിലിണ്ടർ", x: 260, y: 240, width: 180, height: 56, color: "#F97316", description: "Tall cylinder in the middle between the side cuboids.", shape: "pill" },
+      { id: "engine-parts", label: "Devika's Toy Engine", labelMl: "കളിപ്പാട്ട എഞ്ചിൻ", x: 500, y: 150, width: 190, height: 64, color: "#6D28D9", description: "1 red cylinder, 2 yellow cones, 1 grey cuboid base, and 1 blue cube cabin.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "rocket-cone", to: "rocket-cubes", label: "On top of" },
+      { from: "rocket-cubes", to: "rocket-cyl", label: "On top of" },
+    ],
+  },
+  "toy-joy-sort-properties": {
+    id: "toy-joy-sort-properties",
+    titleEn: "Toy Joy — Sort Shapes by Faces & Edges",
+    titleMl: "മുഖങ്ങളും അരികുകളും അനുസരിച്ച് തരംതിരിക്കുക",
+    nodes: [
+      { id: "only-flat", label: "Only Flat Faces", labelMl: "പരന്ന മുഖങ്ങൾ മാത്രം", x: 80, y: 120, width: 190, height: 64, color: "#2563EB", description: "Cube and Cuboid have only flat faces and straight edges.", shape: "rounded" },
+      { id: "flat-and-curved", label: "Flat + Curved Faces", labelMl: "പരന്നതും വളഞ്ഞതും", x: 310, y: 120, width: 200, height: 64, color: "#6D28D9", description: "Cylinder and Cone have both flat circular faces and a curved surface.", shape: "pill" },
+      { id: "only-curved", label: "Only Curved Face", labelMl: "വളഞ്ഞ മുഖം മാത്രം", x: 540, y: 120, width: 185, height: 64, color: "#EAB308", description: "Sphere has only one curved face and no edges or corners.", shape: "ellipse" },
+    ],
+    edges: [
+      { from: "only-flat", to: "flat-and-curved", label: "Compare" },
+      { from: "flat-and-curved", to: "only-curved", label: "Compare" },
+    ],
+  },
+  "toy-joy-dice-builder": {
+    id: "toy-joy-dice-builder",
+    titleEn: "Toy Joy — Dice Opposite Faces & Cube Builder",
+    titleMl: "ഡൈസ് പാറ്റേണും ക്യൂബ് നിർമ്മാണവും",
+    nodes: [
+      { id: "die-opposite", label: "Opposite Faces = 7", labelMl: "എതിർമുഖങ്ങളുടെ തുക 7", x: 90, y: 120, width: 200, height: 64, color: "#DC2626", description: "On a standard die: 1 is opposite 6, 2 is opposite 5, and 3 is opposite 4.", shape: "rounded" },
+      { id: "clay-sticks", label: "Clay & Sticks Frame", labelMl: "കളിമണ്ണും കമ്പുകളും", x: 330, y: 120, width: 200, height: 64, color: "#10B981", description: "8 clay balls (corners) + 12 sticks (edges) build a cube skeleton.", shape: "rounded" },
+      { id: "join-cubes", label: "Joining 3 & 6 Cubes", labelMl: "ക്യൂബുകൾ യോജിപ്പിക്കൽ", x: 560, y: 120, width: 195, height: 64, color: "#2563EB", description: "Join 3 cubes into a cuboid or L-shape; join 6 dice into a 2×3 cuboid or tall tower.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "die-opposite", to: "clay-sticks", label: "Cube Structure" },
+      { from: "clay-sticks", to: "join-cubes", label: "Build Models" },
+    ],
+  },
+  "toy-joy-board-game": {
+    id: "toy-joy-board-game",
+    titleEn: "Toy Joy — Shape Board Game & Model Order",
+    titleMl: "ടോയ് ജോയ് ബോർഡ് ഗെയിം",
+    nodes: [
+      { id: "roll-die", label: "Roll the Shape Die", labelMl: "ഡൈസ് ഉരുട്ടുക", x: 90, y: 140, width: 190, height: 64, color: "#2563EB", description: "1=Cylinder, 2=Sphere, 3=Cone, 4=Cube, 5=Cuboid, 6=Move 2 steps.", shape: "rounded" },
+      { id: "match-real", label: "Match Real Objects", labelMl: "യഥാർത്ഥ വസ്തുക്കൾ", x: 330, y: 140, width: 195, height: 64, color: "#F97316", description: "Globe (Sphere), Drum (Cylinder), Dice (Cube), Book (Cuboid), Party Hat (Cone).", shape: "rounded" },
+      { id: "model-order", label: "Build Bottom to Top", labelMl: "താഴെ നിന്ന് മുകളിലേക്ക്", x: 565, y: 140, width: 190, height: 64, color: "#10B981", description: "Place base cuboids first, then cylinders, top plank, and 4 cones on top.", shape: "pill" },
+    ],
+    edges: [
+      { from: "roll-die", to: "match-real", label: "Land on Shape" },
+      { from: "match-real", to: "model-order", label: "Build Model" },
+    ],
+  },
 };
 
 export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefinition> = {
@@ -691,7 +765,7 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     id: "geometry-solids",
     titleEn: "3D Geometric Solids (Faces, Edges, Vertices)",
     titleMl: "3D ജ്യാമിതീയ രൂപങ്ങൾ",
-    fallbackDiagramId: "fraction-bars",
+    fallbackDiagramId: "toy-joy-shapes-craft",
     glbUrl: "/models/geometry-solids.glb",
     license: "CC0-1.0 / EduX Original Procedural Blender Asset",
     verifiedFileSizeBytes: 230468,
@@ -701,9 +775,9 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
       { id: "top_down", label: "Plan View", position: [0, 7.2, 0.8], target: [0, 0, 0] },
     ],
     parts: [
-      { id: "cube", labelEn: "Cube (6 Faces, 12 Edges, 8 Vertices)", labelMl: "സമചതുരക്കട്ട", geometry: "box", position: [-2.4, 0, 0], scale: [1.4, 1.4, 1.4], color: "#0F766E", detail: "All 6 faces are congruent squares." },
-      { id: "cylinder", labelEn: "Cylinder", labelMl: "വൃത്തസ്തംഭം", geometry: "cylinder", position: [0, 0, 0], scale: [0.9, 1.6, 0.9], color: "#0284C7", detail: "Two flat circular bases joined by one curved surface." },
-      { id: "cone", labelEn: "Cone", labelMl: "വൃത്തസ്തൂപിക", geometry: "cone", position: [2.4, 0, 0], scale: [1.1, 1.7, 1.1], color: "#D97706", detail: "One circular base tapering smoothly to an apex." },
+      { id: "cube", labelEn: "Cube (6 Faces, 12 Edges, 8 Corners)", labelMl: "സമചതുരക്കട്ട", geometry: "box", position: [-2.4, 0, 0], scale: [1.4, 1.4, 1.4], color: "#2563EB", detail: "All 6 faces are flat squares. A cube is a special type of cuboid!" },
+      { id: "cylinder", labelEn: "Cylinder (2 Flat + 1 Curved Face)", labelMl: "വൃത്തസ്തംഭം", geometry: "cylinder", position: [0, 0, 0], scale: [0.9, 1.6, 0.9], color: "#6D28D9", detail: "Two flat circular faces joined by one smooth curved surface." },
+      { id: "cone", labelEn: "Cone (1 Flat + 1 Curved Face)", labelMl: "വൃത്തസ്തൂപിക", geometry: "cone", position: [2.4, 0, 0], scale: [1.1, 1.7, 1.1], color: "#10B981", detail: "One flat circular base tapering smoothly to a single pointed corner." },
     ],
   },
   "simple-lever": {
@@ -780,14 +854,16 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     fallbackDiagramId: "plant-parts",
     glbUrl: "/models/living-plant.glb",
     license: "CC0-1.0 / EduX Original Botanical Blender Asset",
-    verifiedFileSizeBytes: 707836,
+    verifiedFileSizeBytes: 980000,
     cameraPresets: [
-      { id: "wide", label: "Full Plant", position: [0.4, 2.2, 6.4], target: [0, 0.35, 0] },
-      { id: "closeup", label: "Zoom into Leaf", position: [2.4, 2.1, 2.9], target: [0.7, 1.05, 0.2], focusPart: "leaves" },
-      { id: "roots", label: "Root System", position: [0.0, -0.4, 4.2], target: [0, -1.1, 0], focusPart: "roots" },
-      { id: "cells", label: "Cells & Chlorophyll", position: [2.9, 1.5, 2.5], target: [1.55, 1.18, -0.45], focusPart: "chlorophyll" },
+      { id: "wide", label: "Full Plant & Sun", position: [0.35, 2.05, 7.2], target: [-0.05, 0.45, 0] },
+      { id: "sun", label: "Solar Photons", position: [-1.2, 2.4, 4.4], target: [-1.35, 1.9, 0.1], focusPart: "sun" },
+      { id: "closeup", label: "Zoom into Leaf", position: [2.2, 1.8, 3.2], target: [0.6, 0.95, 0.15], focusPart: "leaves" },
+      { id: "roots", label: "Root System", position: [0.0, -0.5, 4.3], target: [0, -1.05, 0], focusPart: "roots" },
+      { id: "cells", label: "Cells & Chlorophyll", position: [2.7, 1.45, 2.9], target: [1.55, 1.08, -0.25], focusPart: "chlorophyll" },
     ],
     parts: [
+      { id: "sun", labelEn: "Sun (Solar Energy)", labelMl: "സൂര്യൻ", geometry: "sphere", position: [-1.45, 2.0, 0.1], scale: [0.7, 0.7, 0.7], color: "#F59E0B", detail: "Granulated solar photosphere radiating 400–700 nm photons that drive water splitting and chlorophyll excitation." },
       { id: "roots", labelEn: "Roots & Root Hairs", labelMl: "വേരുകൾ", geometry: "cylinder", position: [0, -1.0, 0], scale: [1.4, 1.2, 1.0], color: "#D6B78C", detail: "Anchor the plant in soil and absorb water plus dissolved mineral ions via microscopic root hairs." },
       { id: "stem", labelEn: "Stem (Vascular Axis)", labelMl: "തണ്ട്", geometry: "cylinder", position: [0, 0.7, 0], scale: [0.25, 2.1, 0.25], color: "#2F6D34", detail: "Supports leaves toward sunlight and houses xylem (upward water transport) and phloem (sugar transport)." },
       { id: "leaves", labelEn: "Leaves (Solar Collectors)", labelMl: "ഇലകൾ", geometry: "box", position: [0.6, 1.0, 0.2], scale: [1.5, 0.15, 0.8], color: "#216E39", detail: "Broad, thin solar organs maximized for light capture, gas diffusion, and photosynthesis." },
@@ -806,7 +882,7 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     license: "CC0-1.0 / EduX Original Botanical Blender Asset",
     verifiedFileSizeBytes: 699348,
     cameraPresets: [
-      { id: "wide", label: "Full Cutaway", position: [0.2, 1.2, 6.8], target: [0, 0.2, 0] },
+      { id: "wide", label: "Full Cutaway", position: [0.35, 1.55, 7.9], target: [0.1, 0.55, 0] },
       { id: "roots", label: "Root Hairs & Osmosis", position: [0.0, -1.1, 3.6], target: [0, -1.15, 0], focusPart: "root_hairs" },
       { id: "xylem", label: "Stem Xylem Vessels", position: [0.3, 0.4, 3.3], target: [0, 0.4, 0], focusPart: "xylem" },
       { id: "leaf", label: "Leaf Veins & Transpiration", position: [0.4, 2.2, 3.8], target: [0.2, 1.65, 0], focusPart: "transpiration" },
@@ -820,6 +896,7 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
       unit: "x",
     },
     parts: [
+      { id: "sun", labelEn: "Sun (Solar Heat)", labelMl: "സൂര്യൻ", geometry: "sphere", position: [-1.45, 2.35, 0.15], scale: [0.65, 0.65, 0.65], color: "#F59E0B", detail: "Radiates solar photons that warm leaves, open stomata, and power transpiration pull upward from soil." },
       { id: "soil_water", labelEn: "1. Water in Soil", labelMl: "മണ്ണിലെ ജലം", geometry: "box", position: [0, -1.25, 0], scale: [3.1, 1.35, 1.35], color: "#0284C7", detail: "Thin films of water surrounding soil grains hold higher water potential than inside root cells." },
       { id: "root_hairs", labelEn: "2. Root Hairs (Osmosis)", labelMl: "വേരുരോമങ്ങൾ", geometry: "cylinder", position: [-0.6, -1.1, -0.25], scale: [0.7, 0.12, 0.12], color: "#F5E6CA", detail: "Single-cell tubular outgrowths dramatically expand absorbing surface area so water enters by osmosis." },
       { id: "root_cortex", labelEn: "3. Root Cortex Tissues", labelMl: "വേര് കലകൾ", geometry: "cylinder", position: [0, -1.18, 0], scale: [0.55, 1.3, 0.55], color: "#D7B98E", detail: "Water travels cell-to-cell across the root cortex and regulated endodermis toward the central xylem." },

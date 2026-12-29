@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { CheckCircle2, HelpCircle, Mic, MicOff, XCircle, ArrowUp, ArrowDown } from "lucide-react";
+import { CheckCircle2, HelpCircle, Mic, MicOff, XCircle, ArrowUp, ArrowDown } from "@/components/ui/EduxIcons";
 import type { LessonQuestion } from "@edux/schemas";
 import { apiFetch } from "@/lib/api";
 import { Badge, Button, Card } from "@/components/ui/Primitives";

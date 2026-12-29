@@ -9,7 +9,7 @@ import {
   RotateCcw,
   Volume2,
   X,
-} from "lucide-react";
+} from "@/components/ui/EduxIcons";
 import type { LessonQuestion, LessonScene } from "@edux/schemas";
 import { apiFetch } from "@/lib/api";
 import { ProtectedContent } from "@/components/ui/ProtectedContent";
@@ -357,18 +357,18 @@ export function StudioWorkbookEngine({
     const accuracyPct = Math.round((correctCount / Math.max(1, answeredCount)) * 100);
     return (
       <ProtectedContent className="mx-auto w-full max-w-xl rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-8 shadow-sm">
-        <div className="text-xs font-bold uppercase tracking-[0.12em] text-[#184E3B]">
-          {isMl ? "പരിശീലനം പൂർത്തിയായി" : "Workbook Completed"}
+        <div className="text-xs font-medium text-[#184E3B]">
+          {isMl ? "പരിശീലനം പൂർത്തിയായി" : "Workbook completed"}
         </div>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#161816]">{lessonTitle}</h2>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#161816]">{lessonTitle}</h2>
         <div className="mt-6 grid grid-cols-2 gap-4 border-y border-[#E6E2D9] py-5">
           <div>
             <div className="text-xs text-[#6B6860]">{isMl ? "കൃത്യത" : "Accuracy"}</div>
-            <div className="mt-1 font-mono text-3xl font-bold text-[#184E3B]">{accuracyPct}%</div>
+            <div className="mt-1 font-mono text-3xl font-semibold tabular-nums text-[#184E3B]">{accuracyPct}%</div>
           </div>
           <div>
-            <div className="text-xs text-[#6B6860]">{isMl ? "ശരിയായ ഉത്തരങ്ങൾ" : "Verified Answers"}</div>
-            <div className="mt-1 font-mono text-3xl font-bold text-[#161816]">
+            <div className="text-xs text-[#6B6860]">{isMl ? "ശരിയായ ഉത്തരങ്ങൾ" : "Verified answers"}</div>
+            <div className="mt-1 font-mono text-3xl font-semibold tabular-nums text-[#161816]">
               {correctCount} / {exercises.length}
             </div>
           </div>
@@ -421,22 +421,22 @@ export function StudioWorkbookEngine({
             </button>
           )}
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#184E3B]">
-              {isMl ? "ഇന്ററാക്ടീവ് വർക്ക്ബുക്ക്" : "Interactive Workbook"}
+            <div className="text-xs font-medium text-[#184E3B]">
+              {isMl ? "ഇന്ററാക്ടീവ് വർക്ക്ബുക്ക്" : "Interactive workbook"}
             </div>
-            <div className="text-sm font-bold text-[#161816]">{lessonTitle}</div>
+            <div className="text-sm font-semibold text-[#161816]">{lessonTitle}</div>
           </div>
         </div>
-        <div className="font-mono text-xs font-bold text-[#575550]">
+        <div className="font-mono text-xs font-semibold tabular-nums text-[#575550]">
           {String(index + 1).padStart(2, "0")} / {String(exercises.length).padStart(2, "0")}
         </div>
       </div>
 
       {/* Subtle Progress Hairline */}
-      <div className="h-1 w-full bg-[#E6E2D9]">
+      <div className="h-1 w-full overflow-hidden bg-[#E6E2D9]">
         <div
-          className="h-full bg-[#184E3B] transition-all duration-300"
-          style={{ width: `${((index + (status !== "idle" ? 1 : 0)) / exercises.length) * 100}%` }}
+          className="h-full w-full origin-left bg-[#184E3B] transition-transform duration-300"
+          style={{ transform: `scaleX(${(index + (status !== "idle" ? 1 : 0)) / Math.max(1, exercises.length)})` }}
         />
       </div>
 
@@ -444,7 +444,7 @@ export function StudioWorkbookEngine({
       <div className="space-y-6 p-6 sm:p-8">
         {item && (
           <>
-            <h2 className="text-xl font-bold leading-snug tracking-tight text-[#161816]">
+            <h2 className="text-xl font-semibold leading-snug tracking-tight text-[#161816]">
               {item.prompt}
             </h2>
 
@@ -498,7 +498,7 @@ export function StudioWorkbookEngine({
                         type="button"
                         disabled={used || status !== "idle"}
                         onClick={() => setSelectedTokens((prev) => [...prev, poolIdx])}
-                        className={`rounded-lg border px-3.5 py-2 text-sm font-semibold transition ${
+                        className={`rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
                           used
                             ? "border-[#EAE6DD] bg-[#F4F1EA] text-transparent"
                             : "border-[#D4CFC4] bg-white text-[#161816] hover:border-[#184E3B]"
@@ -524,7 +524,7 @@ export function StudioWorkbookEngine({
                         type="button"
                         disabled={matched}
                         onClick={() => setPickedLeft(p.left)}
-                        className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-semibold transition ${
+                        className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${
                           matched
                             ? "border-[#CFE3D9] bg-[#EEF4F0] text-[#184E3B] opacity-65"
                             : picked
@@ -548,7 +548,7 @@ export function StudioWorkbookEngine({
                         type="button"
                         disabled={matched || !pickedLeft}
                         onClick={() => handleMatchRight(rightVal)}
-                        className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
+                        className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
                           matched
                             ? "border-[#CFE3D9] bg-[#EEF4F0] text-[#184E3B] opacity-65"
                             : wrong
@@ -574,13 +574,13 @@ export function StudioWorkbookEngine({
                       type="button"
                       disabled={status !== "idle"}
                       onClick={() => setSelectedOption(oi)}
-                      className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
+                      className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
                         active
                           ? "border-[#14241E] bg-[#EEF4F0] font-semibold text-[#14241E]"
                           : "border-[#DFDBD2] bg-white text-[#161816] hover:border-[#A8A295]"
                       }`}
                     >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-[#D4CFC4] bg-white font-mono text-xs font-bold text-[#575550]">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-[#D4CFC4] bg-white font-mono text-xs font-semibold text-[#575550]">
                         {String.fromCharCode(65 + oi)}
                       </span>
                       <span>{opt}</span>
@@ -592,7 +592,7 @@ export function StudioWorkbookEngine({
 
             {item.kind === "speak_aloud" && (
               <div className="space-y-3 rounded-xl border border-[#DFDBD2] bg-white p-5">
-                <div className="text-base font-bold text-[#161816]">&ldquo;{item.audio_text}&rdquo;</div>
+                <div className="text-base font-semibold text-[#161816]">&ldquo;{item.audio_text}&rdquo;</div>
                 {item.syllable_guide && (
                   <div className="inline-block rounded bg-[#F4F1EA] px-2.5 py-1 font-mono text-xs font-semibold text-[#B44C2E]">
                     {item.syllable_guide}
@@ -647,7 +647,7 @@ export function StudioWorkbookEngine({
             <div className="flex items-start gap-2 text-[#184E3B]">
               <Check className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <span className="font-bold">{isMl ? "ശരിയാണ്." : "Correct."}</span>{" "}
+                <span className="font-semibold">{isMl ? "ശരിയാണ്." : "Correct."}</span>{" "}
                 <span className="font-medium">{note}</span>
               </div>
             </div>
@@ -656,7 +656,7 @@ export function StudioWorkbookEngine({
             <div className="flex items-start gap-2 text-[#B44C2E]">
               <X className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <span className="font-bold">{isMl ? "വീണ്ടും പരിശോധിക്കൂ." : "Review solution."}</span>{" "}
+                <span className="font-semibold">{isMl ? "വീണ്ടും പരിശോധിക്കൂ." : "Review solution."}</span>{" "}
                 <span className="font-medium">{note}</span>
               </div>
             </div>
@@ -669,7 +669,7 @@ export function StudioWorkbookEngine({
             disabled={!canCheck}
             onClick={checkAnswer}
             data-testid="workbook-check-btn"
-            className={`h-10 rounded-lg px-6 text-xs font-bold transition ${
+            className={`h-10 rounded-lg px-6 text-xs font-semibold transition-colors ${
               canCheck
                 ? "bg-[#14241E] text-white hover:bg-[#1E352D]"
                 : "cursor-not-allowed bg-[#DFDBD2] text-[#8A857B]"
@@ -682,7 +682,7 @@ export function StudioWorkbookEngine({
             type="button"
             onClick={nextExercise}
             data-testid="workbook-next-btn"
-            className="h-10 rounded-lg bg-[#184E3B] px-6 text-xs font-bold text-white hover:bg-[#143D2F]"
+            className="h-10 rounded-lg bg-[#184E3B] px-6 text-xs font-semibold text-white hover:bg-[#143D2F]"
           >
             {index + 1 >= exercises.length
               ? isMl ? "ഫലം കാണുക" : "Finish Workbook"

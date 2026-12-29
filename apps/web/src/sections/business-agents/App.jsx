@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -106,10 +107,9 @@ function TutorStories() {
             aria-label={`Show ${highlights[id].name}`}
             aria-pressed={active === id}
           >
-            <i
-              className={`bi ${highlights[id].bi}`}
+            <Glyph name={highlights[id].bi} className="inline-block h-4 w-4"
               style={{ fontSize: 18, color: "#b53d0a", opacity: active === id ? 1 : 0.4 }}
-            />
+             />
           </button>
         ))}
       </div>

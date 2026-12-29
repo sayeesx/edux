@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import React from "react";
 import Link from "next/link";
@@ -25,18 +26,21 @@ export interface ClayCourseCardData {
 }
 
 const PALETTES = [
-  { frame: "#035D44", soft: "#EFF6F2", img: "/images/photosynthesis/hero-photosynthesis.jpg" },
+  { frame: "#035D44", soft: "#EFF6F2", img: "/images/photosynthesis/people/ch01-botanist-student-field.jpg" },
 ];
 
 export function pickCourseArtwork(title: string, subjectCode: string, _index: number) {
   const s = `${title} ${subjectCode}`.toLowerCase();
+  if (/(toy joy|3d shape|maths mela|math-g3|geometry)/.test(s)) {
+    return { frame: "#1D4ED8", img: "/images/landing/bento-3dlab.jpg" };
+  }
   if (/(chloroplast|organelle|grana)/.test(s)) {
     return { frame: "#035D44", img: "/images/photosynthesis/ch03-chloroplast-cutaway.jpg" };
   }
   if (/(leaf|stomata|cross|anatomy)/.test(s)) {
     return { frame: "#035D44", img: "/images/photosynthesis/leaf-cross-section-plate.jpg" };
   }
-  return { frame: "#035D44", img: "/images/photosynthesis/hero-photosynthesis.jpg" };
+  return { frame: "#035D44", img: "/images/photosynthesis/people/ch01-botanist-student-field.jpg" };
 }
 
 /**
@@ -58,16 +62,21 @@ export function ClayCourseCard({
 }) {
   const { frame, img } = pickCourseArtwork(course.title_en, course.subject_code, index);
   const title = course.title_en;
-  const levelLabel = `NCERT Unit 4 · Plant Physiology · ${course.lesson_count} ${
-    course.lesson_count === 1 ? "section" : "sections"
-  }`;
+  const isToyJoy = /toy joy/i.test(course.title_en);
+  const levelLabel = isToyJoy
+    ? `NCERT Class ${course.grade} · Maths Mela Ch. 2 · ${course.lesson_count} ${
+        course.lesson_count === 1 ? "section" : "sections"
+      }`
+    : `NCERT Class ${course.grade} · ${course.subject_name_en} · ${course.lesson_count} ${
+        course.lesson_count === 1 ? "section" : "sections"
+      }`;
 
   return (
     <div
       data-testid={`course-card-${course.id}`}
       style={{ backgroundColor: frame }}
-      className={`group flex flex-col overflow-hidden rounded-[22px] p-[5px] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(20,20,19,0.10)] ${
-        selected ? "ring-2 ring-[#141413] ring-offset-2" : ""
+      className={`group flex flex-col overflow-hidden rounded-2xl p-[5px] transition-colors ${
+        selected ? "ring-2 ring-[#1F1B16] ring-offset-2" : ""
       }`}
     >
       {/* Colored Header Band */}
@@ -95,9 +104,9 @@ export function ClayCourseCard({
         <Link
           href={`/courses/${course.id}`}
           aria-label={`Open ${title} syllabus`}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#141413] shadow-xs transition-transform group-hover:scale-105"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#141413] shadow-sm transition-colors hover:bg-[#F5F4F0]"
         >
-          <i className="bi bi-arrow-up-right text-[15px]" aria-hidden="true" />
+          <Glyph name="bi-arrow-up-right" className="inline-block h-4 w-4 text-[15px]" aria-hidden="true"  />
         </Link>
       </div>
 
@@ -105,17 +114,13 @@ export function ClayCourseCard({
       <div className="grid flex-1 gap-4 rounded-[17px] bg-white p-3.5 sm:grid-cols-12 sm:p-4">
         <Link
           href={`/courses/${course.id}`}
-          className="relative overflow-hidden rounded-[13px] sm:col-span-5"
+          className="relative overflow-hidden rounded-xl sm:col-span-5"
         >
           <img
             src={img}
             alt={title}
-            className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:aspect-auto sm:min-h-[210px]"
+            className="aspect-[4/3] h-full w-full object-cover object-top sm:aspect-auto sm:min-h-[210px]"
           />
-          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#1B1A18]/88 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-            <span className="h-2 w-2 rounded-full bg-[#C5E000]" aria-hidden="true" />
-            NCERT Unit 4 · 3D &amp; Labs
-          </span>
         </Link>
 
         <div className="flex min-w-0 flex-col justify-between gap-3 sm:col-span-7">
@@ -140,7 +145,7 @@ export function ClayCourseCard({
                   </div>
                 </div>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E2E0DA] bg-white text-[#141413]">
-                  <i className="bi bi-play-fill ml-0.5 text-[12px]" aria-hidden="true" />
+                  <Glyph name="bi-play-fill" className="inline-block h-3.5 w-3.5 ml-0.5 text-[12px]" aria-hidden="true"  />
                 </span>
               </Link>
             ))}
@@ -150,7 +155,7 @@ export function ClayCourseCard({
                 href={`/courses/${course.id}`}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#057A4B] hover:underline"
               >
-                Explore syllabus <i className="bi bi-arrow-right" />
+                Explore syllabus <Glyph name="bi-arrow-right" className="inline-block h-4 w-4"  />
               </Link>
             )}
           </div>

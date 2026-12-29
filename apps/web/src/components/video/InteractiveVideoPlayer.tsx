@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Pause, Play, RotateCcw, Captions, CheckCircle2 } from "lucide-react";
+import { Pause, Play, RotateCcw, Captions, CheckCircle2 } from "@/components/ui/EduxIcons";
 import { evaluateAuthoritativeVideoClock } from "@edux/lesson-engine";
 import type { LessonQuestion, VideoInteractionItem } from "@edux/schemas";
 import { API_BASE_URL } from "@/lib/api";

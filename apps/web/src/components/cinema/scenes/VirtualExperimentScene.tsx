@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Beaker, ClipboardCheck, Flame, Snowflake, Wind } from "lucide-react";
+import { Beaker, ClipboardCheck, Flame, Snowflake, Wind } from "@/components/ui/EduxIcons";
 import { StatesOfMatterMotionCanvas } from "@/components/canvas/InteractiveDiagramLayer";
 import type { Lang } from "@/components/cinema/composition";
 import { emitStudentInteraction, useLessonDirector } from "@/components/cinema/lessonDirector";

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { History, MapPin } from "lucide-react";
+import { History, MapPin } from "@/components/ui/EduxIcons";
 import type { Selectable } from "@/components/cinema/composition";
 
 /**
@@ -23,14 +23,14 @@ export function HistoricalReconstructionScene({
   return (
     <div
       data-testid="historical-reconstruction-scene"
-      className="flex h-full flex-col justify-between bg-gradient-to-br from-[#1A130D] via-[#261B12] to-[#140F0A] px-[72px] py-[44px]"
+      className="flex h-full flex-col justify-between bg-[#1A1511] px-[72px] py-[44px]"
     >
       <div>
-        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.16em] text-amber-300">
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-amber-300">
           <History className="h-4 w-4" />
-          Historical Reconstruction
+          Historical reconstruction
         </span>
-        <h2 className="mt-1 text-[42px] font-extrabold leading-tight text-amber-50">
+        <h2 className="mt-1 text-[42px] font-semibold leading-tight tracking-[-0.025em] text-amber-50">
           {heading}
         </h2>
       </div>
@@ -43,7 +43,7 @@ export function HistoricalReconstructionScene({
               <MapPin className="h-3.5 w-3.5" />
               Stage {activeIdx + 1} of {steps.length}
             </div>
-            <h3 className="mt-4 text-[34px] font-extrabold leading-tight text-white">
+            <h3 className="mt-4 text-[34px] font-semibold leading-tight text-white">
               {current.label}
             </h3>
             <p className="mt-3 text-[21px] leading-relaxed text-amber-100/85">
@@ -53,7 +53,7 @@ export function HistoricalReconstructionScene({
               <button
                 type="button"
                 onClick={() => onSelect(current)}
-                className="mt-6 w-fit rounded-xl bg-amber-400 px-5 py-2.5 text-[15px] font-extrabold text-[#1C1208] hover:bg-amber-300"
+                className="mt-6 w-fit rounded-xl bg-amber-400 px-5 py-2.5 text-[15px] font-semibold text-[#1C1208] hover:bg-amber-300"
               >
                 Inspect Primary Evidence
               </button>
@@ -67,7 +67,7 @@ export function HistoricalReconstructionScene({
                 type="button"
                 data-testid={`select-element-${s.id}`}
                 onClick={() => setActiveIdx(idx)}
-                className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-all ${
+                className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
                   idx === activeIdx
                     ? "border-amber-400 bg-amber-500/20 text-white"
                     : "border-white/10 bg-white/[0.04] text-amber-100/75 hover:bg-white/[0.09]"
@@ -85,8 +85,8 @@ export function HistoricalReconstructionScene({
 
       {/* Era Scrubber */}
       <div className="space-y-2">
-        <div className="flex justify-between text-[12px] font-bold uppercase tracking-wider text-amber-200/70">
-          <span>Timeline Scrubber</span>
+        <div className="flex justify-between font-mono text-[12px] font-medium tabular-nums text-amber-200/70">
+          <span>Timeline scrubber</span>
           <span>
             {activeIdx + 1} / {Math.max(1, steps.length)}
           </span>

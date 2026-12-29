@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import React from "react";
 
@@ -171,7 +172,7 @@ export function CourseThumbnail({
               : `${curriculumCode === "KERALA_STATE" ? "Kerala SCERT" : "CBSE"} · Class ${grade}`}
           </span>
           {language === "ml" && (
-            <span className="rounded-full bg-emerald-400 px-2.5 py-0.5 text-[10px] font-bold text-zinc-950">
+            <span className="rounded-full bg-emerald-400 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-950">
               SCERT
             </span>
           )}
@@ -180,11 +181,11 @@ export function CourseThumbnail({
           <div className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white/25 bg-black/45 text-lg text-white backdrop-blur-xs"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white/25 bg-black/45 text-lg text-white backdrop-blur-sm"
             >
-              <i className={`bi ${iconClass}`} style={{ color: secondary }} />
+              <Glyph name={iconClass} className="inline-block h-4 w-4" style={{ color: secondary }}  />
             </span>
-            <span className="rounded-md bg-white/12 px-2 py-0.5 font-mono text-[10px] font-medium text-white/90 backdrop-blur-xs">
+            <span className="rounded-md bg-white/15 px-2 py-0.5 font-mono text-[11px] font-medium text-white/90 backdrop-blur-sm">
               Interactive Video · 2D/3D
             </span>
           </div>

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Plus, Save, Upload, Eye, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Save, Upload, Eye, Trash2 } from "@/components/ui/EduxIcons";
 import type { LessonQuestion, VideoInteractionItem } from "@edux/schemas";
 import { apiFetch } from "@/lib/api";
 import { InteractiveVideoPlayer } from "@/components/video/InteractiveVideoPlayer";
@@ -157,7 +157,7 @@ export default function TeacherVideoEditorPage() {
           })),
         }),
       });
-      setSaveBanner("Interactive video timeline saved!");
+      setSaveBanner("Video timeline saved.");
     } catch (err) {
       setSaveBanner("");
       setErrorMsg(err instanceof Error ? err.message : "Failed to save timeline.");
@@ -187,12 +187,12 @@ export default function TeacherVideoEditorPage() {
         </div>
       </div>
 
-      <Card className="space-y-3">
-        <h1 className="text-xl font-extrabold text-slate-900">
+      <Card className="space-y-3 border border-[#E6E4DF]">
+        <h1 className="text-xl font-semibold tracking-tight text-[#141413]">
           Interactive Video Timeline Authoring — {lessonTitle}
         </h1>
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border-2 border-brand bg-teal-50 px-4 py-2 text-xs font-bold text-teal-950 hover:bg-teal-100">
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#184E3B] bg-[#EEF4F0] px-4 py-2 text-xs font-semibold text-[#14241E] transition-colors hover:bg-[#E1ECE6]">
             <Upload className="h-4 w-4" />
             Upload MP4 / WebM Video
             <input
@@ -202,7 +202,7 @@ export default function TeacherVideoEditorPage() {
               className="hidden"
             />
           </label>
-          {uploadStatus && <span className="text-xs font-semibold text-teal-800">{uploadStatus}</span>}
+          {uploadStatus && <span className="text-xs font-medium text-[#184E3B]">{uploadStatus}</span>}
           {mediaAssetId && <Badge tone="teal">Active Video Asset: {mediaAssetId.slice(0, 8)}</Badge>}
         </div>
         {errorMsg && (
@@ -233,15 +233,15 @@ export default function TeacherVideoEditorPage() {
       ) : (
         <div className="space-y-3">
           {items.map((it, idx) => (
-            <Card key={it.localId} className="space-y-3 border-2 border-slate-200">
+            <Card key={it.localId} className="space-y-3 border border-[#E6E4DF]">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase text-brand">
-                  Interaction #{idx + 1} @ {(it.timestamp_ms / 1000).toFixed(1)}s
+                <span className="font-mono text-xs font-semibold tabular-nums text-[#184E3B]">
+                  Interaction {idx + 1} · {(it.timestamp_ms / 1000).toFixed(1)}s
                 </span>
                 <button
                   type="button"
                   onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
-                  className="text-xs font-semibold text-red-700"
+                  className="text-xs font-medium text-red-700 hover:underline"
                 >
                   <Trash2 className="inline h-3.5 w-3.5" /> Remove
                 </button>
@@ -249,7 +249,7 @@ export default function TeacherVideoEditorPage() {
 
               <div className="grid gap-3 sm:grid-cols-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700">Timestamp (ms)</label>
+                  <label className="block text-xs font-medium text-[#575550]">Timestamp (ms)</label>
                   <input
                     type="number"
                     min={0}
@@ -262,11 +262,11 @@ export default function TeacherVideoEditorPage() {
                         )
                       )
                     }
-                    className="mt-1 min-h-[38px] w-full rounded border border-slate-300 px-2.5 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2.5 font-mono text-sm tabular-nums text-[#141413]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700">Duration (ms)</label>
+                  <label className="block text-xs font-medium text-[#575550]">Duration (ms)</label>
                   <input
                     type="number"
                     min={500}
@@ -279,11 +279,11 @@ export default function TeacherVideoEditorPage() {
                         )
                       )
                     }
-                    className="mt-1 min-h-[38px] w-full rounded border border-slate-300 px-2.5 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2.5 font-mono text-sm tabular-nums text-[#141413]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700">Type</label>
+                  <label className="block text-xs font-medium text-[#575550]">Type</label>
                   <select
                     value={it.interaction_type}
                     onChange={(e) =>
@@ -299,7 +299,7 @@ export default function TeacherVideoEditorPage() {
                         )
                       )
                     }
-                    className="mt-1 min-h-[38px] w-full rounded border border-slate-300 bg-white px-2 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2 text-sm text-[#141413]"
                   >
                     <option value="hotspot">Hotspot</option>
                     <option value="mcq">Auto-Pause MCQ</option>
@@ -307,7 +307,7 @@ export default function TeacherVideoEditorPage() {
                     <option value="overlay_3d">3D Canvas Sync</option>
                   </select>
                 </div>
-                <label className="flex items-center gap-2 pt-5 text-xs font-bold text-slate-800">
+                <label className="flex items-center gap-2 pt-5 text-xs font-medium text-[#141413]">
                   <input
                     type="checkbox"
                     checked={it.pause_on_trigger}
@@ -318,7 +318,7 @@ export default function TeacherVideoEditorPage() {
                         )
                       )
                     }
-                    className="h-4 w-4 accent-brand"
+                    className="h-4 w-4 accent-[#184E3B]"
                   />
                   Pause video at timestamp
                 </label>
@@ -326,7 +326,7 @@ export default function TeacherVideoEditorPage() {
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700">Overlay Title</label>
+                  <label className="block text-xs font-medium text-[#575550]">Overlay Title</label>
                   <input
                     type="text"
                     value={it.title}
@@ -335,12 +335,12 @@ export default function TeacherVideoEditorPage() {
                         prev.map((x, i) => (i === idx ? { ...x, title: e.target.value } : x))
                       )
                     }
-                    className="mt-1 min-h-[38px] w-full rounded border border-slate-300 px-2.5 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2.5 text-sm text-[#141413]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700">X %</label>
+                    <label className="block text-xs font-medium text-[#575550]">X %</label>
                     <input
                       type="number"
                       min={5}
@@ -353,11 +353,11 @@ export default function TeacherVideoEditorPage() {
                           )
                         )
                       }
-                      className="mt-1 min-h-[38px] w-full rounded border border-slate-300 px-2 text-sm"
+                      className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2 font-mono text-sm tabular-nums text-[#141413]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700">Y %</label>
+                    <label className="block text-xs font-medium text-[#575550]">Y %</label>
                     <input
                       type="number"
                       min={5}
@@ -370,14 +370,14 @@ export default function TeacherVideoEditorPage() {
                           )
                         )
                       }
-                      className="mt-1 min-h-[38px] w-full rounded border border-slate-300 px-2 text-sm"
+                      className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2 font-mono text-sm tabular-nums text-[#141413]"
                     />
                   </div>
                 </div>
               </div>
 
               {it.interaction_type === "mcq" && (
-                <div className="grid gap-2 rounded-lg bg-amber-50 p-3 sm:grid-cols-3">
+                <div className="grid gap-2 rounded-lg border border-[#E6E4DF] bg-[#FAF9F6] p-3 sm:grid-cols-3">
                   <input
                     type="text"
                     value={it.question_prompt}
@@ -389,7 +389,7 @@ export default function TeacherVideoEditorPage() {
                       )
                     }
                     placeholder="Question prompt"
-                    className="rounded border border-slate-300 px-2 py-1.5 text-xs"
+                    className="rounded-lg border border-[#DFDDD6] bg-white px-2.5 py-2 text-xs text-[#141413]"
                   />
                   <input
                     type="text"
@@ -400,7 +400,7 @@ export default function TeacherVideoEditorPage() {
                       )
                     }
                     placeholder="Option A (Correct)"
-                    className="rounded border border-slate-300 px-2 py-1.5 text-xs"
+                    className="rounded-lg border border-[#DFDDD6] bg-white px-2.5 py-2 text-xs text-[#141413]"
                   />
                   <input
                     type="text"
@@ -411,7 +411,7 @@ export default function TeacherVideoEditorPage() {
                       )
                     }
                     placeholder="Option B"
-                    className="rounded border border-slate-300 px-2 py-1.5 text-xs"
+                    className="rounded-lg border border-[#DFDDD6] bg-white px-2.5 py-2 text-xs text-[#141413]"
                   />
                 </div>
               )}

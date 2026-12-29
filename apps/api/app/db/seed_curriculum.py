@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.core.deps import get_storage
 from app.core.security import hash_password
 from app.db.seed_photosynthesis_course import seed_photosynthesis_course
+from app.db.seed_toy_joy_course import seed_toy_joy_course
 from app.models.entities import (
     Chapter,
     ConsentRecord,
@@ -169,6 +170,7 @@ def _generate_minimal_valid_mp4_or_vtt() -> bytes:
 def seed_initial_catalog(db: Session) -> None:
     _ensure_dev_admin(db)
     seed_photosynthesis_course(db)
+    seed_toy_joy_course(db)
     return
 
     existing_cbse = db.scalar(select(Curriculum).where(Curriculum.code == "CBSE"))

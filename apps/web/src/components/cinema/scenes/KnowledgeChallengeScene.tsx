@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Lightbulb, ShieldCheck, SkipForward } from "lucide-react";
+import { Lightbulb, ShieldCheck, SkipForward } from "@/components/ui/EduxIcons";
 import type { LessonQuestion } from "@edux/schemas";
 import type { Lang, QuizResult } from "@/components/cinema/composition";
 import { QuestionCard } from "@/components/assessment/QuestionCard";
@@ -77,26 +77,21 @@ export function KnowledgeChallengeScene({
       data-testid="knowledge-challenge-scene"
       className="flex h-full flex-col justify-center bg-transparent px-[84px] py-[40px]"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E3DC] pb-3">
-        <div className="inline-flex w-fit items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
-          <ShieldCheck className="h-4 w-4 text-[#035D44]" />
-          Check Your Understanding
-        </div>
-
+      <div className="mb-3 flex items-center justify-end gap-3 border-b border-[#E6E3DC] pb-3">
         {!result && onSkip && (
           <button
             type="button"
             data-testid="skip-question-btn"
             onClick={() => onSkip(question.id)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB] px-3.5 py-1.5 text-[14px] font-semibold text-[#4A4842] transition hover:border-[#1B1A18] hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB] px-3.5 py-1.5 text-[14px] font-medium text-[#4A4842] transition-colors hover:border-[#1B1A18] hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
           >
-            <span>Skip Question</span>
+            <span>Skip</span>
             <SkipForward className="h-4 w-4" />
           </button>
         )}
       </div>
 
-      <h2 className="mt-2 max-w-[980px] text-[36px] font-extrabold leading-[1.18] tracking-[-0.02em] text-[#1B1A18]">
+      <h2 className="mt-2 max-w-[980px] text-[34px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1B1A18]">
         {question.prompt_text}
       </h2>
 
@@ -111,7 +106,7 @@ export function KnowledgeChallengeScene({
                 type="button"
                 disabled={Boolean(result) || busy}
                 onClick={() => void handleAnswer(o.id)}
-                className={`flex items-center gap-4 rounded-[20px] border-2 px-6 py-5 text-left text-[20px] font-semibold shadow-xs transition-all ${
+                className={`flex items-center gap-4 rounded-[20px] border-2 px-6 py-5 text-left text-[20px] font-semibold shadow-sm transition-colors ${
                   state === "right"
                     ? "border-emerald-600 bg-emerald-50 text-[#064E3B]"
                     : state === "wrong"

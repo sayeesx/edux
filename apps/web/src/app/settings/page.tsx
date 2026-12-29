@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Volume2, SlidersHorizontal, ArrowLeft, Eye, Type, Cpu } from "lucide-react";
+import { Check, Volume2, SlidersHorizontal, ArrowLeft, Eye, Type, Cpu } from "@/components/ui/EduxIcons";
 import { apiFetch } from "@/lib/api";
 import {
   TEACHER_PERSONALITIES,
@@ -54,7 +54,7 @@ export default function StudentSettingsPage() {
     }
     setPreviewingId(voiceId);
     const sampleText =
-      "Hello! Welcome to Photosynthesis in Higher Plants. Let us explore how green leaves capture sunlight and build carbohydrates.";
+      "Photosynthesis in Higher Plants. Let us explore how green leaves capture sunlight and build carbohydrates.";
     try {
       const res = await apiFetch<{
         audio_base64: string | null;
@@ -103,11 +103,11 @@ export default function StudentSettingsPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Dashboard
           </Link>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#1B1A18] sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#1B1A18] sm:text-3xl">
             Class &amp; Teacher Settings
           </h1>
           <p className="mt-1 text-sm text-[#6B6860]">
-            Choose your preferred English narrator voice and teaching style. These settings apply automatically to every lesson and tutor conversation—keeping the video interface clean and distraction-free.
+            Choose your preferred English narrator voice and teaching style. These settings apply automatically to every lesson and tutor conversation.
           </p>
         </div>
         {savedNotice && (
@@ -125,7 +125,7 @@ export default function StudentSettingsPage() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Volume2 className="h-4 w-4 text-[#035D44]" />
-          <h2 className="text-base font-bold text-[#1B1A18]">Teacher Voice (English)</h2>
+          <h2 className="text-base font-semibold text-[#1B1A18]">Teacher Voice (English)</h2>
         </div>
         <p className="text-xs text-[#6B6860]">
           Select a clear studio voice for lesson narration and spoken explanations.
@@ -151,9 +151,9 @@ export default function StudentSettingsPage() {
                   className="text-left"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-[#1B1A18]">{v.shortLabel}</span>
+                    <span className="text-sm font-semibold text-[#1B1A18]">{v.shortLabel}</span>
                     {active && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-[#035D44] px-2 py-0.5 text-[10.5px] font-semibold text-white">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[#035D44] px-2 py-0.5 text-[11px] font-medium text-white">
                         <Check className="h-3 w-3" />
                         Active
                       </span>
@@ -173,7 +173,7 @@ export default function StudentSettingsPage() {
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E3DC] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1B1A18] hover:bg-[#F4F3F0]"
                   >
                     <Volume2 className="h-3 w-3 text-[#035D44]" />
-                    {isPreviewing ? "Playing..." : "Preview Voice"}
+                    {isPreviewing ? "Playing" : "Preview Voice"}
                   </button>
                   {!active && (
                     <button
@@ -195,7 +195,7 @@ export default function StudentSettingsPage() {
       <section className="space-y-3 border-t border-[#E6E3DC] pt-6">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4 text-[#035D44]" />
-          <h2 className="text-base font-bold text-[#1B1A18]">Teacher Personality</h2>
+          <h2 className="text-base font-semibold text-[#1B1A18]">Teacher Personality</h2>
         </div>
         <p className="text-xs text-[#6B6860]">
           Choose how your teacher explains concepts and responds to your questions.
@@ -217,9 +217,9 @@ export default function StudentSettingsPage() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-[#1B1A18]">{p.name}</span>
+                  <span className="text-sm font-semibold text-[#1B1A18]">{p.name}</span>
                   {active && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[#035D44] px-2 py-0.5 text-[10.5px] font-semibold text-white">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-[#035D44] px-2 py-0.5 text-[11px] font-medium text-white">
                       <Check className="h-3 w-3" />
                       Selected
                     </span>
@@ -235,7 +235,7 @@ export default function StudentSettingsPage() {
 
       {/* Section 3: Reading & Performance Preferences */}
       <section className="space-y-3 border-t border-[#E6E3DC] pt-6">
-        <h2 className="text-base font-bold text-[#1B1A18]">Display &amp; Performance</h2>
+        <h2 className="text-base font-semibold text-[#1B1A18]">Display &amp; Performance</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <button
             type="button"

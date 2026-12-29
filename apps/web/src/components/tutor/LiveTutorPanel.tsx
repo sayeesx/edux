@@ -9,7 +9,7 @@ import {
   Square,
   Volume2,
   VolumeX,
-} from "lucide-react";
+} from "@/components/ui/EduxIcons";
 import { UI_COPY } from "@edux/schemas";
 import { apiFetch, getStoredAccessToken, WS_BASE_URL } from "@/lib/api";
 import { TEACHER_PERSONALITIES, useAppStore } from "@/store/useAppStore";

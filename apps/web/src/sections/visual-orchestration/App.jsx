@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -88,10 +89,9 @@ function Highlights() {
                     : undefined,
               }}
             >
-              <i
-                className={`bi ${c.bi}`}
+              <Glyph name={c.bi} className="inline-block h-4 w-4"
                 style={{ fontSize: 18, color: "#638a00", opacity: next[0] === id ? 1 : 0.4 }}
-              />
+               />
             </button>
           );
         })}

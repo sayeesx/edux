@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -37,10 +38,9 @@ function RoleQuotes() {
             aria-label={`Show ${r.name}`}
             aria-pressed={active === i}
           >
-            <i
-              className={`bi ${r.bi}`}
+            <Glyph name={r.bi} className="inline-block h-4 w-4"
               style={{ fontSize: 18, color: "#008bad", opacity: active === i ? 1 : 0.45 }}
-            />
+             />
           </button>
         ))}
       </div>

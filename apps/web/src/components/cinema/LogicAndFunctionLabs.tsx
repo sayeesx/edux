@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import katex from "katex";
-import { ArrowRight, Cpu, Power, Sparkles } from "lucide-react";
+import { ArrowRight, Cpu, Power, SlidersHorizontal } from "@/components/ui/EduxIcons";
 
 const FUNCTION_RULES = [
   { id: "linear_2x3", label: "f(x) = 2x + 3", latex: "f(x) = 2x + 3", fn: (x: number) => 2 * x + 3, explain: (x: number) => `2(${x}) + 3 = ${2 * x} + 3 = ${2 * x + 3}` },
@@ -34,16 +34,16 @@ export function FunctionMachineLab() {
   return (
     <div
       data-testid="function-machine-lab"
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+      className="space-y-4 rounded-2xl border border-[#E6E4DF] bg-white p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF4F0] text-[#184E3B]">
             <Cpu className="h-4 w-4" />
           </span>
           <div>
-            <div className="text-sm font-bold text-slate-900">Interactive Function Machine</div>
-            <div className="text-[11px] text-slate-500">Every input x maps to exactly ONE output</div>
+            <div className="text-sm font-semibold text-[#141413]">Interactive Function Machine</div>
+            <div className="text-xs text-[#6B6860]">Every input x maps to exactly one output</div>
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -52,10 +52,10 @@ export function FunctionMachineLab() {
               key={r.id}
               type="button"
               onClick={() => setRuleIdx(i)}
-              className={`rounded-lg px-2.5 py-1 font-mono text-xs font-semibold transition ${
+              className={`rounded-lg px-2.5 py-1 font-mono text-xs font-medium transition-colors ${
                 i === ruleIdx
-                  ? "bg-teal-700 text-white shadow-sm"
-                  : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  ? "bg-[#14241E] text-white"
+                  : "border border-[#E6E4DF] bg-[#FAF9F6] text-[#575550] hover:bg-[#F3F1EB] hover:text-[#141413]"
               }`}
             >
               {r.label}
@@ -65,10 +65,10 @@ export function FunctionMachineLab() {
       </div>
 
       {/* Live Visual Pipeline: Input x -> Rule Core -> Unique Output */}
-      <div className="grid items-center gap-3 rounded-xl bg-slate-950 p-4 text-white sm:grid-cols-11">
-        <div className="rounded-xl border border-sky-400/40 bg-sky-500/15 p-3 text-center sm:col-span-3">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-sky-300">Input (Domain)</div>
-          <div className="mt-1 font-mono text-3xl font-extrabold text-white">x = {xVal}</div>
+      <div className="grid items-center gap-3 rounded-xl bg-[#141715] p-4 text-white sm:grid-cols-11">
+        <div className="rounded-xl border border-white/10 bg-[#1C211E] p-3 text-center sm:col-span-3">
+          <div className="text-[11px] font-medium text-[#A3A19B]">Input (Domain)</div>
+          <div className="mt-1 font-mono text-3xl font-semibold tabular-nums text-white">x = {xVal}</div>
           <input
             type="range"
             min={0}
@@ -76,33 +76,33 @@ export function FunctionMachineLab() {
             value={xVal}
             aria-label="Input x value"
             onChange={(e) => setXVal(Number(e.target.value))}
-            className="mt-2 w-full accent-sky-400"
+            className="mt-2 w-full accent-[#184E3B]"
           />
         </div>
 
         <div className="hidden justify-center sm:col-span-1 sm:flex">
-          <ArrowRight className="h-5 w-5 text-sky-400" />
+          <ArrowRight className="h-5 w-5 text-[#6B6860]" />
         </div>
 
-        <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 p-3.5 text-center sm:col-span-3">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Function Rule</div>
+        <div className="rounded-xl border border-white/10 bg-[#1C211E] p-3.5 text-center sm:col-span-3">
+          <div className="text-[11px] font-medium text-[#A3A19B]">Function rule</div>
           <div
-            className="mt-1 text-lg font-bold text-white"
+            className="mt-1 text-lg font-semibold text-white"
             dangerouslySetInnerHTML={{ __html: formulaHtml }}
           />
-          <div className="mt-1.5 rounded-md bg-black/35 px-2 py-1 font-mono text-[11px] text-emerald-200">
+          <div className="mt-1.5 rounded-md bg-black/35 px-2 py-1 font-mono text-[11px] tabular-nums text-[#D4D2CC]">
             {rule.explain(xVal)}
           </div>
         </div>
 
         <div className="hidden justify-center sm:col-span-1 sm:flex">
-          <ArrowRight className="h-5 w-5 text-amber-400" />
+          <ArrowRight className="h-5 w-5 text-[#6B6860]" />
         </div>
 
-        <div className="rounded-xl border border-amber-400/40 bg-amber-500/15 p-3 text-center sm:col-span-3">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Unique Output</div>
-          <div className="mt-1 font-mono text-3xl font-extrabold text-amber-300">{yVal}</div>
-          <div className="mt-1 text-[11px] font-medium text-amber-100">
+        <div className="rounded-xl border border-[#184E3B]/60 bg-[#14241E] p-3 text-center sm:col-span-3">
+          <div className="text-[11px] font-medium text-[#A3C4B5]">Unique output</div>
+          <div className="mt-1 font-mono text-3xl font-semibold tabular-nums text-white">{yVal}</div>
+          <div className="mt-1 font-mono text-[11px] tabular-nums text-[#C8DDD4]">
             Ordered pair ({xVal}, {yVal})
           </div>
         </div>
@@ -112,15 +112,15 @@ export function FunctionMachineLab() {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-200 text-slate-500">
-              <th className="py-1.5 font-semibold">Input (x)</th>
+            <tr className="border-b border-[#E6E4DF] text-[#6B6860]">
+              <th className="py-1.5 font-medium">Input (x)</th>
               {sampleXs.map((sx) => (
-                <th key={sx} className="py-1.5 text-center font-mono">
+                <th key={sx} className="py-1.5 text-center font-mono tabular-nums">
                   <button
                     type="button"
                     onClick={() => setXVal(sx)}
-                    className={`rounded-md px-2 py-0.5 font-bold transition ${
-                      sx === xVal ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    className={`rounded-md px-2 py-0.5 font-medium transition-colors ${
+                      sx === xVal ? "bg-[#14241E] text-white" : "bg-[#FAF9F6] text-[#575550] hover:bg-[#EFECE5]"
                     }`}
                   >
                     {sx}
@@ -131,12 +131,12 @@ export function FunctionMachineLab() {
           </thead>
           <tbody>
             <tr>
-              <td className="py-2 font-semibold text-teal-800">Output f(x)</td>
+              <td className="py-2 font-medium text-[#184E3B]">Output f(x)</td>
               {sampleXs.map((sx) => (
                 <td
                   key={sx}
-                  className={`py-2 text-center font-mono font-bold ${
-                    sx === xVal ? "text-amber-600" : "text-slate-800"
+                  className={`py-2 text-center font-mono tabular-nums font-semibold ${
+                    sx === xVal ? "text-[#184E3B]" : "text-[#141413]"
                   }`}
                 >
                   {rule.fn(sx)}
@@ -186,16 +186,16 @@ export function LogicGatesLab() {
   return (
     <div
       data-testid="logic-gates-lab"
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+      className="space-y-4 rounded-2xl border border-[#E6E4DF] bg-white p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
-            <Sparkles className="h-4 w-4" />
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF4F0] text-[#184E3B]">
+            <SlidersHorizontal className="h-4 w-4" />
           </span>
           <div>
-            <div className="text-sm font-bold text-slate-900">Boolean Logic Gate & Truth Table Lab</div>
-            <div className="text-[11px] text-slate-500">Flip switches A and B to test formal logic rules</div>
+            <div className="text-sm font-semibold text-[#141413]">Boolean Logic Gate &amp; Truth Table Lab</div>
+            <div className="text-xs text-[#6B6860]">Flip switches A and B to test formal logic rules</div>
           </div>
         </div>
         <div className="flex gap-1.5">
@@ -204,10 +204,10 @@ export function LogicGatesLab() {
               key={g}
               type="button"
               onClick={() => setGate(g)}
-              className={`rounded-lg px-3 py-1 font-mono text-xs font-bold transition ${
+              className={`rounded-lg px-3 py-1 font-mono text-xs font-medium transition-colors ${
                 gate === g
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  ? "bg-[#14241E] text-white"
+                  : "border border-[#E6E4DF] bg-[#FAF9F6] text-[#575550] hover:bg-[#F3F1EB] hover:text-[#141413]"
               }`}
             >
               {g}
@@ -218,51 +218,51 @@ export function LogicGatesLab() {
 
       <div className="grid items-center gap-4 sm:grid-cols-12">
         {/* Interactive Circuit Switches + Output Lamp */}
-        <div className="space-y-3 rounded-xl bg-slate-950 p-4 text-white sm:col-span-7">
+        <div className="space-y-3 rounded-xl bg-[#141715] p-4 text-white sm:col-span-7">
           <div className="flex items-center justify-between gap-3">
             <div className="space-y-2">
               <button
                 type="button"
                 onClick={() => setA((v) => !v)}
-                className={`flex w-36 items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${
-                  a ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-slate-300"
+                className={`flex w-36 items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                  a ? "bg-[#184E3B] text-white" : "bg-[#242926] text-[#A3A19B]"
                 }`}
               >
                 <span>Switch A</span>
-                <span className="font-mono">{a ? "TRUE (1)" : "FALSE (0)"}</span>
+                <span className="font-mono tabular-nums">{a ? "True (1)" : "False (0)"}</span>
               </button>
               {gate !== "NOT" && (
                 <button
                   type="button"
                   onClick={() => setB((v) => !v)}
-                  className={`flex w-36 items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${
-                    b ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-slate-300"
+                  className={`flex w-36 items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                    b ? "bg-[#184E3B] text-white" : "bg-[#242926] text-[#A3A19B]"
                   }`}
                 >
                   <span>Switch B</span>
-                  <span className="font-mono">{b ? "TRUE (1)" : "FALSE (0)"}</span>
+                  <span className="font-mono tabular-nums">{b ? "True (1)" : "False (0)"}</span>
                 </button>
               )}
             </div>
 
-            <div className="flex flex-col items-center rounded-xl border border-indigo-400/50 bg-indigo-600/25 px-4 py-3">
-              <span className="font-mono text-lg font-extrabold text-indigo-200">{gate}</span>
-              <span className="text-[10px] text-indigo-300">GATE</span>
+            <div className="flex flex-col items-center rounded-xl border border-white/15 bg-[#1C211E] px-4 py-3">
+              <span className="font-mono text-lg font-semibold text-white">{gate}</span>
+              <span className="text-[11px] text-[#A3A19B]">Gate</span>
             </div>
 
             <div
-              className={`flex flex-col items-center rounded-2xl border px-4 py-3 transition ${
+              className={`flex flex-col items-center rounded-xl border px-4 py-3 transition-colors ${
                 out
-                  ? "border-amber-300 bg-amber-400/20 text-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.35)]"
-                  : "border-slate-700 bg-slate-900 text-slate-400"
+                  ? "border-[#184E3B] bg-[#14241E] text-[#C8DDD4]"
+                  : "border-white/10 bg-[#1C211E] text-[#8A857B]"
               }`}
             >
-              <Power className="h-6 w-6" />
-              <span className="mt-1 font-mono text-sm font-extrabold">{out ? "TRUE (1)" : "FALSE (0)"}</span>
+              <Power className="h-5 w-5" />
+              <span className="mt-1 font-mono text-sm font-semibold tabular-nums">{out ? "True (1)" : "False (0)"}</span>
             </div>
           </div>
 
-          <div className="rounded-lg bg-white/5 px-3 py-1.5 font-mono text-[11px] text-slate-300">
+          <div className="rounded-lg bg-white/5 px-3 py-1.5 font-mono text-[11px] text-[#C8C6C0]">
             {gate === "NOT"
               ? `NOT(${a ? "True" : "False"}) = ${out ? "True" : "False"}`
               : `(${a ? "True" : "False"} ${gate} ${b ? "True" : "False"}) = ${out ? "True" : "False"}`}
@@ -270,16 +270,16 @@ export function LogicGatesLab() {
         </div>
 
         {/* Complete Live Truth Table */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 sm:col-span-5">
-          <table className="w-full text-center font-mono text-xs">
-            <thead className="bg-slate-100 text-slate-600">
+        <div className="overflow-hidden rounded-xl border border-[#E6E4DF] sm:col-span-5">
+          <table className="w-full text-center font-mono text-xs tabular-nums">
+            <thead className="bg-[#FAF9F6] text-[#575550]">
               <tr>
-                <th className="py-2">A</th>
-                {gate !== "NOT" && <th className="py-2">B</th>}
-                <th className="py-2 text-indigo-700">{gate}</th>
+                <th className="py-2 font-medium">A</th>
+                {gate !== "NOT" && <th className="py-2 font-medium">B</th>}
+                <th className="py-2 font-semibold text-[#184E3B]">{gate}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#EFECE5]">
               {rows.map((r, idx) => {
                 const rowOut = evalGate(gate, r.a, r.b);
                 const isMatch = r.a === a && (gate === "NOT" || r.b === b);
@@ -290,13 +290,13 @@ export function LogicGatesLab() {
                       setA(r.a);
                       if (gate !== "NOT") setB(r.b);
                     }}
-                    className={`cursor-pointer transition ${
-                      isMatch ? "bg-amber-50 font-extrabold text-slate-950" : "bg-white text-slate-600 hover:bg-slate-50"
+                    className={`cursor-pointer transition-colors ${
+                      isMatch ? "bg-[#EEF4F0] font-semibold text-[#141413]" : "bg-white text-[#575550] hover:bg-[#FAF9F6]"
                     }`}
                   >
                     <td className="py-2">{r.a ? "1" : "0"}</td>
                     {gate !== "NOT" && <td className="py-2">{r.b ? "1" : "0"}</td>}
-                    <td className={`py-2 ${rowOut ? "text-emerald-700" : "text-slate-400"}`}>
+                    <td className={`py-2 ${rowOut ? "text-[#184E3B]" : "text-[#8A857B]"}`}>
                       {rowOut ? "1 (T)" : "0 (F)"}
                     </td>
                   </tr>

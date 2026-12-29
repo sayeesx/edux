@@ -8,8 +8,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import katex from "katex";
-import {
-  ArrowRight,
+import { ArrowRight,
   Check,
   CheckCircle2,
   Home,
@@ -17,8 +16,7 @@ import {
   School,
   Trees,
   XCircle,
-  ZoomIn,
-} from "lucide-react";
+  ZoomIn, Glyph } from "@/components/ui/EduxIcons";
 import type {
   ApprovedDiagramId,
   LessonQuestion,
@@ -34,6 +32,10 @@ import {
   isPhotosynthesisLabDiagram,
   PhotosynthesisLabView,
 } from "@/components/photosynthesis";
+import {
+  isToyJoyLabDiagram,
+  ToyJoyLabView,
+} from "@/components/toy-joy";
 import {
   DigitalTeacherStoryboard,
   type DialogueStoryboardData,
@@ -126,7 +128,7 @@ function FractionMotion({ t }: { t: number }) {
     { parts: 8, take: 4, color: "#B44C2E", label: "4/8", pct: "50%" },
   ];
   return (
-    <div className="space-y-3 rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-5 shadow-xs">
+    <div className="space-y-3 rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-5 shadow-sm">
       <div className="flex items-center justify-between text-xs font-semibold text-[#575550]">
         <span>Exact Proportional Equivalence Alignment</span>
         <span className="font-mono font-bold text-[#1B1A18]">1/2 = 2/4 = 3/6 = 4/8 = 0.50</span>
@@ -282,6 +284,9 @@ function DiagramMotion({
   if (isPhotosynthesisLabDiagram(diagramId)) {
     return <PhotosynthesisLabView diagramId={diagramId} highlightedId={activeId} />;
   }
+  if (isToyJoyLabDiagram(diagramId)) {
+    return <ToyJoyLabView diagramId={diagramId} highlightedId={activeId} />;
+  }
   if (diagramId === "function-machine") {
     return <FunctionMachineLab />;
   }
@@ -310,7 +315,7 @@ function Heading({ text, t, align = "left" }: { text: string; t: number; align?:
   return (
     <h2
       style={fx(reveal(t, 0.05, 0.55))}
-      className={`text-[46px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#141629] ${
+      className={`text-[46px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#141629] ${
         align === "center" ? "text-center" : ""
       }`}
     >
@@ -341,7 +346,7 @@ function TitleView({ v, t }: { v: Extract<StageVisual, { kind: "title" }>; t: nu
   return (
     <div className="flex h-full flex-col items-center justify-center px-[110px] text-center">
       {/* Bold white headline on dark indigo Eduzere hero stage */}
-      <h1 className="text-[62px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white drop-shadow-sm">
+      <h1 className="text-[62px] font-semibold leading-[1.08] tracking-[-0.03em] text-white">
         {words.map((w, i) => (
           <span
             key={`${w}-${i}`}
@@ -358,7 +363,7 @@ function TitleView({ v, t }: { v: Extract<StageVisual, { kind: "title" }>; t: nu
         style={{ ...fx(reveal(t, 0.34, 0.45)), transform: `scale(${0.92 + 0.08 * reveal(t, 0.34, 0.45)})` }}
         className="mt-7 inline-flex items-center rounded-[20px] bg-[#FACC15] px-8 py-3.5 shadow-[0_12px_36px_rgba(250,204,21,0.32)]"
       >
-        <span className="text-[32px] font-extrabold tracking-[-0.02em] text-white underline decoration-white/90 decoration-[3px] underline-offset-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]">
+        <span className="text-[32px] font-semibold tracking-[-0.02em] text-[#141629] underline decoration-[#141629]/60 decoration-[2px] underline-offset-4">
           {highlightText.slice(0, 44)}
         </span>
       </div>
@@ -368,7 +373,7 @@ function TitleView({ v, t }: { v: Extract<StageVisual, { kind: "title" }>; t: nu
         style={fx(pillR)}
         className="mt-7 inline-flex max-w-[820px] items-center gap-4 rounded-[20px] border border-white/15 bg-white/[0.09] px-8 py-4 backdrop-blur-md"
       >
-        <i className={`bi ${topicIcon} text-[28px] text-[#FACC15]`} aria-hidden="true" />
+        <Glyph name={topicIcon} className="inline-block h-7 w-7 text-[28px] text-[#FACC15]" aria-hidden="true"  />
         <span className="truncate text-[26px] font-bold tracking-[-0.015em] text-white">
           {pillText.slice(0, 62)}
         </span>
@@ -455,7 +460,7 @@ function BulletsView({
               <React.Fragment key={`${item}-${i}`}>
                 <div
                   style={fx(r)}
-                  className={`relative flex min-h-[220px] flex-1 flex-col items-center justify-center rounded-[26px] bg-white px-7 py-8 text-center transition-all duration-300 ${
+                  className={`relative flex min-h-[220px] flex-1 flex-col items-center justify-center rounded-[26px] bg-white px-7 py-8 text-center transition-colors duration-300 ${
                     isActive
                       ? "shadow-[0_22px_54px_rgba(239,68,68,0.16)] ring-2 ring-[#EF4444]/35"
                       : "shadow-[0_18px_48px_rgba(16,20,38,0.09)]"
@@ -464,7 +469,7 @@ function BulletsView({
                   <span className="absolute -top-4 left-1/2 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full bg-[#EF4444] font-mono text-[16px] font-bold text-white shadow">
                     {i + 1}
                   </span>
-                  <i className={`bi ${icons[i % icons.length]} mb-3 text-[34px] text-[#EF4444]`} aria-hidden="true" />
+                  <Glyph name={icons[i % icons.length]} className="inline-block h-7 w-7 mb-3 text-[34px] text-[#EF4444]" aria-hidden="true"  />
                   <p className="text-[22px] font-semibold leading-snug text-[#141629]">{item}</p>
                 </div>
                 {i < v.items.length - 1 && (
@@ -536,7 +541,7 @@ function StepsView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { ki
                   className="group relative flex flex-col items-center text-center"
                 >
                   <div
-                    className={`absolute flex w-[240px] flex-col items-center transition-transform group-hover:scale-105 ${
+                    className={`absolute flex w-[240px] flex-col items-center ${
                       above ? "bottom-[28px]" : "top-[28px]"
                     }`}
                   >
@@ -545,14 +550,14 @@ function StepsView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { ki
                         <span className="text-[22px] font-bold leading-tight text-[#141629]">
                           {s.label}
                         </span>
-                        <span className="mt-1 font-mono text-[22px] font-extrabold text-[#3B82F6]">
+                        <span className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-[#3B82F6]">
                           {i + 1}
                         </span>
                       </>
                     )}
                     {!above && (
                       <>
-                        <span className="font-mono text-[22px] font-extrabold text-[#3B82F6]">
+                        <span className="font-mono text-[22px] font-semibold tabular-nums text-[#3B82F6]">
                           {i + 1}
                         </span>
                         <span className="mt-1 text-[22px] font-bold leading-tight text-[#141629]">
@@ -564,7 +569,7 @@ function StepsView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { ki
                       {s.detail}
                     </span>
                   </div>
-                  <span className="h-[22px] w-[22px] rounded-full border-[4px] border-[#3B82F6] bg-white shadow-sm transition-transform group-hover:scale-125" />
+                  <span className="h-[22px] w-[22px] rounded-full border-[4px] border-[#3B82F6] bg-white shadow-sm transition-colors group-hover:border-[#035D44]" />
                 </button>
               );
             })}
@@ -591,8 +596,8 @@ function CompareView({
           { bi: "bi-exclamation-triangle-fill text-amber-500", title: v.rightTitle, points: v.rightPoints, tone: "border-amber-400 bg-white", dot: "bg-amber-500", at: 1.2, axis: "x" as const },
         ].map((col) => (
           <div key={col.title} style={fx(reveal(t, col.at, 0.6), col.axis, 50)} className={`rounded-3xl border-2 p-8 shadow-sm ${col.tone}`}>
-            <div className="flex items-center gap-3 text-[29px] font-extrabold text-[#141629]">
-              <i className={`bi ${col.bi}`} aria-hidden="true" />
+            <div className="flex items-center gap-3 text-[29px] font-semibold text-[#141629]">
+              <Glyph name={col.bi} className="inline-block h-4 w-4" aria-hidden="true"  />
               <span>{col.title}</span>
             </div>
             <ul className="mt-5 space-y-4">
@@ -662,7 +667,7 @@ function ExploreView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { 
           <DiagramMotion diagramId={v.diagramId} t={t} activeId={focusId} lang={ctx.lang} />
         </div>
         <div className="flex-1 space-y-3">
-          <div style={fx(reveal(t, 0.4))} className="flex items-center gap-2 text-[15px] font-bold uppercase tracking-[0.12em] text-slate-500">
+          <div style={fx(reveal(t, 0.4))} className="flex items-center gap-2 text-[15px] font-medium text-slate-500">
             <ZoomIn className="h-4 w-4" />
             {L(ctx.lang, "Tap to zoom in", "തൊട്ടാൽ കൂടുതൽ")}
           </div>
@@ -704,7 +709,7 @@ function SimulationView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual,
         </div>
         <div className="flex-1 space-y-5" style={fx(reveal(t, 0.6))}>
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="text-[16px] font-bold uppercase tracking-[0.12em] text-slate-500">{v.paramLabel}</div>
+            <div className="text-[16px] font-medium text-slate-500">{v.paramLabel}</div>
             <div className="mt-1 font-mono text-[64px] font-bold leading-none text-[#141629]">
               {value}
               <span className="text-[32px] text-slate-400">{v.unit}</span>
@@ -724,7 +729,7 @@ function SimulationView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual,
           </div>
           {match && (
             <div className="rounded-3xl bg-[#141629] p-6 text-white">
-              <div className="text-[28px] font-extrabold">{match.state}</div>
+              <div className="text-[28px] font-semibold">{match.state}</div>
               <div className="mt-2 text-[19px] leading-snug text-slate-300">{match.note}</div>
             </div>
           )}
@@ -759,7 +764,7 @@ function ChoiceView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { k
   return (
     <div className="flex h-full flex-col items-center px-[110px] pt-[80px]">
       <div style={fx(reveal(ctx.t, 0.02))} className="mb-3 inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-1 text-[16px] font-bold text-amber-900">
-        <i className="bi bi-hand-index-thumb-fill" aria-hidden="true" />
+        <Glyph name="bi-hand-index-thumb-fill" className="inline-block h-4 w-4" aria-hidden="true"  />
         {L(ctx.lang, "Your Turn — Pick One!", "നിങ്ങളുടെ ഊഴം — ഒന്ന് തിരഞ്ഞെടുക്കൂ!")}
       </div>
       <Heading text={v.heading} t={ctx.t} align="center" />
@@ -774,20 +779,20 @@ function ChoiceView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { k
               data-testid={`choice-${o.id}`}
               onClick={() => ctx.onChoose(v.variable, o.id)}
               style={fx(reveal(ctx.t, 0.45 + i * 0.16, 0.5))}
-              className={`flex min-h-[250px] flex-col items-start justify-between rounded-[28px] border-2 p-8 text-left transition-all ${
+              className={`flex min-h-[250px] flex-col items-start justify-between rounded-[24px] border-2 p-8 text-left transition-colors ${
                 active
-                  ? "border-[#141629] bg-[#141629] text-white shadow-xl"
-                  : "border-slate-200 bg-white/95 text-[#141629] hover:-translate-y-1.5 hover:border-slate-900 hover:shadow-lg"
+                  ? "border-[#141629] bg-[#141629] text-white"
+                  : "border-slate-200 bg-white/95 text-[#141629] hover:border-slate-900"
               }`}
             >
               <div className="flex w-full items-center justify-between">
                 <span className={`flex h-[64px] w-[64px] items-center justify-center rounded-2xl text-[28px] ${active ? "bg-white/15 text-[#C5E000]" : "bg-emerald-50 text-[#035D44]"}`}>
-                  <i className={`bi ${CHOICE_BI[o.icon]}`} aria-hidden="true" />
+                  <Glyph name={CHOICE_BI[o.icon]} className="inline-block h-4 w-4" aria-hidden="true"  />
                 </span>
                 <Icon className={`h-6 w-6 ${active ? "text-emerald-300" : "text-slate-300"}`} />
               </div>
               <span>
-                <span className="block text-[28px] font-extrabold leading-tight">{o.label}</span>
+                <span className="block text-[28px] font-semibold leading-tight">{o.label}</span>
                 <span className={`mt-2 block text-[19px] ${active ? "text-slate-300" : "text-slate-500"}`}>{o.hint}</span>
               </span>
             </button>
@@ -795,8 +800,8 @@ function ChoiceView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { k
         })}
       </div>
       {ctx.holding && !chosen && (
-        <div className="mt-9 inline-flex animate-pulse items-center gap-2 rounded-full bg-amber-500/15 px-5 py-2 text-[18px] font-semibold text-amber-900">
-          <i className="bi bi-arrow-down-circle-fill" aria-hidden="true" />
+        <div className="mt-9 inline-flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-4 py-2 text-[17px] font-medium text-amber-900">
+          <Glyph name="bi-arrow-down-circle-fill" className="inline-block h-4 w-4" aria-hidden="true"  />
           {L(ctx.lang, "The lesson is waiting for your answer", "ക്ലാസ് നിങ്ങളുടെ ഉത്തരത്തിനായി കാത്തിരിക്കുന്നു")}
         </div>
       )}
@@ -846,11 +851,11 @@ function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }
 
   return (
     <div className="flex h-full flex-col px-[110px] pt-[70px]">
-      <div style={fx(reveal(ctx.t, 0.05))} className="inline-flex items-center gap-2 text-[16px] font-bold uppercase tracking-[0.14em] text-teal-700">
-        <i className="bi bi-bullseye" aria-hidden="true" />
+      <div style={fx(reveal(ctx.t, 0.05))} className="inline-flex items-center gap-2 text-[15px] font-medium text-teal-700">
+        <Glyph name="bi-bullseye" className="inline-block h-4 w-4" aria-hidden="true"  />
         {L(ctx.lang, "Quick check", "ചെറിയ ചോദ്യം")}
       </div>
-      <h2 style={fx(reveal(ctx.t, 0.2, 0.6))} className="mt-3 text-[38px] font-extrabold leading-[1.15] tracking-[-0.015em] text-[#141629]">
+      <h2 style={fx(reveal(ctx.t, 0.2, 0.6))} className="mt-3 text-[38px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#141629]">
         {q.prompt_text}
       </h2>
 
@@ -866,7 +871,7 @@ function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }
                 disabled={Boolean(result) || busy}
                 onClick={() => void answer(o.id)}
                 style={fx(reveal(ctx.t, 0.7 + i * 0.15))}
-                className={`flex items-center gap-5 rounded-[22px] border-2 px-6 py-5 text-left text-[23px] font-semibold transition-all ${
+                className={`flex items-center gap-5 rounded-[20px] border-2 px-6 py-5 text-left text-[22px] font-medium transition-colors ${
                   state === "right"
                     ? "border-emerald-500 bg-emerald-50 text-emerald-950"
                     : state === "wrong"
@@ -918,7 +923,7 @@ function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }
         {hint && !result && <p className="text-[19px] text-slate-600">{q.hints[0]}</p>}
         {error && <p className="text-[18px] font-semibold text-red-700">{error}</p>}
         {ctx.holding && !result && (
-          <span className="animate-pulse text-[17px] font-semibold text-amber-800">
+          <span className="text-[17px] font-medium text-amber-800">
             {L(ctx.lang, "The lesson is waiting for your answer", "ക്ലാസ് നിങ്ങളുടെ ഉത്തരത്തിനായി കാത്തിരിക്കുന്നു")}
           </span>
         )}
@@ -957,7 +962,7 @@ function FeedbackView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, {
                 transform: `translate(${(b.x * br).toFixed(1)}px, ${(b.y * br + floatY).toFixed(1)}px) scale(${0.6 + 0.4 * br})`,
               }}
             >
-              <i className={`bi ${b.icon}`} />
+              <Glyph name={b.icon} className="inline-block h-4 w-4"  />
             </span>
           );
         })}
@@ -973,9 +978,9 @@ function FeedbackView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, {
       <h2
         data-testid="question-feedback"
         style={fx(reveal(ctx.t, 0.2))}
-        className="mt-8 inline-flex items-center gap-3 text-[56px] font-extrabold tracking-[-0.025em] text-[#141629]"
+        className="mt-8 inline-flex items-center gap-3 text-[56px] font-semibold tracking-[-0.025em] text-[#141629]"
       >
-        <i className={`bi ${v.correct ? "bi-trophy-fill text-amber-500" : "bi-lightbulb-fill text-amber-500"}`} aria-hidden="true" />
+        <Glyph name={v.correct ? "bi-trophy-fill text-amber-500" : "bi-lightbulb-fill text-amber-500"} className="inline-block h-4 w-4" aria-hidden="true"  />
         <span>{v.correct ? `${v.heading}!` : v.heading}</span>
       </h2>
       <p style={fx(reveal(ctx.t, 0.45))} className="mt-5 max-w-[900px] text-[26px] leading-snug text-slate-600">
@@ -1005,11 +1010,11 @@ function SpotlightView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, 
   return (
     <div data-testid="spotlight-visual" className="flex h-full items-center gap-12 px-[90px]">
       <div className={hasCanvas ? "w-[520px] shrink-0" : "flex-1"}>
-        <div style={fx(reveal(ctx.t, 0.05))} className="inline-flex items-center gap-2 rounded-full bg-[#141629] px-4 py-1.5 text-[15px] font-bold uppercase tracking-[0.14em] text-white">
+        <div style={fx(reveal(ctx.t, 0.05))} className="inline-flex items-center gap-2 rounded-lg bg-[#141629] px-4 py-1.5 text-[15px] font-medium text-white">
           <ZoomIn className="h-4 w-4" />
           {L(ctx.lang, "Zooming in", "കൂടുതൽ അടുത്ത്")}
         </div>
-        <h2 style={fx(reveal(ctx.t, 0.2, 0.6))} className="mt-6 text-[58px] font-extrabold leading-[1.05] tracking-[-0.02em] text-[#141629]">
+        <h2 style={fx(reveal(ctx.t, 0.2, 0.6))} className="mt-6 text-[58px] font-semibold leading-[1.05] tracking-[-0.02em] text-[#141629]">
           {v.label}
         </h2>
         <p className="mt-6 text-[27px] leading-[1.4] text-slate-700">
@@ -1102,6 +1107,8 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
           headline={v.headline}
           sub={v.sub}
           atmosphere={ctx.seg.atmosphere}
+          t={ctx.t}
+          speechSec={speech}
         />
       );
     case "table":
@@ -1164,6 +1171,18 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
           >
             <div className="min-h-0 flex-1">
               <PhotosynthesisLabView diagramId={v.diagramId} />
+            </div>
+          </div>
+        );
+      }
+      if (isToyJoyLabDiagram(v.diagramId)) {
+        return (
+          <div
+            data-testid="toy-joy-stage-lab"
+            className="flex h-full flex-col px-8 py-6"
+          >
+            <div className="min-h-0 flex-1">
+              <ToyJoyLabView diagramId={v.diagramId} />
             </div>
           </div>
         );
@@ -1251,7 +1270,7 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
     case "storyboard":
       return (
         <div className="flex h-full flex-col overflow-y-auto px-[76px] pt-[34px]">
-          <div style={fx(reveal(ctx.t, 0.05))} className="mb-3 text-[32px] font-extrabold text-[#141629]">
+          <div style={fx(reveal(ctx.t, 0.05))} className="mb-3 text-[32px] font-semibold text-[#141629]">
             {v.heading}
           </div>
           <DigitalTeacherStoryboard

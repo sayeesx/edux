@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { LayoutGrid, Sparkles } from "lucide-react";
+import { LayoutGrid, Sparkles } from "@/components/ui/EduxIcons";
 import { useAppStore } from "@/store/useAppStore";
 import { LiveTutorPanel } from "@/components/tutor/LiveTutorPanel";
 import { TeachingCanvas } from "@/components/canvas/TeachingCanvas";

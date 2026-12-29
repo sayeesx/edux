@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/EduxIcons";
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -157,7 +158,7 @@ export default function ParentDashboardPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#057A4B]">
-              <i className="bi bi-shield-check" aria-hidden="true" />
+              <Glyph name="bi-shield-check" className="inline-block h-4 w-4" aria-hidden="true"  />
               Parent Monitoring &amp; DPDP Privacy Controls
             </p>
             <h1 className="mt-0.5 text-[26px] font-bold tracking-[-0.03em] text-[#141413] sm:text-[32px]">
@@ -165,7 +166,7 @@ export default function ParentDashboardPage() {
             </h1>
           </div>
           <Button onClick={() => setShowAddForm((s) => !s)} data-testid="add-child-toggle-btn">
-            <i className={`bi ${showAddForm ? "bi-x-lg" : "bi-person-plus-fill"}`} aria-hidden="true" />
+            <Glyph name={showAddForm ? "bi-x-lg" : "bi-person-plus-fill"} className="inline-block h-4 w-4" aria-hidden="true"  />
             {showAddForm ? "Close Form" : "Add Child Profile"}
           </Button>
         </div>
@@ -286,7 +287,7 @@ export default function ParentDashboardPage() {
                       </h2>
                     </div>
                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#0052CC]">
-                      <i className="bi bi-activity text-[16px]" aria-hidden="true" />
+                      <Glyph name="bi-activity" className="inline-block h-4 w-4 text-[16px]" aria-hidden="true"  />
                     </span>
                   </div>
 
@@ -361,14 +362,13 @@ export default function ParentDashboardPage() {
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-sm font-bold text-[#141413]">
-                        <i
-                          className={`bi ${
+                        <Glyph name={
                             activeChild.microphone_allowed
                               ? "bi-mic-fill text-[#057A4B]"
                               : "bi-mic-mute-fill text-[#7A7872]"
-                          }`}
+                          } className="inline-block h-4 w-4"
                           aria-hidden="true"
-                        />
+                         />
                         Voice Microphone Access
                       </div>
                       <p className="text-xs text-[#6E6C66]">
@@ -416,7 +416,7 @@ export default function ParentDashboardPage() {
                   <div className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
                     <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[#141413]">
                       <span className="inline-flex items-center gap-1.5">
-                        <i className="bi bi-clock text-[#0052CC]" aria-hidden="true" />
+                        <Glyph name="bi-clock" className="inline-block h-4 w-4 text-[#0052CC]" aria-hidden="true"  />
                         Daily Session Limit
                       </span>
                       <select
@@ -440,7 +440,7 @@ export default function ParentDashboardPage() {
                   <div className="rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] p-3.5">
                     <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[#141413]">
                       <span className="inline-flex items-center gap-1.5">
-                        <i className="bi bi-translate text-[#057A4B]" aria-hidden="true" />
+                        <Glyph name="bi-translate" className="inline-block h-4 w-4 text-[#057A4B]" aria-hidden="true"  />
                         Child Learning Language
                       </span>
                       <select
@@ -493,7 +493,7 @@ export default function ParentDashboardPage() {
                         data-testid="request-delete-child-btn"
                         onClick={() => setConfirmDeleteId(activeChild.student_id)}
                       >
-                        <i className="bi bi-trash3-fill" aria-hidden="true" />
+                        <Glyph name="bi-trash3-fill" className="inline-block h-4 w-4" aria-hidden="true"  />
                         Delete Child Account &amp; Data
                       </Button>
                     )}

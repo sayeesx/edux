@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import type { ApprovedDiagramId } from "@edux/schemas";
+import { SculptedSunSvg } from "@/components/photosynthesis/BotanicalArtPrimitives";
 
 type Lang = "en" | "ml";
 const T = (lang: Lang, en: string, ml: string) => (lang === "ml" ? ml : en);
@@ -24,7 +25,7 @@ export function AccurateWaterCyclePlate({
   const rate = Math.max(0.25, Math.min(1.6, (temperatureC - 8) / 28));
   const hi = (id: string) => activeId === id;
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-sm">
       <svg viewBox="0 0 880 430" className="block h-auto w-full" role="img" aria-label="Hydrological Water Cycle Cross-Section">
         <defs>
           <linearGradient id="wc-sky" x1="0" y1="0" x2="0" y2="1">
@@ -59,16 +60,21 @@ export function AccurateWaterCyclePlate({
           {T(lang, "Cool Upper Troposphere (Condensation Altitude ~ 2–4 km)", "തണുത്ത മുകൾവായു (മേഘരൂപീകരണ ഉയരം)")}
         </text>
 
-        {/* Sun & Solar Radiation Rays */}
-        <g>
-          <circle cx="96" cy="68" r={26 + rate * 6} fill="#FDE68A" opacity="0.55" />
-          <circle cx="96" cy="68" r="22" fill="#D97706" stroke={hi("sun") ? "#141413" : "none"} strokeWidth="3" />
-          <line x1="114" y1="92" x2="180" y2="296" stroke="#B45309" strokeWidth="2" strokeDasharray="6 4" markerEnd="url(#wc-arr-amber)" />
-          <line x1="122" y1="84" x2="245" y2="296" stroke="#B45309" strokeWidth="2" strokeDasharray="6 4" markerEnd="url(#wc-arr-amber)" />
-          <text x="140" y="64" fontSize="12.5" fontWeight="700" fill="#92400E">
-            {T(lang, `1. Solar Radiation (${Math.round(temperatureC)}°C)`, `1. സൗരോർജ്ജം (${Math.round(temperatureC)}°C)`)}
-          </text>
-        </g>
+        {/* Sculpted Photosphere Sun & Volumetric Solar Radiation Rays */}
+        <SculptedSunSvg
+          cx={96}
+          cy={68}
+          r={26}
+          intensity={rate}
+          active={true}
+          raysTo={[
+            { x: 180, y: 296 },
+            { x: 245, y: 296 },
+          ]}
+        />
+        <text x="144" y="64" fontSize="12.5" fontWeight="700" fill="#92400E">
+          {T(lang, `1. Solar Radiation (${Math.round(temperatureC)}°C)`, `1. സൗരോർജ്ജം (${Math.round(temperatureC)}°C)`)}
+        </text>
 
         {/* Subsurface Bedrock & Groundwater Aquifer */}
         <path d="M0 365 L880 365 L880 430 L0 430 Z" fill="url(#wc-ground)" />
@@ -191,7 +197,7 @@ export function AccuratePhotosynthesisPlate({
 }) {
   const glow = Math.max(0.2, Math.min(1, sunlightPct / 100));
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-sm">
       <svg viewBox="0 0 880 430" className="block h-auto w-full" role="img" aria-label="Leaf Cross-Section Photosynthesis Diagram">
         <defs>
           <marker id="ps-arr-grn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -308,7 +314,7 @@ export function AccuratePhotosynthesisPlate({
 export function AccurateElectricCircuitPlate({ lang = "en" }: { lang?: Lang }) {
   const [closed, setClosed] = useState(true);
   return (
-    <div className="space-y-3 rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-4 shadow-xs">
+    <div className="space-y-3 rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-[#161816]">
           {T(lang, "IEC Standard Series Circuit Schematic", "വൈദ്യുത സർക്യൂട്ട് ഡയഗ്രം")}
@@ -397,7 +403,7 @@ export function AccurateNumberLinePlate({ lang = "en" }: { lang?: Lang }) {
   const xPos = 80 + (tenths / 20) * 720;
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-4 shadow-xs">
+    <div className="space-y-3 rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-bold text-[#161816]">
           {T(lang, "Precision Number Line (0 to 2 in Tenths)", "കൃത്യമായ സംഖ്യാരേഖ (0 മുതൽ 2 വരെ)")}
@@ -461,7 +467,7 @@ export function AccurateNumberLinePlate({ lang = "en" }: { lang?: Lang }) {
 
 export function AccurateKeralaWatershedPlate({ lang = "en" }: { lang?: Lang }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-sm">
       <svg viewBox="0 0 880 390" className="block h-auto w-full" role="img" aria-label="Kerala East-to-West Elevation and Watershed Profile">
         <rect width="880" height="390" fill="#F6FAFC" rx="12" />
         {/* Elevation Grid */}
@@ -518,7 +524,7 @@ export function AccurateFoodChainPlate({ lang = "en" }: { lang?: Lang }) {
     { y: 268, w: 620, fill: "#184E3B", title: T(lang, "Producers (Green Plants · Photosynthesis)", "ഉൽപ്പാദകർ (ഹരിതസസ്യങ്ങൾ)"), energy: "1,000 kcal" },
   ];
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-sm">
       <svg viewBox="0 0 880 370" className="block h-auto w-full" role="img" aria-label="Ecological 10% Energy Pyramid">
         <rect width="880" height="370" fill="#FFFFFF" rx="12" />
         <text x="440" y="30" textAnchor="middle" fontSize="14" fontWeight="800" fill="#161816">
@@ -552,7 +558,7 @@ export function AccurateDigestivePlate({ lang = "en" }: { lang?: Lang }) {
     { y: 354, title: T(lang, "5. Large Intestine", "5. വൻകുടൽ"), desc: T(lang, "Reabsorbs water and minerals before waste elimination.", "ജലവും ലവണങ്ങളും വീണ്ടും ആഗിരണം ചെയ്യുന്നു."), color: "#475569" },
   ];
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-4 shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-4 shadow-sm">
       <svg viewBox="0 0 880 430" className="block h-auto w-full" role="img" aria-label="Human Digestive System Pathway">
         <rect width="880" height="430" fill="#FFFFFF" rx="12" />
         {/* Stylized Anatomical Tract Silhouette (Left Column) */}
@@ -574,7 +580,7 @@ export function AccurateDigestivePlate({ lang = "en" }: { lang?: Lang }) {
 
 export function AccuratePlantPartsPlate({ lang = "en" }: { lang?: Lang }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-3 shadow-sm">
       <svg viewBox="0 0 880 420" className="block h-auto w-full" role="img" aria-label="Anatomy of a Flowering Plant">
         <rect width="880" height="420" fill="#FCFBF8" rx="12" />
         {/* Soil Line */}

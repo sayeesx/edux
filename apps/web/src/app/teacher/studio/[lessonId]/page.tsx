@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Eye, History, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Eye, History, Plus, Save, Trash2 } from "@/components/ui/EduxIcons";
 import {
   ALL_SCENE_TYPES,
   APPROVED_3D_SCENE_IDS,
@@ -48,7 +48,7 @@ export default function TeacherLessonStudioPage() {
       scene_type: "introduction",
       title: "Introduction to Concept",
       learning_objective: "Understand core idea",
-      narration_text: "Welcome to today's interactive lesson!",
+      narration_text: "Let us explore this concept step by step.",
       body_text: "Explore the diagram and ask your AI tutor questions.",
       diagram_id: "water-cycle",
       asset_3d_id: "water-cycle-3d",
@@ -242,7 +242,7 @@ export default function TeacherLessonStudioPage() {
       }),
     });
     setStatus("published");
-    setAutosaveNote("Published live for students!");
+    setAutosaveNote("Published for students.");
   };
 
   const updateScene = (idx: number, patch: Partial<EditableSceneDraft>) => {
@@ -261,9 +261,9 @@ export default function TeacherLessonStudioPage() {
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
-          {autosaveNote && <span className="text-xs font-semibold text-teal-800">{autosaveNote}</span>}
+          {autosaveNote && <span className="text-xs font-medium text-[#184E3B]">{autosaveNote}</span>}
           <Badge tone={status === "published" ? "emerald" : "amber"}>
-            {status.toUpperCase()} • v{versionNum}
+            {status} · v{versionNum}
           </Badge>
           <Button variant="outline" size="sm" onClick={() => setPreviewOpen((p) => !p)}>
             <Eye className="h-4 w-4" />
@@ -335,11 +335,11 @@ export default function TeacherLessonStudioPage() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-8">
-            <Card className="space-y-3">
-              <h2 className="text-base font-extrabold text-slate-900">Lesson Metadata</h2>
+            <Card className="space-y-3 border border-[#E6E4DF]">
+              <h2 className="text-base font-semibold text-[#141413]">Lesson Metadata</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="studio-title" className="block text-xs font-bold text-slate-800">
+                  <label htmlFor="studio-title" className="block text-xs font-medium text-[#575550]">
                     Lesson Title
                   </label>
                   <input
@@ -350,11 +350,11 @@ export default function TeacherLessonStudioPage() {
                       dirtyRef.current = true;
                       setTitle(e.target.value);
                     }}
-                    className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-slate-300 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-3 text-sm text-[#141413] focus:border-[#14241E] focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="studio-title-ml" className="block text-xs font-bold text-slate-800">
+                  <label htmlFor="studio-title-ml" className="block text-xs font-medium text-[#575550]">
                     Malayalam Title (Optional)
                   </label>
                   <input
@@ -365,29 +365,29 @@ export default function TeacherLessonStudioPage() {
                       dirtyRef.current = true;
                       setTitleMl(e.target.value);
                     }}
-                    className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-slate-300 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-3 text-sm text-[#141413] focus:border-[#14241E] focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-800">Curriculum</label>
+                  <label className="block text-xs font-medium text-[#575550]">Curriculum</label>
                   <select
                     value={curriculumCode}
                     onChange={(e) => setCurriculumCode(e.target.value as "CBSE" | "KERALA_STATE")}
-                    className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-slate-300 bg-white px-2.5 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2.5 text-sm text-[#141413]"
                   >
                     <option value="CBSE">CBSE</option>
                     <option value="KERALA_STATE">Kerala State</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-800">Subject</label>
+                  <label className="block text-xs font-medium text-[#575550]">Subject</label>
                   <select
                     value={subjectId}
                     onChange={(e) => setSubjectId(e.target.value)}
-                    className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-slate-300 bg-white px-2.5 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2.5 text-sm text-[#141413]"
                   >
                     {subjects.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -397,22 +397,22 @@ export default function TeacherLessonStudioPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-800">Grade</label>
+                  <label className="block text-xs font-medium text-[#575550]">Grade</label>
                   <input
                     type="number"
                     min={1}
                     max={12}
                     value={grade}
                     onChange={(e) => setGrade(Number(e.target.value))}
-                    className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-slate-300 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-[#141413]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-800">Language</label>
+                  <label className="block text-xs font-medium text-[#575550]">Language</label>
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value as "en" | "ml")}
-                    className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-slate-300 bg-white px-2.5 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2.5 text-sm text-[#141413]"
                   >
                     <option value="en">English</option>
                     <option value="ml">SCERT</option>
@@ -421,7 +421,7 @@ export default function TeacherLessonStudioPage() {
               </div>
 
               <div>
-                <label htmlFor="studio-summary" className="block text-xs font-bold text-slate-800">
+                <label htmlFor="studio-summary" className="block text-xs font-medium text-[#575550]">
                   Summary
                 </label>
                 <textarea
@@ -432,7 +432,7 @@ export default function TeacherLessonStudioPage() {
                     dirtyRef.current = true;
                     setSummary(e.target.value);
                   }}
-                  className="mt-1 w-full rounded-lg border-2 border-slate-300 p-2.5 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] p-2.5 text-sm text-[#141413] focus:border-[#14241E] focus:bg-white focus:outline-none"
                 />
               </div>
             </Card>
@@ -440,16 +440,16 @@ export default function TeacherLessonStudioPage() {
             {/* Ordered Scene Cards */}
             <div className="space-y-3">
               {scenes.map((sc, idx) => (
-                <Card key={sc.scene_key} className="space-y-3 border-2 border-slate-200">
+                <Card key={sc.scene_key} className="space-y-3 border border-[#E6E4DF]">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-brand">
-                      Scene #{idx + 1}
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#184E3B]">
+                      Scene {idx + 1}
                     </span>
                     {scenes.length > 1 && (
                       <button
                         type="button"
                         onClick={() => setScenes((prev) => prev.filter((_, i) => i !== idx))}
-                        className="text-xs font-semibold text-red-700 hover:underline"
+                        className="text-xs font-medium text-red-700 hover:underline"
                       >
                         <Trash2 className="inline h-3.5 w-3.5" /> Remove
                       </button>
@@ -458,22 +458,22 @@ export default function TeacherLessonStudioPage() {
 
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-bold text-slate-700">Scene Title</label>
+                      <label className="block text-xs font-medium text-[#575550]">Scene Title</label>
                       <input
                         type="text"
                         value={sc.title}
                         onChange={(e) => updateScene(idx, { title: e.target.value })}
-                        className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 text-sm"
+                        className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-3 text-sm text-[#141413]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700">Scene Type</label>
+                      <label className="block text-xs font-medium text-[#575550]">Scene Type</label>
                       <select
                         value={sc.scene_type}
                         onChange={(e) =>
                           updateScene(idx, { scene_type: e.target.value as SceneType })
                         }
-                        className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm"
+                        className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2.5 text-sm text-[#141413]"
                       >
                         {ALL_SCENE_TYPES.map((st) => (
                           <option key={st} value={st}>
@@ -486,13 +486,13 @@ export default function TeacherLessonStudioPage() {
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700">
+                      <label className="block text-xs font-medium text-[#575550]">
                         Approved 2D Diagram
                       </label>
                       <select
                         value={sc.diagram_id}
                         onChange={(e) => updateScene(idx, { diagram_id: e.target.value })}
-                        className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm"
+                        className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2.5 text-sm text-[#141413]"
                       >
                         {APPROVED_DIAGRAM_IDS.map((d) => (
                           <option key={d} value={d}>
@@ -502,13 +502,13 @@ export default function TeacherLessonStudioPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700">
+                      <label className="block text-xs font-medium text-[#575550]">
                         Approved 3D Asset
                       </label>
                       <select
                         value={sc.asset_3d_id}
                         onChange={(e) => updateScene(idx, { asset_3d_id: e.target.value })}
-                        className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm"
+                        className="mt-1 h-10 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] px-2.5 text-sm text-[#141413]"
                       >
                         {APPROVED_3D_SCENE_IDS.map((a) => (
                           <option key={a} value={a}>
@@ -520,14 +520,14 @@ export default function TeacherLessonStudioPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700">
+                    <label className="block text-xs font-medium text-[#575550]">
                       Spoken AI Teacher Narration
                     </label>
                     <textarea
                       rows={2}
                       value={sc.narration_text}
                       onChange={(e) => updateScene(idx, { narration_text: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-slate-300 p-2.5 text-sm"
+                      className="mt-1 w-full rounded-lg border border-[#DFDDD6] bg-[#FAF9F6] p-2.5 text-sm text-[#141413]"
                     />
                   </div>
                 </Card>
@@ -559,21 +559,21 @@ export default function TeacherLessonStudioPage() {
 
           {/* Right Column: Version History */}
           <div className="space-y-4 lg:col-span-4">
-            <Card className="space-y-3">
-              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <History className="h-4 w-4 text-brand" />
+            <Card className="space-y-3 border border-[#E6E4DF]">
+              <h3 className="flex items-center gap-2 text-base font-semibold text-[#141413]">
+                <History className="h-4 w-4 text-[#184E3B]" />
                 Version History
               </h3>
               {versions.length === 0 ? (
-                <p className="text-xs text-slate-600">Save your draft to record version history.</p>
+                <p className="text-xs text-[#6B6860]">Save your draft to record version history.</p>
               ) : (
                 versions.map((v) => (
-                  <div key={v.version_number} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs">
-                    <div className="flex items-center justify-between font-bold text-slate-900">
-                      <span>Version {v.version_number}</span>
+                  <div key={v.version_number} className="rounded-lg border border-[#E6E4DF] bg-[#FAF9F6] p-2.5 text-xs">
+                    <div className="flex items-center justify-between font-semibold text-[#141413]">
+                      <span className="font-mono tabular-nums">Version {v.version_number}</span>
                       {v.generated_by_ai && <Badge tone="amber">AI Draft</Badge>}
                     </div>
-                    <div className="mt-0.5 text-slate-600">{v.change_notes}</div>
+                    <div className="mt-0.5 text-[#575550]">{v.change_notes}</div>
                   </div>
                 ))
               )}

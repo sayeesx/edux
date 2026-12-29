@@ -35,6 +35,11 @@ APPROVED_DIAGRAM_IDS = frozenset(
         "ncert-lhc-photosystems-lab",
         "ncert-c4-kranz-lab",
         "ncert-photorespiration-lab",
+        "toy-joy-shapes-craft",
+        "toy-joy-rocket-engine",
+        "toy-joy-sort-properties",
+        "toy-joy-dice-builder",
+        "toy-joy-board-game",
     }
 )
 
@@ -112,6 +117,11 @@ class ShowDiagramAction(_StrictActionBase):
         "ncert-lhc-photosystems-lab",
         "ncert-c4-kranz-lab",
         "ncert-photorespiration-lab",
+        "toy-joy-shapes-craft",
+        "toy-joy-rocket-engine",
+        "toy-joy-sort-properties",
+        "toy-joy-dice-builder",
+        "toy-joy-board-game",
     ]
     title: str = Field(min_length=1, max_length=140)
     visible_layers: List[str] = Field(default_factory=list, max_length=12)

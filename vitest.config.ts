@@ -10,7 +10,10 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["packages/**/__tests__/**/*.test.ts"],
+    include: [
+      "packages/**/__tests__/**/*.test.ts",
+      "apps/web/src/**/__tests__/**/*.test.ts",
+    ],
     environment: "node",
   },
 });

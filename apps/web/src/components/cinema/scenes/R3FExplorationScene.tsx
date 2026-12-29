@@ -47,12 +47,9 @@ export function R3FExplorationScene({
       data-testid="r3f-exploration-scene"
       className="relative flex h-full w-full flex-col px-6 py-5"
     >
-      {/* Minimalist @fern-tv Top-Left Documentary Chapter Stamp */}
+      {/* Quiet Editorial Specimen Heading */}
       <div className="pointer-events-none absolute left-10 top-8 z-10 select-none">
-        <div className="font-mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#035D44]">
-          3D SPECIMEN · LIVE FUNCTION TOUR
-        </div>
-        <h2 className="mt-0.5 text-[24px] font-black leading-tight tracking-[-0.03em] text-[#1B1A18]">
+        <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#1B1A18]">
           {heading}
         </h2>
       </div>

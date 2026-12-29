@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Eye, Type, SlidersHorizontal } from "lucide-react";
+import { LogOut, Eye, Type, SlidersHorizontal } from "@/components/ui/EduxIcons";
 import { apiFetch, clearClientSessionTokens } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { Button } from "@/components/ui/Primitives";
