@@ -94,9 +94,9 @@ export function CinematicStoryScene({
     <div
       ref={rootRef}
       data-testid="cinematic-story-scene"
-      className="relative flex h-full w-full items-center overflow-hidden bg-[#F3FAF6] px-[78px]"
+      className="relative flex h-full w-full items-center overflow-hidden bg-transparent px-[78px]"
     >
-      {/* Bright Sunlit Morning Botanical Backdrop */}
+      {/* Warm Sunlit EduX Ivory-Botanical Backdrop (blends seamlessly into #F7F6F2 page canvas) */}
       <div
         data-gsap="backdrop"
         aria-hidden="true"
@@ -111,15 +111,15 @@ export function CinematicStoryScene({
             <linearGradient id="cs-light-bg" x1="0" y1="0" x2="1" y2="1">
               {isMonsoon ? (
                 <>
-                  <stop offset="0%" stopColor="#EFF8FF" />
-                  <stop offset="55%" stopColor="#F0FDF9" />
-                  <stop offset="100%" stopColor="#ECFDF5" />
+                  <stop offset="0%" stopColor="#F7F6F2" stopOpacity="0" />
+                  <stop offset="60%" stopColor="#EEF5F2" stopOpacity="0.6" />
+                  <stop offset="100%" stopColor="#EBF3F5" stopOpacity="0.7" />
                 </>
               ) : (
                 <>
-                  <stop offset="0%" stopColor="#F7FBF8" />
-                  <stop offset="55%" stopColor="#ECFDF5" />
-                  <stop offset="100%" stopColor="#FEFCE8" />
+                  <stop offset="0%" stopColor="#F7F6F2" stopOpacity="0" />
+                  <stop offset="55%" stopColor="#F3F7F2" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="#FCF6E3" stopOpacity="0.7" />
                 </>
               )}
             </linearGradient>
@@ -169,22 +169,22 @@ export function CinematicStoryScene({
             <circle cx="1070" cy="215" r="6" fill="#22C55E" />
           </g>
         </svg>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#FAFDFB]/95 via-[#FAFDFB]/72 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F7F6F2]/92 via-[#F7F6F2]/65 to-transparent" />
       </div>
 
-      {/* Foreground Storytelling Content in Crisp Deep Forest Ink */}
+      {/* Foreground Storytelling Content in EduX Ink */}
       <div className="relative z-10 max-w-[760px] space-y-6">
         <div
           data-gsap="eyebrow"
-          className="inline-flex items-center gap-2 rounded-full border border-[#BFE0CE] bg-[#ECFDF5] px-4 py-1.5 text-[15px] font-bold uppercase tracking-[0.14em] text-[#057A4B]"
+          className="inline-flex items-center gap-2 rounded-full border border-[#C8DDD4] bg-[#E8F2EE] px-4 py-1.5 text-[15px] font-bold uppercase tracking-[0.14em] text-[#035D44]"
         >
-          <Sparkles className="h-4 w-4 text-[#057A4B]" />
+          <Sparkles className="h-4 w-4 text-[#035D44]" />
           {eyebrow}
         </div>
 
         <h1
           data-gsap="headline"
-          className="text-[60px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#14241E]"
+          className="text-[60px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#1B1A18]"
         >
           {headline}
         </h1>
@@ -192,7 +192,7 @@ export function CinematicStoryScene({
         {sub && (
           <p
             data-gsap="sub"
-            className="max-w-[660px] text-[25px] font-medium leading-relaxed text-[#3F4A44]"
+            className="max-w-[660px] text-[25px] font-medium leading-relaxed text-[#4A4842]"
           >
             {sub}
           </p>
@@ -201,9 +201,9 @@ export function CinematicStoryScene({
         {objective && (
           <div
             data-gsap="chip"
-            className="inline-flex items-center gap-2.5 rounded-2xl border border-[#DCE5DF] bg-white/90 px-4 py-2.5 text-[16px] font-semibold text-[#184E3B] shadow-xs"
+            className="inline-flex items-center gap-2.5 rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB]/95 px-4 py-2.5 text-[16px] font-semibold text-[#1B1A18] shadow-xs"
           >
-            <Compass className="h-5 w-5 text-[#057A4B]" />
+            <Compass className="h-5 w-5 text-[#035D44]" />
             <span>{objective}</span>
           </div>
         )}

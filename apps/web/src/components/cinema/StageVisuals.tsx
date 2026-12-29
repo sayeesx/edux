@@ -57,7 +57,7 @@ import type { Lang, QuizResult, Segment, Selectable, StageVisual } from "./compo
 const LazyStageThree3D = dynamic(() => import("@/components/canvas/Three3DLayer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[420px] items-center justify-center rounded-2xl border border-slate-800 bg-slate-950 text-sm font-semibold text-slate-300">
+    <div className="flex h-[420px] items-center justify-center rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] text-sm font-semibold text-[#6B6860]">
       Loading Interactive Blender 3D Model...
     </div>
   ),
@@ -119,7 +119,7 @@ export interface StageContext {
 
 function FractionMotion({ t }: { t: number }) {
   const rows = [
-    { parts: 2, take: 1, color: "#14241E", label: "1/2", pct: "50%" },
+    { parts: 2, take: 1, color: "#1B1A18", label: "1/2", pct: "50%" },
     { parts: 4, take: 2, color: "#184E3B", label: "2/4", pct: "50%" },
     { parts: 6, take: 3, color: "#243B6B", label: "3/6", pct: "50%" },
     { parts: 8, take: 4, color: "#B44C2E", label: "4/8", pct: "50%" },
@@ -128,7 +128,7 @@ function FractionMotion({ t }: { t: number }) {
     <div className="space-y-3 rounded-2xl border border-[#DFDBD2] bg-[#FCFBF8] p-5 shadow-xs">
       <div className="flex items-center justify-between text-xs font-semibold text-[#575550]">
         <span>Exact Proportional Equivalence Alignment</span>
-        <span className="font-mono font-bold text-[#14241E]">1/2 = 2/4 = 3/6 = 4/8 = 0.50</span>
+        <span className="font-mono font-bold text-[#1B1A18]">1/2 = 2/4 = 3/6 = 4/8 = 0.50</span>
       </div>
       <div className="space-y-3">
         {rows.map((row, ri) => {
@@ -1196,10 +1196,10 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
           >
             <div className="mb-2.5 flex items-center justify-between gap-3 pr-[145px]">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#057A4B]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
                   Interactive Science Lab · Try It Yourself!
                 </span>
-                <h2 className="mt-0.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[#14241E]">
+                <h2 className="mt-0.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[#1B1A18]">
                   {v.heading}
                 </h2>
               </div>

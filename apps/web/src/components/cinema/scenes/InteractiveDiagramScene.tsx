@@ -36,21 +36,21 @@ export function InteractiveDiagramScene({
     >
       <div className="mb-5 flex items-end justify-between gap-4 pr-[150px]">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.16em] text-[#057A4B]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
             <ZoomIn className="h-3.5 w-3.5" />
             {lang === "ml" ? "ഇന്ററാക്ടീവ് ചിത്രം" : "Interactive Diagram"}
           </span>
-          <h2 className="mt-1 text-[40px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#14241E]">
+          <h2 className="mt-1 text-[40px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#1B1A18]">
             {heading}
           </h2>
         </div>
-        <span className="shrink-0 rounded-full border border-[#CFE0D6] bg-white px-4 py-1.5 text-[14px] font-semibold text-[#14241E]">
+        <span className="shrink-0 rounded-full border border-[#E6E3DC] bg-[#FEFDFB] px-4 py-1.5 text-[14px] font-semibold text-[#1B1A18]">
           {lang === "ml" ? "വിശദാംശങ്ങൾക്ക് തൊടൂ" : "Tap any part to explore"}
         </span>
       </div>
 
       <div className="flex flex-1 items-start gap-7">
-        <div className="w-[790px] shrink-0 overflow-hidden rounded-2xl border border-[#DCE5DF] bg-white p-1.5 shadow-md">
+        <div className="w-[790px] shrink-0 overflow-hidden rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] p-1.5 shadow-sm">
           {renderDiagram(focusId)}
         </div>
 
@@ -74,21 +74,21 @@ export function InteractiveDiagramScene({
                 }}
                 className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 text-left transition-all ${
                   active
-                    ? "border-[#057A4B] bg-[#ECFDF5] text-[#064E3B] shadow-sm"
-                    : "border-[#DCE5DF] bg-white text-[#14241E] hover:border-[#057A4B] hover:bg-[#F5FBF7]"
+                    ? "border-[#035D44] bg-[#E8F2EE] text-[#035D44] shadow-2xs"
+                    : "border-[#E6E3DC] bg-[#FEFDFB] text-[#1B1A18] hover:border-[#035D44] hover:bg-[#F4F3F0]"
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-[13px] font-bold ${
-                      active ? "bg-[#057A4B] text-white" : "bg-[#EAF2ED] text-[#14241E]"
+                      active ? "bg-[#035D44] text-white" : "bg-[#F4F3F0] text-[#1B1A18]"
                     }`}
                   >
                     {idx + 1}
                   </span>
                   <span className="truncate text-[18px] font-bold">{s.label}</span>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[#057A4B]" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#035D44]" />
               </button>
             );
           })}

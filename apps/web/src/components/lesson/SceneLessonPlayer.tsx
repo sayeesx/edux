@@ -27,6 +27,7 @@ import {
   Maximize2,
   MessageSquare,
   MessageSquarePlus,
+  Minimize2,
   PanelRight,
   Pause,
   Play,
@@ -771,19 +772,120 @@ export function SceneLessonPlayer({
     return () => window.removeEventListener("keydown", onKey);
   }, [togglePlay, seek]);
 
-  /* ------------------------------- stage scaling ------------------------------- */
+  /* ------------------------------- fullscreen & stage scaling ------------------------------- */
   const frameRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const videoContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
+  const [isTheaterFullscreen, setIsTheaterFullscreen] = useState(false);
+  const isFullscreen = isNativeFullscreen || isTheaterFullscreen;
+
+  useEffect(() => {
+    const syncFs = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element | null };
+      const activeEl = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+      const nowNative = Boolean(activeEl);
+      setIsNativeFullscreen(nowNative);
+      if (!nowNative) {
+        // When user presses Escape out of native fullscreen, keep everything cleanly synced
+      }
+    };
+    document.addEventListener("fullscreenchange", syncFs);
+    document.addEventListener("webkitfullscreenchange", syncFs as EventListener);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFs);
+      document.removeEventListener("webkitfullscreenchange", syncFs as EventListener);
+    };
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const nativeEl = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+
+    if (nativeEl || isTheaterFullscreen) {
+      setIsTheaterFullscreen(false);
+      if (nativeEl) {
+        try {
+          if (doc.exitFullscreen) await doc.exitFullscreen();
+          else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
+        } catch {
+          // ignore exit errors
+        }
+      }
+      return;
+    }
+
+    const target = videoContainerRef.current ?? rootRef.current;
+    if (!target) {
+      setIsTheaterFullscreen(true);
+      return;
+    }
+
+    const fsTarget = target as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+      mozRequestFullScreen?: () => Promise<void> | void;
+      msRequestFullscreen?: () => Promise<void> | void;
+    };
+
+    try {
+      if (fsTarget.requestFullscreen) {
+        await fsTarget.requestFullscreen();
+      } else if (fsTarget.webkitRequestFullscreen) {
+        await fsTarget.webkitRequestFullscreen();
+      } else if (fsTarget.mozRequestFullScreen) {
+        await fsTarget.mozRequestFullScreen();
+      } else if (fsTarget.msRequestFullscreen) {
+        await fsTarget.msRequestFullscreen();
+      } else {
+        setIsTheaterFullscreen(true);
+        return;
+      }
+      // Verify native fullscreen actually engaged; if restricted by embed/browser policy, fall back seamlessly
+      window.setTimeout(() => {
+        const currentEl = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+        if (!currentEl) setIsTheaterFullscreen(true);
+      }, 120);
+    } catch {
+      setIsTheaterFullscreen(true);
+    }
+  }, [isTheaterFullscreen]);
+
+  useEffect(() => {
+    const onFsKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        void toggleFullscreen();
+      } else if (e.key === "Escape" && isTheaterFullscreen) {
+        setIsTheaterFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", onFsKey);
+    return () => window.removeEventListener("keydown", onFsKey);
+  }, [toggleFullscreen, isTheaterFullscreen]);
+
   const [frameSize, setFrameSize] = useState({ w: STAGE_W, h: STAGE_H });
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
-    const update = () => setFrameSize({ w: el.clientWidth, h: el.clientHeight });
+    const update = () => {
+      if (el.clientWidth > 0 && el.clientHeight > 0) {
+        setFrameSize({ w: el.clientWidth, h: el.clientHeight });
+      }
+    };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [isFullscreen, sidebarOpen]);
   const scale = Math.max(0.1, Math.min(frameSize.w / STAGE_W, frameSize.h / STAGE_H));
   const stageLeft = (frameSize.w - STAGE_W * scale) / 2;
   const stageTop = (frameSize.h - STAGE_H * scale) / 2;
@@ -868,10 +970,10 @@ export function SceneLessonPlayer({
   const bgY = 35 + 10 * Math.cos(t / 9);
   const stageBg =
     active.visual.kind === "compare"
-      ? `radial-gradient(circle at ${bgX}% ${82 - bgY / 2}%, #FFEAD8 0%, transparent 52%), linear-gradient(135deg, #FFFBF7 0%, #FFF7F0 100%)`
+      ? `radial-gradient(circle at ${bgX}% ${82 - bgY / 2}%, rgba(251, 191, 36, 0.14) 0%, transparent 54%), #F7F6F2`
       : active.visual.kind === "choice"
-      ? `radial-gradient(circle at ${bgX}% ${bgY}%, #FEF3C7 0%, transparent 52%), linear-gradient(135deg, #FFFDF5 0%, #F4FBF7 100%)`
-      : `radial-gradient(circle at ${bgX}% ${bgY}%, #E6F7EE 0%, transparent 50%), radial-gradient(circle at ${100 - bgX}% ${85 - bgY / 3}%, #E8F4FD 0%, transparent 48%), linear-gradient(135deg, #F6FBF8 0%, #FFFFFF 54%, #F2F9F6 100%)`;
+      ? `radial-gradient(circle at ${bgX}% ${bgY}%, rgba(253, 224, 71, 0.14) 0%, transparent 54%), #F7F6F2`
+      : `radial-gradient(circle at ${bgX}% ${bgY}%, rgba(3, 93, 68, 0.065) 0%, transparent 52%), radial-gradient(circle at ${100 - bgX}% ${85 - bgY / 3}%, rgba(245, 158, 11, 0.07) 0%, transparent 48%), #F7F6F2`;
 
   const handleDirectorEvent = useCallback(
     (ev: DirectorEvent) => {
@@ -914,37 +1016,37 @@ export function SceneLessonPlayer({
     <ProtectedContent>
     <div
       ref={rootRef}
-      style={blueLightFilter ? { filter: "sepia(0.16) saturate(0.92)" } : undefined}
-      className="relative flex min-h-screen flex-col bg-[#F4F7F5] text-[#14241E] transition-[filter] duration-300 lg:h-screen lg:overflow-hidden"
+      style={blueLightFilter && !isNativeFullscreen ? { filter: "sepia(0.16) saturate(0.92)" } : undefined}
+      className="relative flex min-h-screen flex-col bg-[#F7F6F2] text-[#1B1A18] transition-[filter] duration-300 lg:h-screen lg:overflow-hidden"
     >
-      {/* Optional Warm Eye-Comfort Blue Light Filter Overlay */}
-      {blueLightFilter && (
+      {/* Optional Warm Eye-Comfort Blue Light Filter Overlay (windowed mode) */}
+      {blueLightFilter && !isNativeFullscreen && (
         <div
           aria-hidden="true"
           data-testid="blue-light-overlay"
-          className="pointer-events-none fixed inset-0 z-[90]"
+          className="pointer-events-none fixed inset-0 z-[120]"
           style={{ backgroundColor: "rgba(255, 178, 72, 0.22)", mixBlendMode: "multiply" }}
         />
       )}
 
-      {/* ---------------------------------- Light Header Bar ---------------------------------- */}
-      <header className="relative flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE5DF] bg-white px-4 py-2.5 shadow-2xs">
+      {/* ---------------------------------- Light Header Bar (Blended to EduX Page Theme) ---------------------------------- */}
+      <header className="relative flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E3DC] bg-[#FEFDFB] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
           {!previewMode && (
             <Link
               href="/student"
               aria-label="Back to dashboard"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#4E5C54] hover:bg-[#EEF5F0] hover:text-[#14241E]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6B6860] hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
           )}
           <div className="min-w-0">
-            <div className="truncate text-[11px] font-medium text-[#5E6D64]">
+            <div className="truncate text-[11px] font-medium text-[#6B6860]">
               {narrationLang === "ml" && lesson.title_ml ? lesson.title_ml : lesson.title} ·{" "}
               {narrationLang === "ml" ? `ഭാഗം ${active.sceneIndex + 1} / ${sceneTotal}` : `Scene ${active.sceneIndex + 1} of ${sceneTotal}`}
             </div>
-            <h1 className="truncate text-sm font-bold tracking-tight text-[#14241E]">
+            <h1 className="truncate text-sm font-bold tracking-tight text-[#1B1A18]">
               {tx(scenes[active.sceneIndex]?.title) || lesson.title}
             </h1>
           </div>
@@ -959,7 +1061,7 @@ export function SceneLessonPlayer({
                 setPlaying(false);
                 setLearningMode("practice");
               }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#057A4B] bg-[#057A4B] px-3 text-xs font-semibold text-white transition hover:bg-[#04623C]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#035D44] bg-[#035D44] px-3 text-xs font-semibold text-white transition hover:bg-[#024936]"
             >
               <FileText className="h-3.5 w-3.5" />
               {narrationLang === "ml" ? "വർക്ക്ബുക്ക്" : "Workbook"} ({workbookExercises.length})
@@ -981,16 +1083,16 @@ export function SceneLessonPlayer({
               Object.values(quizResults).filter((r) => r.correct).length +
               detours.length}
           </span>
-          {syncNotice && <span className="text-[11px] text-[#057A4B]">{syncNotice}</span>}
+          {syncNotice && <span className="text-[11px] text-[#035D44]">{syncNotice}</span>}
           <button
             type="button"
             onClick={() => {
               setFeedbackOpen((o) => !o);
               setFeedbackSent(false);
             }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#D4DFD7] bg-[#F7FAF8] px-3 text-xs font-semibold text-[#14241E] transition-colors hover:bg-[#EAF2ED]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-3 text-xs font-semibold text-[#1B1A18] transition-colors hover:bg-[#EBE8E1]"
           >
-            <MessageSquarePlus className="h-3.5 w-3.5 text-[#057A4B]" />
+            <MessageSquarePlus className="h-3.5 w-3.5 text-[#035D44]" />
             {narrationLang === "ml" ? "അഭിപ്രായം" : "Feedback"}
           </button>
           <button
@@ -998,8 +1100,8 @@ export function SceneLessonPlayer({
             onClick={() => setShowTeacher((s) => !s)}
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
               showTeacher
-                ? "border-[#057A4B] bg-[#ECFDF5] text-[#057A4B]"
-                : "border-[#D4DFD7] bg-white text-[#5E6D64] hover:text-[#14241E]"
+                ? "border-[#035D44] bg-[#E8F2EE] text-[#035D44]"
+                : "border-[#E6E3DC] bg-[#FEFDFB] text-[#6B6860] hover:text-[#1B1A18]"
             }`}
           >
             <UserRound className="h-3.5 w-3.5" />
@@ -1010,7 +1112,7 @@ export function SceneLessonPlayer({
             aria-label="Previous scene"
             disabled={active.sceneIndex === 0}
             onClick={() => void goToScene(active.sceneIndex - 1)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#4E5C54] hover:bg-[#EEF5F0] hover:text-[#14241E] disabled:opacity-30"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B6860] hover:bg-[#F4F3F0] hover:text-[#1B1A18] disabled:opacity-30"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -1019,7 +1121,7 @@ export function SceneLessonPlayer({
               type="button"
               data-testid="complete-and-next-scene-btn"
               onClick={() => void goToScene(active.sceneIndex + 1)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#4E5C54] hover:bg-[#EEF5F0] hover:text-[#14241E]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B6860] hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
               aria-label="Next scene"
             >
               <ChevronRight className="h-4 w-4" />
@@ -1032,7 +1134,7 @@ export function SceneLessonPlayer({
                 const last = scenes[sceneTotal - 1];
                 if (last) void persistProgress(sceneTotal - 1, last.id);
               }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#057A4B] px-3 text-xs font-semibold text-white hover:bg-[#04623C]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#035D44] px-3 text-xs font-semibold text-white hover:bg-[#024936]"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               {completedSceneIds.includes(scenes[sceneTotal - 1]?.id ?? "") ? "Completed" : "Finish"}
@@ -1042,7 +1144,7 @@ export function SceneLessonPlayer({
             type="button"
             aria-label="Toggle sidebar"
             onClick={() => setSidebarOpen((o) => !o)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#4E5C54] hover:bg-[#EEF5F0] hover:text-[#14241E]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B6860] hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
           >
             <PanelRight className="h-4 w-4" />
           </button>
@@ -1095,7 +1197,7 @@ export function SceneLessonPlayer({
         )}
       </header>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#E5ECE7] bg-[#F8FAF8] px-4 py-1.5" aria-label="Lesson narrative arc">
+      <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#E6E3DC] bg-[#F4F3F0]/80 px-4 py-1.5" aria-label="Lesson narrative arc">
         {narrativeArc.map((step) => {
           const isCur = step.sceneIndex === active.sceneIndex;
           const isDone = completedSceneIds.includes(step.sceneId);
@@ -1109,15 +1211,15 @@ export function SceneLessonPlayer({
               }}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold transition-colors ${
                 isCur
-                  ? "border-[#057A4B] bg-[#ECFDF5] text-[#057A4B]"
+                  ? "border-[#035D44] bg-[#E8F2EE] text-[#035D44]"
                   : isDone
-                  ? "border-[#BFE0CE] bg-white text-[#184E3B]"
-                  : "border-[#DCE5DF] bg-white text-[#5E6D64] hover:border-[#057A4B] hover:text-[#14241E]"
+                  ? "border-[#C8DDD4] bg-[#FEFDFB] text-[#1D4E3E]"
+                  : "border-[#E6E3DC] bg-[#FEFDFB] text-[#6B6860] hover:border-[#035D44] hover:text-[#1B1A18]"
               }`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  isCur ? "bg-[#057A4B]" : isDone ? "bg-emerald-500" : "bg-[#B8C5BD]"
+                  isCur ? "bg-[#035D44]" : isDone ? "bg-emerald-600" : "bg-[#C7C3B9]"
                 }`}
               />
               {narrationLang === "ml" ? step.shortLabelMl : step.shortLabelEn}
@@ -1127,20 +1229,62 @@ export function SceneLessonPlayer({
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        {/* ------------------------------ Light Video Stage Column ------------------------------ */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#F1F6F3]">
+        {/* ------------------------------ Seamless EduX-Blended Video Stage Column (Fullscreen Target) ------------------------------ */}
+        <div
+          ref={videoContainerRef}
+          data-testid="video-stage-container"
+          data-fullscreen={isFullscreen ? "true" : "false"}
+          style={blueLightFilter && isNativeFullscreen ? { filter: "sepia(0.16) saturate(0.92)" } : undefined}
+          className={
+            isTheaterFullscreen
+              ? "fixed inset-0 z-[100] flex h-screen w-screen flex-col bg-[#F7F6F2]"
+              : isNativeFullscreen
+              ? "relative flex h-screen w-screen flex-col bg-[#F7F6F2]"
+              : "relative flex min-h-0 min-w-0 flex-1 flex-col bg-[#F7F6F2]"
+          }
+        >
+          {/* In-Fullscreen Blue Light Filter Overlay (ensures eye-comfort works inside OS fullscreen too) */}
+          {blueLightFilter && isNativeFullscreen && (
+            <div
+              aria-hidden="true"
+              data-testid="blue-light-overlay"
+              className="pointer-events-none absolute inset-0 z-[90]"
+              style={{ backgroundColor: "rgba(255, 178, 72, 0.22)", mixBlendMode: "multiply" }}
+            />
+          )}
+
+          {/* Compact floating Exit Fullscreen pill while in Fullscreen mode */}
+          {isFullscreen && (
+            <div
+              data-no-stage-pause="true"
+              className="absolute left-4 top-3 z-40 flex items-center gap-2 rounded-full border border-[#E6E3DC] bg-[#FEFDFB]/92 px-3.5 py-1.5 text-xs font-semibold text-[#1B1A18] shadow-sm backdrop-blur-md"
+            >
+              <span className="max-w-[260px] truncate">{tx(scenes[active.sceneIndex]?.title) || lesson.title}</span>
+              <button
+                type="button"
+                data-testid="exit-fullscreen-pill-btn"
+                onClick={() => void toggleFullscreen()}
+                className="inline-flex items-center gap-1 rounded-full bg-[#035D44] px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-[#024936]"
+              >
+                <Minimize2 className="h-3 w-3" />
+                {narrationLang === "ml" ? "പുറത്ത് കടക്കുക" : "Exit Fullscreen"}
+              </button>
+            </div>
+          )}
+
           <div
             ref={frameRef}
             onPointerDown={(e) => {
               pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
             }}
             onClick={handleStageScreenClick}
-            className="relative aspect-video w-full overflow-hidden bg-[#F1F6F3] lg:aspect-auto lg:flex-1"
+            style={{ background: stageBg }}
+            className="relative aspect-video w-full overflow-hidden transition-[background] duration-500 lg:aspect-auto lg:flex-1"
           >
-            {/* Scaled 1280x720 Light HTML Stage */}
+            {/* Scaled 1280x720 Seamless HTML Stage (transparent backdrop blends organically into #F7F6F2 page theme) */}
             <div
               data-testid="cinema-stage"
-              className="absolute overflow-hidden shadow-sm transition-[background] duration-500"
+              className="absolute overflow-hidden"
               style={{
                 left: stageLeft,
                 top: stageTop,
@@ -1148,7 +1292,7 @@ export function SceneLessonPlayer({
                 height: STAGE_H,
                 transform: `scale(${scale})`,
                 transformOrigin: "top left",
-                background: stageBg,
+                background: "transparent",
               }}
             >
               <AnimatePresence mode="wait">
@@ -1232,27 +1376,27 @@ export function SceneLessonPlayer({
               </motion.div>
             )}
 
-            {/* Bright Light-Themed Start Hero Overlay */}
+            {/* Bright Warm-Blended Start Hero Overlay */}
             {!started && (
               <div
                 data-no-stage-pause="true"
-                className="absolute inset-0 z-30 flex items-center justify-center bg-[#F4F9F6]/80 p-6 backdrop-blur-[6px]"
+                className="absolute inset-0 z-30 flex items-center justify-center bg-[#F7F6F2]/85 p-6 backdrop-blur-[6px]"
               >
                 <motion.div
                   initial={{ opacity: 0, y: 12, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ duration: 0.35 }}
-                  className="flex max-w-xl flex-col items-center rounded-3xl border border-[#DCE5DF] bg-white px-7 py-7 text-center shadow-xl"
+                  className="flex max-w-xl flex-col items-center rounded-3xl border border-[#E6E3DC] bg-[#FEFDFB] px-7 py-7 text-center shadow-xl"
                 >
                   <div className="mb-3 inline-flex flex-wrap items-center justify-center gap-2">
-                    <span className="rounded-full border border-[#BFE0CE] bg-[#ECFDF5] px-3 py-1 text-[11px] font-bold tracking-wide text-[#057A4B]">
+                    <span className="rounded-full border border-[#C8DDD4] bg-[#E8F2EE] px-3 py-1 text-[11px] font-bold tracking-wide text-[#035D44]">
                       {narrationLang === "ml" ? "സസ്യ ജീവശാസ്ത്രം" : "Plant Biology"} · {lesson.estimated_minutes} min
                     </span>
                   </div>
-                  <h2 className="text-xl font-extrabold tracking-tight text-[#14241E] sm:text-2xl">
+                  <h2 className="text-xl font-extrabold tracking-tight text-[#1B1A18] sm:text-2xl">
                     {narrationLang === "ml" && lesson.title_ml ? lesson.title_ml : lesson.title}
                   </h2>
-                  <p className="mt-2 max-w-md text-xs leading-relaxed text-[#4E5C54] sm:text-sm">
+                  <p className="mt-2 max-w-md text-xs leading-relaxed text-[#6B6860] sm:text-sm">
                     {lesson.summary}
                   </p>
                   {lesson.learning_objectives.length > 0 && (
@@ -1260,7 +1404,7 @@ export function SceneLessonPlayer({
                       {lesson.learning_objectives.slice(0, 3).map((obj, idx) => (
                         <span
                           key={idx}
-                          className="rounded-xl border border-[#E2EAE4] bg-[#F7FAF8] px-2.5 py-1 text-[11px] font-medium text-[#2B3D34]"
+                          className="rounded-xl border border-[#E6E3DC] bg-[#F4F3F0] px-2.5 py-1 text-[11px] font-medium text-[#3A3832]"
                         >
                           ✦ {obj}
                         </span>
@@ -1272,7 +1416,7 @@ export function SceneLessonPlayer({
                     data-testid="start-lesson-btn"
                     onClick={togglePlay}
                     aria-label="Start lesson"
-                    className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#057A4B] px-7 py-3.5 text-sm font-extrabold text-white shadow-lg transition-all hover:scale-105 hover:bg-[#04623C] active:scale-[0.98]"
+                    className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#035D44] px-7 py-3.5 text-sm font-extrabold text-white shadow-lg transition-all hover:scale-105 hover:bg-[#024936] active:scale-[0.98]"
                   >
                     <Play className="h-5 w-5 fill-current" />
                     {narrationLang === "ml" ? "ക്ലാസ് തുടങ്ങാം" : "Start Interactive Class"}
@@ -1282,19 +1426,19 @@ export function SceneLessonPlayer({
             )}
           </div>
 
-          {/* Light-Themed Karaoke Captions Strip */}
+          {/* Warm EduX-Blended Karaoke Captions Strip */}
           {showCaptions && started && caption.words.length > 0 && (
-            <div className="flex min-h-[44px] items-center justify-center border-t border-[#E5ECE7] bg-[#F8FAF8] px-5 py-1.5 text-center">
-              <div className="max-w-3xl rounded-xl border border-[#DCE5DF] bg-white px-4 py-1.5 text-[15px] font-semibold leading-snug text-[#14241E] shadow-2xs">
+            <div className="flex min-h-[44px] items-center justify-center bg-[#F7F6F2] px-5 pb-2 pt-1 text-center">
+              <div className="max-w-3xl rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] px-4 py-1.5 text-[15px] font-semibold leading-snug text-[#1B1A18] shadow-2xs">
                 {caption.words.map((w, i) => (
                   <span
                     key={`${w}-${i}`}
                     className={
                       i === caption.activeIdx
-                        ? "rounded bg-[#ECFDF5] px-0.5 text-[#057A4B]"
+                        ? "rounded bg-[#E8F2EE] px-0.5 text-[#035D44]"
                         : i < caption.activeIdx
-                        ? "text-[#14241E]"
-                        : "text-[#5E6D64]"
+                        ? "text-[#1B1A18]"
+                        : "text-[#6B6860]"
                     }
                   >
                     {w}{" "}
@@ -1304,14 +1448,14 @@ export function SceneLessonPlayer({
             </div>
           )}
 
-          {/* ------------------------------ Light Transport Bar (+ Blue Light Filter & Instant EN/ML) ------------------------------ */}
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-[#DCE5DF] bg-white px-3 py-2 text-xs text-[#14241E]">
+          {/* ------------------------------ Warm Light Transport Bar (+ Blue Light Filter, Instant EN/ML & Fullscreen) ------------------------------ */}
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E6E3DC] bg-[#FEFDFB] px-3 py-2 text-xs text-[#1B1A18]">
             <button
               type="button"
               aria-label={playing ? "Pause" : "Play"}
               data-testid="play-pause-btn"
               onClick={togglePlay}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#057A4B] text-white hover:bg-[#04623C]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#035D44] text-white hover:bg-[#024936]"
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
             </button>
@@ -1325,11 +1469,11 @@ export function SceneLessonPlayer({
                 setT(active.start);
                 setPlaying(true);
               }}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] text-[#14241E] hover:bg-[#EAF2ED]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] text-[#1B1A18] hover:bg-[#EBE8E1]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
-            <span className="shrink-0 font-mono text-[11px] font-semibold text-[#4E5C54]">
+            <span className="shrink-0 font-mono text-[11px] font-semibold text-[#6B6860]">
               {formatClock(t)} / {formatClock(total)}
             </span>
 
@@ -1350,21 +1494,21 @@ export function SceneLessonPlayer({
               }}
               className="group relative flex h-6 min-w-[120px] flex-1 cursor-pointer items-center"
             >
-              <div className="relative h-[6px] w-full rounded-full bg-[#DCE5DF]">
-                <div className="h-full rounded-full bg-[#057A4B]" style={{ width: `${total ? (t / total) * 100 : 0}%` }} />
+              <div className="relative h-[6px] w-full rounded-full bg-[#E6E3DC]">
+                <div className="h-full rounded-full bg-[#035D44]" style={{ width: `${total ? (t / total) * 100 : 0}%` }} />
                 {segments.map((s) =>
                   s.start > 0 ? (
                     <span
                       key={s.id}
                       className={`absolute top-1/2 h-[10px] w-[2px] -translate-y-1/2 rounded-full ${
-                        s.gate ? "bg-amber-500" : s.kind === "detour" ? "bg-indigo-500" : "bg-[#9BB0A4]"
+                        s.gate ? "bg-amber-500" : s.kind === "detour" ? "bg-indigo-500" : "bg-[#B8B4A9]"
                       }`}
                       style={{ left: `${(s.start / total) * 100}%` }}
                     />
                   ) : null
                 )}
                 <span
-                  className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#057A4B] shadow"
+                  className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FEFDFB] bg-[#035D44] shadow"
                   style={{ left: `${total ? (t / total) * 100 : 0}%` }}
                 />
               </div>
@@ -1374,14 +1518,14 @@ export function SceneLessonPlayer({
               type="button"
               aria-label={voiceOn ? "Mute narration" : "Unmute narration"}
               onClick={() => setVoiceOn((v) => !v)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] text-[#14241E] hover:bg-[#EAF2ED]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] text-[#1B1A18] hover:bg-[#EBE8E1]"
             >
               {voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
 
-            <div className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] px-1.5 text-[11px] font-medium text-[#14241E]">
+            <div className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-1.5 text-[11px] font-medium text-[#1B1A18]">
               <span
-                className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#035D44]"
                 title={`Active TTS: ${audio.activeProvider}`}
               />
               <select
@@ -1389,7 +1533,7 @@ export function SceneLessonPlayer({
                 data-testid="voice-preset-select"
                 value={voicePreset}
                 onChange={(e) => setVoicePreset(e.target.value)}
-                className="max-w-[108px] truncate bg-transparent text-[11px] font-semibold text-[#14241E] focus:outline-none"
+                className="max-w-[108px] truncate bg-transparent text-[11px] font-semibold text-[#1B1A18] focus:outline-none"
               >
                 {STUDIO_VOICE_OPTIONS.filter((v) => v.lang === narrationLang || v.lang === "both").map(
                   (v) => (
@@ -1408,7 +1552,7 @@ export function SceneLessonPlayer({
               onClick={() =>
                 setPlaybackSpeed((s) => (s === 1.0 ? 1.15 : s === 1.15 ? 1.25 : s === 1.25 ? 0.85 : 1.0))
               }
-              className="inline-flex h-7 items-center rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] px-2 font-mono text-[11px] font-semibold text-[#14241E] hover:bg-[#EAF2ED]"
+              className="inline-flex h-7 items-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-2 font-mono text-[11px] font-semibold text-[#1B1A18] hover:bg-[#EBE8E1]"
             >
               {playbackSpeed}x
             </button>
@@ -1424,7 +1568,7 @@ export function SceneLessonPlayer({
               className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-bold transition-colors ${
                 blueLightFilter
                   ? "border-amber-500 bg-amber-100 text-amber-950"
-                  : "border-[#DCE5DF] bg-[#F7FAF8] text-[#3F4A44] hover:border-amber-400 hover:bg-amber-50"
+                  : "border-[#E6E3DC] bg-[#F4F3F0] text-[#4A4842] hover:border-amber-400 hover:bg-amber-50"
               }`}
             >
               <Sun className={`h-3.5 w-3.5 ${blueLightFilter ? "text-amber-600" : "text-[#5E6D64]"}`} />
@@ -1438,7 +1582,7 @@ export function SceneLessonPlayer({
               className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-bold ${
                 lowPerf3dFallback
                   ? "border-amber-400 bg-amber-50 text-amber-900"
-                  : "border-[#DCE5DF] bg-[#F7FAF8] text-[#3F4A44] hover:bg-[#EAF2ED]"
+                  : "border-[#E6E3DC] bg-[#F4F3F0] text-[#4A4842] hover:bg-[#EBE8E1]"
               }`}
               title="Toggle 2D Lite mode for low-RAM devices"
             >
@@ -1452,8 +1596,8 @@ export function SceneLessonPlayer({
               onClick={() => setShowCaptions((c) => !c)}
               className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-bold ${
                 showCaptions
-                  ? "border-[#14241E] bg-[#14241E] text-white"
-                  : "border-[#DCE5DF] bg-[#F7FAF8] text-[#5E6D64]"
+                  ? "border-[#1B1A18] bg-[#1B1A18] text-white"
+                  : "border-[#E6E3DC] bg-[#F4F3F0] text-[#6B6860]"
               }`}
             >
               <Captions className="h-3.5 w-3.5" />
@@ -1464,14 +1608,14 @@ export function SceneLessonPlayer({
             <div
               role="group"
               aria-label="Instant language switch"
-              className="inline-flex h-7 items-center rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] p-0.5 text-[11px] font-bold"
+              className="inline-flex h-7 items-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] p-0.5 text-[11px] font-bold"
             >
               <button
                 type="button"
                 data-testid="player-lang-en"
                 onClick={() => setLanguage("en")}
                 className={`inline-flex h-6 items-center gap-1 rounded-md px-2 transition-colors ${
-                  uiLanguage === "en" ? "bg-[#057A4B] text-white" : "text-[#4E5C54] hover:text-[#14241E]"
+                  uiLanguage === "en" ? "bg-[#035D44] text-white" : "text-[#6B6860] hover:text-[#1B1A18]"
                 }`}
               >
                 <Globe className="h-3 w-3" />
@@ -1482,7 +1626,7 @@ export function SceneLessonPlayer({
                 data-testid="player-lang-ml"
                 onClick={() => setLanguage("ml")}
                 className={`inline-flex h-6 items-center rounded-md px-2 transition-colors ${
-                  uiLanguage === "ml" ? "bg-[#057A4B] text-white" : "text-[#4E5C54] hover:text-[#14241E]"
+                  uiLanguage === "ml" ? "bg-[#035D44] text-white" : "text-[#6B6860] hover:text-[#1B1A18]"
                 }`}
               >
                 മലയാളം
@@ -1491,22 +1635,26 @@ export function SceneLessonPlayer({
 
             <button
               type="button"
-              aria-label="Fullscreen"
-              onClick={() => {
-                if (!document.fullscreenElement) rootRef.current?.requestFullscreen?.().catch(() => undefined);
-                else document.exitFullscreen?.().catch(() => undefined);
-              }}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] text-[#14241E] hover:bg-[#EAF2ED]"
+              data-testid="fullscreen-toggle-btn"
+              aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+              aria-pressed={isFullscreen}
+              title={isFullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen (F)"}
+              onClick={() => void toggleFullscreen()}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                isFullscreen
+                  ? "border-[#035D44] bg-[#035D44] text-white hover:bg-[#024936]"
+                  : "border-[#E6E3DC] bg-[#F4F3F0] text-[#1B1A18] hover:bg-[#EBE8E1]"
+              }`}
             >
-              <Maximize2 className="h-4 w-4" />
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* ------------------------------ Light Right Rail (Textbook · Script · Sections · AI Teacher) ------------------------------ */}
-        {sidebarOpen && (
-          <aside className="flex min-h-0 w-full shrink-0 flex-col border-t border-[#DCE5DF] bg-white lg:w-[395px] xl:w-[415px] lg:border-l lg:border-t-0">
-            <div className="grid grid-cols-4 border-b border-[#E5ECE7] bg-[#FAFDFB] text-[11px] font-semibold">
+        {/* ------------------------------ Warm Light Right Rail (Textbook · Script · Sections · AI Teacher) ------------------------------ */}
+        {sidebarOpen && !isFullscreen && (
+          <aside className="flex min-h-0 w-full shrink-0 flex-col border-t border-[#E6E3DC] bg-[#FEFDFB] lg:w-[395px] xl:w-[415px] lg:border-l lg:border-t-0">
+            <div className="grid grid-cols-4 border-b border-[#E6E3DC] bg-[#F4F3F0]/70 text-[11px] font-semibold">
               {(
                 [
                   { id: "textbook", label: narrationLang === "ml" ? "പാഠം" : "Textbook", icon: BookOpen },
@@ -1525,8 +1673,8 @@ export function SceneLessonPlayer({
                     onClick={() => setRightTab(tab.id)}
                     className={`flex items-center justify-center gap-1 border-b-2 py-3.5 transition-colors ${
                       activeTab
-                        ? "border-[#057A4B] bg-white text-[#057A4B]"
-                        : "border-transparent text-[#5E6D64] hover:text-[#14241E]"
+                        ? "border-[#035D44] bg-[#FEFDFB] text-[#035D44]"
+                        : "border-transparent text-[#6B6860] hover:text-[#1B1A18]"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -1552,21 +1700,21 @@ export function SceneLessonPlayer({
               return (
                 <div
                   data-testid="textbook-companion-panel"
-                  className="flex-1 space-y-4 overflow-y-auto p-4 text-xs text-[#2B3D34]"
+                  className="flex-1 space-y-4 overflow-y-auto p-4 text-xs text-[#3A3832]"
                 >
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#057A4B]">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#035D44]">
                       {narrationLang === "ml"
                         ? `ഭാഗം ${active.sceneIndex + 1} / ${scenes.length} · ശാസ്ത്ര കുറിപ്പ്`
                         : `Section ${active.sceneIndex + 1} of ${scenes.length} · Science Notes`}
                     </div>
-                    <h3 className="mt-1 text-base font-extrabold leading-snug text-[#14241E]">
+                    <h3 className="mt-1 text-base font-extrabold leading-snug text-[#1B1A18]">
                       {tx(tb?.concept_title || curScene?.title || lesson.title)}
                     </h3>
                   </div>
 
-                  <div className="rounded-xl border border-[#BFE0CE] bg-[#ECFDF5] p-3.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#057A4B]">
+                  <div className="rounded-xl border border-[#C8DDD4] bg-[#EFF6F2] p-3.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#035D44]">
                       {narrationLang === "ml" ? "ചുരുക്കത്തിൽ" : "Short Scientific Explanation"}
                     </div>
                     <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#143326]">
@@ -1576,26 +1724,26 @@ export function SceneLessonPlayer({
 
                   {tb?.detailed_explanation && (
                     <div className="space-y-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#5E6D64]">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B6860]">
                         {narrationLang === "ml" ? "കൂടുതൽ അറിയാം" : "Detailed Explanation"}
                       </div>
-                      <p className="leading-relaxed text-[#3F4A44]">{tx(tb.detailed_explanation)}</p>
+                      <p className="leading-relaxed text-[#4A4842]">{tx(tb.detailed_explanation)}</p>
                     </div>
                   )}
 
                   {tb?.terminology && tb.terminology.length > 0 && (
                     <div className="space-y-2">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#5E6D64]">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B6860]">
                         {narrationLang === "ml" ? "പ്രധാന പദങ്ങൾ" : "Important Terminology"}
                       </div>
                       <div className="space-y-1.5">
                         {tb.terminology.map((item) => (
                           <div
                             key={item.term}
-                            className="rounded-lg border border-[#E2EAE4] bg-[#F7FAF8] px-3 py-2"
+                            className="rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 py-2"
                           >
-                            <span className="font-bold text-[#057A4B]">{item.term}: </span>
-                            <span className="text-[#3F4A44]">{item.definition}</span>
+                            <span className="font-bold text-[#035D44]">{item.term}: </span>
+                            <span className="text-[#4A4842]">{item.definition}</span>
                           </div>
                         ))}
                       </div>
@@ -1622,7 +1770,7 @@ export function SceneLessonPlayer({
                   <button
                     type="button"
                     onClick={() => setRightTab("tutor")}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#057A4B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#04623C]"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#035D44] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#024936]"
                   >
                     <MessageSquare className="h-3.5 w-3.5" />
                     {narrationLang === "ml"

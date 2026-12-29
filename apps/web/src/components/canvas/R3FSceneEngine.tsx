@@ -855,13 +855,13 @@ export default function R3FSceneEngine({
 
   return (
     <div key="r3f-full-3d" className="space-y-2.5" data-testid="three-3d-lab">
-      {/* Bright Daylight Studio Toolbar — pr-[128px] keeps right-side controls clear of the draggable Teacher Avatar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCE5DF] bg-white px-3 py-2 pr-[128px] text-xs text-[#14241E] shadow-xs">
+      {/* Warm EduX Studio Toolbar — pr-[128px] keeps right-side controls clear of the draggable Teacher Avatar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] px-3 py-2 pr-[128px] text-xs text-[#1B1A18] shadow-2xs">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10.5px] font-bold ${
               loadMode === "glb"
-                ? "bg-emerald-100 text-emerald-800"
+                ? "bg-[#E8F2EE] text-[#035D44]"
                 : loadMode === "procedural_fallback"
                 ? "bg-amber-100 text-amber-900"
                 : "bg-sky-100 text-sky-800"
@@ -874,7 +874,7 @@ export default function R3FSceneEngine({
               ? "Fallback 3D Geometry (GLB Unavailable)"
               : "Loading GLB..."}
           </span>
-          <span className="font-bold text-[#14241E]">
+          <span className="font-bold text-[#1B1A18]">
             {language === "ml" ? asset.titleMl : asset.titleEn}
           </span>
           {secondaryAsset && (
@@ -907,7 +907,7 @@ export default function R3FSceneEngine({
             type="button"
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? "Play 3D animation" : "Pause 3D animation"}
-            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] px-2 text-[11px] font-semibold text-[#14241E] hover:bg-[#EAF2ED]"
+            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-2 text-[11px] font-semibold text-[#1B1A18] hover:bg-[#EBE8E1]"
           >
             {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
             {paused ? "Play" : "Pause"}
@@ -916,7 +916,7 @@ export default function R3FSceneEngine({
           <button
             type="button"
             onClick={() => setSimSpeed((s) => (s === 1 ? 2 : s === 2 ? 0.5 : 1))}
-            className="inline-flex h-7 items-center rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] px-2 font-mono text-[11px] font-semibold text-[#14241E] hover:bg-[#EAF2ED]"
+            className="inline-flex h-7 items-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-2 font-mono text-[11px] font-semibold text-[#1B1A18] hover:bg-[#EBE8E1]"
             title="Animation speed"
           >
             {simSpeed}x
@@ -941,7 +941,7 @@ export default function R3FSceneEngine({
             className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold transition-colors ${
               exploded
                 ? "border-amber-400 bg-amber-100 text-amber-900"
-                : "border-[#DCE5DF] bg-[#F7FAF8] text-[#14241E] hover:bg-[#EAF2ED]"
+                : "border-[#E6E3DC] bg-[#F4F3F0] text-[#1B1A18] hover:bg-[#EBE8E1]"
             }`}
           >
             <Expand className="h-3 w-3" />
@@ -953,8 +953,8 @@ export default function R3FSceneEngine({
             onClick={() => setShowLabels((l) => !l)}
             className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold transition-colors ${
               showLabels
-                ? "border-emerald-400 bg-emerald-100 text-emerald-900"
-                : "border-[#DCE5DF] bg-[#F7FAF8] text-[#14241E] hover:bg-[#EAF2ED]"
+                ? "border-[#C8DDD4] bg-[#E8F2EE] text-[#035D44]"
+                : "border-[#E6E3DC] bg-[#F4F3F0] text-[#1B1A18] hover:bg-[#EBE8E1]"
             }`}
           >
             <Tag className="h-3 w-3" />
@@ -980,7 +980,7 @@ export default function R3FSceneEngine({
               if (p) applyCameraPreset(p);
             }}
             aria-label="Reset 3D camera"
-            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] px-2 text-[11px] font-semibold text-[#14241E] hover:bg-[#EAF2ED]"
+            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-2 text-[11px] font-semibold text-[#1B1A18] hover:bg-[#EBE8E1]"
           >
             <RotateCcw className="h-3 w-3" />
             Reset
@@ -991,7 +991,7 @@ export default function R3FSceneEngine({
             data-testid="toggle-2d-lite-btn"
             onClick={() => setAccessibility({ lowPerf3dFallback: true })}
             title="Switch to low-RAM 2D fallback"
-            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] px-2 text-[11px] font-semibold text-[#3F4A44] hover:bg-[#EAF2ED] hover:text-[#14241E]"
+            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-2 text-[11px] font-semibold text-[#6B6860] hover:bg-[#EBE8E1] hover:text-[#1B1A18]"
           >
             <Gauge className="h-3 w-3" />
             2D Lite
@@ -999,11 +999,11 @@ export default function R3FSceneEngine({
         </div>
       </div>
 
-      {/* Real React Three Fiber Viewport — bright daylight botanical studio */}
+      {/* Real React Three Fiber Viewport — warm EduX botanical studio */}
       <div
         data-testid="three-3d-canvas"
         style={{ height }}
-        className="relative w-full overflow-hidden rounded-2xl border border-[#CFE0D6] bg-[#EAF4EE] shadow-md [&_canvas]:!h-full [&_canvas]:!w-full"
+        className="relative w-full overflow-hidden rounded-2xl border border-[#E6E3DC] bg-[#F3F2EC] shadow-xs [&_canvas]:!h-full [&_canvas]:!w-full"
       >
         <Canvas
           shadows
@@ -1041,8 +1041,8 @@ export default function R3FSceneEngine({
               asset.id === "solar-system"
                 ? "#050814"
                 : isBotanical
-                ? "#EBF5EF"
-                : "#EEF4F8";
+                ? "#F3F2EC"
+                : "#F4F3EE";
             return (
               <>
                 <color attach="background" args={[bgHex]} />
@@ -1055,11 +1055,11 @@ export default function R3FSceneEngine({
                 <AdaptiveDpr pixelated />
                 <AdaptiveEvents />
 
-                {/* Natural bright botanical sunlight studio */}
+                {/* Natural warm botanical sunlight studio */}
                 <hemisphereLight
                   args={[
-                    "#FFFFFF",
-                    isBotanical ? "#B7D9C4" : "#CBD5E1",
+                    "#FFFDF8",
+                    isBotanical ? "#C7D8C9" : "#D6D3CB",
                     1.55,
                   ]}
                 />
@@ -1072,7 +1072,7 @@ export default function R3FSceneEngine({
                 <directionalLight
                   position={[-7, 5, -6]}
                   intensity={0.9}
-                  color="#E0F2FE"
+                  color="#E8F4FA"
                 />
                 <pointLight
                   position={[-4, 2, 5]}
@@ -1085,7 +1085,7 @@ export default function R3FSceneEngine({
                   <Stars radius={40} depth={25} count={800} factor={3} saturation={0.1} fade speed={paused || reducedMotion ? 0 : 0.6} />
                 ) : (
                   <gridHelper
-                    args={[16, 16, "#B7CFC1", "#D8E8DF"]}
+                    args={[16, 16, "#D6D3C9", "#E8E5DC"]}
                     position={[0, -2.1, 0]}
                   />
                 )}
@@ -1174,8 +1174,8 @@ export default function R3FSceneEngine({
               onClick={() => applyCameraPreset(preset)}
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold backdrop-blur-md transition-colors ${
                 activePresetId === preset.id
-                  ? "border-[#057A4B] bg-[#057A4B] text-white shadow-xs"
-                  : "border-[#CFE0D6] bg-white/90 text-[#14241E] hover:border-[#057A4B] hover:bg-white"
+                  ? "border-[#035D44] bg-[#035D44] text-white shadow-xs"
+                  : "border-[#E6E3DC] bg-[#FEFDFB]/92 text-[#1B1A18] hover:border-[#035D44] hover:bg-white"
               }`}
             >
               <Camera className="h-2.5 w-2.5" />
@@ -1186,10 +1186,10 @@ export default function R3FSceneEngine({
 
         {/* Custom In-3D Simulation Control */}
         {asset.simulationControl && (
-          <div className="absolute bottom-3 right-3 flex w-56 flex-col gap-1 rounded-xl border border-[#CFE0D6] bg-white/92 px-3 py-2 text-[#14241E] shadow-sm backdrop-blur-md">
+          <div className="absolute bottom-3 right-3 flex w-56 flex-col gap-1 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB]/94 px-3 py-2 text-[#1B1A18] shadow-sm backdrop-blur-md">
             <div className="flex items-center justify-between text-[10.5px] font-bold">
               <span>{asset.simulationControl.label}</span>
-              <span className="font-mono text-[#057A4B]">
+              <span className="font-mono text-[#035D44]">
                 {effectiveSimVal}
                 {asset.simulationControl.unit}
               </span>
@@ -1202,12 +1202,12 @@ export default function R3FSceneEngine({
               step={asset.simulationControl.unit === "x" ? 0.1 : 1}
               value={effectiveSimVal}
               onChange={(e) => handleSimChange(Number(e.target.value))}
-              className="w-full accent-[#057A4B]"
+              className="w-full accent-[#035D44]"
             />
           </div>
         )}
 
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-[#CFE0D6] bg-white/88 px-2.5 py-1 text-[10.5px] font-medium text-[#3F4A44] backdrop-blur-xs">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB]/90 px-2.5 py-1 text-[10.5px] font-medium text-[#6B6860] backdrop-blur-xs">
           Drag to spin · Scroll to zoom · Click a part or eye icon to hide/show
         </div>
       </div>
@@ -1225,8 +1225,8 @@ export default function R3FSceneEngine({
                   isHidden
                     ? "border-amber-300 bg-amber-50 text-amber-900"
                     : active
-                    ? "border-[#057A4B] bg-[#057A4B] text-white"
-                    : "border-[#D4DFD7] bg-white text-[#14241E] hover:border-[#057A4B]"
+                    ? "border-[#035D44] bg-[#035D44] text-white"
+                    : "border-[#E6E3DC] bg-[#FEFDFB] text-[#1B1A18] hover:border-[#035D44]"
                 }`}
               >
                 <button
@@ -1259,7 +1259,7 @@ export default function R3FSceneEngine({
                   className={`border-l px-2 py-1.5 transition-colors ${
                     active && !isHidden
                       ? "border-white/25 hover:bg-white/15"
-                      : "border-[#DCE5DF] hover:bg-[#EAF2ED]"
+                      : "border-[#E6E3DC] hover:bg-[#F4F3F0]"
                   }`}
                 >
                   {isHidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -1270,15 +1270,15 @@ export default function R3FSceneEngine({
         </div>
 
         {selectedPart && (
-          <div className="rounded-xl border border-[#DCE5DF] bg-white p-3 text-xs text-[#3F4A44] shadow-xs sm:col-span-5">
-            <div className="flex items-center gap-2 font-bold text-[#14241E]">
+          <div className="rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] p-3 text-xs text-[#4A4842] shadow-2xs sm:col-span-5">
+            <div className="flex items-center gap-2 font-bold text-[#1B1A18]">
               <span
                 className="h-2.5 w-2.5 rounded-full"
                 style={{ backgroundColor: selectedPart.color }}
               />
               {language === "ml" ? selectedPart.labelMl : selectedPart.labelEn}
             </div>
-            <p className="mt-1 leading-relaxed text-[#4E5C54]">{selectedPart.detail}</p>
+            <p className="mt-1 leading-relaxed text-[#6B6860]">{selectedPart.detail}</p>
           </div>
         )}
       </div>

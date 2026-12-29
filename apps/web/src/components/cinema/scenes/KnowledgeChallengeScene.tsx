@@ -75,11 +75,11 @@ export function KnowledgeChallengeScene({
   return (
     <div
       data-testid="knowledge-challenge-scene"
-      className="flex h-full flex-col justify-center bg-[#F6FAF7] px-[84px] py-[40px]"
+      className="flex h-full flex-col justify-center bg-transparent px-[84px] py-[40px]"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 pr-[120px]">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#BFE0CE] bg-[#ECFDF5] px-4 py-1 text-[13px] font-bold uppercase tracking-[0.14em] text-[#057A4B]">
-          <ShieldCheck className="h-4 w-4 text-[#057A4B]" />
+        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#C8DDD4] bg-[#E8F2EE] px-4 py-1 text-[13px] font-bold uppercase tracking-[0.14em] text-[#035D44]">
+          <ShieldCheck className="h-4 w-4 text-[#035D44]" />
           {lang === "ml" ? "ചെറിയ ചോദ്യം" : "Quick Check"}
         </div>
 
@@ -88,7 +88,7 @@ export function KnowledgeChallengeScene({
             type="button"
             data-testid="skip-question-btn"
             onClick={() => onSkip(question.id)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4DFD7] bg-white px-4 py-2 text-[15px] font-bold text-[#3F4A44] shadow-xs transition hover:border-[#14241E] hover:bg-[#EEF5F0] hover:text-[#14241E]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] px-4 py-2 text-[15px] font-bold text-[#4A4842] shadow-xs transition hover:border-[#1B1A18] hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
           >
             <span>{lang === "ml" ? "ചോദ്യം ഒഴിവാക്കുക" : "Skip Question"}</span>
             <SkipForward className="h-4 w-4" />
@@ -96,7 +96,7 @@ export function KnowledgeChallengeScene({
         )}
       </div>
 
-      <h2 className="mt-2 max-w-[980px] text-[36px] font-extrabold leading-[1.18] tracking-[-0.02em] text-[#14241E]">
+      <h2 className="mt-2 max-w-[980px] text-[36px] font-extrabold leading-[1.18] tracking-[-0.02em] text-[#1B1A18]">
         {question.prompt_text}
       </h2>
 

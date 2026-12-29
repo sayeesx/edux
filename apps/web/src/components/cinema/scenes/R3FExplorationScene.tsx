@@ -11,8 +11,8 @@ import { useReducedMotion } from "@/components/cinema/useReducedMotion";
 const LazyThree3D = dynamic(() => import("@/components/canvas/Three3DLayer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[440px] items-center justify-center rounded-2xl border border-white/10 bg-[#070B14] text-sm font-semibold text-slate-300">
-      Loading Interactive React Three Fiber 3D Lab...
+    <div className="flex h-[405px] items-center justify-center rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] text-sm font-semibold text-[#6B6860]">
+      Loading Interactive 3D Plant Lab...
     </div>
   ),
 });
@@ -43,15 +43,15 @@ export function R3FExplorationScene({
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3 pr-[150px]">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.16em] text-[#057A4B]">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
             <Box className="h-3.5 w-3.5" />
             Interactive 3D Plant Model · Spin, Zoom &amp; Hide/Show Parts
           </span>
-          <h2 className="mt-0.5 text-[28px] font-extrabold tracking-[-0.02em] text-[#14241E]">
+          <h2 className="mt-0.5 text-[28px] font-extrabold tracking-[-0.02em] text-[#1B1A18]">
             {heading}
           </h2>
         </div>
-        <span className="rounded-full border border-[#BFE0CE] bg-[#ECFDF5] px-3.5 py-1 text-[12px] font-bold text-[#057A4B]">
+        <span className="rounded-full border border-[#C8DDD4] bg-[#E8F2EE] px-3.5 py-1 text-[12px] font-bold text-[#035D44]">
           Drag · Zoom · Eye Icon to Hide/Show
         </span>
       </div>

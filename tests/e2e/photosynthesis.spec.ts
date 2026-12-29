@@ -87,9 +87,23 @@ test.describe("Photosynthesis: The Secret Life of Plants — Full Visual & Funct
     expect(tbText).toContain("important terminology");
     expect(tbText).toContain("verified biological sources");
 
-    // Verify Light Theme background (not dark #06080E)
+    // Verify Light Theme & EduX Page Theme Blending (#F7F6F2 warm ivory canvas, transparent seamless stage)
     const stageBgColor = await page.locator('[data-testid="cinema-stage"]').evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(stageBgColor).not.toBe("rgb(6, 8, 14)");
+    const containerBg = await page.locator('[data-testid="video-stage-container"]').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(containerBg).toBe("rgb(247, 246, 242)");
+
+    // Verify Video Interface Fullscreen button works cleanly (expands video stage, hides sidebar, and exits cleanly)
+    const fsBtn = page.locator('[data-testid="fullscreen-toggle-btn"]');
+    await expect(fsBtn).toBeVisible();
+    await fsBtn.click();
+    await expect(page.locator('[data-testid="video-stage-container"]')).toHaveAttribute("data-fullscreen", "true", { timeout: 3000 });
+    await expect(page.locator('[data-testid="exit-fullscreen-pill-btn"]')).toBeVisible({ timeout: 3000 });
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: path.join(SHOT_DIR, "03c-ch01-fullscreen.png") });
+    await page.locator('[data-testid="exit-fullscreen-pill-btn"]').click();
+    await expect(page.locator('[data-testid="video-stage-container"]')).toHaveAttribute("data-fullscreen", "false", { timeout: 3000 });
+    await expect(page.locator('[data-testid="textbook-companion-panel"]')).toBeVisible({ timeout: 3000 });
 
     // Verify Click-on-Screen instantly toggles Play -> Paused and shows flash indicator
     const stageEl = page.locator('[data-testid="cinema-stage"]');

@@ -136,7 +136,7 @@ export function WaterTransportPathwayLab({
   return (
     <div
       data-testid="water-transport-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#DCE5DF] bg-[#F7FAF8] p-4 lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] p-4 lg:grid-cols-12"
     >
       {/* Left Interactive Cutaway Botanical Plate */}
       <div className="relative flex flex-col overflow-hidden rounded-xl border border-[#CFE0D6] bg-gradient-to-b from-[#E7F4FA] via-[#F2F9F4] to-[#4A3222] lg:col-span-8">
@@ -325,12 +325,12 @@ export function WaterTransportPathwayLab({
       </div>
 
       {/* Right Stage Inspector & 8-Step Selector */}
-      <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#DCE5DF] bg-white p-4 lg:col-span-4">
+      <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#E6E3DC] bg-white p-4 lg:col-span-4">
         <div className="space-y-2.5">
           <span className="inline-flex items-center rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-bold text-[#0369A1]">
             {active.mechanism}
           </span>
-          <h3 className="text-base font-bold text-[#14241E]">{active.title}</h3>
+          <h3 className="text-base font-bold text-[#1B1A18]">{active.title}</h3>
           <p className="text-xs leading-relaxed text-[#3F4A44]">{active.summary}</p>
         </div>
 
@@ -347,7 +347,7 @@ export function WaterTransportPathwayLab({
                 className={`rounded-lg border px-2 py-1.5 text-left text-[11px] font-semibold transition-colors ${
                   idx === stageIdx
                     ? "border-[#0284C7] bg-[#0284C7] text-white"
-                    : "border-[#DCE5DF] bg-[#F7FAF8] text-[#1D3228] hover:border-[#0284C7]"
+                    : "border-[#E6E3DC] bg-[#F4F3F0] text-[#1D3228] hover:border-[#0284C7]"
                 }`}
               >
                 {st.title}
@@ -488,12 +488,12 @@ export function LeafCrossSectionLab({
   return (
     <div
       data-testid="leaf-cross-section-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#DCE5DF] bg-[#FCFBF8] p-4 lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#FCFBF8] p-4 lg:grid-cols-12"
     >
       <div className="flex flex-col overflow-hidden rounded-xl border border-[#D4DFD7] bg-white lg:col-span-8">
         {/* Top Interactive Cutaway Slice Slider */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5ECE7] bg-[#F5F9F6] px-3.5 py-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#14241E]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#1B1A18]">
             <Layers className="h-4 w-4 text-[#184E3B]" />
             <span>Dicot Leaf Histological Cross-Section (11 Structures)</span>
           </div>
@@ -789,9 +789,9 @@ export function LeafCrossSectionLab({
           <span className="inline-flex rounded-full bg-[#EEF5F0] px-2.5 py-0.5 text-[11px] font-bold text-[#184E3B]">
             {active.category}
           </span>
-          <h3 className="text-base font-bold text-[#14241E]">{active.label}</h3>
+          <h3 className="text-base font-bold text-[#1B1A18]">{active.label}</h3>
           <p className="text-xs leading-relaxed text-[#3F4A44]">{active.summary}</p>
-          <div className="rounded-lg border border-[#E2EAE4] bg-[#F6FAF7] p-2.5 text-[11.5px] leading-snug text-[#184E3B]">
+          <div className="rounded-lg border border-[#E2EAE4] bg-[#F4F3F0] p-2.5 text-[11.5px] leading-snug text-[#184E3B]">
             <strong>Biological Function:</strong> {active.adaptation}
           </div>
         </div>
@@ -808,8 +808,8 @@ export function LeafCrossSectionLab({
                 onClick={() => pick(st.id)}
                 className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors ${
                   selectedId === st.id
-                    ? "border-[#14241E] bg-[#14241E] text-white"
-                    : "border-[#DCE5DF] bg-[#FCFBF8] text-[#2B3D34] hover:border-[#184E3B]"
+                    ? "border-[#1B1A18] bg-[#1B1A18] text-white"
+                    : "border-[#E6E3DC] bg-[#FCFBF8] text-[#2B3D34] hover:border-[#184E3B]"
                 }`}
               >
                 {st.label}
@@ -878,14 +878,14 @@ export function SunlightAbsorptionLab() {
   return (
     <div
       data-testid="sunlight-absorption-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#DCE5DF] bg-[#F7FAF8] p-4 text-[#14241E] lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] p-4 text-[#1B1A18] lg:grid-cols-12"
     >
       {/* Left: Optical Ray Simulation + Live Absorption Spectrum */}
       <div className="flex flex-col gap-3 lg:col-span-8">
         {/* Optical Leaf Interaction */}
         <div className="rounded-xl border border-[#D4DFD7] bg-white p-3 shadow-2xs">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#14241E]">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#1B1A18]">
               <Sun className="h-4 w-4 text-amber-500" />
               <span>How Sunlight Hits a Leaf: Absorbed vs. Reflected vs. Transmitted</span>
             </div>
@@ -902,8 +902,8 @@ export function SunlightAbsorptionLab() {
                   onClick={b.action}
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
                     b.active
-                      ? "bg-[#057A4B] text-white"
-                      : "border border-[#D4DFD7] bg-[#F7FAF8] text-[#14241E] hover:bg-[#EAF2ED]"
+                      ? "bg-[#035D44] text-white"
+                      : "border border-[#D4DFD7] bg-[#F4F3F0] text-[#1B1A18] hover:bg-[#EAF2ED]"
                   }`}
                 >
                   {b.label}
@@ -944,7 +944,7 @@ export function SunlightAbsorptionLab() {
               fill={mode === "white" ? "#FACC15" : beamColor}
               opacity={mode === "white" ? 0.85 : metrics.absorbed * 0.9}
             />
-            <text x="278" y="92" textAnchor="middle" fill="#14241E" fontSize="10" fontWeight="800">
+            <text x="278" y="92" textAnchor="middle" fill="#1B1A18" fontSize="10" fontWeight="800">
               ABSORBED ({Math.round((mode === "white" ? 0.78 : metrics.absorbed) * 100)}%)
             </text>
 
@@ -980,7 +980,7 @@ export function SunlightAbsorptionLab() {
 
         {/* Spectrophotometric Absorption Curve */}
         <div className="rounded-xl border border-[#D4DFD7] bg-white p-3 shadow-2xs">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#14241E]">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#1B1A18]">
             <span>Which Colors Do Pigments Soak Up? (400–700 nm)</span>
             <div className="flex items-center gap-3 font-bold">
               <span className="text-emerald-700">━ Chl a</span>
@@ -1014,7 +1014,7 @@ export function SunlightAbsorptionLab() {
             <path d={curvePath.chlB} fill="none" stroke="#65A30D" strokeWidth="2.6" />
             <path d={curvePath.chlA} fill="none" stroke="#059669" strokeWidth="3.2" />
             {mode === "mono" && (
-              <line x1={cursorX} y1="22" x2={cursorX} y2="168" stroke="#14241E" strokeWidth="2" strokeDasharray="4 3" />
+              <line x1={cursorX} y1="22" x2={cursorX} y2="168" stroke="#1B1A18" strokeWidth="2" strokeDasharray="4 3" />
             )}
           </svg>
         </div>
@@ -1023,14 +1023,14 @@ export function SunlightAbsorptionLab() {
       {/* Right Interactive Wavelength Controls & Kid-Friendly Explanation */}
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#D4DFD7] bg-white p-4 lg:col-span-4">
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#057A4B]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#035D44]">
             <Sparkles className="h-4 w-4 text-amber-500" />
             <span>Test Any Rainbow Color</span>
           </div>
           <label className="block space-y-1.5 text-xs">
             <div className="flex justify-between font-semibold">
               <span>Light Wavelength</span>
-              <span className="font-mono font-bold text-[#057A4B]">{wavelength} nm</span>
+              <span className="font-mono font-bold text-[#035D44]">{wavelength} nm</span>
             </div>
             <input
               type="range"
@@ -1044,11 +1044,11 @@ export function SunlightAbsorptionLab() {
                 setMode("mono");
                 setWavelength(Number(e.target.value));
               }}
-              className="w-full accent-[#057A4B]"
+              className="w-full accent-[#035D44]"
             />
           </label>
 
-          <div className="space-y-2 rounded-xl border border-[#E2EAE4] bg-[#F7FAF8] p-3 text-xs">
+          <div className="space-y-2 rounded-xl border border-[#E2EAE4] bg-[#F4F3F0] p-3 text-xs">
             <div className="flex justify-between">
               <span className="text-[#4E5C54]">Chlorophyll a soaks up:</span>
               <span className="font-mono font-bold text-emerald-700">{Math.round(metrics.chlA * 100)}%</span>
@@ -1097,11 +1097,11 @@ export function StomataGasExchangeLab() {
   return (
     <div
       data-testid="stomata-gas-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#DCE5DF] bg-[#FCFBF8] p-4 lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#FCFBF8] p-4 lg:grid-cols-12"
     >
       <div className="flex flex-col overflow-hidden rounded-xl border border-[#D4DFD7] bg-white lg:col-span-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5ECE7] bg-[#F5F9F6] px-3.5 py-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#14241E]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#1B1A18]">
             <Wind className="h-4 w-4 text-[#0F766E]" />
             <span>Stomatal Aperture &amp; Unequal Gas Exchange Lab</span>
           </div>
@@ -1228,7 +1228,7 @@ export function StomataGasExchangeLab() {
       {/* Right Turgor Control & Trade-Off Analysis */}
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#D4DFD7] bg-white p-4 lg:col-span-4">
         <div className="space-y-3">
-          <h3 className="text-base font-bold text-[#14241E]">Guard Cell Water Turgor</h3>
+          <h3 className="text-base font-bold text-[#1B1A18]">Guard Cell Water Turgor</h3>
           <label className="block space-y-1.5 text-xs">
             <div className="flex justify-between font-semibold text-[#3F4A44]">
               <span>Osmotic Turgor</span>
@@ -1246,10 +1246,10 @@ export function StomataGasExchangeLab() {
             />
           </label>
 
-          <div className="space-y-2 rounded-xl border border-[#E2EAE4] bg-[#F6FAF7] p-3 text-xs">
+          <div className="space-y-2 rounded-xl border border-[#E2EAE4] bg-[#F4F3F0] p-3 text-xs">
             <div className="flex justify-between">
               <span className="text-[#475569]">State:</span>
-              <span className="font-bold text-[#14241E]">
+              <span className="font-bold text-[#1B1A18]">
                 {turgor >= 60 ? "Turgid (Pore Open)" : turgor >= 25 ? "Partially Open" : "Flaccid (Pore Closed)"}
               </span>
             </div>

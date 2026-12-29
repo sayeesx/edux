@@ -80,18 +80,18 @@ export function LightReactionsLab() {
   return (
     <div
       data-testid="light-reactions-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#DCE5DF] bg-[#F7FAF8] p-4 text-[#14241E] lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] p-4 text-[#1B1A18] lg:grid-cols-12"
     >
       <div className="flex flex-col overflow-hidden rounded-xl border border-[#D4DFD7] bg-white lg:col-span-8">
         <div className="flex items-center justify-between border-b border-[#E5ECE7] bg-[#F5F9F6] px-3.5 py-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#14241E]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#1B1A18]">
             <Zap className="h-4 w-4 text-amber-500" />
             <span>Stage A: Light-Dependent Reactions · Thylakoid Membrane</span>
           </div>
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#CFE0D6] bg-white px-2.5 py-1 text-[11px] font-bold text-[#057A4B] hover:bg-[#ECFDF5]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#CFE0D6] bg-white px-2.5 py-1 text-[11px] font-bold text-[#035D44] hover:bg-[#ECFDF5]"
           >
             {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
             {playing ? "Pause" : "Animate"}
@@ -229,7 +229,7 @@ export function LightReactionsLab() {
               height="92"
               rx="12"
               fill="#EA580C"
-              stroke={stepIdx === 4 ? "#14241E" : "#9A3412"}
+              stroke={stepIdx === 4 ? "#1B1A18" : "#9A3412"}
               strokeWidth={stepIdx === 4 ? 3.5 : 2}
             />
             <circle
@@ -237,7 +237,7 @@ export function LightReactionsLab() {
               cy="94"
               r="30"
               fill="#C2410C"
-              stroke={stepIdx === 4 ? "#14241E" : "#9A3412"}
+              stroke={stepIdx === 4 ? "#1B1A18" : "#9A3412"}
               strokeWidth={stepIdx === 4 ? 3.5 : 2}
             />
             <text x="562" y="92" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="800">ATP</text>
@@ -259,7 +259,7 @@ export function LightReactionsLab() {
           <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
             Step {stepIdx + 1} of {LIGHT_RXN_STEPS.length}
           </span>
-          <h3 className="text-base font-bold text-[#14241E]">{active.title}</h3>
+          <h3 className="text-base font-bold text-[#1B1A18]">{active.title}</h3>
           <p className="text-xs leading-relaxed text-[#4E5C54]">{active.body}</p>
         </div>
 
@@ -271,8 +271,8 @@ export function LightReactionsLab() {
               onClick={() => choose(idx)}
               className={`w-full rounded-lg border px-2.5 py-1.5 text-left text-[11.5px] font-semibold transition-colors ${
                 idx === stepIdx
-                  ? "border-[#057A4B] bg-[#057A4B] text-white"
-                  : "border-[#DCE5DF] bg-[#F7FAF8] text-[#14241E] hover:border-[#057A4B]"
+                  ? "border-[#035D44] bg-[#035D44] text-white"
+                  : "border-[#E6E3DC] bg-[#F4F3F0] text-[#1B1A18] hover:border-[#035D44]"
               }`}
             >
               {st.title}
@@ -322,12 +322,12 @@ export function CalvinCycleLab() {
   return (
     <div
       data-testid="calvin-cycle-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#DCE5DF] bg-[#F7FAF8] p-4 text-[#14241E] lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] p-4 text-[#1B1A18] lg:grid-cols-12"
     >
       <div className="flex flex-col overflow-hidden rounded-xl border border-[#D4DFD7] bg-white lg:col-span-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5ECE7] bg-[#F5F9F6] px-3.5 py-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#14241E]">
-            <RefreshCw className="h-4 w-4 text-[#057A4B]" />
+          <div className="flex items-center gap-2 text-xs font-bold text-[#1B1A18]">
+            <RefreshCw className="h-4 w-4 text-[#035D44]" />
             <span>Stage B: The Calvin Cycle · Inside the Stroma</span>
           </div>
           <button
@@ -336,7 +336,7 @@ export function CalvinCycleLab() {
               setPhaseIdx((p) => (p + 1) % 3);
               if (phaseIdx === 2) setCyclesRun((c) => (c >= 2 ? 1 : c + 1));
             }}
-            className="rounded-lg bg-[#057A4B] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#04623C]"
+            className="rounded-lg bg-[#035D44] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#04623C]"
           >
             Next Step →
           </button>
@@ -426,7 +426,7 @@ export function CalvinCycleLab() {
               height="78"
               rx="14"
               fill="#D97706"
-              stroke={phaseIdx === 2 ? "#14241E" : "#92400E"}
+              stroke={phaseIdx === 2 ? "#1B1A18" : "#92400E"}
               strokeWidth={phaseIdx === 2 ? 3.5 : 2}
             />
             <text x="128" y="218" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="800">
@@ -445,11 +445,11 @@ export function CalvinCycleLab() {
       {/* Right Carbon-Accounting & Scientific Precision Card */}
       <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#D4DFD7] bg-white p-4 lg:col-span-4">
         <div className="space-y-2.5">
-          <span className="inline-flex rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-bold text-[#057A4B]">
+          <span className="inline-flex rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-bold text-[#035D44]">
             {active.energy}
           </span>
-          <h3 className="text-base font-bold text-[#14241E]">{active.title}</h3>
-          <div className="rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] px-2.5 py-2 font-mono text-[11px] font-bold text-[#184E3B]">
+          <h3 className="text-base font-bold text-[#1B1A18]">{active.title}</h3>
+          <div className="rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-2.5 py-2 font-mono text-[11px] font-bold text-[#184E3B]">
             {active.carbons}
           </div>
           <p className="text-xs leading-relaxed text-[#4E5C54]">{active.body}</p>
@@ -463,8 +463,8 @@ export function CalvinCycleLab() {
               onClick={() => setPhaseIdx(idx)}
               className={`w-full rounded-lg border px-2.5 py-1.5 text-left text-[11.5px] font-semibold transition-colors ${
                 idx === phaseIdx
-                  ? "border-[#057A4B] bg-[#057A4B] text-white"
-                  : "border-[#DCE5DF] bg-[#F7FAF8] text-[#14241E] hover:border-[#057A4B]"
+                  ? "border-[#035D44] bg-[#035D44] text-white"
+                  : "border-[#E6E3DC] bg-[#F4F3F0] text-[#1B1A18] hover:border-[#035D44]"
               }`}
             >
               {ph.title}
@@ -533,12 +533,12 @@ export function GlucoseFateLab() {
   return (
     <div
       data-testid="glucose-fate-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#DCE5DF] bg-[#FCFBF8] p-4 lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#FCFBF8] p-4 lg:grid-cols-12"
     >
       <div className="flex flex-col justify-center rounded-xl border border-[#D4DFD7] bg-white p-4 lg:col-span-7">
         <svg viewBox="0 0 560 320" className="h-full w-full">
           {/* Central G3P -> Glucose Hub */}
-          <rect x="20" y="122" width="136" height="76" rx="16" fill="#14241E" />
+          <rect x="20" y="122" width="136" height="76" rx="16" fill="#1B1A18" />
           <text x="88" y="154" textAnchor="middle" fill="#FDE047" fontSize="13" fontWeight="800">
             G3P → Glucose
           </text>
@@ -571,7 +571,7 @@ export function GlucoseFateLab() {
                 <text
                   x="292"
                   y={y + 4}
-                  fill={isSel ? "#FFFFFF" : "#14241E"}
+                  fill={isSel ? "#FFFFFF" : "#1B1A18"}
                   fontSize="12"
                   fontWeight="800"
                 >
@@ -592,8 +592,8 @@ export function GlucoseFateLab() {
             <Leaf className="h-3 w-3" />
             {active.site}
           </span>
-          <h3 className="text-lg font-bold text-[#14241E]">{active.title}</h3>
-          <div className="rounded-lg border border-[#DCE5DF] bg-[#F5F9F6] px-3 py-2 font-mono text-xs font-bold text-[#184E3B]">
+          <h3 className="text-lg font-bold text-[#1B1A18]">{active.title}</h3>
+          <div className="rounded-lg border border-[#E6E3DC] bg-[#F5F9F6] px-3 py-2 font-mono text-xs font-bold text-[#184E3B]">
             {active.formula}
           </div>
           <p className="text-xs leading-relaxed text-[#3F4A44]">{active.detail}</p>
@@ -607,8 +607,8 @@ export function GlucoseFateLab() {
               onClick={() => setSelectedId(f.id)}
               className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
                 f.id === selectedId
-                  ? "border-[#14241E] bg-[#14241E] text-white"
-                  : "border-[#DCE5DF] bg-[#FCFBF8] text-[#2B3D34] hover:border-[#184E3B]"
+                  ? "border-[#1B1A18] bg-[#1B1A18] text-white"
+                  : "border-[#E6E3DC] bg-[#FCFBF8] text-[#2B3D34] hover:border-[#184E3B]"
               }`}
             >
               {f.title}
@@ -708,14 +708,14 @@ export function LimitingFactorsLab() {
   return (
     <div
       data-testid="limiting-factors-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#DCE5DF] bg-[#F7FAF8] p-4 text-[#14241E] lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] p-4 text-[#1B1A18] lg:grid-cols-12"
     >
       {/* Left 4 Environmental Controls */}
       <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#D4DFD7] bg-white p-4 lg:col-span-5">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#057A4B]">
-              <Activity className="h-4 w-4 text-[#057A4B]" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#035D44]">
+              <Activity className="h-4 w-4 text-[#035D44]" />
               Greenhouse Controls
             </span>
             <button
@@ -726,7 +726,7 @@ export function LimitingFactorsLab() {
                 setWater(80);
                 setTempC(25);
               }}
-              className="rounded-md border border-[#CFE0D6] bg-[#F7FAF8] px-2 py-0.5 text-[10.5px] font-semibold text-[#14241E] hover:bg-[#EAF2ED]"
+              className="rounded-md border border-[#CFE0D6] bg-[#F4F3F0] px-2 py-0.5 text-[10.5px] font-semibold text-[#1B1A18] hover:bg-[#EAF2ED]"
             >
               Reset
             </button>
@@ -735,7 +735,7 @@ export function LimitingFactorsLab() {
           <label className="block space-y-1 text-xs">
             <div className="flex justify-between">
               <span className="font-semibold text-amber-700">Light Intensity</span>
-              <span className="font-mono font-bold text-[#14241E]">{light} µmol/m²/s</span>
+              <span className="font-mono font-bold text-[#1B1A18]">{light} µmol/m²/s</span>
             </div>
             <input
               type="range"
@@ -753,7 +753,7 @@ export function LimitingFactorsLab() {
           <label className="block space-y-1 text-xs">
             <div className="flex justify-between">
               <span className="font-semibold text-slate-700">CO₂ Concentration</span>
-              <span className="font-mono font-bold text-[#14241E]">{co2} ppm</span>
+              <span className="font-mono font-bold text-[#1B1A18]">{co2} ppm</span>
             </div>
             <input
               type="range"
@@ -771,7 +771,7 @@ export function LimitingFactorsLab() {
           <label className="block space-y-1 text-xs">
             <div className="flex justify-between">
               <span className="font-semibold text-sky-700">Water Availability</span>
-              <span className="font-mono font-bold text-[#14241E]">{water}% moisture</span>
+              <span className="font-mono font-bold text-[#1B1A18]">{water}% moisture</span>
             </div>
             <input
               type="range"
@@ -789,7 +789,7 @@ export function LimitingFactorsLab() {
           <label className="block space-y-1 text-xs">
             <div className="flex justify-between">
               <span className="font-semibold text-rose-700">Temperature</span>
-              <span className="font-mono font-bold text-[#14241E]">{tempC} °C</span>
+              <span className="font-mono font-bold text-[#1B1A18]">{tempC} °C</span>
             </div>
             <input
               type="range"
@@ -817,7 +817,7 @@ export function LimitingFactorsLab() {
               key={p.label}
               type="button"
               onClick={p.fn}
-              className="rounded-lg border border-[#D4DFD7] bg-[#F7FAF8] px-2 py-1.5 text-[11px] font-semibold text-[#14241E] hover:border-[#057A4B] hover:bg-[#ECFDF5]"
+              className="rounded-lg border border-[#D4DFD7] bg-[#F4F3F0] px-2 py-1.5 text-[11px] font-semibold text-[#1B1A18] hover:border-[#035D44] hover:bg-[#ECFDF5]"
             >
               {p.label}
             </button>
@@ -830,18 +830,18 @@ export function LimitingFactorsLab() {
         {/* Live Gauges */}
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-[#BFE0CE] bg-[#ECFDF5] p-3">
-            <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#057A4B]">
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#035D44]">
               Plant Food-Making Speed
             </div>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-extrabold text-[#14241E]">
+              <span className="font-mono text-3xl font-extrabold text-[#1B1A18]">
                 {model.relativeRatePct}%
               </span>
               <span className="text-[11px] text-[#3F4A44]">of top speed</span>
             </div>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#057A4B] to-emerald-400 transition-all duration-200"
+                className="h-full rounded-full bg-gradient-to-r from-[#035D44] to-emerald-400 transition-all duration-200"
                 style={{ width: `${model.relativeRatePct}%` }}
               />
             </div>
@@ -851,7 +851,7 @@ export function LimitingFactorsLab() {
             <div className="text-[10.5px] font-bold uppercase tracking-wider text-amber-800">
               Active Limiting Factor
             </div>
-            <div className="mt-1 text-sm font-extrabold text-[#14241E]">{model.limitingFactor}</div>
+            <div className="mt-1 text-sm font-extrabold text-[#1B1A18]">{model.limitingFactor}</div>
             <div className="mt-1 text-[11px] text-sky-800">
               Stomata Open: <strong className="font-mono">{model.stomatalPct}%</strong>
             </div>
@@ -860,15 +860,15 @@ export function LimitingFactorsLab() {
 
         {/* Live Light-Response Plateau Curve + Animated O2 Bubbles */}
         <div className="grid items-center gap-3 sm:grid-cols-12">
-          <div className="rounded-xl border border-[#DCE5DF] bg-[#FAFDFB] p-2.5 sm:col-span-8">
-            <div className="mb-1 text-[10.5px] font-bold text-[#14241E]">
+          <div className="rounded-xl border border-[#E6E3DC] bg-[#FAFDFB] p-2.5 sm:col-span-8">
+            <div className="mb-1 text-[10.5px] font-bold text-[#1B1A18]">
               Live Speed vs. Light Curve (Flat Line = Something Else Is Limiting!)
             </div>
             <svg viewBox="0 0 340 148" className="w-full">
               <line x1="40" y1="16" x2="40" y2="128" stroke="#94A3B8" strokeWidth="1.5" />
               <line x1="40" y1="128" x2="325" y2="128" stroke="#94A3B8" strokeWidth="1.5" />
-              <path d={curvePath} fill="none" stroke="#057A4B" strokeWidth="3" />
-              <circle cx={dotX} cy={dotY} r="6.5" fill="#F59E0B" stroke="#14241E" strokeWidth="2" />
+              <path d={curvePath} fill="none" stroke="#035D44" strokeWidth="3" />
+              <circle cx={dotX} cy={dotY} r="6.5" fill="#F59E0B" stroke="#1B1A18" strokeWidth="2" />
               <text x="180" y="143" textAnchor="middle" fill="#64748B" fontSize="9.5">
                 Light Intensity (0 → 1000 µmol/m²/s)
               </text>
@@ -878,7 +878,7 @@ export function LimitingFactorsLab() {
             </svg>
           </div>
 
-          <div className="flex h-full flex-col items-center justify-center rounded-xl border border-[#DCE5DF] bg-[#F0FDF9] p-2.5 text-center sm:col-span-4">
+          <div className="flex h-full flex-col items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#F0FDF9] p-2.5 text-center sm:col-span-4">
             <svg viewBox="0 0 110 120" className="h-24 w-24">
               <path d="M22 96 Q55 58 88 96 Q55 110 22 96 Z" fill="#16A34A" />
               {Array.from({ length: Math.max(1, Math.round(model.relativeRatePct / 16)) }).map((_, i) => (
@@ -894,7 +894,7 @@ export function LimitingFactorsLab() {
                 </circle>
               ))}
             </svg>
-            <div className="text-[10.5px] font-bold text-[#057A4B]">
+            <div className="text-[10.5px] font-bold text-[#035D44]">
               {model.relativeRatePct > 10 ? "Oxygen Bubbles Rising!" : "Very Few O₂ Bubbles"}
             </div>
           </div>
@@ -902,19 +902,19 @@ export function LimitingFactorsLab() {
 
         {/* Scientific Diagnosis & Transparent Model Assumptions */}
         <div className="space-y-2">
-          <p className="rounded-lg border border-[#DCE5DF] bg-[#F7FAF8] px-3 py-2 text-xs leading-relaxed text-[#14241E]">
+          <p className="rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-3 py-2 text-xs leading-relaxed text-[#1B1A18]">
             {model.diagnosis}
           </p>
           <button
             type="button"
             onClick={() => setShowAssumptions((s) => !s)}
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4E5C54] underline hover:text-[#14241E]"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4E5C54] underline hover:text-[#1B1A18]"
           >
             <Info className="h-3.5 w-3.5" />
             {showAssumptions ? "Hide Model Assumptions" : "View Scientific Model Assumptions"}
           </button>
           {showAssumptions && (
-            <p className="rounded-lg border border-[#DCE5DF] bg-[#FAF9F6] p-2.5 text-[11px] leading-snug text-[#4E5C54]">
+            <p className="rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] p-2.5 text-[11px] leading-snug text-[#4E5C54]">
               <strong>Model Assumptions:</strong> Qualitative C3 leaf model (relative 0–100% scale, not fabricated species-specific lab values). Uses saturating Michaelis–Menten kinetics for light and internal CO₂, stomatal closure under low soil water, and an asymmetric enzymatic temperature curve peaking near 26–28 °C with steep thermal decline above 37 °C.
             </p>
           )}
@@ -954,21 +954,21 @@ export function CompleteJourneyLab() {
   return (
     <div
       data-testid="complete-journey-lab"
-      className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[#DCE5DF] bg-[#F7FAF8] p-4 text-[#14241E]"
+      className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] p-4 text-[#1B1A18]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pr-[115px]">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#057A4B]">
+        <div className="flex items-center gap-2 text-xs font-bold text-[#035D44]">
           <Sparkles className="h-4 w-4 text-amber-500" />
           <span>Complete Photosynthesis Journey · 8 Connected Steps</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-[#BFE0CE] bg-[#ECFDF5] px-3 py-1 font-mono text-[11px] font-bold text-[#057A4B]">
+          <span className="rounded-full border border-[#BFE0CE] bg-[#ECFDF5] px-3 py-1 font-mono text-[11px] font-bold text-[#035D44]">
             6 CO₂ + 6 H₂O + Light → C₆H₁₂O₆ + 6 O₂
           </span>
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#057A4B] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#04623C]"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#035D44] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#04623C]"
           >
             {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
             {playing ? "Pause" : "Play"}
@@ -991,10 +991,10 @@ export function CompleteJourneyLab() {
               }}
               className={`rounded-xl border p-2.5 text-left transition-all ${
                 isCur
-                  ? "scale-[1.02] border-[#057A4B] bg-[#ECFDF5] shadow-md"
+                  ? "scale-[1.02] border-[#035D44] bg-[#ECFDF5] shadow-md"
                   : isPast
                   ? "border-[#CFE0D6] bg-white opacity-95"
-                  : "border-[#E5ECE7] bg-white/80 hover:border-[#057A4B]"
+                  : "border-[#E5ECE7] bg-white/80 hover:border-[#035D44]"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -1004,7 +1004,7 @@ export function CompleteJourneyLab() {
                 >
                   {idx + 1}
                 </span>
-                <span className="truncate text-[11px] font-bold text-[#14241E]">
+                <span className="truncate text-[11px] font-bold text-[#1B1A18]">
                   {st.title.replace(/^\d+\.\s*/, "")}
                 </span>
               </div>
@@ -1019,10 +1019,10 @@ export function CompleteJourneyLab() {
       {/* Active Stage Spotlight Footer */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#CFE0D6] bg-white px-4 py-3 shadow-xs">
         <div className="space-y-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#057A4B]">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#035D44]">
             Step {stepIdx + 1} of 8
           </div>
-          <h3 className="text-base font-extrabold text-[#14241E]">{active.title}</h3>
+          <h3 className="text-base font-extrabold text-[#1B1A18]">{active.title}</h3>
           <p className="max-w-2xl text-xs leading-relaxed text-[#4E5C54]">{active.detail}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -1032,7 +1032,7 @@ export function CompleteJourneyLab() {
               setPlaying(false);
               setStepIdx((i) => (i - 1 + JOURNEY_STEPS.length) % JOURNEY_STEPS.length);
             }}
-            className="rounded-lg border border-[#D4DFD7] bg-[#F7FAF8] px-3 py-1.5 text-xs font-bold text-[#14241E] hover:bg-[#EAF2ED]"
+            className="rounded-lg border border-[#D4DFD7] bg-[#F4F3F0] px-3 py-1.5 text-xs font-bold text-[#1B1A18] hover:bg-[#EAF2ED]"
           >
             ← Prev
           </button>
@@ -1042,7 +1042,7 @@ export function CompleteJourneyLab() {
               setPlaying(false);
               setStepIdx((i) => (i + 1) % JOURNEY_STEPS.length);
             }}
-            className="rounded-lg bg-[#057A4B] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#04623C]"
+            className="rounded-lg bg-[#035D44] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#04623C]"
           >
             Next →
           </button>
