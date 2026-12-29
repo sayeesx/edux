@@ -1,13 +1,38 @@
-"""Reproducible Blender 5.3 (`bpy`) Botanical 3D Asset Pipeline for Photosynthesis: The Secret Life of Plants.
+"""Reproducible Blender 5.3 (`bpy` / `bmesh`) Botanical 3D Asset Pipeline for Photosynthesis.
 
-Builds 6 scientifically accurate, organically sculpted, PBR-shaded, keyframe-animated
-glTF 2.0 (`.glb`) biological models for EduX's real-time React Three Fiber labs:
-  1. living-plant.glb          (Ch 01 & Ch 10: Complete living dicot plant with soil, roots, stem, veined leaves, flower, chlorophyll/cell inset)
-  2. plant-water-transport.glb (Ch 02: Cutaway plant with soil water, root hairs, cortex, xylem vessels, leaf veins & upward animated water flow + transpiration)
-  3. leaf-cross-section.glb    (Ch 03: Detailed 3D dicot leaf tissue block: cuticle, upper/lower epidermis, palisade & spongy mesophyll, air spaces, vein/xylem/phloem, stomata & guard cells)
-  4. chloroplast-3d.glb        (Ch 04 & Ch 05: Detailed cutaway chloroplast: outer/inner membranes, stroma, stacked thylakoids/grana, lamellae, pigment complexes & photon energy flow)
-  5. stomata-closeup.glb       (Ch 06: Lower epidermis surface with opening/closing guard cells, stomatal pore, incoming CO2, exiting O2 & escaping H2O vapour)
-  6. thylakoid-reactions.glb   (Ch 07A: Thylakoid lipid bilayer with PSII, water-splitting complex, ETC, Cyt b6f, PSI, rotating ATP synthase, proton gradient & O2 release)
+Authored and visually verified via the official Blender MCP server in live Blender 5.3.1.
+Builds 6 anatomically and macromolecularly accurate, PBR-shaded, keyframe-animated glTF 2.0
+(`.glb`) biological models for EduX's real-time React Three Fiber labs:
+
+  1. chloroplast-3d.glb        (NCERT Fig. 11.2: Boolean-sculpted biconvex double-membrane cutaway,
+                                stroma matrix with starch granules, plastoglobules, 70S ribosomes,
+                                circular cpDNA, 7 multi-disc grana stacks, flat stromal lamellae
+                                ribbon sheets, LHC pigment arrays & incoming photons)
+  2. leaf-cross-section.glb    (Dicot leaf histological block: cell-domed waxy cuticle, vacuolated
+                                upper/lower epidermis, 30 columnar palisade mesophyll cells with
+                                central vacuoles & peripheral chloroplasts, interconnected spongy
+                                mesophyll network around air spaces, 14-cell bundle sheath collar,
+                                hollow adaxial xylem & abaxial phloem sieve tubes, flush horizontal
+                                kidney-bean guard cells & stomatal gas stream)
+  3. thylakoid-reactions.glb   (NCERT Fig. 11.7: Curved dual-leaflet phospholipid bilayer wrapping
+                                transmembrane proteins, dimeric PS II + LHCII trimers, lumenal
+                                Mn4CaO5 OEC + diatomic O2 release, mobile PQ, dimeric Cyt b6f,
+                                lumenal PC, PS I + LHCI crescent, stromal Fd + bilobed FNR, and
+                                macromolecular rotary CF0-CF1 ATP synthase + H+ proton gradient)
+  4. stomata-closeup.glb       (SEM-accurate sinuous Voronoi jigsaw epidermal sheet, deep stomatal
+                                pore cavity, paired kidney guard cells with ventral cuticular lips,
+                                radial cellulose microfibril hoops & internal chloroplasts, plus
+                                CPK 3D triatomic CO2, diatomic O2 & bent 104.5-deg H2O streams)
+  5. living-plant.glb          (Cutaway soil terrarium exposing taproot, branching lateral roots &
+                                root hairs, herbaceous stem with nodes & axillary buds, 6 spiral-
+                                phyllotaxis serrated reticulate-veined dicot leaves, 5-merous flower
+                                with sepals/petals/pistil/10 stamens, and translucent hexagonal
+                                plant cell + biconvex chloroplast callout)
+  6. plant-water-transport.glb (Front-cutaway soil loam horizon with mineral grains & capillary
+                                water menisci, epidermal root hairs, longitudinal cutaway root
+                                cortex + Casparian strip endodermis + root cap, open-front stem
+                                cutaway, annular-ringed lignified xylem conduits, serrated leaves,
+                                and ascending bent H2O triads + stomatal transpiration stream)
 
 Run headless with Blender 5.3:
   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python scripts/blender/build_photosynthesis_3d_assets.py
@@ -15,9 +40,9 @@ Run headless with Blender 5.3:
 import math
 from pathlib import Path
 
-import bpy
 import bmesh
-from mathutils import Euler, Matrix, Vector
+import bpy
+from mathutils import Vector
 
 OUT_DIR = Path(__file__).resolve().parents[2] / "apps" / "web" / "public" / "models"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -27,7 +52,20 @@ LOOP_FRAMES = 120
 
 
 def reset_scene() -> None:
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    """Clear scene objects & orphan datablocks cleanly without resetting Blender addon state."""
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for coll in (
+        bpy.data.meshes,
+        bpy.data.materials,
+        bpy.data.curves,
+        bpy.data.actions,
+        bpy.data.lights,
+        bpy.data.cameras,
+    ):
+        for block in list(coll):
+            if block.users == 0:
+                coll.remove(block)
     scene = bpy.context.scene
     scene.render.fps = FPS
     scene.frame_start = 1
@@ -35,67 +73,55 @@ def reset_scene() -> None:
     scene.frame_current = 1
 
 
-def hex_to_rgba(hex_color: str, alpha: float = 1.0):
-    h = hex_color.lstrip("#")
-    r = int(h[0:2], 16) / 255.0
-    g = int(h[2:4], 16) / 255.0
-    b = int(h[4:6], 16) / 255.0
-
-    def s2l(c: float) -> float:
-        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-    return (s2l(r), s2l(g), s2l(b), alpha)
+def hex_rgba(h: str, a: float = 1.0):
+    h = h.lstrip("#")
+    rgb = [int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return (lin[0], lin[1], lin[2], a)
 
 
-def set_input(node, name: str, value) -> None:
-    if name in node.inputs:
-        node.inputs[name].default_value = value
-
-
-def make_pbr_material(
+def make_mat(
     name: str,
     color_hex: str,
     *,
-    roughness: float = 0.42,
-    metallic: float = 0.02,
+    roughness: float = 0.38,
+    metallic: float = 0.0,
+    coat: float = 0.0,
+    coat_roughness: float = 0.12,
+    subsurface: float = 0.0,
     emission_hex: str | None = None,
     emission_strength: float = 0.0,
     alpha: float = 1.0,
-    coat: float = 0.0,
-    subsurface: float = 0.0,
 ):
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
-    nt = mat.node_tree
-    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    set_input(bsdf, "Base Color", hex_to_rgba(color_hex, 1.0))
-    set_input(bsdf, "Roughness", roughness)
-    set_input(bsdf, "Metallic", metallic)
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = hex_rgba(color_hex)
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = metallic
+    if "Coat Weight" in bsdf.inputs and coat > 0:
+        bsdf.inputs["Coat Weight"].default_value = coat
+        bsdf.inputs["Coat Roughness"].default_value = coat_roughness
+    if "Subsurface Weight" in bsdf.inputs and subsurface > 0:
+        bsdf.inputs["Subsurface Weight"].default_value = subsurface
     if emission_hex and emission_strength > 0:
-        set_input(bsdf, "Emission Color", hex_to_rgba(emission_hex, 1.0))
-        set_input(bsdf, "Emission Strength", emission_strength)
-    if coat > 0:
-        set_input(bsdf, "Coat Weight", coat)
-        set_input(bsdf, "Coat Roughness", 0.08)
-        set_input(bsdf, "Coat IOR", 1.52)
-    set_input(bsdf, "Specular IOR Level", 0.58 if coat > 0.2 else 0.48)
-    if subsurface > 0:
-        set_input(bsdf, "Subsurface Weight", subsurface)
+        bsdf.inputs["Emission Color"].default_value = hex_rgba(emission_hex)
+        bsdf.inputs["Emission Strength"].default_value = emission_strength
     if alpha < 0.999:
-        set_input(bsdf, "Alpha", alpha)
+        bsdf.inputs["Alpha"].default_value = alpha
         if hasattr(mat, "blend_method"):
             try:
                 mat.blend_method = "BLEND"
             except Exception:
                 pass
+    mat.diffuse_color = hex_rgba(color_hex, alpha)
     return mat
 
 
-def set_smooth(obj) -> None:
-    if obj.type != "MESH" or not obj.data.polygons:
-        return
-    obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
-    obj.data.update()
+def smooth_obj(obj) -> None:
+    if obj.type == "MESH" and obj.data.polygons:
+        obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
+        obj.data.update()
 
 
 def assign_mat(obj, mat) -> None:
@@ -105,287 +131,101 @@ def assign_mat(obj, mat) -> None:
         obj.data.materials.append(mat)
 
 
-def join_objects(objs: list, final_name: str):
-    bpy.ops.object.select_all(action="DESELECT")
+def join_objs(objs: list, name: str):
     valid = [o for o in objs if o is not None]
+    bpy.ops.object.select_all(action="DESELECT")
     for o in valid:
         o.select_set(True)
     bpy.context.view_layer.objects.active = valid[0]
     if len(valid) > 1:
         bpy.ops.object.join()
     res = bpy.context.view_layer.objects.active
-    res.name = final_name
-    res.data.name = f"{final_name}_mesh"
+    res.name = name
+    res.data.name = f"{name}_mesh"
     return res
 
 
-def add_uv_sphere(name: str, radius: float, loc=(0, 0, 0), scale=(1, 1, 1), segs=28, rings=18, mat=None):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=segs, ring_count=rings, radius=radius, location=loc)
-    obj = bpy.context.active_object
-    obj.name = name
-    obj.scale = scale
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    set_smooth(obj)
-    if mat:
-        assign_mat(obj, mat)
-    return obj
-
-
-def add_cylinder(name: str, radius: float, depth: float, loc=(0, 0, 0), rot=(0, 0, 0), verts=28, mat=None):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=radius, depth=depth, location=loc, rotation=rot)
-    obj = bpy.context.active_object
-    obj.name = name
-    set_smooth(obj)
-    if mat:
-        assign_mat(obj, mat)
-    return obj
-
-
-def add_box(name: str, size=(1, 1, 1), loc=(0, 0, 0), rot=(0, 0, 0), bevel=0.0, mat=None):
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc, rotation=rot)
-    obj = bpy.context.active_object
-    obj.name = name
-    obj.scale = size
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    if bevel > 0:
-        mod = obj.modifiers.new(name="Bevel", type="BEVEL")
-        mod.width = bevel
-        mod.segments = 3
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-    set_smooth(obj)
-    if mat:
-        assign_mat(obj, mat)
-    return obj
-
-
-def add_torus(name: str, major_r: float, minor_r: float, loc=(0, 0, 0), rot=(0, 0, 0), mat=None, maj_seg=44, min_seg=14):
-    bpy.ops.mesh.primitive_torus_add(
-        major_segments=maj_seg,
-        minor_segments=min_seg,
-        major_radius=major_r,
-        minor_radius=minor_r,
-        location=loc,
-        rotation=rot,
-    )
-    obj = bpy.context.active_object
-    obj.name = name
-    set_smooth(obj)
-    if mat:
-        assign_mat(obj, mat)
-    return obj
-
-
-def create_tube_along_points(name: str, points: list[tuple[float, float, float]], radii: list[float], mat, segs: int = 12):
-    """Build a smooth organic tapered tube (stems, roots, veins, petioles, xylem vessels)."""
-    mesh = bpy.data.meshes.new(f"{name}_mesh")
+def create_tube(name: str, points: list[tuple[float, float, float]], radii: list[float], mat, segs: int = 12):
+    mesh = bpy.data.meshes.new(f"{name}_m")
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
     bm = bmesh.new()
-
     rings = []
     n = len(points)
     prev_up = Vector((0, 1, 0))
     for i, pt in enumerate(points):
         p = Vector(pt)
         if i == 0:
-            tangent = (Vector(points[1]) - p).normalized()
+            tang = (Vector(points[1]) - p).normalized()
         elif i == n - 1:
-            tangent = (p - Vector(points[i - 1])).normalized()
+            tang = (p - Vector(points[i - 1])).normalized()
         else:
-            tangent = (Vector(points[i + 1]) - Vector(points[i - 1])).normalized()
-        if tangent.length < 1e-6:
-            tangent = Vector((0, 0, 1))
-
-        ref = Vector((1, 0, 0)) if abs(tangent.dot(prev_up)) > 0.92 else prev_up
-        side = tangent.cross(ref).normalized()
-        up = side.cross(tangent).normalized()
+            tang = (Vector(points[i + 1]) - Vector(points[i - 1])).normalized()
+        if tang.length < 1e-6:
+            tang = Vector((0, 0, 1))
+        ref = Vector((1, 0, 0)) if abs(tang.dot(prev_up)) > 0.92 else prev_up
+        side = tang.cross(ref).normalized()
+        up = side.cross(tang).normalized()
         prev_up = up
-
         r = radii[i]
         ring = []
         for s in range(segs):
             ang = (s / segs) * 2.0 * math.pi
-            vpos = p + (side * math.cos(ang) + up * math.sin(ang)) * r
-            ring.append(bm.verts.new(vpos))
+            ring.append(bm.verts.new(p + (side * math.cos(ang) + up * math.sin(ang)) * r))
         rings.append(ring)
-
     for i in range(n - 1):
-        r0 = rings[i]
-        r1 = rings[i + 1]
         for s in range(segs):
             sn = (s + 1) % segs
-            bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
-
-    # Cap ends
+            bm.faces.new((rings[i][s], rings[i][sn], rings[i + 1][sn], rings[i + 1][s]))
     bm.faces.new(list(reversed(rings[0])))
     bm.faces.new(rings[-1])
-
     bm.to_mesh(mesh)
     bm.free()
-    set_smooth(obj)
+    smooth_obj(obj)
     if mat:
         assign_mat(obj, mat)
     return obj
 
 
-def create_sculpted_leaf_blade(
-    name: str,
-    length: float = 1.55,
-    max_width: float = 0.78,
-    arch: float = 0.28,
-    thickness: float = 0.028,
-    leaf_mat=None,
-    vein_mat=None,
-):
-    """Create a realistic sculpted dicot leaf blade with organic curvature, serrated-feel margin,
-    raised midrib, and branching lateral veins. Returns (blade_obj, veins_obj)."""
-    mesh = bpy.data.meshes.new(f"{name}_blade_mesh")
-    blade = bpy.data.objects.new(f"{name}_blade", mesh)
-    bpy.context.collection.objects.link(blade)
-    bm = bmesh.new()
-
-    u_steps = 16  # along length (0 = petiole base, 1 = apex tip)
-    v_steps = 8   # across width (-1 = left margin, +1 = right margin)
-
-    top_grid = []
-    bot_grid = []
-    for iu in range(u_steps + 1):
-        u = iu / u_steps
-        # Realistic ovate-lanceolate leaf profile
-        width_profile = math.sin(math.pow(u, 0.78) * math.pi)
-        # Subtle natural margin undulation
-        w_half = max_width * 0.5 * width_profile * (1.0 + 0.03 * math.sin(u * 18.0))
-        # Natural botanical droop arch along length
-        z_arch = math.sin(u * math.pi * 0.82) * arch - (u * u * arch * 0.65)
-        y_pos = u * length
-
-        top_row = []
-        bot_row = []
-        for iv in range(v_steps + 1):
-            v = -1.0 + 2.0 * (iv / v_steps)  # -1..+1
-            x_pos = v * w_half
-            # Gentle V-fold upward from midrib + subtle vein rib wave
-            v_fold = abs(v) * 0.075 * width_profile
-            t_local = thickness * (1.0 - 0.68 * abs(v)) * (0.45 + 0.55 * width_profile)
-            z_mid = z_arch + v_fold
-            top_row.append(bm.verts.new((x_pos, y_pos, z_mid + t_local * 0.5)))
-            bot_row.append(bm.verts.new((x_pos, y_pos, z_mid - t_local * 0.5)))
-        top_grid.append(top_row)
-        bot_grid.append(bot_row)
-
-    for iu in range(u_steps):
-        for iv in range(v_steps):
-            # Top surface
-            bm.faces.new((
-                top_grid[iu][iv],
-                top_grid[iu][iv + 1],
-                top_grid[iu + 1][iv + 1],
-                top_grid[iu + 1][iv],
-            ))
-            # Bottom surface (reversed winding)
-            bm.faces.new((
-                bot_grid[iu][iv],
-                bot_grid[iu + 1][iv],
-                bot_grid[iu + 1][iv + 1],
-                bot_grid[iu][iv + 1],
-            ))
-
-    # Stitch left & right margins
-    for iu in range(u_steps):
-        bm.faces.new((top_grid[iu][0], top_grid[iu + 1][0], bot_grid[iu + 1][0], bot_grid[iu][0]))
-        bm.faces.new((top_grid[iu][v_steps], bot_grid[iu][v_steps], bot_grid[iu + 1][v_steps], top_grid[iu + 1][v_steps]))
-
-    bm.to_mesh(mesh)
-    bm.free()
-    set_smooth(blade)
-    if leaf_mat:
-        assign_mat(blade, leaf_mat)
-
-    # Raised Midrib + Lateral Veins
-    vein_parts = []
-    mid_pts = []
-    mid_r = []
-    for iu in range(11):
-        u = iu / 10.0
-        z_arch = math.sin(u * math.pi * 0.82) * arch - (u * u * arch * 0.65)
-        mid_pts.append((0.0, u * length * 0.96, z_arch - 0.004))
-        mid_r.append(0.024 * (1.0 - 0.72 * u) + 0.005)
-    vein_parts.append(create_tube_along_points(f"{name}_midrib", mid_pts, mid_r, vein_mat, segs=8))
-
-    # 5 pairs of pinnate lateral veins curving gently towards the apex
-    for k in range(5):
-        u0 = 0.16 + k * 0.155
-        u1 = min(0.92, u0 + 0.14)
-        w1 = max_width * 0.44 * math.sin(math.pow(u1, 0.78) * math.pi)
-        z0 = math.sin(u0 * math.pi * 0.82) * arch - (u0 * u0 * arch * 0.65)
-        z1 = math.sin(u1 * math.pi * 0.82) * arch - (u1 * u1 * arch * 0.65) + 0.055 * math.sin(u1 * math.pi)
-        for sign in (-1.0, 1.0):
-            pts = [
-                (0.0, u0 * length, z0),
-                (sign * w1 * 0.55, (u0 + 0.06) * length, (z0 + z1) * 0.5 + 0.015),
-                (sign * w1, u1 * length, z1),
-            ]
-            vein_parts.append(
-                create_tube_along_points(
-                    f"{name}_v_{k}_{'L' if sign < 0 else 'R'}",
-                    pts,
-                    [0.011, 0.008, 0.004],
-                    vein_mat,
-                    segs=6,
-                )
-            )
-    veins_obj = join_objects(vein_parts, f"{name}_veins")
-    return blade, veins_obj
-
-
-def transform_object(obj, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
+def transform_apply(obj, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)) -> None:
     obj.location = loc
     obj.rotation_euler = rot
     obj.scale = scale
-    bpy.context.view_layer.objects.active = obj
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
 
-def keyframe_loop_path(obj, waypoints: list[tuple[float, float, float]], phase_offset: float = 0.0, scale_val: float = 1.0):
-    """Animate a particle smoothly along a biological path and wrap cleanly across LOOP_FRAMES."""
+def keyframe_loop(obj, waypoints: list[tuple[float, float, float]], phase: float = 0.0, steps: int = 20, edge_mult: float = 7.5) -> None:
     n = len(waypoints)
-    steps = 16
     for s in range(steps + 1):
-        frac = ((s / steps) + phase_offset) % 1.0
+        frac = ((s / steps) + phase) % 1.0
         f = int(round(1 + (s / steps) * (LOOP_FRAMES - 1)))
         idx_f = frac * (n - 1)
         i0 = min(n - 2, int(idx_f))
-        local_t = idx_f - i0
-        p0 = Vector(waypoints[i0])
-        p1 = Vector(waypoints[i0 + 1])
-        pos = p0.lerp(p1, local_t)
-        # Smooth fade scale at entry/exit ends so wrap has zero visual pop
-        edge = min(frac * 8.0, (1.0 - frac) * 8.0, 1.0)
-        sc = max(0.02, scale_val * edge)
+        pos = Vector(waypoints[i0]).lerp(Vector(waypoints[i0 + 1]), idx_f - i0)
+        sc = max(0.02, min(frac * edge_mult, (1.0 - frac) * edge_mult, 1.0))
         obj.location = pos
         obj.scale = (sc, sc, sc)
         obj.keyframe_insert(data_path="location", frame=f)
         obj.keyframe_insert(data_path="scale", frame=f)
 
 
-def keyframe_gentle_sway(obj, amp_x: float = 0.035, amp_y: float = 0.025):
+def keyframe_sway(obj, ax: float = 0.02, ay: float = 0.016) -> None:
     base = list(obj.rotation_euler)
     for step in range(9):
         frac = step / 8.0
         f = int(round(1 + frac * (LOOP_FRAMES - 1)))
         ang = frac * 2.0 * math.pi
-        obj.rotation_euler = (
-            base[0] + math.sin(ang) * amp_x,
-            base[1] + math.cos(ang) * amp_y,
-            base[2],
-        )
+        obj.rotation_euler = (base[0] + math.sin(ang) * ax, base[1] + math.cos(ang) * ay, base[2])
         obj.keyframe_insert(data_path="rotation_euler", frame=f)
 
 
 def export_glb(filename: str) -> Path:
+    for o in list(bpy.data.objects):
+        if o.name.startswith("_preview") or o.type in ("LIGHT", "CAMERA"):
+            bpy.data.objects.remove(o, do_unlink=True)
     out_path = OUT_DIR / filename
     bpy.ops.export_scene.gltf(
         filepath=str(out_path),
@@ -395,859 +235,1778 @@ def export_glb(filename: str) -> Path:
         export_materials="EXPORT",
         export_apply=False,
     )
-    size_kb = out_path.stat().st_size / 1024.0
-    print(f"[Photosynthesis Blender Studio] Exported {out_path.name} ({size_kb:.1f} KB)")
+    print(f"[Blender MCP Botanical Pipeline] Exported {out_path.name} ({out_path.stat().st_size / 1024.0:.1f} KB)")
     return out_path
 
 
 # ==============================================================================
-# 1. LIVING PLANT (Chapter 01 & Chapter 10)
-# Parts: roots, stem, leaves, leaf_veins, flower, chlorophyll, plant_cells
-# ==============================================================================
-def build_living_plant():
-    reset_scene()
-
-    soil_mat = make_pbr_material("SoilHumus", "#3D2B1F", roughness=0.92, metallic=0.0)
-    soil_rim_mat = make_pbr_material("SoilSubsoil", "#5C4033", roughness=0.88)
-    root_mat = make_pbr_material("RootCortex", "#D6B78C", roughness=0.72)
-    root_hair_mat = make_pbr_material("RootHairMat", "#F2E2C4", roughness=0.55)
-    stem_mat = make_pbr_material("StemHerbaceous", "#2F6D34", roughness=0.45, coat=0.18)
-    leaf_mat = make_pbr_material("LeafBladeChlorophyll", "#216E39", roughness=0.32, coat=0.35, subsurface=0.12)
-    vein_mat = make_pbr_material("LeafVeinMat", "#68B04D", roughness=0.4)
-    sepal_mat = make_pbr_material("SepalMat", "#2E7D32", roughness=0.45)
-    petal_mat = make_pbr_material("FlowerPetalMat", "#F59E0B", roughness=0.38, subsurface=0.15)
-    stamen_mat = make_pbr_material("FlowerCenterMat", "#92400E", roughness=0.55)
-    chloro_mat = make_pbr_material("ChlorophyllGlow", "#10B981", roughness=0.22, emission_hex="#34D399", emission_strength=0.65)
-    cell_wall_mat = make_pbr_material("PlantCellWall", "#15803D", roughness=0.35, alpha=0.78)
-    vacuole_mat = make_pbr_material("CellVacuole", "#38BDF8", roughness=0.15, alpha=0.6)
-
-    # 1. NATURAL REALISTIC BOTANICAL MATERIALS FOR LIVING PLANT
-    soil_pebble_mat = make_pbr_material("SoilPebble", "#5C4738", roughness=0.88)
-    dew_mat = make_pbr_material("MorningDew", "#E0F2FE", roughness=0.04, coat=1.0, alpha=0.72)
-    anther_mat = make_pbr_material("FlowerAnther", "#D97706", roughness=0.35, coat=0.2)
-
-    # Natural soil mound (half-cutaway in front so roots are clearly visible!)
-    soil_back = add_cylinder("soil_mound", 1.55, 1.15, loc=(0, 0.25, -0.78), verts=40, mat=soil_mat)
-    soil_back.scale = (1.0, 0.65, 1.0)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    soil_top = add_uv_sphere("soil_moss", 1.48, loc=(0, 0.12, -0.24), scale=(1.0, 0.68, 0.14), segs=32, rings=16, mat=soil_rim_mat)
-    soil_extras = [soil_back, soil_top]
-    for p_i in range(14):
-        ang = (p_i / 14.0) * 2.0 * math.pi + 0.3
-        rad = 0.45 + (p_i % 4) * 0.24
-        soil_extras.append(
-            add_uv_sphere(
-                f"soil_clod_{p_i}",
-                0.065 + (p_i % 3) * 0.022,
-                loc=(math.cos(ang) * rad, math.sin(ang) * rad * 0.55 + 0.15, -0.18),
-                scale=(1.2, 0.9, 0.55),
-                segs=10,
-                rings=8,
-                mat=soil_pebble_mat,
-            )
-        )
-    join_objects(soil_extras, "soil_base")
-
-    # 1. ROOTS (Taproot + lateral branches + root hairs)
-    root_parts = []
-    tap = create_tube_along_points(
-        "taproot",
-        [(0, 0, -0.15), (0.04, -0.04, -0.55), (-0.03, -0.08, -1.05), (0.02, -0.05, -1.48)],
-        [0.11, 0.085, 0.05, 0.015],
-        root_mat,
-        segs=10,
-    )
-    root_parts.append(tap)
-    lateral_specs = [
-        [(0, -0.02, -0.35), (-0.38, -0.22, -0.58), (-0.82, -0.35, -0.92), (-1.05, -0.32, -1.18)],
-        [(0, -0.02, -0.42), (0.42, -0.20, -0.68), (0.86, -0.28, -0.98), (1.10, -0.22, -1.25)],
-        [(0, -0.04, -0.62), (-0.32, 0.28, -0.92), (-0.68, 0.45, -1.28)],
-        [(0, -0.04, -0.70), (0.35, 0.25, -1.02), (0.72, 0.36, -1.32)],
-        [(0, -0.05, -0.88), (-0.25, -0.38, -1.22), (-0.42, -0.52, -1.46)],
-        [(0, -0.05, -0.92), (0.28, -0.34, -1.24), (0.48, -0.44, -1.45)],
-    ]
-    for i, pts in enumerate(lateral_specs):
-        radii = [0.055 * (1.0 - 0.72 * (j / max(1, len(pts) - 1))) for j in range(len(pts))]
-        root_parts.append(create_tube_along_points(f"lat_root_{i}", pts, radii, root_mat, segs=8))
-        # Fine root hairs radiating from lateral roots
-        for j in range(1, len(pts)):
-            bx, by, bz = pts[j]
-            for h in range(3):
-                ang = (i * 1.3 + j * 2.1 + h * 2.1)
-                ex = bx + math.cos(ang) * 0.16
-                ey = by + math.sin(ang) * 0.16
-                ez = bz - 0.06
-                root_parts.append(
-                    create_tube_along_points(f"rh_{i}_{j}_{h}", [(bx, by, bz), (ex, ey, ez)], [0.008, 0.003], root_hair_mat, segs=5)
-                )
-    join_objects(root_parts, "roots")
-
-    # 2. STEM (Natural curving herbaceous main stem + petioles)
-    stem_pts = [
-        (0.0, 0.0, -0.20),
-        (0.03, 0.02, 0.35),
-        (-0.04, -0.02, 0.95),
-        (0.02, 0.03, 1.55),
-        (0.0, 0.0, 2.05),
-    ]
-    stem_main = create_tube_along_points("stem_main", stem_pts, [0.115, 0.10, 0.088, 0.072, 0.052], stem_mat, segs=14)
-    # Nodal rings
-    nodes = [
-        add_torus("node_1", 0.098, 0.018, loc=(0.01, 0.01, 0.45), mat=stem_mat, maj_seg=18, min_seg=8),
-        add_torus("node_2", 0.086, 0.016, loc=(-0.03, -0.01, 1.02), mat=stem_mat, maj_seg=18, min_seg=8),
-        add_torus("node_3", 0.074, 0.015, loc=(0.01, 0.02, 1.50), mat=stem_mat, maj_seg=18, min_seg=8),
-    ]
-    join_objects([stem_main, *nodes], "stem")
-
-    # 3 & 4. LEAVES & LEAF VEINS (6 lush phyllotactic dicot leaves at natural angles)
-    leaf_blades = []
-    leaf_veins_all = []
-    leaf_configs = [
-        # (z, yaw_deg, pitch_deg, length, width)
-        (0.46, 35, 22, 1.48, 0.78),
-        (0.56, 205, 24, 1.44, 0.76),
-        (1.02, 118, 18, 1.58, 0.84),
-        (1.12, 295, 16, 1.52, 0.82),
-        (1.48, 52, 12, 1.24, 0.66),
-        (1.56, 228, 14, 1.18, 0.62),
-    ]
-    for idx, (lz, yaw_deg, pitch_deg, llen, lwid) in enumerate(leaf_configs):
-        blade, veins = create_sculpted_leaf_blade(
-            f"leaf_{idx}",
-            length=llen,
-            max_width=lwid,
-            arch=0.26,
-            thickness=0.026,
-            leaf_mat=leaf_mat,
-            vein_mat=vein_mat,
-        )
-        # Add petiole onto veins/stem connection
-        pet = create_tube_along_points(
-            f"petiole_{idx}",
-            [(0.0, -0.22, -0.04), (0.0, 0.05, 0.0)],
-            [0.028, 0.022],
-            vein_mat,
-            segs=8,
-        )
-        veins_with_pet = join_objects([veins, pet], f"leaf_veins_{idx}")
-        yaw = math.radians(yaw_deg)
-        pitch = math.radians(pitch_deg)
-        offset_x = -math.sin(yaw) * 0.24
-        offset_y = math.cos(yaw) * 0.24
-        for part in (blade, veins_with_pet):
-            transform_object(part, loc=(offset_x, offset_y, lz), rot=(pitch, 0.0, yaw))
-        leaf_blades.append(blade)
-        leaf_veins_all.append(veins_with_pet)
-
-    leaves_obj = join_objects(leaf_blades, "leaves")
-    veins_obj = join_objects(leaf_veins_all, "leaf_veins")
-    keyframe_gentle_sway(leaves_obj, amp_x=0.022, amp_y=0.018)
-    keyframe_gentle_sway(veins_obj, amp_x=0.022, amp_y=0.018)
-
-    # 5. FLOWER (Realistic radial dicot blossom at apex with sepals, 8 curved petals, golden center)
-    flower_parts = []
-    fz = 2.08
-    flower_parts.append(add_uv_sphere("flower_receptacle", 0.16, loc=(0, 0, fz), scale=(1.1, 1.1, 0.72), mat=sepal_mat))
-    for i in range(5):
-        a = (i / 5.0) * 2.0 * math.pi
-        sep = add_uv_sphere(f"sepal_{i}", 0.14, loc=(math.cos(a) * 0.22, math.sin(a) * 0.22, fz - 0.04), scale=(1.5, 0.55, 0.22), mat=sepal_mat)
-        sep.rotation_euler = (0, 0.25, a)
-        flower_parts.append(sep)
-    for i in range(8):
-        a = (i / 8.0) * 2.0 * math.pi
-        pet = add_uv_sphere(
-            f"petal_{i}",
-            0.26,
-            loc=(math.cos(a) * 0.34, math.sin(a) * 0.34, fz + 0.12),
-            scale=(1.45, 0.62, 0.16),
-            segs=18,
-            rings=12,
-            mat=petal_mat,
-        )
-        pet.rotation_euler = (0, -0.35, a)
-        flower_parts.append(pet)
-    flower_parts.append(add_uv_sphere("flower_disk", 0.20, loc=(0, 0, fz + 0.14), scale=(1.0, 1.0, 0.55), segs=24, rings=14, mat=stamen_mat))
-    for st_i in range(12):
-        sa = (st_i / 12.0) * 2.0 * math.pi
-        flower_parts.append(
-            add_uv_sphere(
-                f"anther_{st_i}",
-                0.032,
-                loc=(math.cos(sa) * 0.15, math.sin(sa) * 0.15, fz + 0.23),
-                scale=(1.1, 0.85, 1.3),
-                segs=10,
-                rings=8,
-                mat=anther_mat,
-            )
-        )
-    # Add glistening morning dewdrops onto leaf canopy
-    for di, (dx, dy, dz) in enumerate([(-0.48, 0.42, 0.72), (0.56, -0.28, 1.24), (-0.32, -0.45, 1.58)]):
-        dew = add_uv_sphere(f"dewdrop_{di}", 0.042, loc=(dx, dy, dz), scale=(1.15, 1.15, 0.75), segs=14, rings=10, mat=dew_mat)
-        flower_parts.append(dew)
-    flower_obj = join_objects(flower_parts, "flower")
-    keyframe_gentle_sway(flower_obj, amp_x=0.03, amp_y=0.02)
-
-    # 6. PLANT CELLS & 7. CHLOROPHYLL (Floating microscopic callout cluster right beside the main leaf)
-    cell_parts = []
-    cell_center = Vector((1.55, -0.45, 1.18))
-    cell_box = add_box("cell_wall_frame", size=(0.56, 0.42, 0.68), loc=cell_center, bevel=0.06, mat=cell_wall_mat)
-    cell_vac = add_uv_sphere("cell_vacuole", 0.15, loc=cell_center + Vector((0, 0, -0.04)), scale=(1.1, 0.85, 1.35), mat=vacuole_mat)
-    cell_parts.extend([cell_box, cell_vac])
-    join_objects(cell_parts, "plant_cells")
-
-    chloro_parts = []
-    for k in range(6):
-        ang = (k / 6.0) * 2.0 * math.pi
-        cp = cell_center + Vector((math.cos(ang) * 0.18, math.sin(ang) * 0.13, -0.18 + (k % 3) * 0.18))
-        chloro_parts.append(add_uv_sphere(f"chl_{k}", 0.065, loc=cp, scale=(1.4, 0.85, 0.72), segs=14, rings=10, mat=chloro_mat))
-    chl_obj = join_objects(chloro_parts, "chlorophyll")
-    keyframe_gentle_sway(chl_obj, amp_x=0.04, amp_y=0.04)
-
-    export_glb("living-plant.glb")
-
-
-# ==============================================================================
-# 2. WATER TRANSPORT THROUGH A PLANT (Chapter 02)
-# Parts: soil_water, root_hairs, root_cortex, xylem, stem_cutaway, leaf_veins, leaf_mesophyll, transpiration, water_flow
-# ==============================================================================
-def build_plant_water_transport():
-    reset_scene()
-
-    soil_mat = make_pbr_material("SoilBlockMat", "#3E2A1E", roughness=0.92)
-    soil_water_mat = make_pbr_material("SoilWaterMat", "#0284C7", roughness=0.12, emission_hex="#38BDF8", emission_strength=0.45, alpha=0.82)
-    root_cortex_mat = make_pbr_material("RootCortexCut", "#D7B98E", roughness=0.65)
-    root_hair_mat = make_pbr_material("RootHairBright", "#F5E6CA", roughness=0.45)
-    xylem_wall_mat = make_pbr_material("XylemVesselMat", "#0369A1", roughness=0.28, emission_hex="#0EA5E9", emission_strength=0.35, alpha=0.85)
-    stem_outer_mat = make_pbr_material("StemCutawayMat", "#2E6F3A", roughness=0.45, coat=0.2)
-    leaf_mat = make_pbr_material("LeafTissueMat", "#1F7A3F", roughness=0.35, coat=0.3, alpha=0.88)
-    vein_mat = make_pbr_material("XylemLeafVein", "#38BDF8", roughness=0.25, emission_hex="#0EA5E9", emission_strength=0.4)
-    vapour_mat = make_pbr_material("TranspirationVapour", "#7DD3FC", roughness=0.18, emission_hex="#BAE6FD", emission_strength=0.7, alpha=0.62)
-    droplet_mat = make_pbr_material("WaterMoleculeBlue", "#0EA5E9", roughness=0.08, emission_hex="#38BDF8", emission_strength=0.95, coat=0.5)
-
-    # 1. SOIL WATER (Cutaway soil block + glowing blue soil water film droplets)
-    soil_block = add_box("soil_block", size=(3.1, 1.35, 1.35), loc=(0, 0.25, -1.25), bevel=0.06, mat=soil_mat)
-    soil_drops = [soil_block]
-    for i in range(14):
-        sx = -1.25 + (i % 7) * 0.42
-        sz = -0.82 - (i // 7) * 0.52 + (i % 3) * 0.08
-        sy = -0.44
-        soil_drops.append(add_uv_sphere(f"sw_{i}", 0.075, loc=(sx, sy, sz), scale=(1.2, 0.7, 0.9), segs=12, rings=8, mat=soil_water_mat))
-    join_objects(soil_drops, "soil_water")
-
-    # 2. ROOT HAIRS (Prominent microscopic tubular extensions reaching into soil water)
-    rh_parts = []
-    rh_anchors = [
-        ((-0.26, -0.18, -0.88), (-0.88, -0.35, -0.96)),
-        ((-0.34, -0.22, -1.16), (-1.02, -0.38, -1.24)),
-        ((-0.20, -0.15, -1.42), (-0.78, -0.32, -1.52)),
-        ((0.26, -0.18, -0.92), (0.92, -0.34, -1.00)),
-        ((0.32, -0.22, -1.22), (1.04, -0.36, -1.30)),
-        ((0.18, -0.16, -1.48), (0.76, -0.30, -1.56)),
-    ]
-    for idx, (p0, p1) in enumerate(rh_anchors):
-        mid = ((p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5 - 0.04, (p0[2] + p1[2]) * 0.5 - 0.02)
-        rh_parts.append(create_tube_along_points(f"root_hair_{idx}", [p0, mid, p1], [0.038, 0.024, 0.012], root_hair_mat, segs=10))
-    join_objects(rh_parts, "root_hairs")
-
-    # 3. ROOT CORTEX (Cutaway main root body surrounding central stele/xylem)
-    rc_main = add_cylinder("rc_main", 0.28, 1.32, loc=(0, 0.06, -1.18), verts=20, mat=root_cortex_mat)
-    rc_lat_l = create_tube_along_points("rc_l", [(-0.1, 0, -0.85), (-0.42, -0.12, -1.12), (-0.65, -0.18, -1.45)], [0.11, 0.08, 0.04], root_cortex_mat, segs=10)
-    rc_lat_r = create_tube_along_points("rc_r", [(0.1, 0, -0.90), (0.44, -0.10, -1.18), (0.68, -0.16, -1.48)], [0.11, 0.08, 0.04], root_cortex_mat, segs=10)
-    join_objects([rc_main, rc_lat_l, rc_lat_r], "root_cortex")
-
-    # 4. STEM CUTAWAY (Half-cylinder green stem shell opening forward so internal xylem is visible)
-    stem_back = add_cylinder("stem_shell", 0.26, 2.55, loc=(0, 0.14, 0.72), verts=24, mat=stem_outer_mat)
-    stem_back.scale = (1.05, 0.55, 1.0)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    stem_back.name = "stem_cutaway"
-
-    # 5. XYLEM VESSELS (Continuous vertical hollow conduits from root stele -> stem -> petioles)
-    xylem_parts = []
-    for x_off in (-0.075, 0.0, 0.075):
-        pts = [(x_off * 0.7, -0.06, -1.62), (x_off, -0.08, -0.35), (x_off, -0.08, 0.85), (x_off, -0.06, 1.92)]
-        xylem_parts.append(create_tube_along_points(f"xylem_tube_{x_off:.2f}", pts, [0.026, 0.032, 0.032, 0.026], xylem_wall_mat, segs=10))
-    # Branching xylem entering left & right leaf petioles
-    xylem_parts.append(create_tube_along_points("xyl_br_l", [(-0.06, -0.08, 1.15), (-0.52, -0.08, 1.38), (-1.28, -0.06, 1.56)], [0.026, 0.022, 0.012], xylem_wall_mat, segs=8))
-    xylem_parts.append(create_tube_along_points("xyl_br_r", [(0.06, -0.08, 1.48), (0.55, -0.08, 1.72), (1.35, -0.06, 1.90)], [0.026, 0.022, 0.012], xylem_wall_mat, segs=8))
-    join_objects(xylem_parts, "xylem")
-
-    # 6 & 7. LEAF MESOPHYLL & LEAF VEINS (Left and Right sculpted leaves showing vascular water delivery)
-    l_blade, l_veins = create_sculpted_leaf_blade("wt_leaf_l", length=1.55, max_width=0.82, arch=0.22, leaf_mat=leaf_mat, vein_mat=vein_mat)
-    r_blade, r_veins = create_sculpted_leaf_blade("wt_leaf_r", length=1.62, max_width=0.86, arch=0.22, leaf_mat=leaf_mat, vein_mat=vein_mat)
-    for o in (l_blade, l_veins):
-        transform_object(o, loc=(-0.16, -0.06, 1.24), rot=(math.radians(16), 0, math.radians(84)))
-    for o in (r_blade, r_veins):
-        transform_object(o, loc=(0.16, -0.06, 1.56), rot=(math.radians(14), 0, math.radians(-84)))
-    join_objects([l_blade, r_blade], "leaf_mesophyll")
-    join_objects([l_veins, r_veins], "leaf_veins")
-
-    # 8. ANIMATED UPWARD WATER MOLECULES (soil -> root hair -> xylem -> stem -> leaf veins!)
-    left_path = [
-        (-0.92, -0.35, -1.00),
-        (-0.32, -0.18, -0.90),
-        (-0.07, -0.10, -0.50),
-        (-0.07, -0.10, 0.35),
-        (-0.07, -0.10, 1.15),
-        (-0.62, -0.10, 1.42),
-        (-1.32, -0.08, 1.58),
-    ]
-    right_path = [
-        (0.95, -0.34, -1.04),
-        (0.30, -0.18, -0.94),
-        (0.07, -0.10, -0.45),
-        (0.07, -0.10, 0.55),
-        (0.07, -0.10, 1.48),
-        (0.68, -0.10, 1.75),
-        (1.38, -0.08, 1.92),
-    ]
-    flow_parent = bpy.data.objects.new("water_flow", None)
-    bpy.context.collection.objects.link(flow_parent)
-    for k in range(5):
-        d_l = add_uv_sphere(f"h2o_l_{k}", 0.068, mat=droplet_mat, segs=12, rings=8)
-        d_l.parent = flow_parent
-        keyframe_loop_path(d_l, left_path, phase_offset=k / 5.0, scale_val=1.0)
-        d_r = add_uv_sphere(f"h2o_r_{k}", 0.068, mat=droplet_mat, segs=12, rings=8)
-        d_r.parent = flow_parent
-        keyframe_loop_path(d_r, right_path, phase_offset=(k + 0.5) / 5.0, scale_val=1.0)
-
-    # 9. TRANSPIRATION (Water vapour escaping outward & upward from leaf undersides)
-    transp_parent = bpy.data.objects.new("transpiration", None)
-    bpy.context.collection.objects.link(transp_parent)
-    for k in range(4):
-        vl = add_uv_sphere(f"vap_l_{k}", 0.075, mat=vapour_mat, segs=10, rings=8)
-        vl.parent = transp_parent
-        keyframe_loop_path(
-            vl,
-            [(-0.95 - k * 0.12, -0.10, 1.38), (-1.15 - k * 0.14, -0.18, 1.75), (-1.35 - k * 0.15, -0.22, 2.30)],
-            phase_offset=k / 4.0,
-            scale_val=1.0,
-        )
-        vr = add_uv_sphere(f"vap_r_{k}", 0.075, mat=vapour_mat, segs=10, rings=8)
-        vr.parent = transp_parent
-        keyframe_loop_path(
-            vr,
-            [(0.95 + k * 0.12, -0.10, 1.70), (1.18 + k * 0.14, -0.18, 2.08), (1.40 + k * 0.15, -0.22, 2.58)],
-            phase_offset=(k + 0.35) / 4.0,
-            scale_val=1.0,
-        )
-
-    export_glb("plant-water-transport.glb")
-
-
-# ==============================================================================
-# 3. INSIDE THE LEAF — ANATOMICAL 3D CROSS-SECTION (Chapter 03)
-# Parts: cuticle, upper_epidermis, palisade_mesophyll, spongy_mesophyll,
-#        air_spaces, vein, xylem, phloem, lower_epidermis, guard_cells, stomata
-# ==============================================================================
-def build_leaf_cross_section():
-    reset_scene()
-
-    cuticle_mat = make_pbr_material("CuticleWax", "#D9F99D", roughness=0.14, coat=0.75, alpha=0.58)
-    epi_mat = make_pbr_material("EpidermisCell", "#BBF7D0", roughness=0.32, alpha=0.82)
-    palisade_mat = make_pbr_material("PalisadeCell", "#15803D", roughness=0.35, coat=0.18)
-    chloro_dot_mat = make_pbr_material("MesophyllChloroplast", "#059669", roughness=0.22, emission_hex="#10B981", emission_strength=0.35)
-    spongy_mat = make_pbr_material("SpongyCell", "#4ADE80", roughness=0.45)
-    air_mat = make_pbr_material("AirSpaceTint", "#BAE6FD", roughness=0.2, emission_hex="#7DD3FC", emission_strength=0.25, alpha=0.32)
-    sheath_mat = make_pbr_material("BundleSheath", "#86EFAC", roughness=0.42, alpha=0.82)
-    xylem_mat = make_pbr_material("LeafXylem", "#0284C7", roughness=0.28, emission_hex="#38BDF8", emission_strength=0.3)
-    phloem_mat = make_pbr_material("LeafPhloem", "#D97706", roughness=0.35, emission_hex="#F59E0B", emission_strength=0.28)
-    guard_mat = make_pbr_material("GuardCellMat", "#16A34A", roughness=0.28, coat=0.25)
-    stoma_glow_mat = make_pbr_material("StomaPoreAir", "#38BDF8", roughness=0.15, emission_hex="#38BDF8", emission_strength=0.65, alpha=0.65)
-
-    # Dimensions: X = -2.2..2.2 (width 4.4), Y = -0.9..0.9 (depth 1.8), Z = -1.35..1.35 (thickness)
-
-    # 1. WAXY CUTICLE (top protective translucent sheen)
-    add_box("cuticle", size=(4.48, 1.84, 0.11), loc=(0, 0, 1.32), bevel=0.03, mat=cuticle_mat)
-
-    # 2. UPPER EPIDERMIS (Row of tightly interlocked flattened brick-like cells)
-    ue_parts = []
-    for ix in range(8):
-        for iy in range(3):
-            x = -1.92 + ix * 0.55
-            y = -0.58 + iy * 0.58
-            ue_parts.append(add_box(f"ue_{ix}_{iy}", size=(0.51, 0.54, 0.28), loc=(x, y, 1.09), bevel=0.04, mat=epi_mat))
-    join_objects(ue_parts, "upper_epidermis")
-
-    # 3. PALISADE MESOPHYLL (Tightly packed vertical columnar cells rich in chloroplasts!)
-    pal_parts = []
-    for ix in range(9):
-        for iy in range(3):
-            x = -1.96 + ix * 0.49
-            y = -0.56 + iy * 0.56
-            col = add_cylinder(f"pal_{ix}_{iy}", 0.21, 0.96, loc=(x, y, 0.44), verts=16, mat=palisade_mat)
-            pal_parts.append(col)
-            # Visible chloroplasts lining the front face of front-row palisade cells
-            if iy == 0:
-                for c in range(4):
-                    cz = 0.10 + c * 0.22
-                    cx = x + (-0.11 if c % 2 == 0 else 0.11)
-                    pal_parts.append(add_uv_sphere(f"pchl_{ix}_{c}", 0.055, loc=(cx, y - 0.19, cz), scale=(1.2, 0.6, 0.8), segs=10, rings=8, mat=chloro_dot_mat))
-    join_objects(pal_parts, "palisade_mesophyll")
-
-    # 4. SPONGY MESOPHYLL (Irregularly packed rounded cells around air chambers; leaving center-right clear for vein)
-    sp_parts = []
-    spongy_coords = [
-        (-1.82, -0.45, -0.30), (-1.22, -0.30, -0.24), (-0.65, -0.50, -0.35),
-        (-1.60, 0.35, -0.32), (-0.98, 0.40, -0.28), (-0.35, 0.32, -0.48),
-        (-1.75, -0.20, -0.78), (-1.05, -0.42, -0.76), (-0.35, -0.35, -0.82),
-        (0.28, -0.48, -0.78), (1.72, -0.40, -0.32), (1.80, 0.35, -0.40),
-        (1.68, -0.32, -0.80), (1.15, 0.42, -0.78),
-    ]
-    for i, (sx, sy, sz) in enumerate(spongy_coords):
-        sp_parts.append(add_uv_sphere(f"sp_{i}", 0.24, loc=(sx, sy, sz), scale=(1.18, 0.92, 0.88), segs=14, rings=10, mat=spongy_mat))
-    join_objects(sp_parts, "spongy_mesophyll")
-
-    # 5. AIR SPACES (Subtle translucent sky-blue gas diffusion chambers between spongy cells above stomata)
-    air_parts = [
-        add_uv_sphere("air_1", 0.26, loc=(-0.70, -0.15, -0.58), scale=(1.4, 0.8, 0.9), segs=14, rings=10, mat=air_mat),
-        add_uv_sphere("air_2", 0.24, loc=(0.02, -0.28, -0.62), scale=(1.2, 0.85, 0.85), segs=14, rings=10, mat=air_mat),
-        add_uv_sphere("air_3", 0.22, loc=(-1.38, -0.05, -0.56), scale=(1.1, 0.8, 0.85), segs=12, rings=8, mat=air_mat),
-    ]
-    join_objects(air_parts, "air_spaces")
-
-    # 6, 7, 8. VASCULAR BUNDLE (VEIN): Bundle sheath ring + Xylem (upper/adaxial) + Phloem (lower/abaxial)
-    vx, vz = 0.92, -0.28
-    # Bundle sheath (ring of cells around vascular bundle)
-    sheath_parts = []
-    for k in range(10):
-        ang = (k / 10.0) * 2.0 * math.pi
-        sx = vx + math.cos(ang) * 0.56
-        sz = vz + math.sin(ang) * 0.52
-        sheath_parts.append(add_cylinder(f"bs_{k}", 0.15, 1.88, loc=(sx, 0, sz), rot=(math.radians(90), 0, 0), verts=12, mat=sheath_mat))
-    join_objects(sheath_parts, "vein")
-
-    # Xylem (top/adaxial thick-walled blue water-conducting vessels inside vein)
-    xyl_parts = []
-    for ox, oz, r in [(-0.18, 0.16, 0.13), (0.05, 0.22, 0.14), (0.24, 0.12, 0.11), (-0.06, 0.04, 0.11)]:
-        xyl_parts.append(add_cylinder(f"lx_{ox}", r, 1.98, loc=(vx + ox, 0, vz + oz), rot=(math.radians(90), 0, 0), verts=16, mat=xylem_mat))
-    join_objects(xyl_parts, "xylem")
-
-    # Phloem (bottom/abaxial amber sugar-transport sieve tubes inside vein)
-    phl_parts = []
-    for ox, oz, r in [(-0.20, -0.15, 0.10), (-0.02, -0.22, 0.11), (0.16, -0.18, 0.10), (0.06, -0.06, 0.09)]:
-        phl_parts.append(add_cylinder(f"lp_{ox}", r, 1.98, loc=(vx + ox, 0, vz + oz), rot=(math.radians(90), 0, 0), verts=14, mat=phloem_mat))
-    join_objects(phl_parts, "phloem")
-
-    # 9. LOWER EPIDERMIS (Interlocked bottom epidermal layer with gap at X = -0.35..0.35 for stoma!)
-    le_parts = []
-    for ix in range(8):
-        x = -1.92 + ix * 0.55
-        if -0.45 < x < 0.45:
-            continue  # Leave opening for stomata & guard cells!
-        for iy in range(3):
-            y = -0.58 + iy * 0.58
-            le_parts.append(add_box(f"le_{ix}_{iy}", size=(0.51, 0.54, 0.26), loc=(x, y, -1.16), bevel=0.04, mat=epi_mat))
-    join_objects(le_parts, "lower_epidermis")
-
-    # 10. GUARD CELLS (Paired kidney-shaped green cells framing the lower stomatal pore)
-    gc_l = add_uv_sphere("gc_left", 0.22, loc=(-0.26, -0.15, -1.17), scale=(0.82, 1.65, 0.68), segs=18, rings=12, mat=guard_mat)
-    gc_r = add_uv_sphere("gc_right", 0.22, loc=(0.26, -0.15, -1.17), scale=(0.82, 1.65, 0.68), segs=18, rings=12, mat=guard_mat)
-    join_objects([gc_l, gc_r], "guard_cells")
-
-    # 11. STOMATA (Open stomatal pore with animated gas molecules entering/exiting)
-    stoma_parent = bpy.data.objects.new("stomata", None)
-    bpy.context.collection.objects.link(stoma_parent)
-    pore_ring = add_torus("stoma_pore_ring", 0.14, 0.025, loc=(0.0, -0.15, -1.20), mat=stoma_glow_mat, maj_seg=24, min_seg=10)
-    pore_ring.parent = stoma_parent
-    for k in range(3):
-        mol = add_uv_sphere(f"stoma_gas_{k}", 0.055, mat=stoma_glow_mat, segs=10, rings=8)
-        mol.parent = stoma_parent
-        keyframe_loop_path(
-            mol,
-            [(0.0, -0.18, -1.72), (0.0, -0.18, -1.18), (-0.12 + k * 0.12, -0.18, -0.62)],
-            phase_offset=k / 3.0,
-            scale_val=1.0,
-        )
-
-    export_glb("leaf-cross-section.glb")
-
-
-# ==============================================================================
-# 4. THE CHLOROPLAST — DETAILED 3D ORGANELLE CUTAWAY (Chapter 04 & 05)
-# Parts: outer_membrane, inner_membrane, stroma, thylakoids, grana,
+# 1. THE CHLOROPLAST — NCERT FIG. 11.2 ULTRASTRUCTURE (chloroplast-3d.glb)
+# Parts: outer_membrane, inner_membrane, stroma, grana, thylakoids,
 #        thylakoid_membrane, photosynthetic_pigments
 # ==============================================================================
-def build_chloroplast_3d():
+def build_chloroplast_3d() -> None:
     reset_scene()
 
-    outer_mat = make_pbr_material("ChlOuterMem", "#165E32", roughness=0.22, coat=0.72, alpha=0.88)
-    inner_mat = make_pbr_material("ChlInnerMem", "#2B8A4E", roughness=0.28, coat=0.45, alpha=0.78)
-    stroma_mat = make_pbr_material("ChlStroma", "#F5E9A3", roughness=0.22, coat=0.3, alpha=0.28)
-    thyl_mat = make_pbr_material("ThylakoidDisc", "#146B34", roughness=0.22, coat=0.58)
-    grana_rim_mat = make_pbr_material("GranaRim", "#1D8F4B", roughness=0.20, coat=0.5)
-    lamella_mat = make_pbr_material("StromalLamella", "#3AA360", roughness=0.26, coat=0.35)
-    pigment_mat = make_pbr_material("PigmentComplex", "#EAB308", roughness=0.14, coat=0.6, emission_hex="#FDE047", emission_strength=0.95)
-    ribosome_mat = make_pbr_material("ChlRibosome", "#57534E", roughness=0.42)
-    lipid_mat = make_pbr_material("LipidDroplet", "#D97706", roughness=0.12, coat=0.88)
-    starch_mat = make_pbr_material("StarchGranule", "#F7F5EE", roughness=0.36, coat=0.25)
-
-    def make_cutaway_ellipsoid(name: str, rx: float, ry: float, rz: float, mat):
-        """Build a clean open-front hemispherical/cutaway lens shell so internal grana are unobstructed."""
-        mesh = bpy.data.meshes.new(f"{name}_mesh")
-        obj = bpy.data.objects.new(name, mesh)
-        bpy.context.collection.objects.link(obj)
+    def build_cutaway_shell(name, rx, ry, rz, thickness, cut_z_top, cut_y_front, mat):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=36, radius=1.0, location=(0, 0, 0))
+        shell = bpy.context.active_object
+        shell.name = name
         bm = bmesh.new()
-        u_segs = 32
-        v_segs = 18
-        grid = []
-        # Sweep phi from -0.15*pi to 1.15*pi (leaves front -Y window cleanly open!)
-        for iv in range(v_segs + 1):
-            theta = (iv / v_segs) * math.pi  # 0 (top) to pi (bottom)
-            row = []
-            for iu in range(u_segs + 1):
-                phi = -0.12 * math.pi + (iu / u_segs) * (1.24 * math.pi)
-                x = rx * math.sin(theta) * math.cos(phi)
-                y = ry * math.sin(theta) * math.sin(phi)
-                z = rz * math.cos(theta)
-                row.append(bm.verts.new((x, y, z)))
-            grid.append(row)
-        for iv in range(v_segs):
-            for iu in range(u_segs):
-                bm.faces.new((grid[iv][iu], grid[iv + 1][iu], grid[iv + 1][iu + 1], grid[iv][iu + 1]))
-        bm.to_mesh(mesh)
+        bm.from_mesh(shell.data)
+        for v in bm.verts:
+            x, y, z = v.co.x, v.co.y, v.co.z
+            r_xy = math.sqrt(x * x + y * y)
+            lens_taper = 1.0 - 0.14 * (r_xy**2)
+            v.co.x = x * rx
+            v.co.y = y * ry
+            v.co.z = z * rz * max(0.55, lens_taper)
+        bm.to_mesh(shell.data)
         bm.free()
-        # Give realistic membrane thickness via Solidify modifier
-        mod = obj.modifiers.new(name="Solidify", type="SOLIDIFY")
-        mod.thickness = 0.065
-        mod.offset = 0.0
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-        set_smooth(obj)
-        assign_mat(obj, mat)
-        return obj
 
-    # 1. OUTER MEMBRANE & 2. INNER MEMBRANE (Double-membrane envelope with cutaway!)
-    make_cutaway_ellipsoid("outer_membrane", 2.45, 1.55, 1.25, outer_mat)
-    make_cutaway_ellipsoid("inner_membrane", 2.26, 1.38, 1.10, inner_mat)
+        sol = shell.modifiers.new("Solidify", "SOLIDIFY")
+        sol.thickness = thickness
+        sol.offset = -1.0
+        bpy.context.view_layer.objects.active = shell
+        bpy.ops.object.modifier_apply(modifier=sol.name)
 
-    # 3. STROMA (Enzyme-rich matrix + NCERT Fig 11.2 ribosomes, starch granules, and lipid droplets!)
-    stroma_bed = add_uv_sphere("stroma_fluid", 1.0, loc=(0, 0.15, -0.45), scale=(2.05, 1.15, 0.36), segs=32, rings=16, mat=stroma_mat)
-    starch_1 = add_uv_sphere("starch_1", 0.22, loc=(-1.35, -0.10, -0.34), scale=(1.42, 0.92, 0.68), segs=18, rings=12, mat=starch_mat)
-    starch_2 = add_uv_sphere("starch_2", 0.17, loc=(0.92, -0.22, -0.42), scale=(1.35, 0.88, 0.64), segs=16, rings=10, mat=starch_mat)
-    lipid_1 = add_uv_sphere("lipid_1", 0.11, loc=(1.38, -0.14, -0.26), segs=16, rings=12, mat=lipid_mat)
-    lipid_2 = add_uv_sphere("lipid_2", 0.085, loc=(-0.82, -0.32, -0.44), segs=14, rings=10, mat=lipid_mat)
-    stroma_objs = [stroma_bed, starch_1, starch_2, lipid_1, lipid_2]
-    # 70S chloroplast ribosomes scattered across the stroma (matching NCERT Figure 11.2)
-    rib_coords = [
-        (-1.62, 0.12, -0.12), (-1.45, -0.35, -0.18), (-0.92, -0.42, -0.28),
-        (-0.15, -0.45, -0.38), (0.35, -0.38, -0.34), (0.78, -0.34, -0.12),
-        (1.48, 0.08, -0.18), (1.15, -0.36, -0.25), (-0.52, 0.42, -0.35), (0.48, 0.48, -0.32),
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, cut_y_front - 1.55, cut_z_top + 1.15))
+        cutter = bpy.context.active_object
+        cutter.scale = (5.4, 3.3, 2.5)
+        cutter.rotation_euler = (math.radians(16), 0, 0)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+
+        boolean = shell.modifiers.new("Cutaway", "BOOLEAN")
+        boolean.operation = "DIFFERENCE"
+        boolean.solver = "EXACT"
+        boolean.object = cutter
+        bpy.context.view_layer.objects.active = shell
+        bpy.ops.object.modifier_apply(modifier=boolean.name)
+        bpy.data.objects.remove(cutter, do_unlink=True)
+
+        bev = shell.modifiers.new("RimBevel", "BEVEL")
+        bev.width = 0.015
+        bev.segments = 2
+        bev.limit_method = "ANGLE"
+        bev.angle_limit = math.radians(42)
+        bpy.context.view_layer.objects.active = shell
+        bpy.ops.object.modifier_apply(modifier=bev.name)
+
+        smooth_obj(shell)
+        assign_mat(shell, mat)
+        return shell
+
+    outer_mat = make_mat("ChlOuterEnvelope", "#4A7C38", roughness=0.34, coat=0.32, subsurface=0.15)
+    inner_mat = make_mat("ChlInnerEnvelope", "#6E9E4F", roughness=0.38, coat=0.20, subsurface=0.12)
+    stroma_gel_mat = make_mat("ChlStromaMatrix", "#B9D8A2", roughness=0.18, coat=0.4, alpha=0.34)
+    thyl_disc_mat = make_mat("ThylakoidMembraneDisc", "#236B33", roughness=0.26, coat=0.35, subsurface=0.08)
+    thyl_featured_mat = make_mat("ThylakoidFeatured", "#2D823F", roughness=0.24, coat=0.4)
+    lamella_sheet_mat = make_mat("StromalLamellaSheet", "#3B8E4A", roughness=0.30, coat=0.25)
+    starch_mat = make_mat("StarchGranuleIvory", "#F4EFE0", roughness=0.30, coat=0.22, subsurface=0.25)
+    lipid_mat = make_mat("PlastoglobuleAmber", "#D98A1C", roughness=0.12, coat=0.85)
+    ribo_mat = make_mat("Ribosome70S", "#2D4A36", roughness=0.45)
+    dna_mat = make_mat("ChloroplastCircularDNA", "#74B882", roughness=0.35, emission_hex="#86EFAC", emission_strength=0.18)
+    pigment_mat = make_mat("PhotosystemAntenna", "#D4E83A", roughness=0.18, coat=0.5, emission_hex="#C5E000", emission_strength=0.55)
+    photon_mat = make_mat("SunlightPhoton", "#FACC15", roughness=0.1, emission_hex="#FDE047", emission_strength=1.4)
+
+    build_cutaway_shell("outer_membrane", rx=2.55, ry=1.52, rz=1.12, thickness=0.085, cut_z_top=-0.10, cut_y_front=0.42, mat=outer_mat)
+    build_cutaway_shell("inner_membrane", rx=2.41, ry=1.39, rz=0.99, thickness=0.065, cut_z_top=-0.14, cut_y_front=0.38, mat=inner_mat)
+
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1.0, location=(0, 0.02, -0.34))
+    stroma_pool = bpy.context.active_object
+    stroma_pool.scale = (2.22, 1.24, 0.44)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bm = bmesh.new()
+    bm.from_mesh(stroma_pool.data)
+    for v in bm.verts:
+        if v.co.z > -0.16:
+            v.co.z = -0.16 + (v.co.z + 0.16) * 0.08
+    bm.to_mesh(stroma_pool.data)
+    bm.free()
+    smooth_obj(stroma_pool)
+    assign_mat(stroma_pool, stroma_gel_mat)
+
+    stroma_parts = [stroma_pool]
+    for idx, (loc, rot_z, sc) in enumerate([
+        ((-0.82, -0.06, -0.06), 0.38, (0.42, 0.24, 0.19)),
+        ((0.78, 0.12, -0.04), -0.32, (0.38, 0.22, 0.17)),
+    ]):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=18, radius=1.0, location=loc, rotation=(0.12, 0, rot_z))
+        sg = bpy.context.active_object
+        sg.name = f"starch_grain_{idx}"
+        sg.scale = sc
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        smooth_obj(sg)
+        assign_mat(sg, starch_mat)
+        stroma_parts.append(sg)
+
+    for lx, ly, lz, lr in [
+        (-1.42, -0.36, -0.08, 0.088), (-1.28, -0.48, -0.14, 0.058),
+        (0.08, -0.56, -0.10, 0.095), (0.24, -0.62, -0.15, 0.054),
+        (1.42, -0.22, -0.09, 0.082), (1.55, -0.30, -0.14, 0.052),
+    ]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=lr, location=(lx, ly, lz))
+        ld = bpy.context.active_object
+        smooth_obj(ld)
+        assign_mat(ld, lipid_mat)
+        stroma_parts.append(ld)
+
+    for rc in [
+        (-1.72, -0.10, -0.13), (-1.62, -0.22, -0.14), (-1.54, -0.06, -0.13),
+        (-0.95, -0.52, -0.14), (-0.82, -0.58, -0.14), (-0.42, -0.48, -0.13),
+        (0.55, -0.46, -0.13), (0.68, -0.52, -0.14), (1.12, -0.44, -0.13),
+        (1.68, 0.05, -0.12), (-0.15, 0.36, -0.12), (0.85, 0.56, -0.11),
+        (-1.05, 0.48, -0.12), (0.32, -0.15, -0.14), (-0.38, 0.14, -0.13),
+    ]:
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.026, location=rc)
+        rb = bpy.context.active_object
+        smooth_obj(rb)
+        assign_mat(rb, ribo_mat)
+        stroma_parts.append(rb)
+
+    bpy.ops.mesh.primitive_torus_add(major_segments=32, minor_segments=8, major_radius=0.16, minor_radius=0.012, location=(-0.18, -0.36, -0.12), rotation=(0.15, -0.1, 0.4))
+    cpdna = bpy.context.active_object
+    smooth_obj(cpdna)
+    assign_mat(cpdna, dna_mat)
+    stroma_parts.append(cpdna)
+    join_objs(stroma_parts, "stroma")
+
+    def make_thylakoid_disc(name, loc, radius=0.30, height=0.058, mat=thyl_disc_mat):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=radius, depth=height, location=loc)
+        d = bpy.context.active_object
+        d.name = name
+        bev = d.modifiers.new("CisternaEdge", "BEVEL")
+        bev.width = height * 0.42
+        bev.segments = 3
+        bpy.context.view_layer.objects.active = d
+        bpy.ops.object.modifier_apply(modifier=bev.name)
+        smooth_obj(d)
+        assign_mat(d, mat)
+        return d
+
+    grana_specs = [
+        (-1.48, 0.14, -0.28, 8, 0.28),
+        (-0.92, 0.56, -0.24, 9, 0.29),
+        (-0.36, -0.08, -0.32, 10, 0.31),
+        (-0.08, 0.64, -0.22, 9, 0.30),
+        (0.46, -0.22, -0.30, 8, 0.29),
+        (0.92, 0.48, -0.24, 9, 0.30),
+        (1.46, 0.08, -0.28, 7, 0.27),
     ]
-    for ri, rpos in enumerate(rib_coords):
-        stroma_objs.append(add_uv_sphere(f"ribosome_{ri}", 0.036, loc=rpos, segs=10, rings=8, mat=ribosome_mat))
-    join_objects(stroma_objs, "stroma")
+    grana_objs, thylakoid_objs = [], []
+    for gi, (gx, gy, gz0, count, rad) in enumerate(grana_specs):
+        for di in range(count):
+            dz = gz0 + di * 0.072
+            is_feat = gi == 2 and di >= count - 3
+            disc = make_thylakoid_disc(
+                f"granum_{gi}_disc_{di}",
+                loc=(gx, gy, dz),
+                radius=rad * (0.97 if di in (0, count - 1) else 1.0),
+                height=0.056,
+                mat=thyl_featured_mat if is_feat else thyl_disc_mat,
+            )
+            (thylakoid_objs if is_feat else grana_objs).append(disc)
+    join_objs(grana_objs, "grana")
+    join_objs(thylakoid_objs, "thylakoids")
 
-    # 4 & 5. GRANA (Stacks of coin-like thylakoids) & THYLAKOIDS (individual prominent front discs)
-    grana_positions = [
-        (-1.18, 0.12, -0.25, 6),
-        (-0.35, -0.08, -0.28, 7),
-        (0.55, 0.08, -0.22, 6),
-        (1.22, 0.25, -0.20, 5),
-        (-0.78, 0.58, -0.22, 5),
-        (0.18, 0.62, -0.24, 6),
+    def make_lamella_ribbon(name, p0, p1, width=0.19, thickness=0.024):
+        v0, v1 = Vector(p0), Vector(p1)
+        mid = (v0 + v1) * 0.5
+        diff = v1 - v0
+        length = diff.length
+        yaw = math.atan2(diff.y, diff.x)
+        pitch = -math.asin(max(-1.0, min(1.0, diff.z / max(1e-5, length))))
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=mid)
+        rib = bpy.context.active_object
+        rib.name = name
+        rib.scale = (length, width, thickness)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        rib.rotation_euler = (0, pitch, yaw)
+        bev = rib.modifiers.new("Bevel", "BEVEL")
+        bev.width = 0.009
+        bev.segments = 2
+        bpy.context.view_layer.objects.active = rib
+        bpy.ops.object.modifier_apply(modifier=bev.name)
+        smooth_obj(rib)
+        assign_mat(rib, lamella_sheet_mat)
+        return rib
+
+    bridge_pairs = [
+        ((-1.48, 0.14, -0.06), (-0.36, -0.08, -0.03), 0.18),
+        ((-1.48, 0.14, 0.15), (-0.92, 0.56, 0.18), 0.17),
+        ((-0.92, 0.56, 0.04), (-0.36, -0.08, 0.04), 0.19),
+        ((-0.92, 0.56, 0.26), (-0.08, 0.64, 0.26), 0.18),
+        ((-0.36, -0.08, 0.11), (0.46, -0.22, 0.08), 0.20),
+        ((-0.36, -0.08, 0.26), (-0.08, 0.64, 0.19), 0.18),
+        ((-0.08, 0.64, 0.12), (0.92, 0.48, 0.12), 0.19),
+        ((0.46, -0.22, -0.02), (1.46, 0.08, -0.02), 0.18),
+        ((0.46, -0.22, 0.16), (0.92, 0.48, 0.22), 0.17),
+        ((0.92, 0.48, 0.05), (1.46, 0.08, 0.05), 0.17),
     ]
-    grana_parts = []
-    thylakoid_featured = []
-    for g_idx, (gx, gy, gz_base, count) in enumerate(grana_positions):
-        for d in range(count):
-            dz = gz_base + d * 0.145
-            disc = add_cylinder(f"gr_{g_idx}_{d}", 0.34, 0.10, loc=(gx, gy, dz), verts=24, mat=thyl_mat)
-            rim = add_torus(f"gr_rim_{g_idx}_{d}", 0.34, 0.022, loc=(gx, gy, dz), mat=grana_rim_mat, maj_seg=24, min_seg=8)
-            if g_idx == 1 and d >= 4:
-                # Top discs of central front granum are dedicated selectable 'thylakoids'
-                thylakoid_featured.extend([disc, rim])
-            else:
-                grana_parts.extend([disc, rim])
-    join_objects(grana_parts, "grana")
-    join_objects(thylakoid_featured, "thylakoids")
+    join_objs([make_lamella_ribbon(f"lamella_{i}", a, b, w) for i, (a, b, w) in enumerate(bridge_pairs)], "thylakoid_membrane")
 
-    # 6. THYLAKOID MEMBRANE / STROMAL LAMELLAE (Bridging tubular membranes linking grana)
-    lam_parts = []
-    bridges = [
-        ((-1.18, 0.12, 0.04), (-0.35, -0.08, 0.02)),
-        ((-1.18, 0.12, 0.33), (-0.35, -0.08, 0.31)),
-        ((-0.35, -0.08, 0.16), (0.55, 0.08, 0.20)),
-        ((-0.35, -0.08, 0.45), (0.55, 0.08, 0.49)),
-        ((0.55, 0.08, 0.06), (1.22, 0.25, 0.08)),
-        ((-0.78, 0.58, 0.18), (0.18, 0.62, 0.20)),
-        ((-0.35, -0.08, 0.02), (0.18, 0.62, 0.05)),
-    ]
-    for idx, (p0, p1) in enumerate(bridges):
-        lam_parts.append(create_tube_along_points(f"lam_{idx}", [p0, p1], [0.045, 0.045], lamella_mat, segs=10))
-    join_objects(lam_parts, "thylakoid_membrane")
-
-    # 7. PHOTOSYNTHETIC PIGMENTS + ANIMATED LIGHT ENERGY PHOTONS
     pig_parent = bpy.data.objects.new("photosynthetic_pigments", None)
     bpy.context.collection.objects.link(pig_parent)
-    # Embedded glowing chlorophyll antenna complexes on the front grana
-    pig_spots = [
-        (-0.35, -0.43, 0.30), (-0.12, -0.38, 0.44), (-0.58, -0.36, 0.16),
-        (0.55, -0.27, 0.22), (0.38, -0.24, 0.50), (-1.18, -0.23, 0.18),
+    lhc_anchors = [
+        (-0.36, -0.08, 0.36), (-0.50, -0.20, 0.36), (-0.22, -0.18, 0.36),
+        (0.46, -0.22, 0.24), (0.36, -0.34, 0.24),
+        (-1.48, 0.14, 0.26), (0.92, 0.48, 0.37), (-0.08, 0.64, 0.39),
     ]
-    pig_objs = []
-    for i, loc in enumerate(pig_spots):
-        p = add_uv_sphere(f"pigment_{i}", 0.058, loc=loc, segs=12, rings=8, mat=pigment_mat)
-        pig_objs.append(p)
-    pig_cluster = join_objects(pig_objs, "pigment_antennas")
-    pig_cluster.parent = pig_parent
+    lhc_clusters = []
+    for loc in lhc_anchors:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.042, location=loc)
+        p = bpy.context.active_object
+        p.scale = (1.15, 1.15, 0.65)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(p)
+        assign_mat(p, pigment_mat)
+        lhc_clusters.append(p)
+    lhc_mesh = join_objs(lhc_clusters, "lhc_antenna_arrays")
+    lhc_mesh.parent = pig_parent
 
-    # Animated incoming sunlight photons striking grana pigment complexes!
-    for k in range(4):
-        ph = add_uv_sphere(f"photon_{k}", 0.068, mat=pigment_mat, segs=12, rings=8)
+    for k in range(3):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.045)
+        ph = bpy.context.active_object
+        ph.name = f"photon_wave_{k}"
+        smooth_obj(ph)
+        assign_mat(ph, photon_mat)
         ph.parent = pig_parent
-        target = pig_spots[k]
-        start = (target[0] - 0.55, target[1] - 1.35, target[2] + 1.15)
-        keyframe_loop_path(ph, [start, target], phase_offset=k / 4.0, scale_val=1.0)
+        tgt = Vector(lhc_anchors[k * 2])
+        start = tgt + Vector((-0.45, -0.95, 0.95))
+        keyframe_loop(ph, [tuple(start), tuple(tgt)], phase=k / 3.0, steps=16, edge_mult=7.0)
 
     export_glb("chloroplast-3d.glb")
 
 
 # ==============================================================================
-# 5. STOMATA MICROSCOPIC CLOSE-UP (Chapter 06)
-# Parts: epidermis, guard_cells, stomatal_pore, co2_in, o2_out, water_vapour
+# 2. DICOT LEAF HISTOLOGICAL BLOCK (leaf-cross-section.glb)
+# Parts: cuticle, upper_epidermis, palisade_mesophyll, spongy_mesophyll,
+#        air_spaces, vein, xylem, phloem, lower_epidermis, guard_cells, stomata
 # ==============================================================================
-def build_stomata_closeup():
+def build_leaf_cross_section() -> None:
     reset_scene()
 
-    epi_mat = make_pbr_material("LowerEpiSurface", "#86EFAC", roughness=0.45, coat=0.15)
-    guard_mat = make_pbr_material("GuardCellTurgid", "#15803D", roughness=0.28, coat=0.35)
-    guard_wall_mat = make_pbr_material("InnerThickWall", "#064E3B", roughness=0.32)
-    guard_chl_mat = make_pbr_material("GuardChloroplast", "#10B981", roughness=0.22, emission_hex="#34D399", emission_strength=0.35)
-    pore_mat = make_pbr_material("SubStomatalCavity", "#0F172A", roughness=0.85)
-    co2_mat = make_pbr_material("CO2Particle", "#94A3B8", roughness=0.25, emission_hex="#CBD5E1", emission_strength=0.6)
-    o2_mat = make_pbr_material("O2Particle", "#10B981", roughness=0.2, emission_hex="#34D399", emission_strength=0.95)
-    h2o_mat = make_pbr_material("WaterVapourPart", "#38BDF8", roughness=0.15, emission_hex="#7DD3FC", emission_strength=0.85, alpha=0.8)
+    def make_hollow_tube(name, radius, wall_t, length, loc, rot_x90=True, mat=None, verts=22):
+        mesh = bpy.data.meshes.new(f"{name}_m")
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        bm = bmesh.new()
+        r_out = radius
+        r_in = max(0.015, radius - wall_t)
+        half = length * 0.5
+        rings = []
+        for y_val in (-half, half):
+            outer_ring, inner_ring = [], []
+            for i in range(verts):
+                a = (i / verts) * 2.0 * math.pi
+                ca, sa = math.cos(a), math.sin(a)
+                if rot_x90:
+                    outer_ring.append(bm.verts.new((loc[0] + ca * r_out, loc[1] + y_val, loc[2] + sa * r_out)))
+                    inner_ring.append(bm.verts.new((loc[0] + ca * r_in, loc[1] + y_val, loc[2] + sa * r_in)))
+                else:
+                    outer_ring.append(bm.verts.new((loc[0] + ca * r_out, loc[1] + sa * r_out, loc[2] + y_val)))
+                    inner_ring.append(bm.verts.new((loc[0] + ca * r_in, loc[1] + sa * r_in, loc[2] + y_val)))
+            rings.append((outer_ring, inner_ring))
+        (o0, i0), (o1, i1) = rings
+        for k in range(verts):
+            kn = (k + 1) % verts
+            bm.faces.new((o0[k], o0[kn], o1[kn], o1[k]))
+            bm.faces.new((i0[k], i1[k], i1[kn], i0[kn]))
+            bm.faces.new((o0[kn], o0[k], i0[k], i0[kn]))
+            bm.faces.new((o1[k], o1[kn], i1[kn], i1[k]))
+        bm.to_mesh(mesh)
+        bm.free()
+        smooth_obj(obj)
+        if mat:
+            assign_mat(obj, mat)
+        return obj
 
-    # 1. EPIDERMAL PAVEMENT CELLS surrounding the central stoma
-    epi_parts = []
-    for k in range(10):
-        ang = (k / 10.0) * 2.0 * math.pi
-        ex = math.cos(ang) * 1.95
-        ey = math.sin(ang) * 1.65
-        cell = add_uv_sphere(f"epi_pave_{k}", 0.72, loc=(ex, ey, -0.15), scale=(1.15, 0.92, 0.34), segs=16, rings=10, mat=epi_mat)
-        epi_parts.append(cell)
-    join_objects(epi_parts, "epidermis")
+    cuticle_mat = make_mat("WaxyCuticleSheet", "#D8ECB8", roughness=0.10, coat=0.92, coat_roughness=0.08, alpha=0.55)
+    epi_wall_mat = make_mat("EpidermalCellWall", "#C2DCAC", roughness=0.32, coat=0.2, coat_roughness=0.08, alpha=0.82)
+    epi_lumen_mat = make_mat("EpidermalVacuole", "#E6F0DC", roughness=0.22, alpha=0.55)
+    pal_wall_mat = make_mat("PalisadeCellBody", "#5D9B42", roughness=0.34, subsurface=0.15, alpha=0.86)
+    pal_vac_mat = make_mat("PalisadeVacuole", "#CFE6BC", roughness=0.22, alpha=0.65)
+    chl_lentil_mat = make_mat("ChloroplastBody", "#23682B", roughness=0.26, coat=0.25, coat_roughness=0.08)
+    spongy_mat = make_mat("SpongyChlorenchyma", "#6AA84F", roughness=0.38, subsurface=0.14)
+    air_chamber_mat = make_mat("SubStomatalAir", "#D4ECF7", roughness=0.20, alpha=0.24)
+    sheath_mat = make_mat("BundleSheathCollar", "#9AC47C", roughness=0.36, subsurface=0.1)
+    xylem_mat = make_mat("XylemTrachearyVessel", "#4F83B8", roughness=0.28, coat=0.25, coat_roughness=0.08)
+    phloem_mat = make_mat("PhloemSieveTube", "#D69E4E", roughness=0.34, coat=0.18, coat_roughness=0.08)
+    guard_mat = make_mat("GuardCellTurgid", "#488E38", roughness=0.28, coat=0.32, coat_roughness=0.08)
+    stoma_gas_mat = make_mat("StomatalGasFlow", "#5BB5E5", roughness=0.18, emission_hex="#7DD3FC", emission_strength=0.45, alpha=0.78)
 
-    # 2. STOMATAL PORE (Dark sub-stomatal cavity beneath the guard cells)
-    add_cylinder("stomatal_pore", 0.55, 0.45, loc=(0, 0, -0.32), verts=24, mat=pore_mat)
+    mesh_cut = bpy.data.meshes.new("cuticle_m")
+    cut_obj = bpy.data.objects.new("cuticle", mesh_cut)
+    bpy.context.collection.objects.link(cut_obj)
+    bm = bmesh.new()
+    nx, ny = 36, 16
+    W, D = 4.4, 1.84
+    top_g, bot_g = [], []
+    for ix in range(nx + 1):
+        x = -W * 0.5 + (ix / nx) * W
+        t_row, b_row = [], []
+        for iy in range(ny + 1):
+            y = -D * 0.5 + (iy / ny) * D
+            dome = 0.024 * abs(math.cos((x / 0.55) * math.pi)) * abs(math.cos((y / 0.61) * math.pi))
+            z_base = 1.25 + dome
+            t_row.append(bm.verts.new((x, y, z_base + 0.065)))
+            b_row.append(bm.verts.new((x, y, z_base)))
+        top_g.append(t_row)
+        bot_g.append(b_row)
+    for ix in range(nx):
+        for iy in range(ny):
+            bm.faces.new((top_g[ix][iy], top_g[ix + 1][iy], top_g[ix + 1][iy + 1], top_g[ix][iy + 1]))
+            bm.faces.new((bot_g[ix][iy], bot_g[ix][iy + 1], bot_g[ix + 1][iy + 1], bot_g[ix + 1][iy]))
+    for ix in range(nx):
+        bm.faces.new((top_g[ix][0], bot_g[ix][0], bot_g[ix + 1][0], top_g[ix + 1][0]))
+        bm.faces.new((top_g[ix][ny], top_g[ix + 1][ny], bot_g[ix + 1][ny], bot_g[ix][ny]))
+    for iy in range(ny):
+        bm.faces.new((top_g[0][iy], top_g[0][iy + 1], bot_g[0][iy + 1], bot_g[0][iy]))
+        bm.faces.new((top_g[nx][iy], bot_g[nx][iy], bot_g[nx][iy + 1], top_g[nx][iy + 1]))
+    bm.to_mesh(mesh_cut)
+    bm.free()
+    smooth_obj(cut_obj)
+    assign_mat(cut_obj, cuticle_mat)
 
-    # 3. GUARD CELLS (Paired kidney-shaped cells animated gently breathing open & slightly narrower!)
-    def build_guard_half(side: float, name: str):
-        pts = []
-        radii = []
-        for s in range(11):
-            t = s / 10.0
-            ang = -math.pi * 0.46 + t * math.pi * 0.92
-            gx = side * (0.28 + 0.58 * math.cos(ang))
-            gy = 1.18 * math.sin(ang)
-            pts.append((gx, gy, 0.08))
-            radii.append(0.24 + 0.14 * math.sin(t * math.pi))
-        body = create_tube_along_points(f"{name}_body", pts, radii, guard_mat, segs=14)
-        # Inner thickened wall lip facing the pore
-        lip_pts = [(p[0] - side * 0.14, p[1] * 0.82, 0.12) for p in pts[2:-2]]
-        lip = create_tube_along_points(f"{name}_lip", lip_pts, [0.06] * len(lip_pts), guard_wall_mat, segs=8)
-        # Chloroplasts visible inside each guard cell!
-        chls = [body, lip]
-        for idx in (2, 4, 6, 8):
-            px, py, pz = pts[idx]
-            chls.append(add_uv_sphere(f"{name}_c_{idx}", 0.08, loc=(px + side * 0.06, py, pz + 0.22), scale=(1.2, 0.85, 0.6), segs=10, rings=8, mat=guard_chl_mat))
-        return join_objects(chls, name)
+    ue_objs = []
+    for ix in range(8):
+        for iy in range(3):
+            x = -1.925 + ix * 0.55
+            y = -0.61 + iy * 0.61
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, 1.10))
+            cell = bpy.context.active_object
+            cell.scale = (0.535, 0.595, 0.28)
+            bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+            bev = cell.modifiers.new("B", "BEVEL")
+            bev.width = 0.048
+            bev.segments = 3
+            bpy.context.view_layer.objects.active = cell
+            bpy.ops.object.modifier_apply(modifier=bev.name)
+            smooth_obj(cell)
+            assign_mat(cell, epi_wall_mat)
+            ue_objs.append(cell)
+            if iy == 0:
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y - 0.16, 1.10))
+                vac = bpy.context.active_object
+                vac.scale = (0.39, 0.29, 0.18)
+                bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+                b2 = vac.modifiers.new("B", "BEVEL")
+                b2.width = 0.04
+                b2.segments = 2
+                bpy.context.view_layer.objects.active = vac
+                bpy.ops.object.modifier_apply(modifier=b2.name)
+                smooth_obj(vac)
+                assign_mat(vac, epi_lumen_mat)
+                ue_objs.append(vac)
+    join_objs(ue_objs, "upper_epidermis")
 
-    gc_parent = bpy.data.objects.new("guard_cells", None)
-    bpy.context.collection.objects.link(gc_parent)
-    gc_l = build_guard_half(-1.0, "guard_left")
-    gc_r = build_guard_half(1.0, "guard_right")
-    gc_l.parent = gc_parent
-    gc_r.parent = gc_parent
+    pal_objs = []
+    for ix in range(10):
+        for iy in range(3):
+            x = -1.98 + ix * 0.44
+            y = -0.60 + iy * 0.60
+            over_vein = 0.18 < x < 1.38
+            h_cell = 0.64 if over_vein else 0.88
+            z_c = 0.94 - h_cell * 0.5
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, z_c))
+            pc = bpy.context.active_object
+            pc.scale = (0.422, 0.575, h_cell)
+            bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+            bev = pc.modifiers.new("B", "BEVEL")
+            bev.width = 0.105
+            bev.segments = 4
+            bpy.context.view_layer.objects.active = pc
+            bpy.ops.object.modifier_apply(modifier=bev.name)
+            smooth_obj(pc)
+            assign_mat(pc, pal_wall_mat)
+            pal_objs.append(pc)
+            if iy == 0:
+                bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=0.11, depth=h_cell * 0.66, location=(x, y - 0.22, z_c))
+                pvac = bpy.context.active_object
+                pvac.scale = (1.0, 0.5, 1.0)
+                bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+                smooth_obj(pvac)
+                assign_mat(pvac, pal_vac_mat)
+                pal_objs.append(pvac)
+                n_chl = 3 if over_vein else 4
+                for ci in range(n_chl):
+                    cz = (z_c - h_cell * 0.32) + (ci / max(1, n_chl - 1)) * (h_cell * 0.64)
+                    for side in (-1, 1):
+                        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.044, location=(x + side * 0.145, y - 0.25, cz))
+                        ch = bpy.context.active_object
+                        ch.scale = (0.65, 0.55, 1.35)
+                        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+                        smooth_obj(ch)
+                        assign_mat(ch, chl_lentil_mat)
+                        pal_objs.append(ch)
+    join_objs(pal_objs, "palisade_mesophyll")
 
-    # Animate stomatal opening/closing cycle across LOOP_FRAMES
-    for step in range(9):
-        frac = step / 8.0
-        f = int(round(1 + frac * (LOOP_FRAMES - 1)))
-        # Open wide during first half, partially narrow in second half
-        open_shift = 0.14 * (0.5 + 0.5 * math.sin(frac * 2.0 * math.pi))
-        gc_l.location = (-open_shift, 0, 0)
-        gc_r.location = (open_shift, 0, 0)
-        gc_l.keyframe_insert(data_path="location", frame=f)
-        gc_r.keyframe_insert(data_path="location", frame=f)
+    vx, vz = 0.78, -0.22
+    sheath_objs = []
+    for k in range(14):
+        a = (k / 14.0) * 2.0 * math.pi
+        bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.145, depth=1.82, location=(vx + math.cos(a) * 0.58, 0.0, vz + math.sin(a) * 0.56), rotation=(math.radians(90), 0, 0))
+        bsc = bpy.context.active_object
+        bev = bsc.modifiers.new("B", "BEVEL")
+        bev.width = 0.035
+        bev.segments = 2
+        bpy.context.view_layer.objects.active = bsc
+        bpy.ops.object.modifier_apply(modifier=bev.name)
+        smooth_obj(bsc)
+        assign_mat(bsc, sheath_mat)
+        sheath_objs.append(bsc)
+    join_objs(sheath_objs, "vein")
 
-    # 4. CO2 ENTERING (downward into stomatal pore)
-    co2_parent = bpy.data.objects.new("co2_in", None)
-    bpy.context.collection.objects.link(co2_parent)
-    for k in range(3):
-        mol = add_uv_sphere(f"co2_{k}", 0.09, mat=co2_mat, segs=12, rings=8)
-        mol.parent = co2_parent
-        keyframe_loop_path(
-            mol,
-            [(-0.35 + k * 0.35, -0.30, 1.55), (-0.10 + k * 0.10, -0.05, 0.45), (0.0, 0.0, -0.45)],
-            phase_offset=k / 3.0,
-            scale_val=1.0,
-        )
+    xylem_specs = [
+        (-0.24, 0.16, 0.125), (0.0, 0.22, 0.135), (0.24, 0.16, 0.125),
+        (-0.14, 0.01, 0.105), (0.14, 0.01, 0.105), (0.0, 0.36, 0.085),
+        (-0.32, 0.02, 0.078), (0.32, 0.02, 0.078),
+    ]
+    join_objs(
+        [make_hollow_tube(f"xylem_v_{i}", r, wall_t=r * 0.28, length=1.84, loc=(vx + ox, 0.0, vz + oz), rot_x90=True, mat=xylem_mat) for i, (ox, oz, r) in enumerate(xylem_specs)],
+        "xylem",
+    )
 
-    # 5. O2 LEAVING (upward & outward from stomatal pore)
-    o2_parent = bpy.data.objects.new("o2_out", None)
-    bpy.context.collection.objects.link(o2_parent)
-    for k in range(3):
-        mol = add_uv_sphere(f"o2_{k}", 0.085, mat=o2_mat, segs=12, rings=8)
-        mol.parent = o2_parent
-        keyframe_loop_path(
-            mol,
-            [(0.0, 0.05, -0.40), (0.12 - k * 0.08, 0.25, 0.48), (0.45 - k * 0.25, 0.65, 1.55)],
-            phase_offset=(k + 0.2) / 3.0,
-            scale_val=1.0,
-        )
+    phloem_specs = [
+        (-0.22, -0.15, 0.088), (-0.06, -0.16, 0.092), (0.11, -0.15, 0.092), (0.26, -0.14, 0.084),
+        (-0.15, -0.30, 0.084), (0.02, -0.32, 0.088), (0.18, -0.29, 0.082),
+    ]
+    phl_objs = []
+    for i, (ox, oz, r) in enumerate(phloem_specs):
+        phl_objs.append(make_hollow_tube(f"phloem_v_{i}", r, wall_t=r * 0.24, length=1.84, loc=(vx + ox, 0.0, vz + oz), rot_x90=True, mat=phloem_mat))
+        if i % 2 == 0:
+            bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=r * 0.78, depth=0.02, location=(vx + ox, -0.89, vz + oz), rotation=(math.radians(90), 0, 0))
+            sp_disc = bpy.context.active_object
+            assign_mat(sp_disc, phloem_mat)
+            phl_objs.append(sp_disc)
+    join_objs(phl_objs, "phloem")
 
-    # 6. WATER VAPOUR ESCAPING (faster, higher particle flux — illustrating real transpiration rate!)
-    h2o_parent = bpy.data.objects.new("water_vapour", None)
-    bpy.context.collection.objects.link(h2o_parent)
-    for k in range(6):
-        mol = add_uv_sphere(f"h2o_v_{k}", 0.072, mat=h2o_mat, segs=10, rings=8)
-        mol.parent = h2o_parent
-        ang = (k / 6.0) * 2.0 * math.pi
-        keyframe_loop_path(
-            mol,
-            [(0.0, 0.0, -0.35), (math.cos(ang) * 0.18, math.sin(ang) * 0.18, 0.42), (math.cos(ang) * 0.72, math.sin(ang) * 0.62, 1.65)],
-            phase_offset=k / 6.0,
-            scale_val=1.0,
-        )
+    spongy_nodes = [
+        (-1.88, -0.58, -0.12, 0.23), (-1.38, -0.58, -0.06, 0.22), (-0.84, -0.58, -0.18, 0.23), (-0.28, -0.58, -0.08, 0.21),
+        (-1.82, -0.58, -0.56, 0.22), (-1.18, -0.58, -0.52, 0.22), (-0.54, -0.58, -0.62, 0.21),
+        (-1.56, -0.58, -0.88, 0.20), (0.38, -0.58, -0.92, 0.19),
+        (1.66, -0.58, -0.12, 0.23), (1.96, -0.58, -0.45, 0.22), (1.58, -0.58, -0.68, 0.22), (1.88, -0.58, -0.88, 0.20),
+        (-1.82, 0.02, -0.22, 0.25), (-1.15, 0.04, -0.34, 0.25), (-0.45, 0.02, -0.30, 0.24), (1.72, 0.02, -0.28, 0.25), (1.68, 0.02, -0.78, 0.23),
+        (-1.85, 0.58, -0.18, 0.24), (-1.25, 0.58, -0.28, 0.24), (-0.62, 0.58, -0.24, 0.23), (-1.52, 0.58, -0.75, 0.23), (-0.75, 0.58, -0.78, 0.22),
+        (1.68, 0.58, -0.22, 0.24), (1.82, 0.58, -0.74, 0.23),
+    ]
+    sp_objs = []
+    for sx, sy, sz, sr in spongy_nodes:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, radius=sr, location=(sx, sy, sz))
+        scell = bpy.context.active_object
+        scell.scale = (1.18, 1.05, 0.92)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(scell)
+        assign_mat(scell, spongy_mat)
+        sp_objs.append(scell)
+        if sy < -0.4:
+            for ca in (0.4, 2.2, 4.1):
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.038, location=(sx + math.cos(ca) * sr * 0.6, sy - sr * 0.86, sz + math.sin(ca) * sr * 0.5))
+                sch = bpy.context.active_object
+                smooth_obj(sch)
+                assign_mat(sch, chl_lentil_mat)
+                sp_objs.append(sch)
 
-    export_glb("stomata-closeup.glb")
+    for i in range(len(spongy_nodes)):
+        p0 = Vector(spongy_nodes[i][:3])
+        for j in range(i + 1, len(spongy_nodes)):
+            p1 = Vector(spongy_nodes[j][:3])
+            dist = (p1 - p0).length
+            if 0.34 < dist < 0.72:
+                diff = p1 - p0
+                bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.095, depth=dist * 0.85, location=(p0 + p1) * 0.5)
+                arm = bpy.context.active_object
+                arm.rotation_mode = "QUATERNION"
+                arm.rotation_quaternion = diff.to_track_quat("Z", "Y")
+                arm.rotation_mode = "XYZ"
+                smooth_obj(arm)
+                assign_mat(arm, spongy_mat)
+                sp_objs.append(arm)
+    join_objs(sp_objs, "spongy_mesophyll")
+
+    air_objs = []
+    for ax, ay, az, asc in [
+        (-0.92, -0.25, -0.82, (0.45, 0.52, 0.28)),
+        (-0.42, -0.20, -0.38, (0.34, 0.48, 0.25)),
+        (1.28, -0.22, -0.86, (0.36, 0.48, 0.24)),
+    ]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=1.0, location=(ax, ay, az))
+        ao = bpy.context.active_object
+        ao.scale = asc
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(ao)
+        assign_mat(ao, air_chamber_mat)
+        air_objs.append(ao)
+    join_objs(air_objs, "air_spaces")
+
+    le_objs = []
+    stoma_xs = (-0.92, 1.28)
+    for ix in range(9):
+        x = -1.96 + ix * 0.49
+        for iy in range(3):
+            y = -0.61 + iy * 0.61
+            if iy <= 1 and any(abs(x - sx) < 0.36 for sx in stoma_xs):
+                continue
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, -1.16))
+            cell = bpy.context.active_object
+            cell.scale = (0.475, 0.595, 0.25)
+            bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+            bev = cell.modifiers.new("B", "BEVEL")
+            bev.width = 0.044
+            bev.segments = 3
+            bpy.context.view_layer.objects.active = cell
+            bpy.ops.object.modifier_apply(modifier=bev.name)
+            smooth_obj(cell)
+            assign_mat(cell, epi_wall_mat)
+            le_objs.append(cell)
+    join_objs(le_objs, "lower_epidermis")
+
+    def build_flush_guard_bean(name, sx, side):
+        mesh = bpy.data.meshes.new(f"{name}_m")
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        bm = bmesh.new()
+        segs_len, segs_ring = 14, 12
+        rings = []
+        for i in range(segs_len + 1):
+            t = i / segs_len
+            ang = -0.46 * math.pi + t * 0.92 * math.pi
+            cx = sx + side * (0.075 + 0.145 * math.cos(ang))
+            cy = -0.30 + 0.42 * math.sin(ang)
+            cz = -1.16
+            r_xy = 0.085 + 0.045 * math.sin(t * math.pi)
+            r_z = 0.115 * (0.72 + 0.28 * math.sin(t * math.pi))
+            tang = Vector((-side * 0.145 * math.sin(ang), 0.42 * math.cos(ang), 0.0)).normalized()
+            perp = Vector((tang.y, -tang.x, 0.0)).normalized()
+            ring = [
+                bm.verts.new(Vector((cx, cy, cz)) + perp * (math.cos((k / segs_ring) * 2.0 * math.pi) * r_xy) + Vector((0, 0, math.sin((k / segs_ring) * 2.0 * math.pi) * r_z)))
+                for k in range(segs_ring)
+            ]
+            rings.append(ring)
+        for i in range(segs_len):
+            for k in range(segs_ring):
+                kn = (k + 1) % segs_ring
+                bm.faces.new((rings[i][k], rings[i][kn], rings[i + 1][kn], rings[i + 1][k]))
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+        bm.to_mesh(mesh)
+        bm.free()
+        smooth_obj(obj)
+        assign_mat(obj, guard_mat)
+        return obj
+
+    join_objs([build_flush_guard_bean(f"gc_bean_{si}_{side}", sx, side) for si, sx in enumerate(stoma_xs) for side in (-1.0, 1.0)], "guard_cells")
+
+    stoma_parent = bpy.data.objects.new("stomata", None)
+    bpy.context.collection.objects.link(stoma_parent)
+    for si, sx in enumerate(stoma_xs):
+        for k in range(2):
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.046)
+            mol = bpy.context.active_object
+            smooth_obj(mol)
+            assign_mat(mol, stoma_gas_mat)
+            mol.parent = stoma_parent
+            p_a, p_b = (sx, -0.35, -1.58), (sx, -0.35, -0.78)
+            if si == 1:
+                p_a, p_b = p_b, p_a
+            keyframe_loop(mol, [p_a, p_b], phase=k * 0.5, steps=16, edge_mult=6.0)
+
+    export_glb("leaf-cross-section.glb")
 
 
 # ==============================================================================
-# 6. THYLAKOID MEMBRANE — LIGHT-DEPENDENT REACTIONS (Chapter 07A)
+# 3. MACROMOLECULAR THYLAKOID MEMBRANE (thylakoid-reactions.glb)
 # Parts: thylakoid_bilayer, psii, water_splitting, etc, psi, proton_gradient,
 #        atp_synthase, nadph_production, oxygen_release
 # ==============================================================================
-def build_thylakoid_reactions():
+def build_thylakoid_reactions() -> None:
     reset_scene()
 
-    lipid_head_mat = make_pbr_material("LipidHead", "#F59E0B", roughness=0.38)
-    lipid_tail_mat = make_pbr_material("LipidTail", "#FEF3C7", roughness=0.55, alpha=0.72)
-    psii_mat = make_pbr_material("PSII_Complex", "#15803D", roughness=0.25, coat=0.35, emission_hex="#22C55E", emission_strength=0.25)
-    water_split_mat = make_pbr_material("MnCluster", "#0284C7", roughness=0.22, emission_hex="#38BDF8", emission_strength=0.65)
-    etc_mat = make_pbr_material("CytochromeB6f", "#7C3AED", roughness=0.28, coat=0.25)
-    psi_mat = make_pbr_material("PSI_Complex", "#0D9488", roughness=0.25, coat=0.35, emission_hex="#2DD4BF", emission_strength=0.25)
-    atp_mat = make_pbr_material("ATPSynthase", "#EA580C", roughness=0.26, coat=0.35, emission_hex="#FB923C", emission_strength=0.22)
-    nadph_mat = make_pbr_material("NADPHMat", "#2563EB", roughness=0.22, emission_hex="#60A5FA", emission_strength=0.55)
-    electron_mat = make_pbr_material("ElectronSpark", "#FDE047", roughness=0.1, emission_hex="#FACC15", emission_strength=2.2)
-    proton_mat = make_pbr_material("ProtonHPlus", "#F43F5E", roughness=0.18, emission_hex="#FB7185", emission_strength=1.2)
-    o2_mat = make_pbr_material("OxygenRelease", "#34D399", roughness=0.15, emission_hex="#6EE7B7", emission_strength=1.0)
+    def z_mem(x: float) -> float:
+        return 0.14 * math.cos((x / 3.1) * (math.pi * 0.5)) - 0.08
 
-    # 1. THYLAKOID PHOSPHOLIPID BILAYER (horizontal membrane at Z = 0; Stroma above Z > 0, Lumen below Z < 0)
-    bilayer_parts = []
-    bilayer_parts.append(add_box("bilayer_core", size=(5.6, 1.05, 0.56), loc=(0, 0, 0), bevel=0.04, mat=lipid_tail_mat))
-    for ix in range(18):
-        x = -2.65 + ix * 0.31
-        for iy in (-0.36, 0.0, 0.36):
-            bilayer_parts.append(add_uv_sphere(f"lh_t_{ix}_{iy}", 0.085, loc=(x, iy, 0.34), segs=10, rings=8, mat=lipid_head_mat))
-            bilayer_parts.append(add_uv_sphere(f"lh_b_{ix}_{iy}", 0.085, loc=(x, iy, -0.34), segs=10, rings=8, mat=lipid_head_mat))
-    join_objects(bilayer_parts, "thylakoid_bilayer")
+    head_mat = make_mat("PhospholipidHead", "#E0B66B", roughness=0.34, coat=0.25)
+    tail_mat = make_mat("FattyAcylTail", "#CBD5C0", roughness=0.48, alpha=0.82)
+    core_mat = make_mat("BilayerHydrophobicCore", "#EFEAD8", roughness=0.45, alpha=0.38)
+    psii_mat = make_mat("PSII_Supercomplex", "#1D7A42", roughness=0.28, coat=0.35, subsurface=0.14)
+    lhc_mat = make_mat("LHCII_Trimer", "#46A758", roughness=0.30, coat=0.25)
+    oec_mat = make_mat("Mn4CaO5_OEC", "#0284C7", roughness=0.24, coat=0.45, emission_hex="#38BDF8", emission_strength=0.25)
+    cyt_mat = make_mat("Cytochrome_b6f_Dimer", "#B45309", roughness=0.30, coat=0.32, subsurface=0.1)
+    pq_mat = make_mat("PlastoquinoneCarrier", "#D97706", roughness=0.26, coat=0.4)
+    pc_mat = make_mat("PlastocyaninCu", "#0891B2", roughness=0.24, coat=0.45)
+    psi_mat = make_mat("PSI_LHCI_Complex", "#0F766E", roughness=0.28, coat=0.35, subsurface=0.12)
+    fnr_mat = make_mat("Fd_FNR_Reductase", "#3B5BDB", roughness=0.28, coat=0.3)
+    atp_ring_mat = make_mat("CF0_cRing", "#C2410C", roughness=0.30, coat=0.35)
+    atp_head_mat = make_mat("CF1_AlphaBetaHexamer", "#EA580C", roughness=0.26, coat=0.38, subsurface=0.1)
+    atp_stalk_mat = make_mat("ATP_GammaStator", "#F59E0B", roughness=0.30, coat=0.28)
+    elec_mat = make_mat("ExcitedElectron", "#FACC15", roughness=0.1, emission_hex="#FDE047", emission_strength=1.8)
+    prot_mat = make_mat("HydrogenIonProton", "#E11D48", roughness=0.18, emission_hex="#FB7185", emission_strength=0.9)
+    o2_mat = make_mat("DiatomicOxygen", "#10B981", roughness=0.18, coat=0.5, emission_hex="#34D399", emission_strength=0.45)
 
-    # 2. PHOTOSYSTEM II (PSII) embedded at X = -1.95
-    psii_body = add_cylinder("psii_body", 0.44, 1.18, loc=(-1.95, 0, 0.04), verts=22, mat=psii_mat)
-    psii_ant = add_torus("psii_ant", 0.46, 0.065, loc=(-1.95, 0, 0.48), mat=psii_mat, maj_seg=24, min_seg=10)
-    join_objects([psii_body, psii_ant], "psii")
+    bilayer_objs = []
+    mesh_core = bpy.data.meshes.new("bcore_m")
+    bcore = bpy.data.objects.new("bcore", mesh_core)
+    bpy.context.collection.objects.link(bcore)
+    bm = bmesh.new()
+    nx_c, ny_c = 28, 6
+    tg, bg_g = [], []
+    for ix in range(nx_c + 1):
+        x = -2.85 + (ix / nx_c) * 5.7
+        zc = z_mem(x)
+        tr, br = [], []
+        for iy in range(ny_c + 1):
+            y = -0.52 + (iy / ny_c) * 1.04
+            tr.append(bm.verts.new((x, y, zc + 0.25)))
+            br.append(bm.verts.new((x, y, zc - 0.25)))
+        tg.append(tr)
+        bg_g.append(br)
+    for ix in range(nx_c):
+        for iy in range(ny_c):
+            bm.faces.new((tg[ix][iy], tg[ix + 1][iy], tg[ix + 1][iy + 1], tg[ix][iy + 1]))
+            bm.faces.new((bg_g[ix][iy], bg_g[ix][iy + 1], bg_g[ix + 1][iy + 1], bg_g[ix + 1][iy]))
+    bm.to_mesh(mesh_core)
+    bm.free()
+    smooth_obj(bcore)
+    assign_mat(bcore, core_mat)
+    bilayer_objs.append(bcore)
 
-    # 3. WATER-SPLITTING COMPLEX (Lumen side of PSII)
-    add_uv_sphere("water_splitting", 0.24, loc=(-1.95, -0.12, -0.72), scale=(1.25, 0.9, 0.85), segs=16, rings=12, mat=water_split_mat)
+    protein_xs = [(-2.0, 0.48), (-0.65, 0.40), (0.68, 0.46), (2.15, 0.36)]
+    for ix in range(29):
+        x = -2.80 + ix * 0.20
+        zc = z_mem(x)
+        for iy in range(5):
+            y = -0.44 + iy * 0.22
+            if any(((x - px) ** 2 + y**2) < (pr**2) for px, pr in protein_xs):
+                continue
+            for sign in (1.0, -1.0):
+                bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.068, location=(x, y, zc + sign * 0.30))
+                hd = bpy.context.active_object
+                smooth_obj(hd)
+                assign_mat(hd, head_mat)
+                bilayer_objs.append(hd)
+                if iy in (0, 4) or ix in (0, 28):
+                    for t_off in (-0.024, 0.024):
+                        bpy.ops.mesh.primitive_cylinder_add(
+                            vertices=7,
+                            radius=0.014,
+                            depth=0.22,
+                            location=(x + t_off, y, zc + sign * 0.14),
+                            rotation=(0, sign * t_off * 3.5, 0),
+                        )
+                        tl = bpy.context.active_object
+                        smooth_obj(tl)
+                        assign_mat(tl, tail_mat)
+                        bilayer_objs.append(tl)
+    join_objs(bilayer_objs, "thylakoid_bilayer")
 
-    # 4. ELECTRON TRANSPORT CHAIN (PQ -> Cytochrome b6f -> PC) + animated electrons!
+    psii_objs = []
+    z_psii = z_mem(-2.0)
+    for sx, sy, r, h, m in [
+        (-2.14, -0.06, 0.24, 0.88, psii_mat), (-1.86, 0.06, 0.24, 0.88, psii_mat),
+        (-2.00, 0.18, 0.21, 0.82, psii_mat), (-2.00, -0.18, 0.21, 0.82, psii_mat),
+        (-2.34, 0.14, 0.17, 0.72, lhc_mat), (-1.66, -0.14, 0.17, 0.72, lhc_mat),
+        (-2.26, -0.24, 0.15, 0.68, lhc_mat), (-1.74, 0.24, 0.15, 0.68, lhc_mat),
+    ]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, radius=1.0, location=(sx, sy, z_psii + 0.04))
+        sub = bpy.context.active_object
+        sub.scale = (r, r, h * 0.58)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(sub)
+        assign_mat(sub, m)
+        psii_objs.append(sub)
+    join_objs(psii_objs, "psii")
+
+    oec_objs = []
+    for ox, oy, oz, orad in [
+        (-2.08, -0.08, z_psii - 0.54, 0.18),
+        (-1.90, 0.05, z_psii - 0.52, 0.17),
+        (-1.99, -0.16, z_psii - 0.62, 0.14),
+    ]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=orad, location=(ox, oy, oz))
+        oo = bpy.context.active_object
+        smooth_obj(oo)
+        assign_mat(oo, oec_mat)
+        oec_objs.append(oo)
+    join_objs(oec_objs, "water_splitting")
+
     etc_parent = bpy.data.objects.new("etc", None)
     bpy.context.collection.objects.link(etc_parent)
-    pq = add_uv_sphere("pq_carrier", 0.16, loc=(-1.28, -0.18, 0.02), segs=14, rings=10, mat=etc_mat)
-    cyt = add_cylinder("cyt_b6f", 0.36, 1.24, loc=(-0.62, 0, 0.0), verts=20, mat=etc_mat)
-    pc = add_uv_sphere("pc_carrier", 0.15, loc=(0.05, -0.16, -0.52), segs=14, rings=10, mat=etc_mat)
-    etc_mesh = join_objects([pq, cyt, pc], "etc_proteins")
+    z_cyt = z_mem(-0.65)
+    cyt_parts = []
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.13, location=(-1.32, -0.22, z_mem(-1.32) + 0.06))
+    pq_obj = bpy.context.active_object
+    pq_obj.scale = (1.25, 0.85, 0.75)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    smooth_obj(pq_obj)
+    assign_mat(pq_obj, pq_mat)
+    cyt_parts.append(pq_obj)
+
+    for dx, dy, dz, sc in [
+        (-0.78, -0.05, z_cyt, (0.21, 0.25, 0.48)),
+        (-0.52, 0.05, z_cyt, (0.21, 0.25, 0.48)),
+        (-0.65, -0.08, z_cyt - 0.42, (0.28, 0.22, 0.18)),
+        (-0.65, 0.0, z_cyt + 0.34, (0.24, 0.20, 0.14)),
+    ]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, radius=1.0, location=(dx, dy, dz))
+        cb = bpy.context.active_object
+        cb.scale = sc
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(cb)
+        assign_mat(cb, cyt_mat)
+        cyt_parts.append(cb)
+
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.14, location=(0.04, -0.18, z_mem(0.04) - 0.48))
+    pc_obj = bpy.context.active_object
+    pc_obj.scale = (1.2, 0.9, 0.85)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    smooth_obj(pc_obj)
+    assign_mat(pc_obj, pc_mat)
+    cyt_parts.append(pc_obj)
+
+    etc_mesh = join_objs(cyt_parts, "etc_complexes")
     etc_mesh.parent = etc_parent
 
-    e_path = [
-        (-1.95, -0.25, -0.55),
-        (-1.95, -0.25, 0.45),
-        (-1.28, -0.28, 0.05),
-        (-0.62, -0.28, 0.02),
-        (0.05, -0.28, -0.52),
-        (0.68, -0.25, 0.45),
-        (1.22, -0.22, 0.82),
+    e_waypoints = [
+        (-2.00, -0.26, z_psii - 0.52),
+        (-2.00, -0.28, z_psii + 0.36),
+        (-1.32, -0.26, z_mem(-1.32) + 0.06),
+        (-0.65, -0.28, z_cyt - 0.08),
+        (0.04, -0.24, z_mem(0.04) - 0.48),
+        (0.68, -0.26, z_mem(0.68) - 0.32),
+        (0.68, -0.26, z_mem(0.68) + 0.42),
+        (1.22, -0.18, z_mem(1.22) + 0.72),
     ]
     for k in range(4):
-        el = add_uv_sphere(f"electron_{k}", 0.075, mat=electron_mat, segs=10, rings=8)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.058)
+        el = bpy.context.active_object
+        smooth_obj(el)
+        assign_mat(el, elec_mat)
         el.parent = etc_parent
-        keyframe_loop_path(el, e_path, phase_offset=k / 4.0, scale_val=1.0)
+        keyframe_loop(el, e_waypoints, phase=k / 4.0)
 
-    # 5. PHOTOSYSTEM I (PSI) embedded at X = 0.68
-    psi_body = add_cylinder("psi_body", 0.42, 1.16, loc=(0.68, 0, 0.06), verts=22, mat=psi_mat)
-    psi_ant = add_torus("psi_ant", 0.44, 0.06, loc=(0.68, 0, 0.48), mat=psi_mat, maj_seg=24, min_seg=10)
-    join_objects([psi_body, psi_ant], "psi")
+    z_psi = z_mem(0.68)
+    psi_objs = []
+    for sx, sy, sz, sc, m in [
+        (0.68, 0.0, z_psi + 0.05, (0.30, 0.28, 0.48), psi_mat),
+        (0.68, -0.04, z_psi + 0.42, (0.20, 0.18, 0.16), psi_mat),
+        (0.42, 0.18, z_psi + 0.02, (0.15, 0.15, 0.38), lhc_mat),
+        (0.56, 0.26, z_psi + 0.02, (0.15, 0.15, 0.38), lhc_mat),
+        (0.82, 0.24, z_psi + 0.02, (0.15, 0.15, 0.38), lhc_mat),
+        (0.94, 0.12, z_psi + 0.02, (0.15, 0.15, 0.38), lhc_mat),
+    ]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, radius=1.0, location=(sx, sy, sz))
+        po = bpy.context.active_object
+        po.scale = sc
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(po)
+        assign_mat(po, m)
+        psi_objs.append(po)
+    join_objs(psi_objs, "psi")
 
-    # 6. NADPH PRODUCTION (Ferredoxin + NADP+ Reductase on stroma side of PSI)
-    fd = add_uv_sphere("ferredoxin", 0.17, loc=(1.08, -0.10, 0.72), segs=14, rings=10, mat=nadph_mat)
-    fnr = add_cylinder("nadp_reductase", 0.24, 0.48, loc=(1.34, 0, 0.68), verts=16, mat=nadph_mat)
-    join_objects([fd, fnr], "nadph_production")
+    fnr_objs = []
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.12, location=(0.95, -0.10, z_psi + 0.56))
+    fd = bpy.context.active_object
+    smooth_obj(fd)
+    assign_mat(fd, pc_mat)
+    fnr_objs.append(fd)
+    for lx, ly, lz, sc in [
+        (1.24, -0.05, z_mem(1.24) + 0.56, (0.19, 0.17, 0.18)),
+        (1.38, 0.06, z_mem(1.38) + 0.70, (0.17, 0.16, 0.16)),
+    ]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=1.0, location=(lx, ly, lz))
+        fb = bpy.context.active_object
+        fb.scale = sc
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(fb)
+        assign_mat(fb, fnr_mat)
+        fnr_objs.append(fb)
+    join_objs(fnr_objs, "nadph_production")
 
-    # 7. ATP SYNTHASE (Rotating F0-F1 molecular turbine at X = 2.15)
+    z_atp = z_mem(2.15)
     atp_parent = bpy.data.objects.new("atp_synthase", None)
     bpy.context.collection.objects.link(atp_parent)
-    f0 = add_cylinder("atp_f0", 0.30, 0.84, loc=(2.15, 0, -0.04), verts=18, mat=atp_mat)
-    stalk = add_cylinder("atp_stalk", 0.12, 0.56, loc=(2.15, 0, 0.58), verts=14, mat=atp_mat)
-    f1_parts = [f0, stalk]
+
+    stator_parts = []
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=1.0, location=(1.82, 0.08, z_atp))
+    a_sub = bpy.context.active_object
+    a_sub.scale = (0.13, 0.16, 0.34)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    smooth_obj(a_sub)
+    assign_mat(a_sub, atp_stalk_mat)
+    stator_parts.append(a_sub)
+
+    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.042, depth=1.18, location=(1.76, 0.08, z_atp + 0.58), rotation=(0, math.radians(6), 0))
+    b_arm = bpy.context.active_object
+    smooth_obj(b_arm)
+    assign_mat(b_arm, atp_stalk_mat)
+    stator_parts.append(b_arm)
+
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.11, location=(2.15, 0.02, z_atp + 1.22))
+    d_cap = bpy.context.active_object
+    d_cap.scale = (1.6, 0.9, 0.65)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    smooth_obj(d_cap)
+    assign_mat(d_cap, atp_stalk_mat)
+    stator_parts.append(d_cap)
+
     for k in range(6):
         ang = (k / 6.0) * 2.0 * math.pi
-        lobe = add_uv_sphere(f"f1_lobe_{k}", 0.18, loc=(2.15 + math.cos(ang) * 0.24, math.sin(ang) * 0.24, 0.98), scale=(0.9, 0.9, 1.25), segs=12, rings=8, mat=atp_mat)
-        f1_parts.append(lobe)
-    atp_rotor = join_objects(f1_parts, "atp_rotor")
-    # Pivot cleanly around ATP synthase axis
-    bpy.context.scene.cursor.location = (2.15, 0, 0.4)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=1.0, location=(2.15 + math.cos(ang) * 0.23, math.sin(ang) * 0.23, z_atp + 0.94))
+        lobe = bpy.context.active_object
+        lobe.scale = (0.145, 0.145, 0.235 if k % 2 == 0 else 0.215)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(lobe)
+        assign_mat(lobe, atp_head_mat if k % 2 == 0 else atp_stalk_mat)
+        stator_parts.append(lobe)
+    atp_stator = join_objs(stator_parts, "atp_cf1_stator")
+    atp_stator.parent = atp_parent
+
+    rotor_parts = []
+    for k in range(10):
+        ang = (k / 10.0) * 2.0 * math.pi
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.056, depth=0.68, location=(2.15 + math.cos(ang) * 0.175, math.sin(ang) * 0.175, z_atp))
+        c_sub = bpy.context.active_object
+        smooth_obj(c_sub)
+        assign_mat(c_sub, atp_ring_mat)
+        rotor_parts.append(c_sub)
+
+    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.072, depth=0.82, location=(2.15, 0.0, z_atp + 0.56))
+    g_shaft = bpy.context.active_object
+    smooth_obj(g_shaft)
+    assign_mat(g_shaft, atp_ring_mat)
+    rotor_parts.append(g_shaft)
+
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=10, radius=0.11, location=(2.20, 0.0, z_atp + 0.42))
+    eps_bulge = bpy.context.active_object
+    smooth_obj(eps_bulge)
+    assign_mat(eps_bulge, atp_stalk_mat)
+    rotor_parts.append(eps_bulge)
+
+    atp_rotor = join_objs(rotor_parts, "atp_cf0_gamma_rotor")
+    bpy.context.scene.cursor.location = (2.15, 0.0, z_atp + 0.3)
     bpy.ops.object.select_all(action="DESELECT")
     atp_rotor.select_set(True)
     bpy.context.view_layer.objects.active = atp_rotor
     bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
     atp_rotor.parent = atp_parent
-    # Spin 2 full rotations per loop!
     atp_rotor.rotation_mode = "XYZ"
     for s in range(9):
         frac = s / 8.0
         f = int(round(1 + frac * (LOOP_FRAMES - 1)))
-        atp_rotor.rotation_euler = (0, 0, frac * 2.0 * 2.0 * math.pi)
+        atp_rotor.rotation_euler = (0, 0, frac * 4.0 * math.pi)
         atp_rotor.keyframe_insert(data_path="rotation_euler", frame=f)
 
-    # 8. PROTON GRADIENT (H+ pumped into lumen via Cyt b6f & flowing back up through ATP synthase!)
     h_parent = bpy.data.objects.new("proton_gradient", None)
     bpy.context.collection.objects.link(h_parent)
-    for k in range(4):
-        hp = add_uv_sphere(f"h_pump_{k}", 0.068, mat=proton_mat, segs=10, rings=8)
+    h_path = [
+        (-0.95, -0.32, z_cyt + 0.72),
+        (-0.65, -0.32, z_cyt - 0.05),
+        (-0.65, -0.30, z_cyt - 0.85),
+        (0.65, -0.26, -0.92),
+        (1.88, -0.18, z_atp - 0.72),
+        (2.15, -0.18, z_atp + 0.05),
+        (2.15, -0.22, z_atp + 1.38),
+    ]
+    for k in range(5):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.052)
+        hp = bpy.context.active_object
+        smooth_obj(hp)
+        assign_mat(hp, prot_mat)
         hp.parent = h_parent
-        keyframe_loop_path(
-            hp,
-            [(-0.62, -0.35, 0.95), (-0.62, -0.35, 0.0), (-0.62, -0.35, -1.02), (0.80, -0.30, -1.08), (2.15, -0.28, -0.88), (2.15, -0.28, 0.05), (2.15, -0.28, 1.28)],
-            phase_offset=k / 4.0,
-            scale_val=1.0,
-        )
+        keyframe_loop(hp, h_path, phase=k / 5.0)
 
-    # 9. OXYGEN RELEASE (O2 bubbles drifting out from water-splitting complex)
     o2_parent = bpy.data.objects.new("oxygen_release", None)
     bpy.context.collection.objects.link(o2_parent)
     for k in range(3):
-        ob = add_uv_sphere(f"o2_rel_{k}", 0.095, mat=o2_mat, segs=12, rings=8)
-        ob.parent = o2_parent
-        keyframe_loop_path(
-            ob,
-            [(-1.95, -0.20, -0.80), (-2.35, -0.38, -1.05), (-2.65, -0.45, -1.35)],
-            phase_offset=k / 3.0,
-            scale_val=1.0,
-        )
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.068, location=(-0.048, 0, 0))
+        a1 = bpy.context.active_object
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.068, location=(0.048, 0, 0))
+        a2 = bpy.context.active_object
+        o2_mol = join_objs([a1, a2], f"o2_dumbbell_{k}")
+        bpy.context.scene.cursor.location = (0, 0, 0)
+        bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+        smooth_obj(o2_mol)
+        assign_mat(o2_mol, o2_mat)
+        o2_mol.parent = o2_parent
+        keyframe_loop(o2_mol, [(-2.00, -0.18, z_psii - 0.68), (-2.32, -0.28, z_psii - 0.98), (-2.68, -0.35, z_psii - 1.32)], phase=k / 3.0)
 
     export_glb("thylakoid-reactions.glb")
 
 
-def main():
+# ==============================================================================
+# 4. SEM-ACCURATE STOMATAL APPARATUS & CPK GAS EXCHANGE (stomata-closeup.glb)
+# Parts: epidermis, guard_cells, stomatal_pore, co2_in, o2_out, water_vapour
+# ==============================================================================
+def build_stomata_closeup() -> None:
+    reset_scene()
+
+    epi_mat = make_mat("EpidermalPavementSheet", "#4E8B46", roughness=0.40, coat=0.28, subsurface=0.18)
+    guard_outer_mat = make_mat("GuardCellTurgidWall", "#2D7A36", roughness=0.26, coat=0.45, subsurface=0.15, alpha=0.88)
+    guard_lip_mat = make_mat("VentralThickCelluloseLip", "#8CC665", roughness=0.28, coat=0.55)
+    guard_fibril_mat = make_mat("RadialCelluloseFibrils", "#A3D977", roughness=0.32)
+    guard_chl_mat = make_mat("GuardCellChloroplast", "#14532D", roughness=0.22, coat=0.3)
+    pore_mat = make_mat("SubStomatalDarkChamber", "#0D1F14", roughness=0.92)
+    carbon_mat = make_mat("CPK_Carbon", "#334155", roughness=0.28, coat=0.3)
+    oxygen_red_mat = make_mat("CPK_OxygenRed", "#DC2626", roughness=0.24, coat=0.35)
+    o2_emerald_mat = make_mat("O2_Released", "#10B981", roughness=0.20, coat=0.45, emission_hex="#34D399", emission_strength=0.35)
+    h2o_blue_mat = make_mat("H2O_OxygenBlue", "#0284C7", roughness=0.18, coat=0.5, emission_hex="#38BDF8", emission_strength=0.3)
+    h2o_white_mat = make_mat("H2O_HydrogenWhite", "#F8FAFC", roughness=0.25, coat=0.3)
+
+    cell_seeds = [
+        (-1.95, -1.45), (-0.65, -1.62), (0.72, -1.58), (1.98, -1.42),
+        (-2.25, -0.15), (2.22, -0.10),
+        (-1.88, 1.38), (-0.58, 1.58), (0.68, 1.55), (1.92, 1.35),
+        (-1.22, -0.62), (1.22, -0.62), (-1.20, 0.65), (1.20, 0.65),
+    ]
+    mesh_epi = bpy.data.meshes.new("epidermis_m")
+    epi_obj = bpy.data.objects.new("epidermis", mesh_epi)
+    bpy.context.collection.objects.link(epi_obj)
+    bm = bmesh.new()
+    nr, na = 28, 72
+    top_rings, bot_rings = [], []
+    for ir in range(nr + 1):
+        t = ir / nr
+        rx = 0.90 + t * 1.95
+        ry = 1.20 + t * 1.28
+        t_ring, b_ring = [], []
+        for ia in range(na):
+            ang = (ia / na) * 2.0 * math.pi
+            x, y = rx * math.cos(ang), ry * math.sin(ang)
+            wx = x + 0.16 * math.sin(y * 3.6)
+            wy = y + 0.16 * math.cos(x * 3.4)
+            dists = sorted(((wx - sx) ** 2 + (wy - sy) ** 2) ** 0.5 for sx, sy in cell_seeds)
+            border_dist = min(0.45, dists[1] - dists[0])
+            pillow = 0.16 * (1.0 - math.exp(-border_dist * 6.5))
+            cuticle_ridges = 0.014 * math.sin(wx * 14.0 + wy * 9.0)
+            rim_lift = 0.08 * math.exp(-t * 3.2)
+            t_ring.append(bm.verts.new((x, y, -0.06 + pillow + cuticle_ridges + rim_lift)))
+            b_ring.append(bm.verts.new((x, y, -0.34)))
+        top_rings.append(t_ring)
+        bot_rings.append(b_ring)
+    for ir in range(nr):
+        for ia in range(na):
+            ian = (ia + 1) % na
+            bm.faces.new((top_rings[ir][ia], top_rings[ir + 1][ia], top_rings[ir + 1][ian], top_rings[ir][ian]))
+            bm.faces.new((bot_rings[ir][ia], bot_rings[ir][ian], bot_rings[ir + 1][ian], bot_rings[ir + 1][ia]))
+    for ia in range(na):
+        ian = (ia + 1) % na
+        bm.faces.new((top_rings[0][ia], top_rings[0][ian], bot_rings[0][ian], bot_rings[0][ia]))
+        bm.faces.new((top_rings[nr][ia], bot_rings[nr][ia], bot_rings[nr][ian], top_rings[nr][ian]))
+    bm.to_mesh(mesh_epi)
+    bm.free()
+    smooth_obj(epi_obj)
+    assign_mat(epi_obj, epi_mat)
+
+    bpy.ops.mesh.primitive_cylinder_add(vertices=36, radius=0.95, depth=0.45, location=(0, 0, -0.46))
+    pore_cav = bpy.context.active_object
+    pore_cav.name = "stomatal_pore"
+    pore_cav.scale = (0.95, 1.25, 1.0)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    smooth_obj(pore_cav)
+    assign_mat(pore_cav, pore_mat)
+
+    def build_accurate_guard_cell(side, name):
+        parts = []
+        mesh = bpy.data.meshes.new(f"{name}_body_m")
+        body = bpy.data.objects.new(f"{name}_body", mesh)
+        bpy.context.collection.objects.link(body)
+        bm = bmesh.new()
+        n_u, n_v = 28, 18
+        rings = []
+        for iu in range(n_u + 1):
+            u = iu / n_u
+            theta = -0.5 * math.pi + u * math.pi
+            cx = side * (0.11 + 0.44 * (math.cos(theta) ** 1.15))
+            cy = 1.14 * math.sin(theta)
+            cz = 0.09 + 0.04 * math.cos(theta)
+            rx_tube = 0.23 + 0.14 * math.cos(theta)
+            rz_tube = 0.20 + 0.10 * math.cos(theta)
+            tang = Vector((-side * 0.44 * math.sin(theta), 1.14 * math.cos(theta), 0.0)).normalized()
+            normal_xy = Vector((tang.y, -tang.x, 0.0)).normalized()
+            rings.append([
+                bm.verts.new(Vector((cx, cy, cz)) + normal_xy * (math.cos((iv / n_v) * 2.0 * math.pi) * rx_tube) + Vector((0, 0, math.sin((iv / n_v) * 2.0 * math.pi) * rz_tube)))
+                for iv in range(n_v)
+            ])
+        for iu in range(n_u):
+            for iv in range(n_v):
+                ivn = (iv + 1) % n_v
+                bm.faces.new((rings[iu][iv], rings[iu][ivn], rings[iu + 1][ivn], rings[iu + 1][iv]))
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+        bm.to_mesh(mesh)
+        bm.free()
+        smooth_obj(body)
+        assign_mat(body, guard_outer_mat)
+        parts.append(body)
+
+        mesh_lip = bpy.data.meshes.new(f"{name}_lip_m")
+        lip = bpy.data.objects.new(f"{name}_lip", mesh_lip)
+        bpy.context.collection.objects.link(lip)
+        bm_l = bmesh.new()
+        l_rings = []
+        for iu in range(21):
+            u = iu / 20.0
+            theta = -0.42 * math.pi + u * 0.84 * math.pi
+            lx = side * (0.045 + 0.22 * (math.cos(theta) ** 1.3))
+            ly = 0.94 * math.sin(theta)
+            lz = 0.14
+            r_lip = 0.045 + 0.032 * math.cos(theta)
+            tang = Vector((-side * 0.22 * math.sin(theta), 0.94 * math.cos(theta), 0.0)).normalized()
+            nxy = Vector((tang.y, -tang.x, 0.0)).normalized()
+            l_rings.append([
+                bm_l.verts.new(Vector((lx, ly, lz)) + nxy * (math.cos((iv / 10.0) * 2.0 * math.pi) * r_lip) + Vector((0, 0, math.sin((iv / 10.0) * 2.0 * math.pi) * r_lip * 1.2)))
+                for iv in range(10)
+            ])
+        for iu in range(20):
+            for iv in range(10):
+                ivn = (iv + 1) % 10
+                bm_l.faces.new((l_rings[iu][iv], l_rings[iu][ivn], l_rings[iu + 1][ivn], l_rings[iu + 1][iv]))
+        bm_l.faces.new(list(reversed(l_rings[0])))
+        bm_l.faces.new(l_rings[-1])
+        bm_l.to_mesh(mesh_lip)
+        bm_l.free()
+        smooth_obj(lip)
+        assign_mat(lip, guard_lip_mat)
+        parts.append(lip)
+
+        for frac_u in (0.18, 0.34, 0.50, 0.66, 0.82):
+            theta = -0.5 * math.pi + frac_u * math.pi
+            cx = side * (0.11 + 0.44 * (math.cos(theta) ** 1.15))
+            cy = 1.14 * math.sin(theta)
+            cz = 0.09 + 0.04 * math.cos(theta)
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.082, location=(cx + side * 0.04, cy, cz + 0.05))
+            ch = bpy.context.active_object
+            ch.scale = (1.25, 0.85, 0.65)
+            bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+            smooth_obj(ch)
+            assign_mat(ch, guard_chl_mat)
+            parts.append(ch)
+
+            tang_ang = math.atan2(1.14 * math.cos(theta), -side * 0.44 * math.sin(theta))
+            bpy.ops.mesh.primitive_torus_add(
+                major_segments=20,
+                minor_segments=8,
+                major_radius=0.22 + 0.12 * math.cos(theta),
+                minor_radius=0.012,
+                location=(cx, cy, cz),
+                rotation=(math.radians(90), 0, tang_ang - math.radians(90)),
+            )
+            hoop = bpy.context.active_object
+            smooth_obj(hoop)
+            assign_mat(hoop, guard_fibril_mat)
+            parts.append(hoop)
+
+        joined = join_objs(parts, name)
+        # Seamlessly fuse polar tips (|y| > 0.78)
+        bm_p = bmesh.new()
+        bm_p.from_mesh(joined.data)
+        for v in bm_p.verts:
+            pole_t = max(0.0, (abs(v.co.y) - 0.78) / 0.45)
+            if pole_t > 0:
+                v.co.x -= side * min(0.11, 0.11 * pole_t)
+        bm_p.to_mesh(joined.data)
+        bm_p.free()
+        joined.data.update()
+        return joined
+
+    gc_parent = bpy.data.objects.new("guard_cells", None)
+    bpy.context.collection.objects.link(gc_parent)
+    gc_l = build_accurate_guard_cell(-1.0, "guard_cell_left")
+    gc_r = build_accurate_guard_cell(1.0, "guard_cell_right")
+    gc_l.parent = gc_parent
+    gc_r.parent = gc_parent
+
+    for step in range(9):
+        frac = step / 8.0
+        f = int(round(1 + frac * (LOOP_FRAMES - 1)))
+        shift = 0.11 * (0.5 + 0.5 * math.sin(frac * 2.0 * math.pi))
+        gc_l.location = (-shift, 0, 0)
+        gc_r.location = (shift, 0, 0)
+        gc_l.keyframe_insert(data_path="location", frame=f)
+        gc_r.keyframe_insert(data_path="location", frame=f)
+
+    def make_co2_molecule(name):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.068, location=(0, 0, 0))
+        c = bpy.context.active_object
+        assign_mat(c, carbon_mat)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.060, location=(-0.105, 0, 0))
+        o1 = bpy.context.active_object
+        assign_mat(o1, oxygen_red_mat)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.060, location=(0.105, 0, 0))
+        o2 = bpy.context.active_object
+        assign_mat(o2, oxygen_red_mat)
+        m = join_objs([c, o1, o2], name)
+        bpy.context.scene.cursor.location = (0, 0, 0)
+        bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+        smooth_obj(m)
+        return m
+
+    def make_o2_molecule(name):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.064, location=(-0.052, 0, 0))
+        o1 = bpy.context.active_object
+        assign_mat(o1, o2_emerald_mat)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.064, location=(0.052, 0, 0))
+        o2 = bpy.context.active_object
+        assign_mat(o2, o2_emerald_mat)
+        m = join_objs([o1, o2], name)
+        bpy.context.scene.cursor.location = (0, 0, 0)
+        bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+        smooth_obj(m)
+        return m
+
+    def make_h2o_molecule(name):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.062, location=(0, 0, 0))
+        ox = bpy.context.active_object
+        assign_mat(ox, h2o_blue_mat)
+        half_ang = math.radians(52.25)
+        d = 0.082
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.042, location=(-math.sin(half_ang) * d, 0, math.cos(half_ang) * d))
+        h1 = bpy.context.active_object
+        assign_mat(h1, h2o_white_mat)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.042, location=(math.sin(half_ang) * d, 0, math.cos(half_ang) * d))
+        h2 = bpy.context.active_object
+        assign_mat(h2, h2o_white_mat)
+        m = join_objs([ox, h1, h2], name)
+        bpy.context.scene.cursor.location = (0, 0, 0)
+        bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+        smooth_obj(m)
+        return m
+
+    co2_parent = bpy.data.objects.new("co2_in", None)
+    bpy.context.collection.objects.link(co2_parent)
+    for k in range(3):
+        mol = make_co2_molecule(f"co2_mol_{k}")
+        mol.parent = co2_parent
+        keyframe_loop(mol, [(-0.32 + k * 0.32, -0.35, 1.48), (-0.08 + k * 0.08, -0.10, 0.45), (0.0, 0.0, -0.38)], phase=k / 3.0, steps=18, edge_mult=7.0)
+
+    o2_parent = bpy.data.objects.new("o2_out", None)
+    bpy.context.collection.objects.link(o2_parent)
+    for k in range(3):
+        mol = make_o2_molecule(f"o2_mol_{k}")
+        mol.parent = o2_parent
+        keyframe_loop(mol, [(0.0, 0.08, -0.36), (0.10 - k * 0.08, 0.24, 0.48), (0.42 - k * 0.24, 0.62, 1.52)], phase=(k + 0.25) / 3.0, steps=18, edge_mult=7.0)
+
+    h2o_parent = bpy.data.objects.new("water_vapour", None)
+    bpy.context.collection.objects.link(h2o_parent)
+    for k in range(6):
+        mol = make_h2o_molecule(f"h2o_mol_{k}")
+        mol.parent = h2o_parent
+        ang = (k / 6.0) * 2.0 * math.pi
+        keyframe_loop(mol, [(0.0, 0.0, -0.34), (math.cos(ang) * 0.14, math.sin(ang) * 0.22, 0.42), (math.cos(ang) * 0.68, math.sin(ang) * 0.58, 1.62)], phase=k / 6.0, steps=18, edge_mult=7.0)
+
+    export_glb("stomata-closeup.glb")
+
+
+# ==============================================================================
+# 5. LIVING DICOT PLANT ANATOMY (living-plant.glb)
+# Parts: soil_base, roots, stem, leaves, leaf_veins, flower, plant_cells, chlorophyll
+# ==============================================================================
+def build_living_plant() -> None:
+    reset_scene()
+
+    def build_botanical_dicot_leaf(name, length=1.45, max_width=0.76, arch=0.28, twist_deg=7.0, leaf_mat=None, vein_mat=None):
+        mesh = bpy.data.meshes.new(f"{name}_b_m")
+        blade = bpy.data.objects.new(f"{name}_b", mesh)
+        bpy.context.collection.objects.link(blade)
+        bm = bmesh.new()
+        u_steps, v_steps = 30, 14
+        top_g, bot_g = [], []
+        twist_rad = math.radians(twist_deg)
+
+        def z_curve(u):
+            return math.sin(u * math.pi * 0.80) * arch - (u**2.1) * (arch * 0.85)
+
+        def half_w(u):
+            base_prof = math.sin(math.pow(max(0.0, min(1.0, u)), 0.72) * math.pi) * (1.0 - 0.18 * u)
+            teeth = 0.042 * math.sin(u * 15.0 * 2.0 * math.pi) * math.sin(u * math.pi) if 0.08 < u < 0.94 else 0.0
+            return max_width * 0.5 * max(0.005, base_prof + teeth * base_prof)
+
+        for iu in range(u_steps + 1):
+            u = iu / u_steps
+            w_h = half_w(u)
+            zc = z_curve(u)
+            y = u * length
+            tw = twist_rad * u
+            ct, st = math.cos(tw), math.sin(tw)
+            tr, br = [], []
+            for iv in range(v_steps + 1):
+                v = -1.0 + 2.0 * (iv / v_steps)
+                av = abs(v)
+                x_raw = v * w_h
+                midrib_groove = -0.018 * math.exp(-((av * 7.5) ** 2)) * math.sin(u * math.pi)
+                intervein_pillow = 0.012 * abs(math.sin((u * 7.0 - av * 1.4) * math.pi)) * (1.0 - av * 0.5) * math.sin(u * math.pi)
+                v_fold = (av**1.25) * 0.075 * math.sin(u * math.pi)
+                z_local = midrib_groove + intervein_pillow + v_fold
+                thick = 0.022 * (1.0 - 0.65 * av) * (0.4 + 0.6 * math.sin(u * math.pi))
+                xr = x_raw * ct - z_local * st
+                zr_mid = zc + x_raw * st + z_local * ct
+                tr.append(bm.verts.new((xr, y, zr_mid + thick * 0.5)))
+                br.append(bm.verts.new((xr, y, zr_mid - thick * 0.5)))
+            top_g.append(tr)
+            bot_g.append(br)
+        for iu in range(u_steps):
+            for iv in range(v_steps):
+                bm.faces.new((top_g[iu][iv], top_g[iu][iv + 1], top_g[iu + 1][iv + 1], top_g[iu + 1][iv]))
+                bm.faces.new((bot_g[iu][iv], bot_g[iu + 1][iv], bot_g[iu + 1][iv + 1], bot_g[iu][iv + 1]))
+        for iu in range(u_steps):
+            bm.faces.new((top_g[iu][0], top_g[iu + 1][0], bot_g[iu + 1][0], bot_g[iu][0]))
+            bm.faces.new((top_g[iu][v_steps], bot_g[iu][v_steps], bot_g[iu + 1][v_steps], top_g[iu + 1][v_steps]))
+        bm.to_mesh(mesh)
+        bm.free()
+        smooth_obj(blade)
+        if leaf_mat:
+            assign_mat(blade, leaf_mat)
+
+        vein_parts = []
+        mid_pts = [(0.0, (k / 12.0) * 0.96 * length, z_curve((k / 12.0) * 0.96) - 0.012) for k in range(13)]
+        mid_rad = [0.024 * (1.0 - 0.78 * (k / 12.0) * 0.96) + 0.004 for k in range(13)]
+        vein_parts.append(create_tube(f"{name}_mid", mid_pts, mid_rad, vein_mat, segs=8))
+        for k in range(6):
+            u0 = 0.12 + k * 0.135
+            u_mid = min(0.92, u0 + 0.08)
+            u1 = min(0.95, u0 + 0.16)
+            w1 = half_w(u1) * 0.88
+            w_m = half_w(u_mid) * 0.48
+            for sign in (-1.0, 1.0):
+                tw_m, tw_1 = twist_rad * u_mid, twist_rad * u1
+                xm, zm = sign * w_m, z_curve(u_mid) + 0.022
+                x1, z1 = sign * w1, z_curve(u1) + 0.052
+                p0 = (0.0, u0 * length, z_curve(u0) - 0.010)
+                pm = (xm * math.cos(tw_m), u_mid * length, zm + xm * math.sin(tw_m))
+                p1 = (x1 * math.cos(tw_1), u1 * length, z1 + x1 * math.sin(tw_1))
+                vein_parts.append(create_tube(f"{name}_sec_{k}_{sign}", [p0, pm, p1], [0.012, 0.0085, 0.004], vein_mat, segs=6))
+                u_t = min(0.94, u_mid + 0.03)
+                xt, zt = sign * half_w(u_t) * 0.70, z_curve(u_t) + 0.036
+                pt = (xt * math.cos(twist_rad * u_t), u_t * length, zt + xt * math.sin(twist_rad * u_t))
+                vein_parts.append(create_tube(f"{name}_tert_{k}_{sign}", [pm, pt], [0.006, 0.003], vein_mat, segs=5))
+        return blade, join_objs(vein_parts, f"{name}_veins")
+
+    soil_dark_mat = make_mat("HumusLoamSoil", "#3B281D", roughness=0.92)
+    root_mat = make_mat("TaprootCortex", "#CFA97E", roughness=0.68, subsurface=0.1)
+    root_hair_mat = make_mat("FineRootHairs", "#EFE0C6", roughness=0.52)
+    stem_mat = make_mat("HerbaceousStem", "#2D6A32", roughness=0.40, coat=0.20, subsurface=0.14)
+    leaf_mat = make_mat("DicotLaminaChlorophyll", "#1E6631", roughness=0.30, coat=0.28, subsurface=0.22)
+    vein_mat = make_mat("VascularLeafVeins", "#6BB34B", roughness=0.36, subsurface=0.12)
+    sepal_mat = make_mat("CalyxSepal", "#2D7233", roughness=0.38, subsurface=0.12)
+    petal_mat = make_mat("CorollaPetalGold", "#F59E0B", roughness=0.32, coat=0.18, subsurface=0.26)
+    pistil_mat = make_mat("GynoeciumPistil", "#65A30D", roughness=0.34, coat=0.3)
+    anther_mat = make_mat("PollenAnther", "#D97706", roughness=0.42)
+    filament_mat = make_mat("StamenFilament", "#FDE047", roughness=0.35)
+    cell_wall_mat = make_mat("CelluloseHexWall", "#4C9A56", roughness=0.28, coat=0.3, alpha=0.42)
+    vacuole_mat = make_mat("CentralTurgorVacuole", "#93C5FD", roughness=0.14, coat=0.5, alpha=0.48)
+    chloro_mat = make_mat("CellChloroplastOrganelle", "#15803D", roughness=0.24, coat=0.35)
+
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=1.42, depth=1.22, location=(0, 0.0, -0.80))
+    soil_cyl = bpy.context.active_object
+    bm = bmesh.new()
+    bm.from_mesh(soil_cyl.data)
+    for v in bm.verts:
+        r = math.sqrt(v.co.x**2 + v.co.y**2)
+        if v.co.z > -0.3:
+            v.co.z += 0.10 * math.cos((r / 1.45) * (math.pi * 0.5)) + 0.025 * math.sin(v.co.x * 5.0) * math.cos(v.co.y * 5.0)
+        else:
+            v.co.x *= 0.86
+            v.co.y *= 0.86
+    bm.to_mesh(soil_cyl.data)
+    bm.free()
+
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, -0.88, -0.82))
+    soil_cut = bpy.context.active_object
+    soil_cut.scale = (3.2, 1.64, 1.55)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bmod = soil_cyl.modifiers.new("FrontRootWindow", "BOOLEAN")
+    bmod.operation = "DIFFERENCE"
+    bmod.solver = "EXACT"
+    bmod.object = soil_cut
+    bpy.context.view_layer.objects.active = soil_cyl
+    bpy.ops.object.modifier_apply(modifier=bmod.name)
+    bpy.data.objects.remove(soil_cut, do_unlink=True)
+    soil_cyl.name = "soil_base"
+    smooth_obj(soil_cyl)
+    assign_mat(soil_cyl, soil_dark_mat)
+
+    root_parts = [create_tube("taproot", [(0, 0, -0.14), (0.03, -0.05, -0.52), (-0.03, -0.07, -0.98), (0.02, -0.06, -1.36)], [0.095, 0.072, 0.042, 0.012], root_mat, segs=12)]
+    lat_roots = [
+        [(0, -0.03, -0.32), (-0.36, -0.08, -0.54), (-0.78, -0.10, -0.86), (-1.06, -0.08, -1.16)],
+        [(0, -0.03, -0.38), (0.38, -0.08, -0.60), (0.82, -0.10, -0.90), (1.08, -0.07, -1.20)],
+        [(-0.02, -0.05, -0.62), (-0.28, -0.09, -0.88), (-0.58, -0.10, -1.24)],
+        [(0.02, -0.05, -0.66), (0.30, -0.09, -0.92), (0.62, -0.10, -1.26)],
+        [(0, -0.03, -0.45), (-0.34, 0.36, -0.78), (-0.72, 0.62, -1.15)],
+        [(0, -0.03, -0.50), (0.36, 0.34, -0.82), (0.74, 0.58, -1.18)],
+    ]
+    for i, pts in enumerate(lat_roots):
+        rads = [0.044 * (1.0 - 0.76 * (j / (len(pts) - 1))) for j in range(len(pts))]
+        root_parts.append(create_tube(f"lat_r_{i}", pts, rads, root_mat, segs=8))
+        for j in range(1, len(pts)):
+            bx, by, bz = pts[j]
+            for h in range(4):
+                ang = i * 1.7 + j * 2.3 + h * 1.55
+                ex = bx + math.cos(ang) * 0.14
+                ey = min(by + abs(math.sin(ang)) * 0.10, 0.6) if by > 0 else by - abs(math.sin(ang)) * 0.06
+                ez = bz - 0.055
+                root_parts.append(create_tube(f"rh_{i}_{j}_{h}", [(bx, by, bz), ((bx + ex) * 0.5, (by + ey) * 0.5, bz - 0.02), (ex, ey, ez)], [0.007, 0.005, 0.002], root_hair_mat, segs=5))
+    join_objs(root_parts, "roots")
+
+    stem_objs = [create_tube("stem_axis", [(0.0, 0.0, -0.18), (0.02, 0.01, 0.32), (-0.03, -0.02, 0.88), (0.02, 0.02, 1.44), (0.0, 0.0, 1.98)], [0.098, 0.086, 0.074, 0.060, 0.044], stem_mat, segs=16)]
+    for nz, nx_o, ny_o in [(0.42, 0.01, 0.01), (0.96, -0.02, -0.01), (1.46, 0.02, 0.02)]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.086, location=(nx_o, ny_o, nz))
+        sw = bpy.context.active_object
+        sw.scale = (1.05, 1.05, 0.45)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(sw)
+        assign_mat(sw, stem_mat)
+        stem_objs.append(sw)
+    join_objs(stem_objs, "stem")
+
+    leaf_blades, leaf_veins = [], []
+    for idx, (lz, yaw_d, pitch_d, llen, lwid, tw_d) in enumerate([
+        (0.42, 28, 18, 1.42, 0.76, 8.0),
+        (0.52, 204, 20, 1.38, 0.74, -7.0),
+        (0.95, 114, 14, 1.50, 0.80, 6.0),
+        (1.06, 294, 15, 1.46, 0.78, -6.5),
+        (1.44, 54, 10, 1.18, 0.62, 5.5),
+        (1.52, 234, 11, 1.14, 0.60, -5.0),
+    ]):
+        bl, vn = build_botanical_dicot_leaf(f"dicot_leaf_{idx}", length=llen, max_width=lwid, arch=0.25, twist_deg=tw_d, leaf_mat=leaf_mat, vein_mat=vein_mat)
+        pet = create_tube(f"pet_{idx}", [(0.0, -0.26, -0.07), (0.0, -0.12, -0.02), (0.0, 0.03, 0.0)], [0.028, 0.024, 0.021], stem_mat, segs=10)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.032, location=(0.0, -0.22, -0.01), rotation=(-0.4, 0, 0))
+        bud = bpy.context.active_object
+        bud.scale = (0.8, 1.3, 1.5)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        smooth_obj(bud)
+        assign_mat(bud, vein_mat)
+        vn_full = join_objs([vn, pet, bud], f"veins_full_{idx}")
+        yaw, pitch = math.radians(yaw_d), math.radians(pitch_d)
+        ox, oy = -math.sin(yaw) * 0.25, math.cos(yaw) * 0.25
+        for part in (bl, vn_full):
+            transform_apply(part, loc=(ox, oy, lz), rot=(pitch, 0.0, yaw))
+        leaf_blades.append(bl)
+        leaf_veins.append(vn_full)
+
+    leaves_joined = join_objs(leaf_blades, "leaves")
+    veins_joined = join_objs(leaf_veins, "leaf_veins")
+    keyframe_sway(leaves_joined, 0.018, 0.015)
+    keyframe_sway(veins_joined, 0.018, 0.015)
+
+    def make_sculpted_petal(name, length=0.44, width=0.30, cup=0.06, mat=petal_mat):
+        mesh = bpy.data.meshes.new(f"{name}_m")
+        pet = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(pet)
+        bm = bmesh.new()
+        nu, nv = 14, 10
+        tg, bg_p = [], []
+        for iu in range(nu + 1):
+            u = iu / nu
+            w = width * 0.5 * math.sin(math.pow(u, 0.58) * math.pi * 0.94)
+            notch = -0.018 * math.exp(-(((u - 1.0) * 8) ** 2))
+            y = u * length + notch
+            z_arch = math.sin(u * math.pi * 0.72) * 0.11 - (u**2.4) * 0.06
+            tr, br = [], []
+            for iv in range(nv + 1):
+                v = -1.0 + 2.0 * (iv / nv)
+                x = v * w
+                z_cup = (v * v) * cup * math.sin(u * math.pi)
+                th = 0.012 * (1.0 - 0.5 * abs(v))
+                tr.append(bm.verts.new((x, y, z_arch + z_cup + th * 0.5)))
+                br.append(bm.verts.new((x, y, z_arch + z_cup - th * 0.5)))
+            tg.append(tr)
+            bg_p.append(br)
+        for iu in range(nu):
+            for iv in range(nv):
+                bm.faces.new((tg[iu][iv], tg[iu][iv + 1], tg[iu + 1][iv + 1], tg[iu + 1][iv]))
+                bm.faces.new((bg_p[iu][iv], bg_p[iu + 1][iv], bg_p[iu + 1][iv + 1], bg_p[iu][iv + 1]))
+        for iu in range(nu):
+            bm.faces.new((tg[iu][0], tg[iu + 1][0], bg_p[iu + 1][0], bg_p[iu][0]))
+            bm.faces.new((tg[iu][nv], bg_p[iu][nv], bg_p[iu + 1][nv], tg[iu + 1][nv]))
+        bm.to_mesh(mesh)
+        bm.free()
+        smooth_obj(pet)
+        assign_mat(pet, mat)
+        return pet
+
+    fz = 1.98
+    fl_parts = []
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.11, location=(0, 0, fz))
+    rec = bpy.context.active_object
+    rec.scale = (1.1, 1.1, 0.85)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    smooth_obj(rec)
+    assign_mat(rec, sepal_mat)
+    fl_parts.append(rec)
+
+    for k in range(5):
+        sep = make_sculpted_petal(f"sepal_{k}", length=0.26, width=0.12, cup=0.03, mat=sepal_mat)
+        transform_apply(sep, loc=(0, 0, fz - 0.01), rot=(math.radians(8), 0, (k / 5.0) * 2.0 * math.pi + math.pi / 5.0))
+        fl_parts.append(sep)
+        pet = make_sculpted_petal(f"petal_{k}", length=0.46, width=0.34, cup=0.065, mat=petal_mat)
+        transform_apply(pet, loc=(0, 0, fz + 0.03), rot=(math.radians(24), math.radians(5), (k / 5.0) * 2.0 * math.pi))
+        fl_parts.append(pet)
+
+    fl_parts.append(create_tube("pistil_style", [(0, 0, fz + 0.02), (0, 0, fz + 0.24)], [0.048, 0.022], pistil_mat, segs=12))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.038, location=(0, 0, fz + 0.25))
+    stig = bpy.context.active_object
+    stig.scale = (1.2, 1.2, 0.7)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    smooth_obj(stig)
+    assign_mat(stig, pistil_mat)
+    fl_parts.append(stig)
+
+    for k in range(10):
+        a_st = (k / 10.0) * 2.0 * math.pi + 0.15
+        r_tip = 0.14 + (k % 2) * 0.03
+        z_tip = fz + 0.21 + (k % 2) * 0.03
+        p0 = (math.cos(a_st) * 0.055, math.sin(a_st) * 0.055, fz + 0.04)
+        pm = (math.cos(a_st) * (r_tip * 0.75), math.sin(a_st) * (r_tip * 0.75), fz + 0.14)
+        p1 = (math.cos(a_st) * r_tip, math.sin(a_st) * r_tip, z_tip)
+        fl_parts.append(create_tube(f"fil_{k}", [p0, pm, p1], [0.010, 0.008, 0.006], filament_mat, segs=6))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.024, location=p1, rotation=(0, 0, a_st))
+        anth = bpy.context.active_object
+        anth.scale = (0.75, 1.45, 0.85)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        smooth_obj(anth)
+        assign_mat(anth, anther_mat)
+        fl_parts.append(anth)
+
+    fl_obj = join_objs(fl_parts, "flower")
+    keyframe_sway(fl_obj, 0.024, 0.020)
+
+    cc = Vector((1.55, -0.45, 1.18))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.26, depth=0.44, location=cc)
+    hex_wall = bpy.context.active_object
+    bev_c = hex_wall.modifiers.new("B", "BEVEL")
+    bev_c.width = 0.025
+    bev_c.segments = 2
+    bpy.context.view_layer.objects.active = hex_wall
+    bpy.ops.object.modifier_apply(modifier=bev_c.name)
+    smooth_obj(hex_wall)
+    assign_mat(hex_wall, cell_wall_mat)
+
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.14, location=cc + Vector((0, 0.02, -0.02)))
+    cvac = bpy.context.active_object
+    cvac.scale = (0.95, 0.85, 1.25)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    smooth_obj(cvac)
+    assign_mat(cvac, vacuole_mat)
+    join_objs([hex_wall, cvac], "plant_cells")
+
+    chl_objs = []
+    for k in range(8):
+        ang = (k / 8.0) * 2.0 * math.pi
+        pos = cc + Vector((math.cos(ang) * 0.17, math.sin(ang) * 0.15, -0.13 + (k % 4) * 0.085))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.044, location=pos, rotation=(0.3, 0, ang))
+        co = bpy.context.active_object
+        co.scale = (1.35, 0.85, 0.55)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        smooth_obj(co)
+        assign_mat(co, chloro_mat)
+        chl_objs.append(co)
+    join_objs(chl_objs, "chlorophyll")
+
+    export_glb("living-plant.glb")
+
+
+# ==============================================================================
+# 6. PLANT WATER TRANSPORT CUTAWAY (plant-water-transport.glb)
+# Parts: soil_water, root_hairs, root_cortex, xylem, stem_cutaway, leaf_veins,
+#        leaf_mesophyll, transpiration, water_flow
+# ==============================================================================
+def build_plant_water_transport() -> None:
+    reset_scene()
+
+    def make_half_shell_cylinder(name, r_out, r_in, z0, z1, mat, segs=22):
+        mesh = bpy.data.meshes.new(f"{name}_m")
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        bm = bmesh.new()
+        o_bot, o_top, i_bot, i_top = [], [], [], []
+        for k in range(segs + 1):
+            phi = -0.08 * math.pi + (k / segs) * 1.16 * math.pi
+            cp, sp = math.cos(phi), math.sin(phi)
+            o_bot.append(bm.verts.new((cp * r_out, sp * r_out, z0)))
+            o_top.append(bm.verts.new((cp * r_out, sp * r_out, z1)))
+            i_bot.append(bm.verts.new((cp * r_in, sp * r_in, z0)))
+            i_top.append(bm.verts.new((cp * r_in, sp * r_in, z1)))
+        for k in range(segs):
+            bm.faces.new((o_bot[k], o_bot[k + 1], o_top[k + 1], o_top[k]))
+            bm.faces.new((i_bot[k], i_top[k], i_top[k + 1], i_bot[k + 1]))
+            bm.faces.new((o_top[k], o_top[k + 1], i_top[k + 1], i_top[k]))
+            bm.faces.new((o_bot[k], i_bot[k], i_bot[k + 1], o_bot[k + 1]))
+        bm.faces.new((o_bot[0], o_top[0], i_top[0], i_bot[0]))
+        bm.faces.new((o_bot[segs], i_bot[segs], i_top[segs], o_top[segs]))
+        bm.to_mesh(mesh)
+        bm.free()
+        smooth_obj(obj)
+        assign_mat(obj, mat)
+        return obj
+
+    def create_tapered_half_tube(name, z_bot, z_top, r_outer, r_inner, mat, segs=20):
+        mesh = bpy.data.meshes.new(f"{name}_m")
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        bm = bmesh.new()
+        z_steps = 10
+        out_g, in_g = [], []
+        for iz in range(z_steps + 1):
+            fz = iz / z_steps
+            z = z_bot + fz * (z_top - z_bot)
+            taper = 0.55 + 0.45 * min(1.0, fz * 3.0)
+            ro, ri = r_outer * taper, r_inner * taper
+            orow, irow = [], []
+            for ip in range(segs + 1):
+                phi = -0.04 * math.pi + (ip / segs) * 1.08 * math.pi
+                orow.append(bm.verts.new((ro * math.cos(phi), ro * math.sin(phi), z)))
+                irow.append(bm.verts.new((ri * math.cos(phi), ri * math.sin(phi), z)))
+            out_g.append(orow)
+            in_g.append(irow)
+        for iz in range(z_steps):
+            for ip in range(segs):
+                bm.faces.new((out_g[iz][ip], out_g[iz][ip + 1], out_g[iz + 1][ip + 1], out_g[iz + 1][ip]))
+                bm.faces.new((in_g[iz][ip], in_g[iz + 1][ip], in_g[iz + 1][ip + 1], in_g[iz][ip + 1]))
+            bm.faces.new((in_g[iz][0], out_g[iz][0], out_g[iz + 1][0], in_g[iz + 1][0]))
+            bm.faces.new((out_g[iz][segs], in_g[iz][segs], in_g[iz + 1][segs], out_g[iz + 1][segs]))
+        for ip in range(segs):
+            bm.faces.new((in_g[z_steps][ip], in_g[z_steps][ip + 1], out_g[z_steps][ip + 1], out_g[z_steps][ip]))
+            bm.faces.new((out_g[0][ip], out_g[0][ip + 1], in_g[0][ip + 1], in_g[0][ip]))
+        bm.to_mesh(mesh)
+        bm.free()
+        smooth_obj(obj)
+        assign_mat(obj, mat)
+        return obj
+
+    soil_mat = make_mat("SoilLoamBlock", "#3B281C", roughness=0.92)
+    topsoil_mat = make_mat("TopsoilHumus", "#4E3626", roughness=0.88)
+    grain_mat = make_mat("MineralSoilGrain", "#7C6450", roughness=0.78)
+    water_film_mat = make_mat("SoilWaterMeniscus", "#0284C7", roughness=0.10, coat=0.7, emission_hex="#38BDF8", emission_strength=0.35, alpha=0.68)
+    cortex_mat = make_mat("RootCortexParenchyma", "#DEC094", roughness=0.62, subsurface=0.12)
+    endo_mat = make_mat("EndodermisCasparian", "#B45309", roughness=0.42, coat=0.25)
+    hair_mat = make_mat("EpidermalRootHairs", "#F7EAD2", roughness=0.42)
+    stem_cut_mat = make_mat("HerbaceousStemShell", "#2D6E36", roughness=0.38, coat=0.22, subsurface=0.14)
+    pith_mat = make_mat("StemPithCortex", "#A7D49B", roughness=0.48)
+    xylem_mat = make_mat("LignifiedXylemVessel", "#0369A1", roughness=0.26, coat=0.35, emission_hex="#0EA5E9", emission_strength=0.22)
+    lignin_ring_mat = make_mat("AnnularLigninRings", "#7DD3FC", roughness=0.30)
+    leaf_mat = make_mat("CutawayLeafLamina", "#1F6E34", roughness=0.32, coat=0.26, subsurface=0.20, alpha=0.86)
+    vein_mat = make_mat("XylemLeafVenation", "#0EA5E9", roughness=0.24, coat=0.35, emission_hex="#38BDF8", emission_strength=0.3)
+    h2o_ox_mat = make_mat("WaterMolOxygen", "#0284C7", roughness=0.14, coat=0.6, emission_hex="#38BDF8", emission_strength=0.55)
+    h2o_hy_mat = make_mat("WaterMolHydrogen", "#F8FAFC", roughness=0.22)
+    vapour_mat = make_mat("TranspirationMist", "#7DD3FC", roughness=0.16, emission_hex="#BAE6FD", emission_strength=0.5, alpha=0.68)
+
+    # 1. SOIL_WATER behind Y = +0.05 so front cutaway root cortex, Casparian endodermis & root hairs are unobstructed
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.48, -1.20))
+    soil_blk = bpy.context.active_object
+    soil_blk.scale = (3.10, 0.84, 1.36)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    mod = soil_blk.modifiers.new("Bevel", "BEVEL")
+    mod.width = 0.045
+    mod.segments = 3
+    bpy.context.view_layer.objects.active = soil_blk
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    smooth_obj(soil_blk)
+    assign_mat(soil_blk, soil_mat)
+
+    soil_parts = [soil_blk]
+    for i in range(9):
+        tx = -1.32 + i * 0.33
+        ty = 0.26 if abs(tx) < 0.28 else (0.14 + (i % 2) * 0.05)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.20, location=(tx, ty, -0.53))
+        clod = bpy.context.active_object
+        clod.scale = (1.15, 0.75, 0.32)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(clod)
+        assign_mat(clod, topsoil_mat)
+        soil_parts.append(clod)
+
+    grain_coords = [
+        (-1.26, 0.03, -0.82), (-0.88, 0.02, -0.90), (-0.54, 0.02, -0.86),
+        (-1.12, 0.03, -1.16), (-0.72, 0.02, -1.18), (-1.28, 0.03, -1.52), (-0.86, 0.02, -1.48), (-0.50, 0.02, -1.44),
+        (1.26, 0.03, -0.84), (0.90, 0.02, -0.92), (0.54, 0.02, -0.88),
+        (1.14, 0.03, -1.20), (0.74, 0.02, -1.22), (1.28, 0.03, -1.54), (0.88, 0.02, -1.50), (0.52, 0.02, -1.46),
+    ]
+    for idx, (gx, gy, gz) in enumerate(grain_coords):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.072, location=(gx, gy, gz))
+        gr = bpy.context.active_object
+        gr.scale = (1.18, 0.65, 0.92)
+        gr.rotation_euler = (idx * 0.5, idx * 0.8, idx * 0.3)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        smooth_obj(gr)
+        assign_mat(gr, grain_mat)
+        soil_parts.append(gr)
+
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.105, location=(gx, gy - 0.01, gz))
+        wf = bpy.context.active_object
+        wf.scale = (1.22, 0.62, 0.95)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        smooth_obj(wf)
+        assign_mat(wf, water_film_mat)
+        soil_parts.append(wf)
+    join_objs(soil_parts, "soil_water")
+
+    # 2. ROOT_CORTEX: Cutaway root cortex + Casparian endodermis + root cap + lateral roots
+    cortex_shell = create_tapered_half_tube("rc_outer", -1.78, -0.48, 0.25, 0.13, cortex_mat, segs=20)
+    endo_shell = create_tapered_half_tube("rc_endodermis", -1.74, -0.48, 0.128, 0.092, endo_mat, segs=18)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.135, location=(0.0, 0.04, -1.80))
+    rcap = bpy.context.active_object
+    rcap.scale = (1.0, 0.72, 1.35)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    smooth_obj(rcap)
+    assign_mat(rcap, cortex_mat)
+    lat_l1 = create_tube("rc_lat_l1", [(-0.20, 0.02, -0.86), (-0.42, 0.01, -0.96), (-0.68, 0.01, -1.12)], [0.055, 0.038, 0.016], cortex_mat, segs=8)
+    lat_l2 = create_tube("rc_lat_l2", [(-0.18, 0.02, -1.32), (-0.40, 0.01, -1.42), (-0.62, 0.01, -1.56)], [0.048, 0.032, 0.014], cortex_mat, segs=8)
+    lat_r1 = create_tube("rc_lat_r1", [(0.20, 0.02, -0.90), (0.44, 0.01, -1.00), (0.70, 0.01, -1.16)], [0.055, 0.038, 0.016], cortex_mat, segs=8)
+    lat_r2 = create_tube("rc_lat_r2", [(0.18, 0.02, -1.36), (0.40, 0.01, -1.46), (0.64, 0.01, -1.60)], [0.048, 0.032, 0.014], cortex_mat, segs=8)
+    join_objs([cortex_shell, endo_shell, rcap, lat_l1, lat_l2, lat_r1, lat_r2], "root_cortex")
+
+    # 3. ROOT_HAIRS reaching into capillary water films
+    hair_specs = [
+        ((-0.23, -0.01, -0.78), (-0.56, -0.03, -0.82), (-0.90, -0.02, -0.89)),
+        ((-0.24, -0.01, -0.96), (-0.62, -0.04, -1.04), (-1.08, -0.02, -1.15)),
+        ((-0.23, -0.01, -1.14), (-0.52, -0.03, -1.18), (-0.75, -0.02, -1.19)),
+        ((-0.22, -0.01, -1.30), (-0.56, -0.04, -1.38), (-0.88, -0.02, -1.47)),
+        ((-0.20, -0.01, -1.48), (-0.42, -0.03, -1.50), (-0.54, -0.02, -1.46)),
+        ((0.23, -0.01, -0.80), (0.56, -0.03, -0.84), (0.91, -0.02, -0.91)),
+        ((0.24, -0.01, -0.98), (0.64, -0.04, -1.08), (1.12, -0.02, -1.19)),
+        ((0.23, -0.01, -1.16), (0.54, -0.03, -1.20), (0.76, -0.02, -1.22)),
+        ((0.22, -0.01, -1.34), (0.56, -0.04, -1.42), (0.89, -0.02, -1.49)),
+        ((0.20, -0.01, -1.50), (0.42, -0.03, -1.52), (0.54, -0.02, -1.47)),
+    ]
+    join_objs([create_tube(f"rh_{idx}", [p0, p1, p2], [0.024, 0.016, 0.008], hair_mat, segs=8) for idx, (p0, p1, p2) in enumerate(hair_specs)], "root_hairs")
+
+    # 4. STEM_CUTAWAY
+    st_outer = make_half_shell_cylinder("st_outer", r_out=0.23, r_in=0.16, z0=-0.52, z1=1.95, mat=stem_cut_mat)
+    st_pith = make_half_shell_cylinder("st_pith", r_out=0.158, r_in=0.105, z0=-0.52, z1=1.92, mat=pith_mat)
+    join_objs([st_outer, st_pith], "stem_cutaway")
+
+    # 5. XYLEM with annular lignin reinforcement rings
+    xyl_parts = []
+    for x_off in (-0.068, 0.0, 0.068):
+        xyl_parts.append(
+            create_tube(
+                f"xylem_pipe_{x_off:.2f}",
+                [(x_off * 0.75, -0.02, -1.66), (x_off, -0.03, -0.45), (x_off, -0.03, 0.85), (x_off, -0.02, 1.88)],
+                [0.022, 0.027, 0.027, 0.021],
+                xylem_mat,
+                segs=10,
+            )
+        )
+        if x_off != 0.0:
+            for rz_i in range(14):
+                bpy.ops.mesh.primitive_torus_add(major_segments=14, minor_segments=6, major_radius=0.030, minor_radius=0.0055, location=(x_off, -0.03, -1.45 + rz_i * 0.23))
+                ring = bpy.context.active_object
+                smooth_obj(ring)
+                assign_mat(ring, lignin_ring_mat)
+                xyl_parts.append(ring)
+    xyl_parts.append(create_tube("x_br_l", [(-0.068, -0.03, 1.12), (-0.42, -0.04, 1.32), (-1.18, -0.04, 1.48)], [0.024, 0.020, 0.010], xylem_mat, segs=8))
+    xyl_parts.append(create_tube("x_br_r", [(0.068, -0.03, 1.46), (0.45, -0.04, 1.66), (1.24, -0.04, 1.82)], [0.024, 0.020, 0.010], xylem_mat, segs=8))
+    join_objs(xyl_parts, "xylem")
+
+    # 6 & 7. SERRATED LEAVES & LEAF VEINS
+    def build_wt_leaf(name, length=1.48, max_width=0.78, arch=0.20):
+        mesh = bpy.data.meshes.new(f"{name}_m")
+        bl = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(bl)
+        bm = bmesh.new()
+        nu, nv = 24, 12
+        tg, bg_l = [], []
+        for iu in range(nu + 1):
+            u = iu / nu
+            base_p = math.sin(math.pow(u, 0.72) * math.pi) * (1.0 - 0.16 * u)
+            teeth = 0.038 * math.sin(u * 13.0 * 2.0 * math.pi) * math.sin(u * math.pi) if 0.1 < u < 0.94 else 0.0
+            wh = max_width * 0.5 * max(0.005, base_p + teeth * base_p)
+            zc = math.sin(u * math.pi * 0.80) * arch - (u**2) * arch * 0.72
+            y = u * length
+            tr, br = [], []
+            for iv in range(nv + 1):
+                v = -1.0 + 2.0 * (iv / nv)
+                x = v * wh
+                zf = zc + (abs(v) ** 1.2) * 0.065 * math.sin(u * math.pi)
+                th = 0.022 * (1.0 - 0.6 * abs(v))
+                tr.append(bm.verts.new((x, y, zf + th * 0.5)))
+                br.append(bm.verts.new((x, y, zf - th * 0.5)))
+            tg.append(tr)
+            bg_l.append(br)
+        for iu in range(nu):
+            for iv in range(nv):
+                bm.faces.new((tg[iu][iv], tg[iu][iv + 1], tg[iu + 1][iv + 1], tg[iu + 1][iv]))
+                bm.faces.new((bg_l[iu][iv], bg_l[iu + 1][iv], bg_l[iu + 1][iv + 1], bg_l[iu][iv + 1]))
+        for iu in range(nu):
+            bm.faces.new((tg[iu][0], tg[iu + 1][0], bg_l[iu + 1][0], bg_l[iu][0]))
+            bm.faces.new((tg[iu][nv], bg_l[iu][nv], bg_l[iu + 1][nv], tg[iu + 1][nv]))
+        bm.to_mesh(mesh)
+        bm.free()
+        smooth_obj(bl)
+        assign_mat(bl, leaf_mat)
+
+        vns = []
+        mpts = [(0, (k / 10.0) * length * 0.95, math.sin((k / 10.0) * math.pi * 0.8) * arch - ((k / 10.0) ** 2) * arch * 0.72 - 0.008) for k in range(11)]
+        mrads = [0.022 * (1.0 - 0.72 * (k / 10.0)) + 0.004 for k in range(11)]
+        vns.append(create_tube(f"{name}_mid", mpts, mrads, vein_mat, segs=8))
+        for k in range(5):
+            u0 = 0.16 + k * 0.15
+            u1 = min(0.92, u0 + 0.14)
+            w1 = max_width * 0.43 * math.sin(math.pow(u1, 0.72) * math.pi)
+            z0 = math.sin(u0 * math.pi * 0.8) * arch - (u0**2) * arch * 0.72
+            z1 = math.sin(u1 * math.pi * 0.8) * arch - (u1**2) * arch * 0.72 + 0.048 * math.sin(u1 * math.pi)
+            for sgn in (-1.0, 1.0):
+                vns.append(create_tube(f"{name}_sv_{k}_{sgn}", [(0, u0 * length, z0), (sgn * w1 * 0.55, (u0 + 0.07) * length, (z0 + z1) * 0.5 + 0.01), (sgn * w1, u1 * length, z1)], [0.011, 0.008, 0.004], vein_mat, segs=6))
+        return bl, join_objs(vns, f"{name}_veins")
+
+    lb_l, lv_l = build_wt_leaf("wt_l", length=1.48, max_width=0.78)
+    lb_r, lv_r = build_wt_leaf("wt_r", length=1.54, max_width=0.82)
+    for o in (lb_l, lv_l):
+        transform_apply(o, loc=(-0.18, -0.04, 1.18), rot=(math.radians(15), 0, math.radians(86)))
+    for o in (lb_r, lv_r):
+        transform_apply(o, loc=(0.18, -0.04, 1.50), rot=(math.radians(14), 0, math.radians(-86)))
+    join_objs([lb_l, lb_r], "leaf_mesophyll")
+    join_objs([lv_l, lv_r], "leaf_veins")
+
+    def make_h2o_triad(name, ox_mat=h2o_ox_mat):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.052, location=(0, 0, 0))
+        ox = bpy.context.active_object
+        assign_mat(ox, ox_mat)
+        ha, d = math.radians(52.25), 0.068
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.034, location=(-math.sin(ha) * d, 0, math.cos(ha) * d))
+        h1 = bpy.context.active_object
+        assign_mat(h1, h2o_hy_mat)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.034, location=(math.sin(ha) * d, 0, math.cos(ha) * d))
+        h2 = bpy.context.active_object
+        assign_mat(h2, h2o_hy_mat)
+        m = join_objs([ox, h1, h2], name)
+        bpy.context.scene.cursor.location = (0, 0, 0)
+        bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+        smooth_obj(m)
+        return m
+
+    flow_parent = bpy.data.objects.new("water_flow", None)
+    bpy.context.collection.objects.link(flow_parent)
+    l_path = [(-0.96, -0.05, -0.84), (-0.24, -0.06, -0.82), (-0.068, -0.06, -0.45), (-0.068, -0.06, 0.35), (-0.068, -0.06, 1.12), (-0.60, -0.06, 1.38), (-1.28, -0.05, 1.52)]
+    r_path = [(0.98, -0.05, -0.88), (0.24, -0.06, -0.86), (0.068, -0.06, -0.40), (0.068, -0.06, 0.55), (0.068, -0.06, 1.46), (0.64, -0.06, 1.72), (1.34, -0.05, 1.86)]
+    for k in range(5):
+        ml = make_h2o_triad(f"wf_l_{k}")
+        ml.parent = flow_parent
+        keyframe_loop(ml, l_path, phase=k / 5.0)
+        mr = make_h2o_triad(f"wf_r_{k}")
+        mr.parent = flow_parent
+        keyframe_loop(mr, r_path, phase=(k + 0.5) / 5.0)
+
+    tr_parent = bpy.data.objects.new("transpiration", None)
+    bpy.context.collection.objects.link(tr_parent)
+    for k in range(4):
+        vl = make_h2o_triad(f"tr_l_{k}", ox_mat=vapour_mat)
+        vl.parent = tr_parent
+        keyframe_loop(vl, [(-0.92 - k * 0.12, -0.08, 1.36), (-1.12 - k * 0.14, -0.14, 1.74), (-1.32 - k * 0.15, -0.18, 2.24)], phase=k / 4.0)
+        vr = make_h2o_triad(f"tr_r_{k}", ox_mat=vapour_mat)
+        vr.parent = tr_parent
+        keyframe_loop(vr, [(0.96 + k * 0.12, -0.08, 1.68), (1.16 + k * 0.14, -0.14, 2.05), (1.36 + k * 0.15, -0.18, 2.52)], phase=(k + 0.35) / 4.0)
+
+    export_glb("plant-water-transport.glb")
+
+
+def main() -> None:
     builders = [
+        build_chloroplast_3d,
+        build_leaf_cross_section,
+        build_thylakoid_reactions,
+        build_stomata_closeup,
         build_living_plant,
         build_plant_water_transport,
-        build_leaf_cross_section,
-        build_chloroplast_3d,
-        build_stomata_closeup,
-        build_thylakoid_reactions,
     ]
     for fn in builders:
         print(f"Building {fn.__name__}...")

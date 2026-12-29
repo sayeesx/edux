@@ -780,7 +780,7 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     fallbackDiagramId: "plant-parts",
     glbUrl: "/models/living-plant.glb",
     license: "CC0-1.0 / EduX Original Botanical Blender Asset",
-    verifiedFileSizeBytes: 522900,
+    verifiedFileSizeBytes: 707836,
     cameraPresets: [
       { id: "wide", label: "Full Plant", position: [0.4, 2.2, 6.4], target: [0, 0.35, 0] },
       { id: "closeup", label: "Zoom into Leaf", position: [2.4, 2.1, 2.9], target: [0.7, 1.05, 0.2], focusPart: "leaves" },
@@ -804,7 +804,7 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     fallbackDiagramId: "water-transport-pathway",
     glbUrl: "/models/plant-water-transport.glb",
     license: "CC0-1.0 / EduX Original Botanical Blender Asset",
-    verifiedFileSizeBytes: 290904,
+    verifiedFileSizeBytes: 699348,
     cameraPresets: [
       { id: "wide", label: "Full Cutaway", position: [0.2, 1.2, 6.8], target: [0, 0.2, 0] },
       { id: "roots", label: "Root Hairs & Osmosis", position: [0.0, -1.1, 3.6], target: [0, -1.15, 0], focusPart: "root_hairs" },
@@ -838,7 +838,7 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     fallbackDiagramId: "leaf-cross-section-lab",
     glbUrl: "/models/leaf-cross-section.glb",
     license: "CC0-1.0 / EduX Original Botanical Blender Asset",
-    verifiedFileSizeBytes: 636852,
+    verifiedFileSizeBytes: 1684880,
     cameraPresets: [
       { id: "wide", label: "Full Cross-Section", position: [0.2, 0.6, 6.2], target: [0, 0, 0] },
       { id: "palisade", label: "Palisade Mesophyll", position: [-0.8, 1.1, 3.6], target: [-0.5, 0.5, 0], focusPart: "palisade_mesophyll" },
@@ -866,7 +866,7 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     fallbackDiagramId: "light-dependent-reactions",
     glbUrl: "/models/chloroplast-3d.glb",
     license: "CC0-1.0 / EduX Original Botanical Blender Asset",
-    verifiedFileSizeBytes: 649128,
+    verifiedFileSizeBytes: 1437660,
     cameraPresets: [
       { id: "wide", label: "Organelle Cutaway", position: [0.2, 1.4, 5.8], target: [0, 0, 0] },
       { id: "inside", label: "Zoom Inside Stroma", position: [0.1, 0.35, 3.1], target: [0.0, 0.0, 0.0], focusPart: "grana" },
@@ -889,7 +889,7 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     fallbackDiagramId: "stomata-gas-exchange",
     glbUrl: "/models/stomata-closeup.glb",
     license: "CC0-1.0 / EduX Original Botanical Blender Asset",
-    verifiedFileSizeBytes: 235928,
+    verifiedFileSizeBytes: 540888,
     cameraPresets: [
       { id: "wide", label: "Surface Perspective", position: [0.2, 3.6, 4.4], target: [0, 0, 0] },
       { id: "top_down", label: "Pore Top View", position: [0.0, 5.2, 0.4], target: [0, 0, 0], focusPart: "stomatal_pore" },
@@ -919,7 +919,7 @@ export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefiniti
     fallbackDiagramId: "light-dependent-reactions",
     glbUrl: "/models/thylakoid-reactions.glb",
     license: "CC0-1.0 / EduX Original Botanical Blender Asset",
-    verifiedFileSizeBytes: 623000,
+    verifiedFileSizeBytes: 1273996,
     cameraPresets: [
       { id: "wide", label: "Full Membrane View", position: [0.0, 1.4, 6.2], target: [0, 0.1, 0] },
       { id: "psii", label: "PSII & Water Splitting", position: [-1.95, 0.2, 3.2], target: [-1.95, -0.1, 0], focusPart: "psii" },

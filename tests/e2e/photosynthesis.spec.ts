@@ -136,12 +136,17 @@ test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Vi
     await expect(page.locator('[data-testid="skip-question-btn"]')).toBeVisible({ timeout: 10_000 });
     await page.locator('[data-testid="skip-question-btn"]').click();
 
-    // 4. SECTION 11.2: Priestley's Bell Jar (Fig. 11.1), Ingenhousz & Engelmann Prism Lab
+    // 4. SECTION 11.2: Priestley's Bell Jar (Fig. 11.1), Ingenhousz & Engelmann Prism Lab + 3D Plant Water Transport Cutaway
     await openSection(2);
     await jumpToPart(1);
     await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="ncert-early-experiments-lab"]', { timeout: 15_000 });
     await page.screenshot({ path: path.join(SHOT_DIR, "ncert-06-11-2-priestley-bell-jar.png") });
+    await jumpToPart(2);
+    await page.locator('[data-testid="rail-tab-textbook"]').click();
+    await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
+    await page.waitForTimeout(2200);
+    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-06b-11-2-3d-water-transport.png") });
 
     // 5. SECTION 11.3: Hyperrealistic 3D Chloroplast (Fig. 11.2) + Alignment Lab
     await openSection(3);
@@ -156,11 +161,12 @@ test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Vi
     await page.waitForSelector('[data-testid="ncert-chloroplast-alignment-lab"]', { timeout: 15_000 });
     await page.screenshot({ path: path.join(SHOT_DIR, "ncert-08-11-3-alignment-lab.png") });
 
-    // Capture upgraded Leaf Histological Cutaway Plate (11 pins on generated 3D cutaway)
+    // Capture upgraded 3D Leaf Histological Cross-Section Block
     await jumpToPart(3);
     await page.locator('[data-testid="rail-tab-textbook"]').click();
-    await page.waitForTimeout(800);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-08b-leaf-cutaway.png") });
+    await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
+    await page.waitForTimeout(2200);
+    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-08b-3d-leaf-cross-section.png") });
 
     // 5b. SECTION 11.4: Recharts Absorption & Action Spectra (Fig 11.3a-c)
     await openSection(4);
@@ -210,12 +216,17 @@ test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Vi
     await expect(page.locator('[data-testid="ncert-photorespiration-lab"]')).toContainText("Bundle sheath");
     await page.screenshot({ path: path.join(SHOT_DIR, "ncert-13-11-9-table-11-1.png") });
 
-    // 10. SECTION 11.10: Blackman's Law of Limiting Factors (Fig. 11.10)
+    // 10. SECTION 11.10: Blackman's Law of Limiting Factors (Fig. 11.10) + 3D Stomata & CPK Gas Exchange
     await openSection(10);
     await jumpToPart(1);
     await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="limiting-factors-lab"]', { timeout: 15_000 });
     await page.screenshot({ path: path.join(SHOT_DIR, "ncert-14-11-10-blackman-law.png") });
+    await jumpToPart(2);
+    await page.locator('[data-testid="rail-tab-textbook"]').click();
+    await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
+    await page.waitForTimeout(2200);
+    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-15-11-10-3d-stomata.png") });
 
     // Assert zero missing GLB or API 4xx/5xx errors
     const criticalFailures = failedAssets.filter(
