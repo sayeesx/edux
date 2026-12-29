@@ -2,7 +2,6 @@
 
 import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import { ArrowRight, BookOpen } from "lucide-react";
 import type { AnimationCue } from "@edux/schemas";
 import { useReducedMotion } from "@/components/cinema/useReducedMotion";
 
@@ -12,9 +11,15 @@ export interface ExplanationStep {
   detail: string;
 }
 
+function shortDetail(text: string): string {
+  const first = text.split(/(?<=[.!?])\s+/)[0] ?? text;
+  const words = first.split(/\s+/);
+  return words.length <= 14 ? first : `${words.slice(0, 14).join(" ")}…`;
+}
+
 /**
- * GSAP-choreographed editorial textbook breakdown synchronized with narration time `t`.
- * Clean print-archival styling seamlessly matching EduX's warm paper surface.
+ * Minimalist @fern-tv kinetic step sequence synchronized with narration time `t`.
+ * Spotlights one active step cleanly so the screen never fills with dense paragraphs.
  */
 export function AnimatedExplanationScene({
   heading,
@@ -38,16 +43,8 @@ export function AnimatedExplanationScene({
     const el = containerRef.current;
     if (!el || reduced) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-exp-head]",
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }
-      );
-      gsap.fromTo(
-        "[data-exp-card]",
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.12, ease: "power2.out" }
-      );
+      gsap.fromTo("[data-exp-head]", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
+      gsap.fromTo("[data-exp-card]", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.1, ease: "power2.out" });
     }, el);
     return () => ctx.revert();
   }, [heading, items.length, reduced]);
@@ -66,86 +63,52 @@ export function AnimatedExplanationScene({
     <div
       ref={containerRef}
       data-testid="animated-explanation-scene"
-      className="flex h-full flex-col justify-center bg-[#F7F6F2] px-[72px] py-[42px] text-[#1B1A18]"
+      className="flex h-full flex-col justify-center bg-[#F7F6F2] px-[84px] py-[48px] text-[#1B1A18]"
     >
-      <div data-exp-head className="mb-8 flex items-end justify-between gap-4 border-b border-[#E6E3DC] pb-4">
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.14em] text-[#035D44]">
-            <BookOpen className="h-3.5 w-3.5" />
-            Key Mechanism Breakdown
-          </span>
-          <h2 className="mt-1.5 text-[40px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[#1B1A18]">
-            {heading}
-          </h2>
-        </div>
-        <span className="rounded-lg border border-[#DDD8CE] bg-[#FEFDFB] px-3.5 py-1.5 font-mono text-[13px] font-bold text-[#4E5C54]">
-          Stage {Math.max(1, activeIdx + 1)} / {Math.max(1, items.length)}
+      <div data-exp-head className="mb-10 flex items-baseline justify-between gap-4">
+        <h2 className="text-[42px] font-black leading-[1.06] tracking-[-0.03em] text-[#1B1A18]">
+          {heading}
+        </h2>
+        <span className="font-mono text-[13px] font-bold tracking-[0.18em] text-[#035D44]">
+          0{Math.max(1, activeIdx + 1)} / 0{Math.max(1, items.length)}
         </span>
       </div>
 
-      {/* Synchronized Editorial Flow Track */}
-      <div className="relative flex w-full items-stretch gap-4">
+      <div className="flex w-full items-stretch gap-5">
         {items.map((item, idx) => {
           const isActive = idx === activeIdx;
-          const isPast = idx < activeIdx;
           return (
-            <React.Fragment key={item.id}>
-              <button
-                type="button"
-                data-exp-card
-                data-testid={`select-element-${item.id}`}
-                onClick={() => onSelectStep?.(item)}
-                className={`group relative flex min-h-[240px] flex-1 flex-col justify-between rounded-2xl border p-6 text-left transition-all duration-200 ${
-                  isActive
-                    ? "border-[#035D44] bg-[#FEFDFB] ring-2 ring-[#035D44]/20"
-                    : isPast
-                    ? "border-[#D4DFD7] bg-[#FEFDFB]"
-                    : "border-[#E6E3DC] bg-[#F4F3EE]/80 opacity-85 hover:opacity-100"
+            <button
+              key={item.id}
+              type="button"
+              data-exp-card
+              data-testid={`select-element-${item.id}`}
+              onClick={() => onSelectStep?.(item)}
+              className={`relative flex min-h-[215px] flex-1 flex-col justify-between rounded-2xl border p-6 text-left transition-all duration-300 ${
+                isActive
+                  ? "border-[#1B1A18] bg-[#1B1A18] text-[#F7F6F2] shadow-xl"
+                  : "border-[#E6E3DC] bg-[#FEFDFB] text-[#1B1A18] opacity-75 hover:opacity-100"
+              }`}
+            >
+              <span
+                className={`font-mono text-[13px] font-bold tracking-[0.18em] ${
+                  isActive ? "text-[#C5E000]" : "text-[#035D44]"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-lg font-mono text-[16px] font-extrabold ${
-                      isActive
-                        ? "bg-[#035D44] text-white"
-                        : isPast
-                        ? "bg-[#EAF3EE] text-[#035D44]"
-                        : "bg-[#EAE6DE] text-[#575550]"
-                    }`}
-                  >
-                    0{idx + 1}
-                  </span>
-                  {isActive && (
-                    <span className="rounded-md bg-[#EAF3EE] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#035D44]">
-                      Active Step
-                    </span>
-                  )}
-                </div>
+                0{idx + 1}
+              </span>
 
-                <div className="mt-5">
-                  <h3 className="text-[22px] font-extrabold leading-tight text-[#1B1A18]">
-                    {item.label}
-                  </h3>
-                  <p className="mt-2 text-[16px] leading-snug text-[#4E5C54]">
-                    {item.detail}
+              <div className="mt-4">
+                <h3 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">
+                  {item.label}
+                </h3>
+                {isActive && (
+                  <p className="mt-2.5 text-[15px] leading-snug text-[#D6D3CB]">
+                    {shortDetail(item.detail)}
                   </p>
-                </div>
-
-                <div className="mt-4 flex items-center gap-1.5 text-[13px] font-semibold text-[#035D44] transition-transform group-hover:translate-x-1">
-                  Inspect step
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </div>
-              </button>
-              {idx < items.length - 1 && (
-                <div className="flex shrink-0 items-center">
-                  <ArrowRight
-                    className={`h-6 w-6 transition-colors ${
-                      idx < activeIdx ? "text-[#035D44]" : "text-[#C5BFB4]"
-                    }`}
-                  />
-                </div>
-              )}
-            </React.Fragment>
+                )}
+              </div>
+            </button>
           );
         })}
       </div>

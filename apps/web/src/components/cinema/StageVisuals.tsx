@@ -95,6 +95,7 @@ const L = (lang: Lang, en: string, ml: string): string => (lang === "ml" ? ml : 
 export interface StageContext {
   seg: Segment;
   t: number;
+  playing?: boolean;
   holding: boolean;
   lang: Lang;
   lessonId: string;
@@ -734,51 +735,18 @@ function SimulationView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual,
 }
 
 function Model3DView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "model3d" }> }) {
-  const asset = SCENE_3D_LIBRARY[v.assetId] ?? SCENE_3D_LIBRARY["geometry-solids"];
-  const [activePartId, setActivePartId] = useState<string | null>(asset.parts[0]?.id ?? null);
-
+  const asset = SCENE_3D_LIBRARY[v.assetId] ?? SCENE_3D_LIBRARY["living-plant"];
   return (
-    <div className="flex h-full flex-col px-[64px] pt-[30px]">
-      <div style={fx(reveal(ctx.t, 0.05))} className="mb-3 flex items-center justify-between gap-4">
-        <div className="text-[30px] font-extrabold text-[#141629]">{v.heading}</div>
-        <span className="rounded-full bg-teal-100 px-3.5 py-1 text-[13px] font-bold text-teal-900">
-          Interactive Blender PBR 3D Lab
-        </span>
-      </div>
-      <div className="grid flex-1 items-start gap-5 lg:grid-cols-12">
-        <div style={fx(reveal(ctx.t, 0.15, 0.45))} className="lg:col-span-8">
-          <LazyStageThree3D
-            asset={asset}
-            focusPartId={activePartId}
-            language={ctx.lang}
-            height={400}
-            onSelectPart={(pid) => setActivePartId(pid)}
-          />
-        </div>
-        <div style={fx(reveal(ctx.t, 0.35, 0.5))} className="space-y-2.5 lg:col-span-4">
-          {asset.parts.slice(0, 5).map((part) => {
-            const isSelected = activePartId === part.id;
-            return (
-              <button
-                key={part.id}
-                type="button"
-                onClick={() => setActivePartId(part.id)}
-                className={`w-full rounded-2xl border p-3.5 text-left shadow-sm transition-all ${
-                  isSelected
-                    ? "border-teal-600 bg-teal-50/90 ring-2 ring-teal-500/20"
-                    : "border-slate-200 bg-white hover:border-slate-300"
-                }`}
-              >
-                <div className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900">
-                  <span className="h-3 w-3 rounded-full" style={{ backgroundColor: part.color }} />
-                  {ctx.lang === "ml" ? part.labelMl : part.labelEn}
-                </div>
-                <p className="mt-1 text-[13px] leading-snug text-slate-600">{part.detail}</p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+    <div className="flex h-full flex-col px-6 py-5">
+      <LazyStageThree3D
+        asset={asset}
+        focusPartId={null}
+        language={ctx.lang}
+        height={675}
+        timelineTime={ctx.t}
+        timelineDuration={ctx.seg.speechSec}
+        timelinePlaying={ctx.playing ?? true}
+      />
     </div>
   );
 }
@@ -1192,18 +1160,8 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
         return (
           <div
             data-testid="photosynthesis-stage-lab"
-            className="flex h-full flex-col px-[44px] pb-[20px] pt-[20px]"
+            className="flex h-full flex-col px-8 py-6"
           >
-            <div className="mb-2.5 flex items-end justify-between gap-3 border-b border-[#E6E3DC] pb-2">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
-                  Interactive Physiology Experiment
-                </span>
-                <h2 className="mt-0.5 text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-[#1B1A18]">
-                  {v.heading}
-                </h2>
-              </div>
-            </div>
             <div className="min-h-0 flex-1">
               <PhotosynthesisLabView diagramId={v.diagramId} />
             </div>
@@ -1261,6 +1219,9 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
           assetId={v.assetId}
           secondaryAssetId={v.secondaryAssetId}
           lang={ctx.lang}
+          timelineTime={ctx.t}
+          timelineDuration={speech}
+          timelinePlaying={ctx.playing ?? true}
         />
       );
     case "choice":

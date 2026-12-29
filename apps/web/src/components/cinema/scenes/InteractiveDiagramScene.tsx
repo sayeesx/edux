@@ -1,21 +1,16 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, ZoomIn } from "lucide-react";
 import type { ApprovedDiagramId } from "@edux/schemas";
 import type { Lang, Selectable } from "@/components/cinema/composition";
-import { emitStudentInteraction, useLessonDirector } from "@/components/cinema/lessonDirector";
 
 /**
- * Interactive Diagram scene wrapping scientifically accurate textbook plates with
- * synchronized narration spotlights and clickable zoom-in hotspots.
+ * Clean widescreen @fern-tv diagram plate with auto-highlighted structure focus.
  */
 export function InteractiveDiagramScene({
   heading,
-  diagramId,
   selectables,
   focusId,
-  lang,
   renderDiagram,
   onSelect,
 }: {
@@ -27,72 +22,39 @@ export function InteractiveDiagramScene({
   renderDiagram: (activeId: string | null) => React.ReactNode;
   onSelect: (item: Selectable) => void;
 }) {
-  const director = useLessonDirector();
-
   return (
     <div
       data-testid="interactive-diagram-scene"
-      className="flex h-full flex-col px-[58px] pt-[36px]"
+      className="flex h-full flex-col px-[52px] py-[28px]"
     >
-      <div className="mb-5 flex items-end justify-between gap-4 border-b border-[#E6E3DC] pb-3">
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
-            <ZoomIn className="h-3.5 w-3.5" />
-            Interactive Textbook Plate
-          </span>
-          <h2 className="mt-1 text-[34px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#1B1A18]">
-            {heading}
-          </h2>
-        </div>
-        <span className="shrink-0 text-[13px] font-medium text-[#6B6860]">
-          Select any labelled structure to inspect
-        </span>
-      </div>
-
-      <div className="flex flex-1 items-start gap-7">
-        <div className="w-[790px] shrink-0 overflow-hidden rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] p-1.5 shadow-sm">
-          {renderDiagram(focusId)}
-        </div>
-
-        <div className="flex-1 space-y-2.5 pt-2">
-          {selectables.slice(0, 6).map((s, idx) => {
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 className="text-[30px] font-black leading-tight tracking-[-0.03em] text-[#1B1A18]">
+          {heading}
+        </h2>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {selectables.slice(0, 5).map((s) => {
             const active = focusId === s.id;
             return (
               <button
                 key={s.id}
                 type="button"
                 data-testid={`select-element-${s.id}`}
-                onClick={() => {
-                  emitStudentInteraction(director, {
-                    kind: "diagram_hotspot",
-                    label: s.label,
-                    detail: s.detail,
-                    teacherReaction: `Good eye! Focusing on ${s.label}: ${s.detail}`,
-                    mood: "curious",
-                  });
-                  onSelect(s);
-                }}
-                className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 text-left transition-all ${
+                onClick={() => onSelect(s)}
+                className={`rounded-full border px-3 py-1 text-[12.5px] font-bold transition-colors ${
                   active
-                    ? "border-[#035D44] bg-[#E8F2EE] text-[#035D44] shadow-2xs"
-                    : "border-[#E6E3DC] bg-[#FEFDFB] text-[#1B1A18] hover:border-[#035D44] hover:bg-[#F4F3F0]"
+                    ? "border-[#1B1A18] bg-[#1B1A18] text-white"
+                    : "border-[#E6E3DC] bg-[#FEFDFB] text-[#4A4842] hover:border-[#1B1A18] hover:text-[#1B1A18]"
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-[13px] font-bold ${
-                      active ? "bg-[#035D44] text-white" : "bg-[#F4F3F0] text-[#1B1A18]"
-                    }`}
-                  >
-                    {idx + 1}
-                  </span>
-                  <span className="truncate text-[18px] font-bold">{s.label}</span>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[#035D44]" />
+                {s.label}
               </button>
             );
           })}
         </div>
+      </div>
+
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] p-3">
+        <div className="w-full max-w-[980px]">{renderDiagram(focusId)}</div>
       </div>
     </div>
   );

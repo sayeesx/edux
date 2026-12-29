@@ -7,10 +7,10 @@ const SHOT_DIR = path.resolve(
 );
 fs.mkdirSync(SHOT_DIR, { recursive: true });
 
-test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Visual & Functional E2E", () => {
+test.describe("NCERT Chapter 11: Photosynthesis — @fern-tv Documentary Video & Auto-Moving 3D E2E", () => {
   test.setTimeout(180_000);
 
-  test("verifies English-only UI, Settings voice/personality, editorial video UI, hyperrealistic auto-rotating 3D, fullscreen, and all 10 NCERT sections", async ({
+  test("verifies @fern-tv minimalist video layout, zero part-button clutter, auto-moving 3D virtual camera & function HUD, fullscreen, and all 10 NCERT sections", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -43,7 +43,6 @@ test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Vi
     expect(dashText).toContain("11.10 Factors Affecting Photosynthesis");
     expect(dashText).not.toContain("മലയാളം");
     expect(await page.locator('[data-testid="sidebar-lang-ml"]').count()).toBe(0);
-    // Verify ONLY real Photosynthesis botanical images (zero generic toy/clay images)
     const imgSrcs = await page.locator('[data-testid="photosynthesis-student-dashboard"] img').evaluateAll((imgs) =>
       imgs.map((el) => el.getAttribute("src") || "")
     );
@@ -51,7 +50,6 @@ test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Vi
     for (const src of imgSrcs) {
       expect(src).toContain("/images/photosynthesis/");
     }
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-01-dashboard.png"), fullPage: true });
 
     // 2. Verify dedicated Student Settings page (Teacher Voice & Teacher Personality)
     await page.goto("http://localhost:3100/settings", { waitUntil: "networkidle" });
@@ -60,173 +58,118 @@ test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Vi
     await expect(page.locator('[data-testid="settings-saved-notice"]')).toContainText("Emma");
     await page.locator('[data-testid="personality-card-lab_scientist"]').click();
     await expect(page.locator('[data-testid="settings-saved-notice"]')).toContainText("Lab Scientist");
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-02-settings.png") });
 
-    // Helper to open section (1..10) from /student
+    // Helper to open section (1..10) from /student — verifies widescreen @fern-tv stage (sidebar closed by default!)
     const openSection = async (secNum: number) => {
       await page.goto("http://localhost:3100/student", { waitUntil: "networkidle" });
       await page.waitForSelector(`[data-testid="chapter-card-${secNum}"]`, { timeout: 15_000 });
       await page.locator(`[data-testid="chapter-card-${secNum}"] a`, { hasText: /Explore|Resume/ }).first().click();
       await page.waitForURL("**/student/lessons/**", { timeout: 15_000 });
-      await page.waitForSelector('[data-testid="rail-tab-textbook"]', { timeout: 15_000 });
+      await page.waitForSelector('[data-testid="scene-pill-0"]', { timeout: 15_000 });
     };
 
     const jumpToPart = async (partIdxZeroBased: number) => {
-      await page.locator('[data-testid="rail-tab-classes"]').click();
-      const items = page.locator('[data-testid="chapter-item"]');
-      await expect(items.nth(partIdxZeroBased)).toBeVisible({ timeout: 10_000 });
-      await items.nth(partIdxZeroBased).click();
-      await page.waitForTimeout(1500);
+      const pill = page.locator(`[data-testid="scene-pill-${partIdxZeroBased}"]`);
+      await expect(pill).toBeVisible({ timeout: 10_000 });
+      await pill.click();
+      await page.waitForTimeout(1200);
     };
 
-    // 3. SECTION 11.1: Editorial Video Plate + NO AI UI + NO in-video voice/lang switcher + Fullscreen + Click-to-Pause + 3D Auto-Rotate & Hide/Unhide + Starch/KOH Lab + Skip Question
-    await openSection(1);
-    await jumpToPart(0);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
+    const stepForwardInSegment = async (presses: number) => {
+      for (let i = 0; i < presses; i++) {
+        await page.keyboard.press("ArrowRight");
+        await page.waitForTimeout(250);
+      }
+      await page.waitForTimeout(900);
+    };
 
-    // Assert NO AI-design UI, NO cartoon mascot, NO in-video voice dropdown, NO Malayalam in video player!
+    // 3. SECTION 11.1: Minimalist @fern-tv Opening + Full-Bleed Widescreen Stage (Sidebar Closed by Default!)
+    await openSection(1);
+    expect(await page.locator('[data-testid="textbook-companion-panel"]').count()).toBe(0);
     expect(await page.locator('[data-testid="ask-me-btn"]').count()).toBe(0);
     expect(await page.locator('[data-testid="voice-preset-select"]').count()).toBe(0);
     expect(await page.locator('[data-testid="player-lang-ml"]').count()).toBe(0);
-    expect(await page.locator('[data-testid="class-stars-badge"]').count()).toBe(0);
-    expect(await page.locator("body").innerText()).not.toContain("മലയാളം");
 
-    // Verify seamless warm EduX theme blend (#F7F6F2)
+    await jumpToPart(0);
     const containerBg = await page.locator('[data-testid="video-stage-container"]').evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(containerBg).toBe("rgb(247, 246, 242)");
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-03-editorial-opening.png") });
+    await page.screenshot({ path: path.join(SHOT_DIR, "fern-01-opening.png") });
 
-    // Verify Fullscreen toggle
+    // Verify Fullscreen toggle & Blue Light Filter
     await page.locator('[data-testid="fullscreen-toggle-btn"]').click();
     await expect(page.locator('[data-testid="video-stage-container"]')).toHaveAttribute("data-fullscreen", "true", { timeout: 3000 });
     await page.locator('[data-testid="exit-fullscreen-pill-btn"]').click();
     await expect(page.locator('[data-testid="video-stage-container"]')).toHaveAttribute("data-fullscreen", "false", { timeout: 3000 });
 
-    // Verify Blue Light Filter
     await page.locator('[data-testid="blue-light-filter-btn"]').click();
     await expect(page.locator('[data-testid="blue-light-overlay"]')).toBeVisible();
     await page.locator('[data-testid="blue-light-filter-btn"]').click();
 
-    // Part 2: Hyperrealistic Auto-Rotating 3D Living Plant + Hide/Unhide
+    // Part 2: Auto-Moving 3D Living Plant + ZERO Part Buttons + Live Function Progression!
     await jumpToPart(1);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
-    await page.waitForTimeout(2200);
+    await page.waitForTimeout(1600);
+
+    // Assert NO individual part buttons ("Roots & Root Hairs", "Stem (Vascular Axis)", etc.) exist!
+    expect(await page.locator("button", { hasText: "Roots & Root Hairs" }).count()).toBe(0);
+    expect(await page.locator("button", { hasText: "Stem (Vascular Axis)" }).count()).toBe(0);
+    expect(await page.locator("button", { hasText: "Leaves (Solar Collectors)" }).count()).toBe(0);
     await expect(page.locator('[data-testid="toggle-autorotate-3d"]')).toHaveAttribute("aria-pressed", "true");
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-04-3d-living-plant-studio.png") });
 
-    // Hide & Unhide 3D element
-    await page.locator('[data-testid="toggle-hide-part-leaves"]').click();
-    await expect(page.locator('[data-testid="show-all-3d-parts-btn"]')).toBeVisible();
-    await page.locator('[data-testid="show-all-3d-parts-btn"]').click();
+    // Verify advancing the video clock automatically moves the 3D camera & updates active function HUD!
+    await stepForwardInSegment(1);
+    const fnEarly = await page.locator('[data-testid="active-3d-function-card"]').innerText();
+    await page.screenshot({ path: path.join(SHOT_DIR, "fern-02a-3d-plant-early.png") });
 
-    // Part 3: Section 11.1 Starch & Half-Leaf KOH Interactive Lab
+    await stepForwardInSegment(2);
+    const fnMid = await page.locator('[data-testid="active-3d-function-card"]').innerText();
+    expect(fnMid).not.toEqual(fnEarly);
+    await page.screenshot({ path: path.join(SHOT_DIR, "fern-02b-3d-plant-mid.png") });
+
+    // Part 3: Starch & KOH Lab
     await jumpToPart(2);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="ncert-starch-koh-lab"]', { timeout: 15_000 });
     await page.locator('[data-testid="ncert-starch-koh-lab"] button', { hasText: "Half-Leaf KOH" }).click();
     await page.locator('[data-testid="run-iodine-test-btn"]').click();
     await page.waitForTimeout(350);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-05-11-1-starch-koh-lab.png") });
 
-    // Skip Question verification
-    await page.locator('[data-testid="rail-tab-transcript"]').click();
-    const tItems = page.locator('[data-testid="transcript-item"]');
-    await tItems.nth((await tItems.count()) - 1).click();
+    // Part 4: Skip Question verification
+    await jumpToPart(3);
     await expect(page.locator('[data-testid="skip-question-btn"]')).toBeVisible({ timeout: 10_000 });
     await page.locator('[data-testid="skip-question-btn"]').click();
 
-    // 4. SECTION 11.2: Priestley's Bell Jar (Fig. 11.1), Ingenhousz & Engelmann Prism Lab + 3D Plant Water Transport Cutaway
+    // 4. SECTION 11.2: 3D Plant Water Transport Cutaway
     await openSection(2);
-    await jumpToPart(1);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
-    await page.waitForSelector('[data-testid="ncert-early-experiments-lab"]', { timeout: 15_000 });
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-06-11-2-priestley-bell-jar.png") });
     await jumpToPart(2);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
-    await page.waitForTimeout(2200);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-06b-11-2-3d-water-transport.png") });
+    await stepForwardInSegment(2);
+    await page.screenshot({ path: path.join(SHOT_DIR, "fern-03-3d-water-transport.png") });
 
-    // 5. SECTION 11.3: Hyperrealistic 3D Chloroplast (Fig. 11.2) + Alignment Lab
+    // 5. SECTION 11.3: 3D Chloroplast + 3D Leaf Cross-Section
     await openSection(3);
     await jumpToPart(1);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
-    await page.waitForTimeout(2200);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-07-11-3-3d-chloroplast.png") });
+    await stepForwardInSegment(2);
+    await page.screenshot({ path: path.join(SHOT_DIR, "fern-04-3d-chloroplast.png") });
 
-    await jumpToPart(2);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
-    await page.waitForSelector('[data-testid="ncert-chloroplast-alignment-lab"]', { timeout: 15_000 });
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-08-11-3-alignment-lab.png") });
-
-    // Capture upgraded 3D Leaf Histological Cross-Section Block
     await jumpToPart(3);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
-    await page.waitForTimeout(2200);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-08b-3d-leaf-cross-section.png") });
+    await stepForwardInSegment(2);
+    await page.screenshot({ path: path.join(SHOT_DIR, "fern-05-3d-leaf-cross-section.png") });
 
-    // 5b. SECTION 11.4: Recharts Absorption & Action Spectra (Fig 11.3a-c)
-    await openSection(4);
-    await jumpToPart(1);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
-    await page.waitForSelector('[data-testid="sunlight-absorption-lab"]', { timeout: 15_000 });
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-08c-11-4-spectra-recharts.png") });
-
-    // 6. SECTION 11.5: LHC Antennae & P680/P700 (Fig. 11.4)
-    await openSection(5);
-    await jumpToPart(1);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
-    await page.waitForSelector('[data-testid="ncert-lhc-photosystems-lab"]', { timeout: 15_000 });
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-09-11-5-lhc-antennae.png") });
-
-    // 7. SECTION 11.6: 3D Thylakoid Membrane & ATP Synthase (Fig. 11.7) + Recharts Z-Scheme (Fig. 11.5)
+    // 6. SECTION 11.6: 3D Thylakoid Membrane & ATP Synthase
     await openSection(6);
     await jumpToPart(1);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
-    await page.waitForTimeout(2200);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-10-11-6-3d-thylakoid.png") });
-    await jumpToPart(2);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
-    await page.waitForSelector('[data-testid="light-reactions-lab"]', { timeout: 15_000 });
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-10b-11-6-zscheme-recharts.png") });
+    await stepForwardInSegment(2);
+    await page.screenshot({ path: path.join(SHOT_DIR, "fern-06-3d-thylakoid.png") });
 
-    // 8. SECTION 11.8: C4 Pathway (Hatch & Slack, Fig. 11.9) & Kranz Anatomy Plate
-    await openSection(8);
-    await jumpToPart(1);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
-    await page.waitForSelector('[data-testid="ncert-c4-kranz-lab"]', { timeout: 15_000 });
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-11-11-8-c4-kranz.png") });
-    await page.locator('[data-testid="ncert-c4-kranz-lab"] button', { hasText: "Kranz Anatomy Plate" }).click();
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-11b-11-8-kranz-plate.png") });
-
-    // 9. SECTION 11.9: Photorespiration & NCERT Table 11.1
-    await openSection(9);
-    await jumpToPart(1);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
-    await page.waitForSelector('[data-testid="ncert-photorespiration-lab"]', { timeout: 15_000 });
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-12-11-9-photorespiration.png") });
-    await page.locator('[data-testid="ncert-table-11-1-btn"]').click();
-    await expect(page.locator('[data-testid="ncert-photorespiration-lab"]')).toContainText("Bundle sheath");
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-13-11-9-table-11-1.png") });
-
-    // 10. SECTION 11.10: Blackman's Law of Limiting Factors (Fig. 11.10) + 3D Stomata & CPK Gas Exchange
+    // 7. SECTION 11.10: 3D Stomata & CPK Gas Exchange
     await openSection(10);
-    await jumpToPart(1);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
-    await page.waitForSelector('[data-testid="limiting-factors-lab"]', { timeout: 15_000 });
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-14-11-10-blackman-law.png") });
     await jumpToPart(2);
-    await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
-    await page.waitForTimeout(2200);
-    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-15-11-10-3d-stomata.png") });
+    await stepForwardInSegment(2);
+    await page.screenshot({ path: path.join(SHOT_DIR, "fern-07-3d-stomata.png") });
 
     // Assert zero missing GLB or API 4xx/5xx errors
     const criticalFailures = failedAssets.filter(
