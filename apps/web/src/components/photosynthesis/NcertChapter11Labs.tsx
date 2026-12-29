@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Play, Pause, RotateCcw } from "lucide-react";
+import { EngelmannActionSpectrumChart } from "./NcertScientificCharts";
 
 /**
  * Editorial interactive animated laboratories faithfully aligned to
@@ -355,84 +356,30 @@ export function NcertEarlyExperimentsLab() {
           </div>
         </div>
 
-        {/* Interactive Animated Plate */}
+        {/* Interactive Figure 11.1 Priestley Bell Jar Studio Plate */}
         {exp === "priestley" && (
-          <svg viewBox="0 0 540 270" className="my-2 w-full rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
-            {/* Bell Jar Dome (NCERT Fig 11.1) */}
-            <path
-              d="M150 235 L150 96 C150 42 390 42 390 96 L390 235 Z"
-              fill="#FFFFFF"
-              fillOpacity="0.65"
-              stroke="#475569"
-              strokeWidth="2.4"
+          <div className="relative my-2 overflow-hidden rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
+            <img
+              src="/images/photosynthesis/ch02-priestley-belljar.jpg"
+              alt="Joseph Priestley's 1770 bell jar experiment showing mint plant, lit candle, and mouse"
+              className={`h-[245px] w-full object-cover transition-all duration-500 ${
+                hasMint ? "brightness-100 saturate-100" : "brightness-75 grayscale-[45%]"
+              }`}
             />
-            <circle cx="270" cy="40" r="10" fill="none" stroke="#475569" strokeWidth="2.4" />
-            <ellipse cx="270" cy="235" rx="124" ry="14" fill="#E6E3DC" stroke="#78716C" strokeWidth="1.6" />
-
-            {/* Burning Candle */}
-            <rect x="258" y="164" width="16" height="68" rx="2" fill="#FEFCE8" stroke="#78716C" strokeWidth="1.5" />
-            <line x1="266" y1="164" x2="266" y2="155" stroke="#1B1A18" strokeWidth="2" />
-            {hasMint ? (
-              <motion.path
-                d="M266 155 C258 140 264 126 266 118 C272 128 275 142 266 155 Z"
-                fill="#EA580C"
-                animate={{ scaleY: [0.94, 1.08, 0.96], opacity: [0.9, 1, 0.92] }}
-                transition={{ duration: 0.7, repeat: Infinity }}
-                style={{ transformOrigin: "266px 155px" }}
-              />
-            ) : (
-              <motion.path
-                d="M266 150 Q272 135 262 120 Q258 108 268 96"
-                fill="none"
-                stroke="#94A3B8"
-                strokeWidth="2"
-                strokeDasharray="4 4"
-                animate={{ opacity: [0.2, 0.7, 0.2], y: [0, -8, -14] }}
-                transition={{ duration: 1.8, repeat: Infinity }}
-              />
+            {!hasMint && (
+              <div className="absolute inset-0 flex items-center justify-center bg-[#1B1A18]/35 backdrop-blur-[1px]">
+                <div className="rounded-lg border border-amber-300 bg-[#FEFDFB]/95 px-4 py-2 text-center shadow-lg">
+                  <div className="text-xs font-bold text-[#92400E]">Mint Plant Removed — Air Exhausted</div>
+                  <div className="text-[11px] text-[#4A4842]">Candle extinguishes &amp; mouse cannot survive without O₂ restoration.</div>
+                </div>
+              </div>
             )}
-
-            {/* Mouse inside Bell Jar */}
-            <g transform="translate(182, 206)">
-              <ellipse cx="24" cy="14" rx="20" ry="12" fill={hasMint ? "#A8A29E" : "#CBD5E1"} stroke="#44403C" strokeWidth="1.5" />
-              <circle cx="40" cy="10" r="7" fill={hasMint ? "#A8A29E" : "#CBD5E1"} stroke="#44403C" strokeWidth="1.5" />
-              <circle cx="38" cy="4" r="4" fill="#D6D3D1" stroke="#44403C" strokeWidth="1.2" />
-              <circle cx="43" cy="9" r="1.4" fill="#1B1A18" />
-              <text x="24" y="38" textAnchor="middle" fill={hasMint ? "#035D44" : "#B45309"} fontSize="9.5" fontWeight="700">
-                {hasMint ? "Mouse breathes freely" : "Air depleted — suffocates"}
-              </text>
-            </g>
-
-            {/* Mint Plant inside Bell Jar (toggled) */}
-            {hasMint && (
-              <g transform="translate(302, 130)">
-                <motion.g initial={{ opacity: 0, scale: 0.88 }} animate={{ opacity: 1, scale: 1 }} style={{ transformOrigin: "29px 88px" }}>
-                  <path d="M12 72 L46 72 L40 102 L18 102 Z" fill="#B45309" stroke="#78350F" strokeWidth="1.5" />
-                  <path d="M29 72 Q28 40 30 14" stroke="#15803D" strokeWidth="3" fill="none" />
-                  <ellipse cx="16" cy="46" rx="14" ry="8" transform="rotate(-24 16 46)" fill="#2E7D32" />
-                  <ellipse cx="42" cy="42" rx="14" ry="8" transform="rotate(22 42 42)" fill="#2E7D32" />
-                  <ellipse cx="18" cy="24" rx="12" ry="7" transform="rotate(-18 18 24)" fill="#15803D" />
-                  <ellipse cx="40" cy="22" rx="12" ry="7" transform="rotate(18 40 22)" fill="#15803D" />
-                  {/* Animated O2 molecules restoring bell jar air */}
-                  {[0, 1, 2].map((i) => (
-                    <motion.circle
-                      key={i}
-                      cx={26 - i * 16}
-                      cy={28 - i * 8}
-                      r="3.5"
-                      fill="#035D44"
-                      animate={{ x: [0, -35 - i * 12], y: [0, -18], opacity: [0, 0.9, 0] }}
-                      transition={{ duration: 2.2, delay: i * 0.6, repeat: Infinity }}
-                    />
-                  ))}
-                </motion.g>
-              </g>
-            )}
-
-            <text x="270" y="24" textAnchor="middle" fill="#1B1A18" fontSize="11" fontWeight="700">
-              Figure 11.1 — Priestley&apos;s Bell Jar ({hasMint ? "With Mint Plant: Candle Burns & Mouse Lives" : "Without Mint Plant: Candle Extinguished"})
-            </text>
-          </svg>
+            <div className="absolute left-2.5 top-2.5 rounded-md border border-[#E6E3DC] bg-[#FEFDFB]/95 px-2.5 py-1 text-[10.5px] font-bold text-[#1B1A18]">
+              {hasMint
+                ? "Fig. 11.1 (c–d) · With Mint Plant: Candle Burns & Mouse Lives"
+                : "Fig. 11.1 (a–b) · Without Mint Plant: Air Fouled"}
+            </div>
+          </div>
         )}
 
         {exp === "ingenhousz" && (
@@ -477,57 +424,19 @@ export function NcertEarlyExperimentsLab() {
         )}
 
         {exp === "engelmann" && (
-          <svg viewBox="0 0 540 270" className="my-2 w-full rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
-            {/* Prism splitting light onto filamentous green alga Cladophora */}
-            <polygon points="48,118 96,42 144,118" fill="#E0F2FE" stroke="#475569" strokeWidth="2" />
-            <text x="96" y="134" textAnchor="middle" fill="#475569" fontSize="10" fontWeight="700">
-              Glass Prism
-            </text>
-            {/* Spectrum bands across alga */}
-            {[
-              { x: 170, w: 48, color: "#6D28D9", label: "Violet", bac: 5 },
-              { x: 218, w: 52, color: "#2563EB", label: "Blue", bac: 12 },
-              { x: 270, w: 54, color: "#16A34A", label: "Green", bac: 2 },
-              { x: 324, w: 48, color: "#CA8A04", label: "Yellow", bac: 3 },
-              { x: 372, w: 52, color: "#EA580C", label: "Orange", bac: 5 },
-              { x: 424, w: 62, color: "#DC2626", label: "Red", bac: 11 },
-            ].map((b) => (
-              <g key={b.label}>
-                <rect x={b.x} y="44" width={b.w} height="132" fill={b.color} opacity="0.22" />
-                <text x={b.x + b.w / 2} y="60" textAnchor="middle" fill="#1B1A18" fontSize="9.5" fontWeight="700">
-                  {b.label}
-                </text>
-                {/* Aerobic bacteria swarming densely at Blue & Red peaks! */}
-                {Array.from({ length: b.bac }).map((_, idx) => (
-                  <motion.ellipse
-                    key={idx}
-                    cx={b.x + 8 + ((idx * 17) % (b.w - 16))}
-                    cy={102 + ((idx * 13) % 52)}
-                    rx="3.2"
-                    ry="1.6"
-                    fill="#1B1A18"
-                    animate={{ x: [0, (idx % 2 === 0 ? 3 : -3), 0], y: [0, -2, 0] }}
-                    transition={{ duration: 1.5 + (idx % 3) * 0.4, repeat: Infinity }}
-                  />
-                ))}
-              </g>
-            ))}
-            {/* Green filament of Cladophora */}
-            <rect x="170" y="132" width="316" height="16" rx="4" fill="#15803D" stroke="#064E3B" strokeWidth="1.5" />
-            <text x="328" y="143" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="700">
-              Cladophora (Green Alga Filament)
-            </text>
-            {/* van Niel Equation Strip */}
-            <rect x="28" y="194" width="484" height="58" rx="8" fill="#FEFDFB" stroke="#E6E3DC" strokeWidth="1.4" />
-            <text x="270" y="216" textAnchor="middle" fill="#035D44" fontSize="11" fontWeight="700">
-              Cornelius van Niel (1931): {donor === "h2o" ? "Green Plants (H₂O donor)" : "Purple & Green Sulphur Bacteria (H₂S donor)"}
-            </text>
-            <text x="270" y="238" textAnchor="middle" fill="#1B1A18" fontSize="12" fontWeight="700" fontFamily="monospace">
-              {donor === "h2o"
-                ? "6 CO₂ + 12 H₂O  —Light→  C₆H₁₂O₆ + 6 H₂O + 6 O₂ (from H₂O)"
-                : "2 H₂S + CO₂  —Light→  2 S (or SO₄²⁻) + [CH₂O] + H₂O (No O₂)"}
-            </text>
-          </svg>
+          <div className="my-2 flex flex-col gap-2">
+            <EngelmannActionSpectrumChart />
+            <div className="rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-3 py-2 text-center">
+              <div className="text-[10.5px] font-bold text-[#035D44]">
+                Cornelius van Niel (1931): {donor === "h2o" ? "Green Plants (H₂O donor)" : "Purple & Green Sulphur Bacteria (H₂S donor)"}
+              </div>
+              <div className="mt-0.5 font-mono text-[11.5px] font-bold text-[#1B1A18]">
+                {donor === "h2o"
+                  ? "6 CO₂ + 12 H₂O  —Light→  C₆H₁₂O₆ + 6 H₂O + 6 O₂ (from H₂O)"
+                  : "2 H₂S + CO₂  —Light→  2 S (or SO₄²⁻) + [CH₂O] + H₂O (No O₂)"}
+              </div>
+            </div>
+          </div>
         )}
 
         <div className="flex flex-wrap items-center gap-2">
@@ -617,10 +526,23 @@ const FIG_11_2_PARTS = [
 ] as const;
 
 export function NcertChloroplastAlignmentLab() {
-  const [lightIntensity, setLightIntensity] = useState(30); // 10 = dim -> parallel; 90 = intense -> perpendicular
+  const [tab, setTab] = useState<"fig11_2" | "tem" | "alignment">("fig11_2");
+  const [lightIntensity, setLightIntensity] = useState(30);
   const [activePart, setActivePart] = useState<string>("grana");
   const isIntense = lightIntensity >= 62;
   const partInfo = FIG_11_2_PARTS.find((p) => p.id === activePart) ?? FIG_11_2_PARTS[2]!;
+
+  // Exact percentage coordinates inside tight aspect-[16/9] image box of /images/photosynthesis/ch03-chloroplast-cutaway.jpg
+  const CHLORO_PINS = [
+    { id: "outer", num: 1, x: 18, y: 42 },
+    { id: "inner", num: 2, x: 25, y: 27 },
+    { id: "lamella", num: 3, x: 43, y: 50 },
+    { id: "grana", num: 4, x: 56, y: 38 },
+    { id: "stroma", num: 5, x: 78, y: 44 },
+    { id: "ribosomes", num: 6, x: 52, y: 63 },
+    { id: "starch", num: 7, x: 39, y: 39 },
+    { id: "lipid", num: 8, x: 71, y: 56 },
+  ];
 
   return (
     <div
@@ -631,86 +553,127 @@ export function NcertChloroplastAlignmentLab() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] pb-2">
           <div>
             <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6B6860]">
-              NCERT Section 11.3 · Figure 11.2 &amp; Mesophyll Alignment
+              NCERT Section 11.3 · Figure 11.2 Ultrastructure &amp; Alignment
             </div>
             <div className="text-sm font-bold text-[#1B1A18]">
-              How Chloroplasts Align to Sunlight &amp; Divide Labour
+              Section of a Chloroplast &amp; Division of Labour
             </div>
           </div>
-          <span className="rounded-md border border-[#E6E3DC] bg-[#F4F3F0] px-2 py-0.5 font-mono text-[11px] font-bold text-[#035D44]">
-            {isIntense ? "Perpendicular (Avoids Damage)" : "Parallel (Max Absorption)"}
-          </span>
-        </div>
-
-        {/* Live Mesophyll Cell Alignment Animation */}
-        <svg viewBox="0 0 540 245" className="my-2 w-full rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
-          {/* Incident light rays from top */}
-          {[95, 175, 255, 335, 415].map((rx, idx) => (
-            <motion.line
-              key={rx}
-              x1={rx}
-              y1="8"
-              x2={rx}
-              y2="54"
-              stroke="#D97706"
-              strokeWidth={isIntense ? 3.2 : 1.6}
-              strokeDasharray="6 5"
-              animate={{ strokeDashoffset: [0, -22] }}
-              transition={{ duration: isIntense ? 0.6 : 1.4, delay: idx * 0.1, repeat: Infinity, ease: "linear" }}
-            />
-          ))}
-          <text x="270" y="22" textAnchor="middle" fill="#854D0E" fontSize="10" fontWeight="700">
-            Incident Sunlight ({lightIntensity}%)
-          </text>
-
-          {/* Mesophyll Cell Box */}
-          <rect x="65" y="60" width="410" height="162" rx="22" fill="#ECFDF5" fillOpacity="0.45" stroke="#15803D" strokeWidth="3" />
-          {/* Central Vacuole */}
-          <rect x="132" y="98" width="276" height="86" rx="34" fill="#E0F2FE" fillOpacity="0.55" stroke="#7DD3FC" strokeWidth="1.5" strokeDasharray="4 4" />
-          <text x="270" y="145" textAnchor="middle" fill="#0369A1" fontSize="10.5" fontWeight="600">
-            Central Vacuole
-          </text>
-
-          {/* 8 Animated Chloroplasts gliding between top/bottom parallel walls vs left/right perpendicular side walls */}
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-            const parallelPos =
-              i < 4
-                ? { x: 130 + i * 92, y: 78, rot: 0 }
-                : { x: 130 + (i - 4) * 92, y: 204, rot: 0 };
-            const perpPos =
-              i < 4
-                ? { x: 86, y: 88 + i * 36, rot: 90 }
-                : { x: 454, y: 88 + (i - 4) * 36, rot: 90 };
-            const target = isIntense ? perpPos : parallelPos;
-            return (
-              <motion.g
-                key={i}
-                animate={{ x: target.x, y: target.y, rotate: target.rot }}
-                transition={{ type: "spring", stiffness: 65, damping: 14 }}
+          <div className="flex gap-1">
+            {(
+              [
+                { id: "fig11_2", label: "Fig. 11.2 Cutaway" },
+                { id: "tem", label: "Real TEM (85k×)" },
+                { id: "alignment", label: "Light Alignment" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={`rounded-md border px-2 py-1 text-[10.5px] font-semibold ${
+                  tab === t.id
+                    ? "border-[#035D44] bg-[#035D44] text-white"
+                    : "border-[#E6E3DC] bg-[#F7F6F2] text-[#4A4842]"
+                }`}
               >
-                <ellipse cx="0" cy="0" rx="24" ry="11" fill="#15803D" stroke="#064E3B" strokeWidth="1.4" />
-                <line x1="-12" y1="-3" x2="12" y2="-3" stroke="#86EFAC" strokeWidth="1.6" />
-                <line x1="-10" y1="3" x2="10" y2="3" stroke="#86EFAC" strokeWidth="1.6" />
-              </motion.g>
-            );
-          })}
-        </svg>
-
-        <div className="flex items-center gap-3 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-3 py-2">
-          <label htmlFor="chloro-light-slider" className="text-xs font-semibold text-[#1B1A18]">
-            Light Intensity
-          </label>
-          <input
-            id="chloro-light-slider"
-            type="range"
-            min={10}
-            max={100}
-            value={lightIntensity}
-            onChange={(e) => setLightIntensity(Number(e.target.value))}
-            className="flex-1 accent-[#035D44]"
-          />
-          <span className="w-10 text-right font-mono text-xs font-bold text-[#035D44]">{lightIntensity}%</span>
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
+
+        {tab === "fig11_2" && (
+          <div className="my-2 flex flex-1 items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] p-2">
+            <div className="relative aspect-[16/9] w-full max-w-[560px] overflow-hidden rounded-md">
+              <img
+                src="/images/photosynthesis/ch03-chloroplast-cutaway.jpg"
+                alt="3D cutaway illustration of chloroplast ultrastructure matching NCERT Figure 11.2"
+                className="h-full w-full object-cover"
+              />
+              {CHLORO_PINS.map((pin) => {
+                const sel = activePart === pin.id;
+                return (
+                  <button
+                    key={pin.id}
+                    type="button"
+                    aria-label={`${pin.num}. ${FIG_11_2_PARTS.find((p) => p.id === pin.id)?.label ?? pin.id}`}
+                    onClick={() => setActivePart(pin.id)}
+                    style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+                    className={`absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 font-mono text-[10px] font-extrabold shadow transition-transform hover:scale-110 ${
+                      sel
+                        ? "z-20 scale-115 border-[#C5E000] bg-[#035D44] text-white ring-4 ring-[#035D44]/25"
+                        : "z-10 border-white bg-[#1B1A18]/85 text-white hover:bg-[#035D44]"
+                    }`}
+                  >
+                    {pin.num}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {tab === "tem" && (
+          <div className="relative my-2 flex-1 overflow-hidden rounded-lg border border-[#E6E3DC] bg-[#1B1A18]">
+            <img
+              src="/images/photosynthesis/chloroplast-tem.png"
+              alt="Real transmission electron micrograph of chloroplast grana stacks at 85,000x magnification"
+              className="h-full max-h-[260px] w-full object-contain"
+            />
+            <div className="absolute bottom-2 left-2 rounded-md bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-[#1B1A18]">
+              Real Transmission Electron Micrograph (Anemone sp., CC BY-SA 3.0) · Stacked Grana Thylakoids
+            </div>
+          </div>
+        )}
+
+        {tab === "alignment" && (
+          <>
+            <svg viewBox="0 0 540 220" className="my-2 w-full rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
+              {[95, 175, 255, 335, 415].map((rx, idx) => (
+                <motion.line
+                  key={rx}
+                  x1={rx}
+                  y1="8"
+                  x2={rx}
+                  y2="46"
+                  stroke="#D97706"
+                  strokeWidth={isIntense ? 3.2 : 1.6}
+                  strokeDasharray="6 5"
+                  animate={{ strokeDashoffset: [0, -22] }}
+                  transition={{ duration: isIntense ? 0.6 : 1.4, delay: idx * 0.1, repeat: Infinity, ease: "linear" }}
+                />
+              ))}
+              <text x="270" y="20" textAnchor="middle" fill="#854D0E" fontSize="10" fontWeight="700">
+                Incident Sunlight ({lightIntensity}%) — {isIntense ? "Perpendicular (Edge-on Protection)" : "Parallel (Maximum Absorption)"}
+              </text>
+              <rect x="65" y="50" width="410" height="154" rx="22" fill="#ECFDF5" fillOpacity="0.45" stroke="#035D44" strokeWidth="2.5" />
+              <rect x="132" y="88" width="276" height="78" rx="30" fill="#E0F2FE" fillOpacity="0.55" stroke="#7DD3FC" strokeWidth="1.5" strokeDasharray="4 4" />
+              <text x="270" y="131" textAnchor="middle" fill="#0369A1" fontSize="10.5" fontWeight="600">Central Vacuole</text>
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                const parallelPos = i < 4 ? { x: 130 + i * 92, y: 68, rot: 0 } : { x: 130 + (i - 4) * 92, y: 186, rot: 0 };
+                const perpPos = i < 4 ? { x: 86, y: 78 + i * 32, rot: 90 } : { x: 454, y: 78 + (i - 4) * 32, rot: 90 };
+                const target = isIntense ? perpPos : parallelPos;
+                return (
+                  <motion.g
+                    key={i}
+                    animate={{ x: target.x, y: target.y, rotate: target.rot }}
+                    transition={{ type: "spring", stiffness: 65, damping: 14 }}
+                  >
+                    <ellipse cx="0" cy="0" rx="22" ry="10" fill="#035D44" stroke="#024936" strokeWidth="1.2" />
+                    <line x1="-10" y1="-3" x2="10" y2="-3" stroke="#C5E000" strokeWidth="1.4" />
+                    <line x1="-9" y1="3" x2="9" y2="3" stroke="#C5E000" strokeWidth="1.4" />
+                  </motion.g>
+                );
+              })}
+            </svg>
+            <div className="flex items-center gap-3 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-3 py-1.5">
+              <label htmlFor="chloro-light-slider" className="text-xs font-semibold text-[#1B1A18]">Light Intensity</label>
+              <input id="chloro-light-slider" type="range" min={10} max={100} value={lightIntensity} onChange={(e) => setLightIntensity(Number(e.target.value))} className="flex-1 accent-[#035D44]" />
+              <span className="w-10 text-right font-mono text-xs font-bold text-[#035D44]">{lightIntensity}%</span>
+            </div>
+          </>
+        )}
       </div>
 
       {/* NCERT Fig 11.2 Structure Selector */}
@@ -720,7 +683,7 @@ export function NcertChloroplastAlignmentLab() {
             Figure 11.2 · Division of Labour
           </div>
           <div className="grid grid-cols-2 gap-1.5">
-            {FIG_11_2_PARTS.map((p) => (
+            {FIG_11_2_PARTS.map((p, idx) => (
               <button
                 key={p.id}
                 type="button"
@@ -731,7 +694,7 @@ export function NcertChloroplastAlignmentLab() {
                     : "border-[#E6E3DC] bg-[#FEFDFB] text-[#1B1A18] hover:border-[#035D44]"
                 }`}
               >
-                {p.label}
+                {idx + 1}. {p.label}
               </button>
             ))}
           </div>
@@ -740,7 +703,7 @@ export function NcertChloroplastAlignmentLab() {
         <div className="mt-3 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB] p-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#1B1A18]">{partInfo.label}</span>
-            <span className="rounded bg-[#E8F2EE] px-1.5 py-0.5 text-[10px] font-bold text-[#035D44]">
+            <span className="rounded bg-[#EFF6F2] px-1.5 py-0.5 text-[10px] font-bold text-[#035D44]">
               {partInfo.zone}
             </span>
           </div>
@@ -964,6 +927,7 @@ const C4_STEPS = [
 ] as const;
 
 export function NcertC4KranzLab() {
+  const [view, setView] = useState<"pathway" | "kranz">("pathway");
   const [step, setStep] = useState(0);
   const current = C4_STEPS[step]!;
 
@@ -982,16 +946,42 @@ export function NcertC4KranzLab() {
               Kranz Anatomy: Mesophyll → Bundle Sheath CO₂ Pump
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setStep((s) => (s + 1) % C4_STEPS.length)}
-            className="rounded-md bg-[#035D44] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#024936]"
-          >
-            Next Stage →
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setView("pathway")}
+              className={`rounded-md border px-2 py-1 text-[10.5px] font-semibold ${
+                view === "pathway" ? "border-[#035D44] bg-[#035D44] text-white" : "border-[#E6E3DC] bg-[#F7F6F2] text-[#4A4842]"
+              }`}
+            >
+              Fig. 11.9 Cycle
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("kranz")}
+              className={`rounded-md border px-2 py-1 text-[10.5px] font-semibold ${
+                view === "kranz" ? "border-[#035D44] bg-[#035D44] text-white" : "border-[#E6E3DC] bg-[#F7F6F2] text-[#4A4842]"
+              }`}
+            >
+              Kranz Anatomy Plate
+            </button>
+          </div>
         </div>
 
-        {/* Animated Figure 11.9 Cross-Cell Shuttle */}
+        {view === "kranz" ? (
+          <div className="relative my-2 flex-1 overflow-hidden rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
+            <img
+              src="/images/photosynthesis/ch08-c4-kranz-anatomy.jpg"
+              alt="Cross-section of maize (C4) leaf displaying Kranz anatomy wreath of bundle sheath cells"
+              className="h-full max-h-[268px] w-full object-contain"
+            />
+            <div className="absolute bottom-2 left-2 right-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E6E3DC] bg-[#FEFDFB]/95 px-2.5 py-1 text-[10px] font-semibold text-[#1B1A18]">
+              <span>Maize (<em>Zea mays</em>) C₄ Leaf · Wreath of thick-walled Bundle Sheath cells around Vascular Bundle</span>
+              <span className="font-mono text-[#035D44]">Blue: Xylem · Amber: Phloem</span>
+            </div>
+          </div>
+        ) : (
+        /* Animated Figure 11.9 Cross-Cell Shuttle */
         <svg viewBox="0 0 540 278" className="my-2 w-full rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
           {/* Upper Cell: Mesophyll Cell */}
           <rect
@@ -1098,6 +1088,7 @@ export function NcertC4KranzLab() {
           <line x1="244" y1="226" x2="389" y2="226" stroke="#B45309" strokeWidth="1.8" strokeDasharray="4 3" />
           <line x1="389" y1="226" x2="389" y2="180" stroke="#B45309" strokeWidth="1.8" />
         </svg>
+        )}
       </div>
 
       <div className="flex flex-col justify-between rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] p-3.5 md:col-span-5">
@@ -1135,17 +1126,26 @@ export function NcertC4KranzLab() {
 }
 
 /* ============================================================================
- * 11.9 PHOTORESPIRATION & NCERT TABLE 11.1 (C3 vs C4 COMPARISON)
+ * 11.9 PHOTORESPIRATION & COMPLETE NCERT TABLE 11.1 (ALL 16 ROWS + RESPONSIVE STICKY HEADER)
  * ============================================================================ */
 const NCERT_TABLE_11_1 = [
-  { char: "Cell type where Calvin cycle occurs", c3: "Mesophyll", c4: "Bundle sheath" },
-  { char: "Cell type of initial carboxylation", c3: "Mesophyll", c4: "Mesophyll" },
-  { char: "Primary CO₂ acceptor", c3: "RuBP (5C)", c4: "PEP (3C)" },
-  { char: "First CO₂ fixation product", c3: "3-PGA (3C)", c4: "OAA (4C)" },
-  { char: "Enzyme RuBisCO present in", c3: "Mesophyll", c4: "Bundle sheath" },
-  { char: "Enzyme PEPcase present?", c3: "No", c4: "Yes (Mesophyll)" },
-  { char: "Photorespiration at high light / low CO₂", c3: "High", c4: "Negligible" },
+  { char: "Cell type in which the Calvin cycle takes place", c3: "Mesophyll", c4: "Bundle sheath" },
+  { char: "Cell type in which initial carboxylation occurs", c3: "Mesophyll", c4: "Mesophyll" },
+  { char: "Cell types that fix CO₂", c3: "One: Mesophyll", c4: "Two: Mesophyll & Bundle sheath" },
+  { char: "Primary CO₂ acceptor", c3: "RuBP", c4: "PEP" },
+  { char: "Carbons in primary CO₂ acceptor", c3: "5 carbons", c4: "3 carbons" },
+  { char: "Primary CO₂ fixation product", c3: "3-PGA", c4: "OAA (Oxaloacetic acid)" },
+  { char: "Carbons in primary CO₂ fixation product", c3: "3 carbons", c4: "4 carbons" },
+  { char: "Does the plant have RuBisCO?", c3: "Yes", c4: "Yes" },
+  { char: "Does the plant have PEPcase?", c3: "No", c4: "Yes" },
+  { char: "Cells containing RuBisCO", c3: "Mesophyll", c4: "Bundle sheath" },
+  { char: "CO₂ fixation rate under high light", c3: "Medium", c4: "High" },
+  { char: "Photorespiration at low light intensities", c3: "Negligible", c4: "Negligible" },
+  { char: "Photorespiration at high light intensities", c3: "High", c4: "Negligible" },
+  { char: "Photorespiration at low CO₂ concentrations", c3: "High", c4: "Negligible" },
+  { char: "Photorespiration at high CO₂ concentrations", c3: "Negligible", c4: "Negligible" },
   { char: "Temperature optimum", c3: "20–25 °C", c4: "30–40 °C" },
+  { char: "Classic crop examples", c3: "Wheat, Rice, Tomato", c4: "Maize, Sorghum, Sugarcane" },
 ] as const;
 
 export function NcertPhotorespirationLab() {
@@ -1159,7 +1159,7 @@ export function NcertPhotorespirationLab() {
   return (
     <div
       data-testid="ncert-photorespiration-lab"
-      className="flex h-full flex-col justify-between gap-3 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] p-4 text-[#1B1A18]"
+      className="flex h-full flex-col justify-start gap-3 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] p-4 text-[#1B1A18]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] pb-2">
         <div>
@@ -1322,24 +1322,34 @@ export function NcertPhotorespirationLab() {
           </div>
         </div>
       ) : (
-        <div className="flex-1 overflow-auto rounded-lg border border-[#E6E3DC]">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#E6E3DC] bg-[#F4F3F0] text-[11px] font-bold text-[#1B1A18]">
-                <th className="px-3 py-2">Characteristic (NCERT Table 11.1)</th>
-                <th className="px-3 py-2 text-[#4A4842]">C₃ Plants</th>
-                <th className="px-3 py-2 text-[#035D44]">C₄ Plants</th>
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="NCERT Table 11.1 comparison between C3 and C4 plants"
+          className="edux-thin-scroll max-h-[380px] flex-1 overflow-auto rounded-lg border border-[#E6E3DC]"
+        >
+          <table className="w-full border-separate border-spacing-0 text-left text-xs">
+            <caption className="sr-only">
+              Complete NCERT Table 11.1 comparing C3 and C4 photosynthetic pathways
+            </caption>
+            <thead className="sticky top-0 z-10">
+              <tr className="bg-[#035D44] text-[11px] font-bold text-white">
+                <th className="border-b border-[#024936] px-3 py-2">Characteristic (NCERT Table 11.1)</th>
+                <th className="border-b border-[#024936] px-3 py-2">C₃ Plants</th>
+                <th className="border-b border-[#024936] px-3 py-2 text-[#C5E000]">C₄ Plants</th>
               </tr>
             </thead>
             <tbody>
               {NCERT_TABLE_11_1.map((row, i) => (
                 <tr
                   key={row.char}
-                  className={`border-b border-[#E6E3DC] ${i % 2 === 0 ? "bg-[#FEFDFB]" : "bg-[#F7F6F2]"}`}
+                  className={i % 2 === 0 ? "bg-[#FEFDFB]" : "bg-[#F7F6F2]"}
                 >
-                  <td className="px-3 py-1.5 font-semibold text-[#1B1A18]">{row.char}</td>
-                  <td className="px-3 py-1.5 text-[#4A4842]">{row.c3}</td>
-                  <td className="px-3 py-1.5 font-semibold text-[#035D44]">{row.c4}</td>
+                  <th scope="row" className="border-b border-[#E6E3DC] px-3 py-1.5 font-semibold text-[#1B1A18]">
+                    {row.char}
+                  </th>
+                  <td className="border-b border-[#E6E3DC] px-3 py-1.5 text-[#4A4842]">{row.c3}</td>
+                  <td className="border-b border-[#E6E3DC] px-3 py-1.5 font-semibold text-[#035D44]">{row.c4}</td>
                 </tr>
               ))}
             </tbody>

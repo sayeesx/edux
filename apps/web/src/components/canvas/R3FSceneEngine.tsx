@@ -499,8 +499,9 @@ function GLBAssetModel({
     const elapsed = state.clock.elapsedTime;
     for (const [id, obj] of partMap.entries()) {
       if (id === selectedId) {
-        const pulse = reducedMotion ? 0.35 : 0.25 + 0.16 * Math.sin(elapsed * 4);
-        setObjectEmissive(obj, 0x38bdf8, pulse);
+        // Subtle natural sunlit rim sheen so real botanical foliage colors stay scientifically accurate
+        const pulse = reducedMotion ? 0.08 : 0.05 + 0.05 * Math.sin(elapsed * 3.2);
+        setObjectEmissive(obj, 0xc5e000, pulse);
       } else {
         setObjectEmissive(obj, 0x000000, 0);
       }
@@ -620,8 +621,8 @@ function ProceduralFallbackModel({
                 color={spec.color}
                 roughness={0.32}
                 metalness={0.18}
-                emissive={active ? "#38BDF8" : "#000000"}
-                emissiveIntensity={active ? 0.42 : 0}
+                emissive={active ? "#C5E000" : "#000000"}
+                emissiveIntensity={active ? 0.12 : 0}
               />
             </mesh>
             {showLabels && (

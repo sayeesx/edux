@@ -25,28 +25,18 @@ export interface ClayCourseCardData {
 }
 
 const PALETTES = [
-  { frame: "#057A4B", soft: "#ECFDF5", img: "/images/dashboard/course-science.jpg" },
-  { frame: "#9C3D0E", soft: "#FFF2EB", img: "/images/dashboard/course-science.jpg" },
-  { frame: "#6E2CF4", soft: "#F3EDFF", img: "/images/dashboard/course-fractions.jpg" },
-  { frame: "#7E0C5E", soft: "#FDF0F9", img: "/images/dashboard/course-geometry.jpg" },
-  { frame: "#0052CC", soft: "#EEF4FF", img: "/images/dashboard/mastery-badge.jpg" },
+  { frame: "#035D44", soft: "#EFF6F2", img: "/images/photosynthesis/hero-photosynthesis.jpg" },
 ];
 
-export function pickCourseArtwork(title: string, subjectCode: string, index: number) {
+export function pickCourseArtwork(title: string, subjectCode: string, _index: number) {
   const s = `${title} ${subjectCode}`.toLowerCase();
-  if (/(photo|plant|leaf|bio|science|water)/.test(s)) {
-    return { frame: "#057A4B", img: "/images/dashboard/course-science.jpg" };
+  if (/(chloroplast|organelle|grana)/.test(s)) {
+    return { frame: "#035D44", img: "/images/photosynthesis/ch03-chloroplast-cutaway.jpg" };
   }
-  if (/(fraction|decimal|ഭിന്ന)/.test(s)) {
-    return { frame: "#6E2CF4", img: "/images/dashboard/course-fractions.jpg" };
+  if (/(leaf|stomata|cross|anatomy)/.test(s)) {
+    return { frame: "#035D44", img: "/images/photosynthesis/leaf-cross-section-plate.jpg" };
   }
-  if (/(geometry|solid|3d|area|ജ്യാമിത)/.test(s)) {
-    return { frame: "#7E0C5E", img: "/images/dashboard/course-geometry.jpg" };
-  }
-  if (/(factor|prime|number)/.test(s)) {
-    return { frame: "#0052CC", img: "/images/dashboard/mastery-badge.jpg" };
-  }
-  return PALETTES[index % PALETTES.length]!;
+  return { frame: "#035D44", img: "/images/photosynthesis/hero-photosynthesis.jpg" };
 }
 
 /**
@@ -122,9 +112,9 @@ export function ClayCourseCard({
             alt={title}
             className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:aspect-auto sm:min-h-[210px]"
           />
-          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-[#141413]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-            <i className="bi bi-box-seam text-emerald-300" aria-hidden="true" />
-            Interactive 3D Course
+          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#1B1A18]/88 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+            <span className="h-2 w-2 rounded-full bg-[#C5E000]" aria-hidden="true" />
+            NCERT Unit 4 · 3D &amp; Labs
           </span>
         </Link>
 

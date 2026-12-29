@@ -1199,9 +1199,12 @@ export function SceneLessonPlayer({
                   transition={{ duration: 0.3 }}
                   className="flex max-w-xl flex-col items-start rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] px-8 py-7 text-left shadow-lg"
                 >
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#C5E000]" aria-hidden="true" />
                   <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
                     NCERT Unit 4 · Plant Physiology · {lesson.estimated_minutes} min
                   </div>
+                </div>
                   <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#1B1A18]">
                     {lesson.title}
                   </h2>

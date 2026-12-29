@@ -56,16 +56,16 @@ interface StudentDashboardData {
 }
 
 const CHAPTER_CARD_ART = [
-  { frame: "#035D44", img: "/images/dashboard/course-science.jpg", tag: "11.1 Starch & KOH Lab" },
-  { frame: "#0284C7", img: "/images/landing/pillar-interactive.jpg", tag: "11.2 Priestley & Engelmann" },
-  { frame: "#15803D", img: "/images/landing/bento-3dlab.jpg", tag: "11.3 3D Chloroplast (Fig. 11.2)" },
-  { frame: "#0D9488", img: "/images/dashboard/course-science.jpg", tag: "11.4 Pigments & Spectra" },
-  { frame: "#D97706", img: "/images/landing/pillar-courses.jpg", tag: "11.5 LHC P680 & P700" },
-  { frame: "#0F766E", img: "/images/landing/pillar-connected.jpg", tag: "11.6 Z-Scheme & Chemiosmosis" },
-  { frame: "#6E2CF4", img: "/images/landing/bento-3dlab.jpg", tag: "11.7 Calvin Cycle (Fig. 11.8)" },
-  { frame: "#9C3D0E", img: "/images/dashboard/mastery-badge.jpg", tag: "11.8 C4 & Kranz Anatomy" },
-  { frame: "#0052CC", img: "/images/landing/pillar-studio.jpg", tag: "11.9 Photorespiration & Table 11.1" },
-  { frame: "#184E3B", img: "/images/dashboard/course-science.jpg", tag: "11.10 Blackman's Law" },
+  { img: "/images/photosynthesis/hero-photosynthesis.jpg", tag: "11.1 Starch & KOH Lab", fig: "Foundations" },
+  { img: "/images/photosynthesis/ch02-priestley-belljar.jpg", tag: "11.2 Priestley & Engelmann", fig: "Fig. 11.1" },
+  { img: "/images/photosynthesis/ch03-chloroplast-cutaway.jpg", tag: "11.3 Chloroplast Ultrastructure", fig: "Fig. 11.2" },
+  { img: "/images/photosynthesis/ch04-chromatography-real.jpg", tag: "11.4 Pigments & Spectra", fig: "Fig. 11.3a–c" },
+  { img: "/images/photosynthesis/chloroplast-tem.png", tag: "11.5 LHC P680 & P700", fig: "Fig. 11.4" },
+  { img: "/images/photosynthesis/ch03-chloroplast-cutaway.jpg", tag: "11.6 Z-Scheme & Chemiosmosis", fig: "Fig. 11.5–11.7" },
+  { img: "/images/photosynthesis/hero-photosynthesis.jpg", tag: "11.7 Calvin Cycle", fig: "Fig. 11.8" },
+  { img: "/images/photosynthesis/ch08-c4-kranz-anatomy.jpg", tag: "11.8 C₄ & Kranz Anatomy", fig: "Fig. 11.9" },
+  { img: "/images/photosynthesis/leaf-cross-section-plate.jpg", tag: "11.9 Photorespiration & Table 11.1", fig: "Table 11.1" },
+  { img: "/images/photosynthesis/stomata-sem.jpg", tag: "11.10 Blackman's Law", fig: "Fig. 11.10" },
 ];
 
 export default function StudentDashboardPage() {
@@ -221,8 +221,8 @@ export default function StudentDashboardPage() {
                 className="group relative overflow-hidden rounded-[14px]"
               >
                 <img
-                  src="/images/dashboard/course-science.jpg"
-                  alt="Photosynthesis in Higher Plants"
+                  src="/images/photosynthesis/hero-photosynthesis.jpg"
+                  alt="Photosynthesis in Higher Plants — sunlit dicot leaf macro"
                   className="aspect-[16/9] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
                 <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#141413]/90 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
@@ -242,60 +242,58 @@ export default function StudentDashboardPage() {
             </div>
           </div>
 
-          {/* Right Stacked Cards: Study Tutor + Classroom Code */}
+          {/* Right Stacked Cards: Study Tutor + Classroom Code (Authentic EduX Emerald & Charcoal Theme) */}
           <div className="flex flex-col gap-4 lg:col-span-5">
             <Link
               href="/ask"
-              className="group flex flex-1 flex-col overflow-hidden rounded-[22px] bg-[#C8007B] p-[5px] transition-transform hover:-translate-y-0.5"
+              className="group flex flex-1 flex-col overflow-hidden rounded-[22px] border border-[#E6E3DC] bg-[#FEFDFB] p-5 transition-all hover:-translate-y-0.5 hover:border-[#035D44] hover:shadow-md"
             >
-              <div className="flex flex-1 flex-col justify-between rounded-[17px] bg-white p-5">
+              <div className="flex flex-1 flex-col justify-between">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8007B]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#C8007B]" />
+                  <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6F2] px-2.5 py-1 text-[11px] font-bold text-[#035D44]">
+                    <span className="h-2 w-2 rounded-full bg-[#035D44]" />
                     Plant Physiology Tutor
                   </div>
-                  <h3 className="mt-1.5 text-xl font-bold tracking-tight text-[#141413]">
+                  <h3 className="mt-3 text-xl font-bold tracking-tight text-[#1B1A18]">
                     Ask a question anytime
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#575550]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#575550]">
                     Stuck on chemiosmosis, Kranz anatomy, or NCERT Table 11.1? Ask by voice or text—your saved Settings voice and teacher style apply automatically.
                   </p>
                 </div>
-                <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#C8007B]">
+                <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#035D44]">
                   Open Study Tutor
-                  <i className="bi bi-arrow-right" aria-hidden="true" />
+                  <i className="bi bi-arrow-right transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </div>
               </div>
             </Link>
 
-            <div className="overflow-hidden rounded-[22px] bg-[#9C3D0E] p-[5px]">
-              <div className="rounded-[17px] bg-white p-4">
-                <form onSubmit={handleJoinClass} className="space-y-2">
-                  <label
-                    htmlFor="class-invite-input"
-                    className="block text-xs font-bold text-[#141413]"
+            <div className="overflow-hidden rounded-[22px] border border-[#E6E3DC] bg-[#F7F6F2] p-5">
+              <form onSubmit={handleJoinClass} className="space-y-2.5">
+                <label
+                  htmlFor="class-invite-input"
+                  className="block text-xs font-bold text-[#1B1A18]"
+                >
+                  Have a Classroom Code?
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="class-invite-input"
+                    type="text"
+                    value={inviteCode}
+                    onChange={(e) => setInviteCode(e.target.value)}
+                    placeholder="EDX-XXXXXX"
+                    className="h-9 flex-1 rounded-xl border border-[#E6E3DC] bg-white px-3 font-mono text-xs text-[#1B1A18] focus:border-[#035D44] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="h-9 rounded-xl bg-[#035D44] px-4 text-xs font-bold text-white transition-colors hover:bg-[#024936]"
                   >
-                    Have a Classroom Code?
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      id="class-invite-input"
-                      type="text"
-                      value={inviteCode}
-                      onChange={(e) => setInviteCode(e.target.value)}
-                      placeholder="EDX-XXXXXX"
-                      className="h-9 flex-1 rounded-xl border border-[#E6E4DF] bg-[#FAF9F6] px-3 font-mono text-xs text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      className="h-9 rounded-xl bg-[#141413] px-3.5 text-xs font-bold text-white hover:bg-[#2A2A28]"
-                    >
-                      Join
-                    </button>
-                  </div>
-                  {enrolMsg && <p className="text-[11px] font-semibold text-[#035D44]">{enrolMsg}</p>}
-                </form>
-              </div>
+                    Join
+                  </button>
+                </div>
+                {enrolMsg && <p className="text-[11px] font-semibold text-[#035D44]">{enrolMsg}</p>}
+              </form>
             </div>
           </div>
         </div>
@@ -343,37 +341,41 @@ export default function StudentDashboardPage() {
               <article
                 key={les.id}
                 data-testid={`chapter-card-${idx + 1}`}
-                style={{ backgroundColor: art.frame }}
-                className="group flex flex-col overflow-hidden rounded-[22px] p-[4px] transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                className="group flex flex-col overflow-hidden rounded-[20px] border border-[#E6E3DC] bg-[#FEFDFB] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#035D44] hover:shadow-[0_12px_30px_rgba(3,93,68,0.08)]"
               >
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-white">
+                <div className="flex items-center justify-between gap-2 border-b border-[#ECEAE3] bg-[#F7F6F2] px-4 py-2">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/20 font-mono text-[11px] font-extrabold">
-                      {done ? <CheckCircle2 className="h-3.5 w-3.5" /> : String(idx + 1).padStart(2, "0")}
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#035D44] font-mono text-[10.5px] font-extrabold text-[#C5E000]">
+                      {done ? <CheckCircle2 className="h-3.5 w-3.5 text-[#C5E000]" /> : String(idx + 1).padStart(2, "0")}
                     </span>
-                    <span className="truncate text-xs font-bold">{art.tag}</span>
+                    <span className="truncate text-xs font-bold text-[#1B1A18]">{art.tag}</span>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-white/90">
-                    <Clock className="h-3 w-3" />
-                    {les.estimated_minutes}m
-                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="rounded bg-[#EFF6F2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#035D44]">
+                      {art.fig}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#6B6860]">
+                      <Clock className="h-3 w-3" />
+                      {les.estimated_minutes}m
+                    </span>
+                  </div>
                 </div>
 
-                <div className="grid flex-1 gap-3.5 rounded-[18px] bg-white p-3.5 sm:grid-cols-12">
+                <div className="grid flex-1 gap-4 p-4 sm:grid-cols-12">
                   <Link
                     href={`/student/lessons/${les.id}`}
-                    className="relative overflow-hidden rounded-xl sm:col-span-4"
+                    className="relative overflow-hidden rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] sm:col-span-5"
                   >
                     <img
                       src={art.img}
                       alt={les.title}
-                      className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 sm:aspect-auto sm:min-h-[120px]"
+                      className="aspect-[16/10] h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </Link>
 
-                  <div className="flex min-w-0 flex-col justify-between gap-2.5 sm:col-span-8">
+                  <div className="flex min-w-0 flex-col justify-between gap-2.5 sm:col-span-7">
                     <div>
-                      <h3 className="text-[15px] font-bold leading-snug text-[#141413] group-hover:text-[#035D44]">
+                      <h3 className="text-[15px] font-bold leading-snug text-[#1B1A18] group-hover:text-[#035D44]">
                         <Link href={`/student/lessons/${les.id}`}>{les.title}</Link>
                       </h3>
                       <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#575550]">
@@ -388,13 +390,13 @@ export default function StudentDashboardPage() {
                       <div className="flex items-center gap-1.5">
                         <Link
                           href={`/student/lessons/${les.id}?mode=practice`}
-                          className="rounded-lg border border-[#E2E0DA] bg-[#FAF9F6] px-2.5 py-1.5 text-[11px] font-semibold text-[#141413] hover:bg-[#F0EFEA]"
+                          className="rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-2.5 py-1.5 text-[11px] font-semibold text-[#1B1A18] hover:bg-[#ECEAE3]"
                         >
                           Workbook
                         </Link>
                         <Link
                           href={`/student/lessons/${les.id}`}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#141413] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#2A2A28]"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#035D44] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#024936]"
                         >
                           <Play className="h-3 w-3 fill-current" />
                           {pct > 0 && !done ? "Resume" : "Explore"}

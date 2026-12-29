@@ -136,7 +136,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <i
                 className={`bi ${item.bi} text-[14px] ${
-                  active ? "text-[#0052CC]" : "text-[#6E6C66]"
+                  active ? "text-[#035D44]" : "text-[#6E6C66]"
                 }`}
                 aria-hidden="true"
               />

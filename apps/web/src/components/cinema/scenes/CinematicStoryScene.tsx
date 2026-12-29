@@ -93,88 +93,58 @@ export function CinematicStoryScene({
       data-testid="cinematic-story-scene"
       className="relative flex h-full w-full items-center overflow-hidden bg-transparent px-[82px]"
     >
-      {/* Editorial Print Botanical Specimen Engraving on Right */}
+      {/* High-Resolution Editorial Botanical Specimen Plate on Right */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 flex w-[46%] items-center justify-center pr-[44px]"
+        className="pointer-events-none absolute inset-y-0 right-0 flex w-[50%] items-center justify-center pr-[52px]"
       >
-        <svg viewBox="0 0 520 620" className="h-[88%] w-full">
-          {/* Subtle archival specimen frame */}
-          <rect
-            x="28"
-            y="36"
-            width="464"
-            height="548"
-            rx="4"
-            fill="#FEFDFB"
-            stroke="#E2DFD7"
-            strokeWidth="1.5"
-          />
-          <line x1="52" y1="74" x2="468" y2="74" stroke="#E2DFD7" strokeWidth="1" />
-          <text x="52" y="62" fill="#6B6860" fontSize="11" fontWeight="700" letterSpacing="2">
-            UNIT IV · PLANT PHYSIOLOGY · PLATE XI
-          </text>
-          <text x="468" y="62" textAnchor="end" fill="#8A8882" fontSize="10.5" fontFamily="monospace">
-            FIG. 11
-          </text>
+        <div
+          data-gsap="sway"
+          className="relative w-full overflow-hidden rounded-[22px] border border-[#E6E3DC] bg-[#FEFDFB] p-3 shadow-[0_24px_60px_rgba(3,93,68,0.09)]"
+        >
+          <div className="mb-2.5 flex items-center justify-between border-b border-[#ECEAE3] px-1 pb-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
+              Unit IV · Plant Physiology · Plate XI
+            </span>
+            <span className="font-mono text-[10.5px] font-semibold text-[#6B6860]">
+              NCERT CH. 11
+            </span>
+          </div>
 
-          {/* Animated Botanical Leaf & Microscopic Stoma Engraving */}
-          <g data-gsap="sway">
-            {/* Primary botanical leaf silhouette in muted herbarium olive */}
-            <path
-              d="M115 510 C128 320 245 170 412 132 C398 318 292 448 115 510 Z"
-              fill="#DCEAD8"
-              stroke="#1F4E3D"
-              strokeWidth="2.4"
-              strokeDasharray="900"
-              data-gsap="ink-stroke"
+          <div className="relative overflow-hidden rounded-[14px]">
+            <img
+              src="/images/photosynthesis/hero-photosynthesis.jpg"
+              alt=""
+              className="aspect-[16/10] w-full object-cover"
             />
-            {/* Secondary shadow leaf */}
-            <path
-              d="M210 538 C260 408 356 322 444 304 C418 424 334 504 210 538 Z"
-              fill="#BBD4B8"
-              fillOpacity="0.65"
-              stroke="#1F4E3D"
-              strokeWidth="1.8"
-              strokeDasharray="900"
-              data-gsap="ink-stroke"
-            />
-            {/* Midrib & lateral veins */}
-            <path
-              d="M95 528 Q265 340 404 140"
-              fill="none"
-              stroke="#1F4E3D"
-              strokeWidth="2.6"
-              strokeDasharray="900"
-              data-gsap="ink-stroke"
-            />
-            <path
-              d="M175 438 L220 345 M222 385 L278 298 M274 328 L334 252 M224 388 L302 360 M274 330 L348 312 M180 442 L255 426"
-              fill="none"
-              stroke="#1F4E3D"
-              strokeWidth="1.5"
-              opacity="0.72"
-              strokeDasharray="900"
-              data-gsap="ink-stroke"
-            />
-          </g>
+            {/* Real Public-Domain SEM Micrograph Inset of Tomato Leaf Stoma */}
+            <div className="absolute bottom-3 left-3 flex items-center gap-2.5 rounded-xl border border-white/80 bg-[#FEFDFB]/95 p-1.5 pr-3 shadow-lg backdrop-blur-sm">
+              <img
+                src="/images/photosynthesis/stomata-sem.jpg"
+                alt=""
+                className="h-14 w-14 rounded-lg object-cover"
+              />
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#035D44]">
+                  Real SEM · ×1000
+                </div>
+                <div className="text-[12px] font-bold text-[#1B1A18]">
+                  Leaf Stomatal Pore
+                </div>
+                <div className="font-mono text-[10px] text-[#6B6860]">
+                  CO₂ ↔ O₂ &amp; H₂O
+                </div>
+              </div>
+            </div>
+          </div>
 
-          {/* Inset Microscopic Stoma Circle matching NCERT Unit 4 Cover */}
-          <g transform="translate(132, 198)">
-            <circle cx="0" cy="0" r="64" fill="#F7F6F2" stroke="#1F4E3D" strokeWidth="1.8" />
-            <ellipse cx="-14" cy="0" rx="18" ry="36" fill="#C6DC9C" stroke="#1F4E3D" strokeWidth="1.8" />
-            <ellipse cx="14" cy="0" rx="18" ry="36" fill="#C6DC9C" stroke="#1F4E3D" strokeWidth="1.8" />
-            <ellipse cx="0" cy="0" rx="5.5" ry="20" fill="#1B1A18" />
-            <text x="0" y="82" textAnchor="middle" fill="#6B6860" fontSize="10" fontWeight="600">
-              Stomatal Apparatus (×400)
-            </text>
-          </g>
-
-          <line x1="52" y1="548" x2="468" y2="548" stroke="#E2DFD7" strokeWidth="1" />
-          <text x="52" y="568" fill="#6B6860" fontSize="10.5">
-            6 CO₂ + 12 H₂O  —Light→  C₆H₁₂O₆ + 6 H₂O + 6 O₂
-          </text>
-        </svg>
+          <div className="mt-2.5 flex items-center justify-between px-1 text-[11px] font-medium text-[#575550]">
+            <span>Overall Equation</span>
+            <span className="font-mono font-bold text-[#035D44]">
+              6 CO₂ + 12 H₂O —Light→ C₆H₁₂O₆ + 6 H₂O + 6 O₂
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Left Column: Pure Editorial Documentary Typography */}

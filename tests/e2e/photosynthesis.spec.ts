@@ -43,8 +43,14 @@ test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Vi
     expect(dashText).toContain("11.10 Factors Affecting Photosynthesis");
     expect(dashText).not.toContain("മലയാളം");
     expect(await page.locator('[data-testid="sidebar-lang-ml"]').count()).toBe(0);
-    // Verify image course cards remain intact
-    expect(await page.locator('[data-testid="photosynthesis-student-dashboard"] img').count()).toBeGreaterThanOrEqual(11);
+    // Verify ONLY real Photosynthesis botanical images (zero generic toy/clay images)
+    const imgSrcs = await page.locator('[data-testid="photosynthesis-student-dashboard"] img').evaluateAll((imgs) =>
+      imgs.map((el) => el.getAttribute("src") || "")
+    );
+    expect(imgSrcs.length).toBeGreaterThanOrEqual(11);
+    for (const src of imgSrcs) {
+      expect(src).toContain("/images/photosynthesis/");
+    }
     await page.screenshot({ path: path.join(SHOT_DIR, "ncert-01-dashboard.png"), fullPage: true });
 
     // 2. Verify dedicated Student Settings page (Teacher Voice & Teacher Personality)
@@ -150,6 +156,20 @@ test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Vi
     await page.waitForSelector('[data-testid="ncert-chloroplast-alignment-lab"]', { timeout: 15_000 });
     await page.screenshot({ path: path.join(SHOT_DIR, "ncert-08-11-3-alignment-lab.png") });
 
+    // Capture upgraded Leaf Histological Cutaway Plate (11 pins on generated 3D cutaway)
+    await jumpToPart(3);
+    await page.locator('[data-testid="rail-tab-textbook"]').click();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-08b-leaf-cutaway.png") });
+
+    // 5b. SECTION 11.4: Recharts Absorption & Action Spectra (Fig 11.3a-c)
+    await openSection(4);
+    await jumpToPart(1);
+    await page.locator('[data-testid="rail-tab-textbook"]').click();
+    await page.waitForSelector('[data-testid="sunlight-absorption-lab"]', { timeout: 15_000 });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-08c-11-4-spectra-recharts.png") });
+
     // 6. SECTION 11.5: LHC Antennae & P680/P700 (Fig. 11.4)
     await openSection(5);
     await jumpToPart(1);
@@ -157,20 +177,28 @@ test.describe("NCERT Chapter 11: Photosynthesis in Higher Plants — Complete Vi
     await page.waitForSelector('[data-testid="ncert-lhc-photosystems-lab"]', { timeout: 15_000 });
     await page.screenshot({ path: path.join(SHOT_DIR, "ncert-09-11-5-lhc-antennae.png") });
 
-    // 7. SECTION 11.6: 3D Thylakoid Membrane & ATP Synthase (Fig. 11.7)
+    // 7. SECTION 11.6: 3D Thylakoid Membrane & ATP Synthase (Fig. 11.7) + Recharts Z-Scheme (Fig. 11.5)
     await openSection(6);
     await jumpToPart(1);
     await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="three-3d-lab"]', { timeout: 15_000 });
     await page.waitForTimeout(2200);
     await page.screenshot({ path: path.join(SHOT_DIR, "ncert-10-11-6-3d-thylakoid.png") });
+    await jumpToPart(2);
+    await page.locator('[data-testid="rail-tab-textbook"]').click();
+    await page.waitForSelector('[data-testid="light-reactions-lab"]', { timeout: 15_000 });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-10b-11-6-zscheme-recharts.png") });
 
-    // 8. SECTION 11.8: C4 Pathway (Hatch & Slack, Fig. 11.9) & Kranz Anatomy
+    // 8. SECTION 11.8: C4 Pathway (Hatch & Slack, Fig. 11.9) & Kranz Anatomy Plate
     await openSection(8);
     await jumpToPart(1);
     await page.locator('[data-testid="rail-tab-textbook"]').click();
     await page.waitForSelector('[data-testid="ncert-c4-kranz-lab"]', { timeout: 15_000 });
     await page.screenshot({ path: path.join(SHOT_DIR, "ncert-11-11-8-c4-kranz.png") });
+    await page.locator('[data-testid="ncert-c4-kranz-lab"] button', { hasText: "Kranz Anatomy Plate" }).click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(SHOT_DIR, "ncert-11b-11-8-kranz-plate.png") });
 
     // 9. SECTION 11.9: Photorespiration & NCERT Table 11.1
     await openSection(9);

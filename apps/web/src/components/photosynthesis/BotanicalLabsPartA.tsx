@@ -12,6 +12,10 @@ import {
 } from "lucide-react";
 import { emitStudentInteraction, useLessonDirector } from "@/components/cinema/lessonDirector";
 import { useReducedMotion } from "@/components/cinema/useReducedMotion";
+import {
+  AbsorptionActionSpectraChart,
+  computePigmentValues,
+} from "./NcertScientificCharts";
 
 /* ============================================================================
  * CHAPTER 02: FOLLOW ONE WATER MOLECULE — 8-STAGE ANATOMICAL CUTAWAY LAB
@@ -456,9 +460,7 @@ export function LeafCrossSectionLab({
   highlightedId?: string | null;
 }) {
   const director = useLessonDirector();
-  const reduced = useReducedMotion();
   const [selectedId, setSelectedId] = useState<string>("palisade_mesophyll");
-  const [sliceReveal, setSliceReveal] = useState<number>(100);
 
   useEffect(() => {
     if (highlightedId && LEAF_STRUCTURES.some((s) => s.id === highlightedId)) {
@@ -482,336 +484,96 @@ export function LeafCrossSectionLab({
     }
   };
 
-  const hi = (id: string) => selectedId === id;
+  // Exact percentage coordinates matching /images/photosynthesis/leaf-cross-section-plate.jpg
+  const HOTSPOTS: Array<{ id: string; num: number; x: number; y: number }> = [
+    { id: "cuticle", num: 1, x: 46, y: 17 },
+    { id: "upper_epidermis", num: 2, x: 31, y: 28 },
+    { id: "palisade_mesophyll", num: 3, x: 29, y: 40 },
+    { id: "spongy_mesophyll", num: 4, x: 28, y: 63 },
+    { id: "air_spaces", num: 5, x: 64, y: 67 },
+    { id: "vein", num: 6, x: 56, y: 54 },
+    { id: "xylem", num: 7, x: 48, y: 47 },
+    { id: "phloem", num: 8, x: 47, y: 60 },
+    { id: "lower_epidermis", num: 9, x: 24, y: 78 },
+    { id: "guard_cells", num: 10, x: 62, y: 84 },
+    { id: "stomata", num: 11, x: 34, y: 81 },
+  ];
 
   return (
     <div
       data-testid="leaf-cross-section-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#FCFBF8] p-4 lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#F7F6F2] p-4 lg:grid-cols-12"
     >
-      <div className="flex flex-col overflow-hidden rounded-xl border border-[#D4DFD7] bg-white lg:col-span-8">
-        {/* Top Interactive Cutaway Slice Slider */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5ECE7] bg-[#F5F9F6] px-3.5 py-2">
+      <div className="flex flex-col overflow-hidden rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] lg:col-span-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] bg-[#FEFDFB] px-3.5 py-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[#1B1A18]">
-            <Layers className="h-4 w-4 text-[#184E3B]" />
-            <span>Dicot Leaf Histological Cross-Section (11 Structures)</span>
+            <Layers className="h-4 w-4 text-[#035D44]" />
+            <span>Dicot Leaf Histological Cutaway · 11 Interactive Structures</span>
           </div>
-          <label className="flex items-center gap-2 text-[11px] font-semibold text-[#3F4A44]">
-            <span>Cut Open Leaf:</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={sliceReveal}
-              aria-label="Slice open leaf cross-section"
-              aria-valuetext={`${sliceReveal}% open`}
-              onChange={(e) => setSliceReveal(Number(e.target.value))}
-              className="w-28 accent-[#184E3B]"
-            />
-            <span className="w-8 font-mono text-[11px] font-bold text-[#184E3B]">{sliceReveal}%</span>
-          </label>
+          <span className="rounded-md bg-[#EFF6F2] px-2 py-0.5 text-[10.5px] font-semibold text-[#035D44]">
+            Click any numbered pin
+          </span>
         </div>
 
-        <svg viewBox="0 0 640 390" className="h-full w-full flex-1">
-          <defs>
-            <linearGradient id="lc-sunray" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FACC15" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#FDE047" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
-
-          {/* Sunlight Beams Entering Upper Leaf Surface */}
-          {[115, 225, 340, 470].map((rx, idx) => (
-            <polygon
-              key={idx}
-              points={`${rx - 22},0 ${rx + 18},0 ${rx + 36},160 ${rx - 10},160`}
-              fill="url(#lc-sunray)"
-              opacity={0.45}
-            />
-          ))}
-          <text x="14" y="18" fill="#B45309" fontSize="11" fontWeight="700">
-            ☀ Sunlight enters through transparent cuticle &amp; upper epidermis
-          </text>
-
-          {/* 1. WAXY CUTICLE */}
-          <g onClick={() => pick("cuticle")} className="cursor-pointer">
-            <rect
-              x="36"
-              y="28"
-              width="568"
-              height="14"
-              rx="5"
-              fill="#D9F99D"
-              stroke={hi("cuticle") ? "#D97706" : "#65A30D"}
-              strokeWidth={hi("cuticle") ? 3.5 : 1.5}
-            />
-          </g>
-
-          {/* 2. UPPER EPIDERMIS */}
-          <g onClick={() => pick("upper_epidermis")} className="cursor-pointer">
-            {Array.from({ length: 10 }).map((_, i) => (
-              <rect
-                key={i}
-                x={38 + i * 56.4}
-                y="44"
-                width="54"
-                height="28"
-                rx="4"
-                fill="#ECFCCB"
-                stroke={hi("upper_epidermis") ? "#D97706" : "#4D7C0F"}
-                strokeWidth={hi("upper_epidermis") ? 3 : 1.4}
-              />
-            ))}
-          </g>
-
-          {/* 3. PALISADE MESOPHYLL (Vertical Chloroplast-Rich Columns) */}
-          <g onClick={() => pick("palisade_mesophyll")} className="cursor-pointer">
-            {Array.from({ length: 12 }).map((_, i) => {
-              const cx = 42 + i * 46.5;
-              return (
-                <g key={i}>
-                  <rect
-                    x={cx}
-                    y="76"
-                    width="42"
-                    height="98"
-                    rx="11"
-                    fill="#15803D"
-                    stroke={hi("palisade_mesophyll") ? "#FACC15" : "#14532D"}
-                    strokeWidth={hi("palisade_mesophyll") ? 3 : 1.5}
-                  />
-                  {[0, 1, 2, 3, 4].map((c) => (
-                    <ellipse
-                      key={c}
-                      cx={cx + (c % 2 === 0 ? 13 : 29)}
-                      cy={90 + c * 17}
-                      rx="6"
-                      ry="4.2"
-                      fill="#4ADE80"
-                    />
-                  ))}
-                </g>
-              );
-            })}
-          </g>
-
-          {/* 5. AIR SPACES (Background Gas Chamber) */}
-          <g onClick={() => pick("air_spaces")} className="cursor-pointer">
-            <rect
-              x="40"
-              y="178"
-              width="560"
-              height="130"
-              rx="8"
-              fill={hi("air_spaces") ? "#BAE6FD" : "#E0F2FE"}
-              stroke={hi("air_spaces") ? "#0284C7" : "none"}
-              strokeWidth="3"
-            />
-            <text x="176" y="256" fill="#0369A1" fontSize="11" fontWeight="700" opacity="0.85">
-              Intercellular Air Spaces (CO₂ ↔ O₂)
-            </text>
-          </g>
-
-          {/* 4. SPONGY MESOPHYLL (Irregularly Packed Cells) */}
-          <g onClick={() => pick("spongy_mesophyll")} className="cursor-pointer">
-            {(
-              [
-                [84, 212, 32, 24],
-                [156, 206, 28, 22],
-                [238, 212, 30, 22],
-                [312, 204, 28, 22],
-                [95, 272, 30, 22],
-                [174, 280, 26, 20],
-                [332, 276, 30, 22],
-                [552, 214, 30, 24],
-                [558, 274, 28, 22],
-              ] as const
-            ).map(([cx, cy, rx, ry], i) => (
-              <g key={i}>
-                <ellipse
-                  cx={cx}
-                  cy={cy}
-                  rx={rx}
-                  ry={ry}
-                  fill="#4ADE80"
-                  stroke={hi("spongy_mesophyll") ? "#D97706" : "#15803D"}
-                  strokeWidth={hi("spongy_mesophyll") ? 3.2 : 1.6}
-                />
-                <circle cx={cx - 8} cy={cy - 4} r="4.5" fill="#15803D" />
-                <circle cx={cx + 10} cy={cy + 5} r="4.5" fill="#15803D" />
-              </g>
-            ))}
-          </g>
-
-          {/* 6, 7, 8. VEIN (Bundle Sheath + Upper Xylem + Lower Phloem) */}
-          <g>
-            <circle
-              cx="452"
-              cy="242"
-              r="58"
-              fill="#BBF7D0"
-              stroke={hi("vein") ? "#D97706" : "#166534"}
-              strokeWidth={hi("vein") ? 4 : 2.5}
-              onClick={() => pick("vein")}
-              className="cursor-pointer"
-            />
-            {/* Upper (adaxial) XYLEM */}
-            <g onClick={() => pick("xylem")} className="cursor-pointer">
-              {[
-                [434, 222, 12], [456, 216, 13], [474, 228, 11], [448, 236, 10],
-              ].map(([cx, cy, r], i) => (
-                <circle
-                  key={i}
-                  cx={cx}
-                  cy={cy}
-                  r={r}
-                  fill="#0284C7"
-                  stroke={hi("xylem") ? "#FDE047" : "#075985"}
-                  strokeWidth={hi("xylem") ? 3 : 2}
-                />
-              ))}
-              <text x="454" y="200" textAnchor="middle" fill="#075985" fontSize="9.5" fontWeight="800">
-                XYLEM (H₂O)
-              </text>
-            </g>
-            {/* Lower (abaxial) PHLOEM */}
-            <g onClick={() => pick("phloem")} className="cursor-pointer">
-              {[
-                [432, 260, 10], [452, 268, 11], [472, 260, 10], [452, 250, 9],
-              ].map(([cx, cy, r], i) => (
-                <circle
-                  key={i}
-                  cx={cx}
-                  cy={cy}
-                  r={r}
-                  fill="#D97706"
-                  stroke={hi("phloem") ? "#FEF08A" : "#92400E"}
-                  strokeWidth={hi("phloem") ? 3 : 1.8}
-                />
-              ))}
-              <text x="454" y="292" textAnchor="middle" fill="#92400E" fontSize="9.5" fontWeight="800">
-                PHLOEM (Sugars)
-              </text>
-            </g>
-          </g>
-
-          {/* 9. LOWER EPIDERMIS (with stomatal opening in the middle) */}
-          <g onClick={() => pick("lower_epidermis")} className="cursor-pointer">
-            {[0, 1, 2, 3, 6, 7, 8, 9].map((i) => (
-              <rect
-                key={i}
-                x={38 + i * 56.4}
-                y="310"
-                width="54"
-                height="26"
-                rx="4"
-                fill="#DCFCE7"
-                stroke={hi("lower_epidermis") ? "#D97706" : "#15803D"}
-                strokeWidth={hi("lower_epidermis") ? 3 : 1.4}
-              />
-            ))}
-          </g>
-
-          {/* 10. GUARD CELLS */}
-          <g onClick={() => pick("guard_cells")} className="cursor-pointer">
-            <ellipse
-              cx="284"
-              cy="323"
-              rx="22"
-              ry="15"
-              fill="#16A34A"
-              stroke={hi("guard_cells") ? "#FACC15" : "#14532D"}
-              strokeWidth={hi("guard_cells") ? 3.5 : 2}
-            />
-            <ellipse
-              cx="358"
-              cy="323"
-              rx="22"
-              ry="15"
-              fill="#16A34A"
-              stroke={hi("guard_cells") ? "#FACC15" : "#14532D"}
-              strokeWidth={hi("guard_cells") ? 3.5 : 2}
-            />
-          </g>
-
-          {/* 11. STOMATA (Pore + Gas Flow Arrows) */}
-          <g onClick={() => pick("stomata")} className="cursor-pointer">
-            <rect
-              x="308"
-              y="307"
-              width="26"
-              height="34"
-              rx="8"
-              fill={hi("stomata") ? "#38BDF8" : "#BAE6FD"}
-              stroke={hi("stomata") ? "#0369A1" : "#0284C7"}
-              strokeWidth={hi("stomata") ? 3 : 1.5}
-            />
-            <path d="M316 376 L316 286" stroke="#334155" strokeWidth="2.5" strokeDasharray="5 4">
-              {!reduced && <animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.2s" repeatCount="indefinite" />}
-            </path>
-            <path d="M327 290 L327 376" stroke="#059669" strokeWidth="2.5" strokeDasharray="5 4">
-              {!reduced && <animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.2s" repeatCount="indefinite" />}
-            </path>
-            <text x="274" y="376" fill="#334155" fontSize="10.5" fontWeight="800">CO₂ ↑</text>
-            <text x="336" y="376" fill="#059669" fontSize="10.5" fontWeight="800">O₂ &amp; H₂O ↓</text>
-          </g>
-
-          {/* External Leaf Surface Peel Overlay Controlled by Slider */}
-          {sliceReveal < 100 && (
-            <g>
-              <rect
-                x={36 + (568 * sliceReveal) / 100}
-                y="26"
-                width={Math.max(0, 568 * (1 - sliceReveal / 100))}
-                height="314"
-                rx="6"
-                fill="#1E6B38"
-                opacity="0.94"
-              />
-              <line
-                x1={36 + (568 * sliceReveal) / 100}
-                y1="22"
-                x2={36 + (568 * sliceReveal) / 100}
-                y2="346"
-                stroke="#FACC15"
-                strokeWidth="3"
-                strokeDasharray="6 4"
-              />
-            </g>
-          )}
-        </svg>
+        <div className="relative flex-1 overflow-hidden bg-[#F7F6F2]">
+          <img
+            src="/images/photosynthesis/leaf-cross-section-plate.jpg"
+            alt="3D histological cutaway cross-section of a dicot leaf"
+            className="h-full w-full object-contain"
+          />
+          {HOTSPOTS.map((hs) => {
+            const isSel = selectedId === hs.id;
+            const label = LEAF_STRUCTURES.find((s) => s.id === hs.id)?.label ?? hs.id;
+            return (
+              <button
+                key={hs.id}
+                type="button"
+                aria-label={`${hs.num}. ${label}`}
+                onClick={() => pick(hs.id)}
+                style={{ left: `${hs.x}%`, top: `${hs.y}%` }}
+                className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 font-mono text-[11px] font-extrabold shadow-md transition-transform hover:scale-110 ${
+                  isSel
+                    ? "z-20 scale-115 border-[#C5E000] bg-[#035D44] text-white ring-4 ring-[#035D44]/25"
+                    : "z-10 border-white bg-[#1B1A18]/85 text-white hover:bg-[#035D44]"
+                }`}
+              >
+                {hs.num}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Right Interactive Structure Directory (All 11 Structures) */}
-      <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#D4DFD7] bg-white p-4 lg:col-span-4">
+      <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] p-4 lg:col-span-4">
         <div className="space-y-2">
-          <span className="inline-flex rounded-full bg-[#EEF5F0] px-2.5 py-0.5 text-[11px] font-bold text-[#184E3B]">
+          <span className="inline-flex rounded-md bg-[#EFF6F2] px-2.5 py-0.5 text-[11px] font-bold text-[#035D44]">
             {active.category}
           </span>
           <h3 className="text-base font-bold text-[#1B1A18]">{active.label}</h3>
-          <p className="text-xs leading-relaxed text-[#3F4A44]">{active.summary}</p>
-          <div className="rounded-lg border border-[#E2EAE4] bg-[#F4F3F0] p-2.5 text-[11.5px] leading-snug text-[#184E3B]">
+          <p className="text-xs leading-relaxed text-[#4A4842]">{active.summary}</p>
+          <div className="rounded-lg border border-[#C8DDD4] bg-[#EFF6F2] p-2.5 text-[11.5px] leading-snug text-[#1B1A18]">
             <strong>Biological Function:</strong> {active.adaptation}
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7A72]">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B6860]">
             All 11 Anatomical Structures
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {LEAF_STRUCTURES.map((st) => (
+            {LEAF_STRUCTURES.map((st, idx) => (
               <button
                 key={st.id}
                 type="button"
                 onClick={() => pick(st.id)}
-                className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                className={`rounded-md border px-2 py-1 text-[10.5px] font-semibold transition-colors ${
                   selectedId === st.id
-                    ? "border-[#1B1A18] bg-[#1B1A18] text-white"
-                    : "border-[#E6E3DC] bg-[#FCFBF8] text-[#2B3D34] hover:border-[#184E3B]"
+                    ? "border-[#035D44] bg-[#035D44] text-white"
+                    : "border-[#E6E3DC] bg-[#F7F6F2] text-[#1B1A18] hover:border-[#035D44]"
                 }`}
               >
-                {st.label}
+                {idx + 1}. {st.label}
               </button>
             ))}
           </div>
@@ -849,60 +611,41 @@ function pigmentAbsorption(nm: number) {
 }
 
 export function SunlightAbsorptionLab() {
-  const [mode, setMode] = useState<"white" | "mono">("white");
-  const [wavelength, setWavelength] = useState<number>(535);
+  const [mode, setMode] = useState<"white" | "mono">("mono");
+  const [wavelength, setWavelength] = useState<number>(665);
 
   const metrics = useMemo(() => pigmentAbsorption(wavelength), [wavelength]);
-  const beamColor = mode === "white" ? "#FEF08A" : wavelengthToHex(wavelength);
-
-  const curvePath = useMemo(() => {
-    const build = (fn: (nm: number) => number) => {
-      const pts: string[] = [];
-      for (let nm = 400; nm <= 700; nm += 6) {
-        const x = 44 + ((nm - 400) / 300) * 536;
-        const y = 165 - fn(nm) * 130;
-        pts.push(`${pts.length === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`);
-      }
-      return pts.join(" ");
-    };
-    return {
-      chlA: build((nm) => pigmentAbsorption(nm).chlA),
-      chlB: build((nm) => pigmentAbsorption(nm).chlB),
-      carot: build((nm) => pigmentAbsorption(nm).carot),
-    };
-  }, []);
-
-  const cursorX = 44 + ((wavelength - 400) / 300) * 536;
+  const chartVals = useMemo(() => computePigmentValues(wavelength), [wavelength]);
+  const beamColor = mode === "white" ? "#EAB308" : wavelengthToHex(wavelength);
 
   return (
     <div
       data-testid="sunlight-absorption-lab"
-      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] p-4 text-[#1B1A18] lg:grid-cols-12"
+      className="grid h-full gap-4 rounded-2xl border border-[#E6E3DC] bg-[#F7F6F2] p-4 text-[#1B1A18] lg:grid-cols-12"
     >
-      {/* Left: Optical Ray Simulation + Live Absorption Spectrum */}
+      {/* Left: Optical Leaf Interaction + Recharts NCERT Fig. 11.3a/b/c */}
       <div className="flex flex-col gap-3 lg:col-span-8">
-        {/* Optical Leaf Interaction */}
-        <div className="rounded-xl border border-[#D4DFD7] bg-white p-3 shadow-2xs">
+        <div className="rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-[#1B1A18]">
-              <Sun className="h-4 w-4 text-amber-500" />
-              <span>How Sunlight Hits a Leaf: Absorbed vs. Reflected vs. Transmitted</span>
+              <Sun className="h-4 w-4 text-[#035D44]" />
+              <span>Section 11.4 · Light Absorption, Reflection &amp; Transmission</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {[
-                { label: "White Sunlight", action: () => setMode("white"), active: mode === "white" },
-                { label: "Blue 440 nm", action: () => { setMode("mono"); setWavelength(440); }, active: mode === "mono" && wavelength === 440 },
-                { label: "Green 535 nm", action: () => { setMode("mono"); setWavelength(535); }, active: mode === "mono" && wavelength === 535 },
+                { label: "White Sun", action: () => setMode("white"), active: mode === "white" },
+                { label: "Blue 430 nm", action: () => { setMode("mono"); setWavelength(430); }, active: mode === "mono" && wavelength === 430 },
+                { label: "Green 545 nm", action: () => { setMode("mono"); setWavelength(545); }, active: mode === "mono" && wavelength === 545 },
                 { label: "Red 665 nm", action: () => { setMode("mono"); setWavelength(665); }, active: mode === "mono" && wavelength === 665 },
               ].map((b) => (
                 <button
                   key={b.label}
                   type="button"
                   onClick={b.action}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  className={`rounded-md border px-2.5 py-1 text-[10.5px] font-semibold transition-colors ${
                     b.active
-                      ? "bg-[#035D44] text-white"
-                      : "border border-[#D4DFD7] bg-[#F4F3F0] text-[#1B1A18] hover:bg-[#EAF2ED]"
+                      ? "border-[#035D44] bg-[#035D44] text-white"
+                      : "border-[#E6E3DC] bg-[#F7F6F2] text-[#1B1A18] hover:bg-[#ECEAE3]"
                   }`}
                 >
                   {b.label}
@@ -911,124 +654,56 @@ export function SunlightAbsorptionLab() {
             </div>
           </div>
 
-          <svg viewBox="0 0 600 170" className="w-full rounded-lg bg-[#F8FBF9]">
-            {/* Incoming Light Beam(s) */}
+          <svg viewBox="0 0 600 130" className="w-full rounded-lg border border-[#E6E3DC] bg-[#F7F6F2]">
             {mode === "white" ? (
               <g>
-                <line x1="65" y1="12" x2="262" y2="82" stroke="#2563EB" strokeWidth="6" opacity="0.85" />
-                <line x1="76" y1="12" x2="274" y2="82" stroke="#16A34A" strokeWidth="6" opacity="0.85" />
-                <line x1="87" y1="12" x2="286" y2="82" stroke="#DC2626" strokeWidth="6" opacity="0.85" />
-                <text x="16" y="28" fill="#B45309" fontSize="11" fontWeight="800">White Sunlight</text>
+                <line x1="70" y1="8" x2="262" y2="62" stroke="#2563EB" strokeWidth="5" opacity="0.85" />
+                <line x1="80" y1="8" x2="274" y2="62" stroke="#16A34A" strokeWidth="5" opacity="0.85" />
+                <line x1="90" y1="8" x2="286" y2="62" stroke="#DC2626" strokeWidth="5" opacity="0.85" />
+                <text x="16" y="24" fill="#1B1A18" fontSize="11" fontWeight="700">White Sunlight</text>
               </g>
             ) : (
               <g>
-                <line x1="74" y1="14" x2="274" y2="84" stroke={beamColor} strokeWidth="12" opacity="0.92" />
-                <text x="16" y="30" fill={beamColor} fontSize="11.5" fontWeight="800">{wavelength} nm Beam</text>
+                <line x1="74" y1="10" x2="274" y2="64" stroke={beamColor} strokeWidth="10" opacity="0.92" />
+                <text x="16" y="26" fill={beamColor} fontSize="11.5" fontWeight="800">{wavelength} nm Beam</text>
               </g>
             )}
-
-            {/* Leaf Cross-Blade */}
-            <path
-              d="M150 86 Q290 66 435 88 Q290 112 150 86 Z"
-              fill="#15803D"
-              stroke="#14532D"
-              strokeWidth="2"
-            />
-            {/* Absorbed Glow inside Chloroplasts */}
-            <ellipse
-              cx="278"
-              cy="88"
-              rx="48"
-              ry="11"
-              fill={mode === "white" ? "#FACC15" : beamColor}
-              opacity={mode === "white" ? 0.85 : metrics.absorbed * 0.9}
-            />
-            <text x="278" y="92" textAnchor="middle" fill="#1B1A18" fontSize="10" fontWeight="800">
+            <path d="M150 66 Q290 48 435 68 Q290 88 150 66 Z" fill="#035D44" stroke="#024936" strokeWidth="1.8" />
+            <ellipse cx="278" cy="67" rx="52" ry="9" fill={mode === "white" ? "#C5E000" : beamColor} opacity={mode === "white" ? 0.85 : metrics.absorbed * 0.9} />
+            <text x="278" y="70" textAnchor="middle" fill="#1B1A18" fontSize="9.5" fontWeight="800">
               ABSORBED ({Math.round((mode === "white" ? 0.78 : metrics.absorbed) * 100)}%)
             </text>
-
-            {/* Reflected Ray Bouncing Upward to Eye */}
-            <line
-              x1="286"
-              y1="78"
-              x2="475"
-              y2="20"
-              stroke={mode === "white" ? "#16A34A" : beamColor}
-              strokeWidth={mode === "white" ? 8 : Math.max(2, metrics.reflected * 16)}
-              opacity={mode === "white" ? 0.92 : Math.max(0.22, metrics.reflected * 1.4)}
-            />
-            <text x="405" y="18" fill="#15803D" fontSize="11" fontWeight="800">
-              Reflected ({Math.round((mode === "white" ? 0.13 : metrics.reflected) * 100)}%) → Your Eyes
+            <line x1="286" y1="58" x2="465" y2="14" stroke={mode === "white" ? "#16A34A" : beamColor} strokeWidth={mode === "white" ? 7 : Math.max(2, metrics.reflected * 14)} opacity={mode === "white" ? 0.92 : Math.max(0.25, metrics.reflected * 1.35)} />
+            <text x="392" y="16" fill="#035D44" fontSize="10.5" fontWeight="700">
+              Reflected ({Math.round((mode === "white" ? 0.13 : metrics.reflected) * 100)}%) → Eyes
             </text>
-
-            {/* Transmitted Ray Passing Through Leaf */}
-            <line
-              x1="292"
-              y1="100"
-              x2="462"
-              y2="156"
-              stroke={mode === "white" ? "#22C55E" : beamColor}
-              strokeWidth={mode === "white" ? 5 : Math.max(1.5, metrics.transmitted * 14)}
-              opacity={mode === "white" ? 0.78 : Math.max(0.18, metrics.transmitted * 1.4)}
-            />
-            <text x="394" y="160" fill="#0F766E" fontSize="10.5" fontWeight="700">
+            <line x1="292" y1="76" x2="462" y2="118" stroke={mode === "white" ? "#22C55E" : beamColor} strokeWidth={mode === "white" ? 4.5 : Math.max(1.5, metrics.transmitted * 12)} opacity={mode === "white" ? 0.78 : Math.max(0.2, metrics.transmitted * 1.3)} />
+            <text x="392" y="121" fill="#4A4842" fontSize="10" fontWeight="700">
               Transmitted ({Math.round((mode === "white" ? 0.09 : metrics.transmitted) * 100)}%)
             </text>
           </svg>
         </div>
 
-        {/* Spectrophotometric Absorption Curve */}
-        <div className="rounded-xl border border-[#D4DFD7] bg-white p-3 shadow-2xs">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#1B1A18]">
-            <span>Which Colors Do Pigments Soak Up? (400–700 nm)</span>
-            <div className="flex items-center gap-3 font-bold">
-              <span className="text-emerald-700">━ Chl a</span>
-              <span className="text-lime-600">━ Chl b</span>
-              <span className="text-amber-600">━ Carotenoids</span>
-            </div>
-          </div>
-          <svg viewBox="0 0 600 198" className="w-full">
-            <defs>
-              <linearGradient id="vis-spec" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#6D28D9" />
-                <stop offset="20%" stopColor="#2563EB" />
-                <stop offset="45%" stopColor="#16A34A" />
-                <stop offset="65%" stopColor="#EAB308" />
-                <stop offset="82%" stopColor="#EA580C" />
-                <stop offset="100%" stopColor="#DC2626" />
-              </linearGradient>
-            </defs>
-            <line x1="44" y1="25" x2="44" y2="165" stroke="#CBD5E1" strokeWidth="1.5" />
-            <line x1="44" y1="165" x2="580" y2="165" stroke="#CBD5E1" strokeWidth="1.5" />
-            <rect x="44" y="170" width="536" height="10" rx="4" fill="url(#vis-spec)" />
-            {[400, 450, 500, 550, 600, 650, 700].map((nm) => {
-              const x = 44 + ((nm - 400) / 300) * 536;
-              return (
-                <text key={nm} x={x} y="194" textAnchor="middle" fill="#64748B" fontSize="9.5">
-                  {nm}
-                </text>
-              );
-            })}
-            <path d={curvePath.carot} fill="none" stroke="#D97706" strokeWidth="2.5" strokeDasharray="5 3" />
-            <path d={curvePath.chlB} fill="none" stroke="#65A30D" strokeWidth="2.6" />
-            <path d={curvePath.chlA} fill="none" stroke="#059669" strokeWidth="3.2" />
-            {mode === "mono" && (
-              <line x1={cursorX} y1="22" x2={cursorX} y2="168" stroke="#1B1A18" strokeWidth="2" strokeDasharray="4 3" />
-            )}
-          </svg>
-        </div>
+        {/* Real Recharts NCERT Figure 11.3a, 11.3b, 11.3c */}
+        <AbsorptionActionSpectraChart
+          selectedNm={mode === "mono" ? wavelength : undefined}
+          onSelectNm={(nm) => {
+            setMode("mono");
+            setWavelength(nm);
+          }}
+        />
       </div>
 
-      {/* Right Interactive Wavelength Controls & Kid-Friendly Explanation */}
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#D4DFD7] bg-white p-4 lg:col-span-4">
+      {/* Right Interactive Wavelength Controls & Real Chromatography Strip */}
+      <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] p-4 lg:col-span-4">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-[#035D44]">
-            <Sun className="h-4 w-4 text-amber-600" />
-            <span>Test Any Wavelength</span>
+            <Sun className="h-4 w-4 text-[#035D44]" />
+            <span>Inspect Wavelength ({wavelength} nm)</span>
           </div>
           <label className="block space-y-1.5 text-xs">
             <div className="flex justify-between font-semibold">
-              <span>Light Wavelength</span>
+              <span>Visible Spectrum</span>
               <span className="font-mono font-bold text-[#035D44]">{wavelength} nm</span>
             </div>
             <input
@@ -1047,30 +722,34 @@ export function SunlightAbsorptionLab() {
             />
           </label>
 
-          <div className="space-y-2 rounded-xl border border-[#E2EAE4] bg-[#F4F3F0] p-3 text-xs">
+          <div className="space-y-1.5 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] p-3 text-xs">
             <div className="flex justify-between">
-              <span className="text-[#4E5C54]">Chlorophyll a soaks up:</span>
-              <span className="font-mono font-bold text-emerald-700">{Math.round(metrics.chlA * 100)}%</span>
+              <span className="text-[#4A4842]">Chlorophyll a (Blue-green):</span>
+              <span className="font-mono font-bold text-[#035D44]">{chartVals.chlA}%</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#4E5C54]">Chlorophyll b soaks up:</span>
-              <span className="font-mono font-bold text-lime-700">{Math.round(metrics.chlB * 100)}%</span>
+              <span className="text-[#4A4842]">Chlorophyll b (Yellow-green):</span>
+              <span className="font-mono font-bold text-[#65A30D]">{chartVals.chlB}%</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#4E5C54]">Carotenoids soak up:</span>
-              <span className="font-mono font-bold text-amber-700">{Math.round(metrics.carot * 100)}%</span>
+              <span className="text-[#4A4842]">Carotenoids (Yellow-orange):</span>
+              <span className="font-mono font-bold text-[#D97706]">{chartVals.carotenoids}%</span>
+            </div>
+            <div className="flex justify-between border-t border-[#E6E3DC] pt-1.5">
+              <span className="font-semibold text-[#1B1A18]">Action (O₂ Release):</span>
+              <span className="font-mono font-bold text-[#035D44]">{chartVals.action}%</span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#BFE0CE] bg-[#ECFDF5] p-3 text-xs leading-relaxed text-[#143326]">
-          {wavelength >= 500 && wavelength <= 575 ? (
+        <div className="rounded-xl border border-[#C8DDD4] bg-[#EFF6F2] p-3 text-xs leading-relaxed text-[#1B1A18]">
+          {wavelength >= 505 && wavelength <= 575 ? (
             <>
-              <strong>Green Light ({wavelength} nm):</strong> Look at the low dip in the graph! Chlorophyll barely uses green light, so green bounces right back to your eyes—that is why leaves look green!
+              <strong>Green Light ({wavelength} nm):</strong> Chlorophyll barely absorbs green light, so leaves reflect it back to your eyes—yet accessory pigments still drive modest photosynthesis in Fig. 11.3c!
             </>
           ) : (
             <>
-              <strong>Super-Useful Color ({wavelength} nm):</strong> Chlorophyll loves soaking up this color to power photosynthesis inside the leaf!
+              <strong>High-Efficiency Region ({wavelength} nm):</strong> Blue and red wavelengths drive maximum absorption in chlorophyll <em>a</em> and peak O₂ release in the action spectrum.
             </>
           )}
         </div>
