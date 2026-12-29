@@ -2,16 +2,13 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Clock, Leaf, Play, Sparkles } from "lucide-react";
+import { BookOpen, Clock, Leaf, Play } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import { useAppStore } from "@/store/useAppStore";
 import { ClayCourseCard, type ClayCourseCardData } from "@/components/courses/ClayCourseCard";
 import { EduxPageLoader } from "@/components/ui/EduxLoader";
 import { ProtectedContent } from "@/components/ui/ProtectedContent";
 
 export default function CoursesIndexPage() {
-  const { language } = useAppStore();
-  const isMl = language === "ml";
   const [courses, setCourses] = useState<ClayCourseCardData[]>([]);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
@@ -30,27 +27,24 @@ export default function CoursesIndexPage() {
     const term = q.trim().toLowerCase();
     if (!term) return primaryCourse.lessons;
     return primaryCourse.lessons.filter((les) =>
-      `${les.title} ${les.title_ml ?? ""}`.toLowerCase().includes(term)
+      les.title.toLowerCase().includes(term)
     );
   }, [primaryCourse, q]);
 
   return (
     <ProtectedContent className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DDE5DF] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E6E3DC] pb-5">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#184E3B]">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#035D44]">
             <Leaf className="h-3.5 w-3.5" />
-            {isMl ? "സമ്പൂർണ്ണ ജീവശാസ്ത്ര പാഠപുസ്തകം" : "Interactive Biological Science Monograph"}
+            NCERT Class XI Biology · Unit 4: Plant Physiology · Chapter 11
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-[#14241E] sm:text-3xl">
-            {isMl
-              ? "പ്രകാശസംശ്ലേഷണം: സസ്യങ്ങളുടെ രഹസ്യജീവിതം"
-              : "Photosynthesis: The Secret Life of Plants"}
+          <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-[#1B1A18] sm:text-3xl">
+            Photosynthesis in Higher Plants
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#4D5A53]">
-            {isMl
-              ? "3D സസ്യ മാതൃകകൾ, ആനിമേറ്റഡ് ജൈവ ലാബുകൾ, AI അധ്യാപകൻ എന്നിവയോടുകൂടിയ 10 അധ്യായങ്ങൾ."
-              : "One complete, scientifically verified 10-chapter course featuring real-time 3D botanical models, anatomical cutaways, molecular simulations, and an interactive AI biology teacher."}
+          <p className="mt-1.5 max-w-2xl text-sm text-[#57534E]">
+            Complete 10-section interactive textbook covering Sections 11.1 through 11.10 with
+            hyperrealistic 3D botanical specimens, animated physiological experiments, and NCERT exercises.
           </p>
         </div>
 
@@ -63,37 +57,34 @@ export default function CoursesIndexPage() {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={isMl ? "അധ്യായങ്ങൾ തിരയുക..." : "Search Photosynthesis chapters..."}
-            aria-label="Search Photosynthesis chapters"
-            className="h-10 w-full rounded-xl border border-[#D4DFD7] bg-white pl-9 pr-4 text-sm text-[#14241E] placeholder:text-[#7E8C84] focus:border-[#184E3B] focus:outline-none"
+            placeholder="Search sections 11.1 – 11.10..."
+            aria-label="Search Photosynthesis sections"
+            className="h-10 w-full rounded-xl border border-[#E6E3DC] bg-white pl-9 pr-4 text-sm text-[#1B1A18] placeholder:text-[#8A8882] focus:border-[#035D44] focus:outline-none"
           />
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-[#DCE5DF] bg-[#FCFBF8] p-6">
-          <EduxPageLoader
-            size={52}
-            label={isMl ? "കോഴ്സ് ലോഡ് ചെയ്യുന്നു..." : "Loading Photosynthesis course..."}
-          />
+        <div className="rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] p-6">
+          <EduxPageLoader size={52} label="Loading Photosynthesis in Higher Plants..." />
         </div>
       ) : primaryCourse ? (
         <div className="space-y-6">
-          <ClayCourseCard course={primaryCourse} index={0} language={language} />
+          <ClayCourseCard course={primaryCourse} index={0} language="en" />
 
-          <section className="rounded-2xl border border-[#DCE5DF] bg-[#FCFBF8] p-6">
+          <section className="rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold tracking-tight text-[#14241E]">
-                  {isMl ? "10 അധ്യായങ്ങളുടെ പട്ടിക" : "Complete 10-Chapter Curriculum"}
+                <h2 className="text-lg font-bold tracking-tight text-[#1B1A18]">
+                  Complete 10-Section NCERT Curriculum
                 </h2>
-                <p className="text-xs text-[#596860]">
-                  OpenStax Biology 2e · Biology LibreTexts · Interactive 3D &amp; Molecular Labs
+                <p className="text-xs text-[#6B6860]">
+                  Sections 11.1 – 11.10 · Figures 11.1 – 11.10 · Table 11.1 · Interactive 3D &amp; Animated Labs
                 </p>
               </div>
               <Link
                 href={`/courses/${primaryCourse.id}`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#14241E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3B30]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B1A18] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3A3832]"
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 View Full Syllabus
@@ -105,28 +96,25 @@ export default function CoursesIndexPage() {
                 <Link
                   key={les.id}
                   href={`/student/lessons/${les.id}`}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-[#E0E7E2] bg-white px-4 py-3.5 transition-all hover:border-[#184E3B] hover:shadow-xs"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-[#E6E3DC] bg-white px-4 py-3.5 transition-all hover:border-[#035D44] hover:shadow-xs"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF5F0] font-mono text-xs font-bold text-[#184E3B]">
-                      {String(idx + 1).padStart(2, "0")}
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF6F2] font-mono text-xs font-bold text-[#035D44]">
+                      11.{idx + 1}
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-[#14241E] group-hover:text-[#184E3B]">
-                        {isMl && les.title_ml ? les.title_ml : les.title}
+                      <div className="truncate text-sm font-bold text-[#1B1A18] group-hover:text-[#035D44]">
+                        {les.title}
                       </div>
-                      <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#6B7A72]">
+                      <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#6B6860]">
                         <Clock className="h-3 w-3" />
-                        <span>{les.estimated_minutes ?? 15} min</span>
+                        <span>{les.estimated_minutes ?? 14} min</span>
                         <span>·</span>
-                        <span className="inline-flex items-center gap-1 text-[#184E3B]">
-                          <Sparkles className="h-3 w-3" />
-                          3D &amp; Lab
-                        </span>
+                        <span className="font-medium text-[#035D44]">3D &amp; Lab</span>
                       </div>
                     </div>
                   </div>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#14241E] text-white transition-transform group-hover:scale-105">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1B1A18] text-white transition-transform group-hover:scale-105">
                     <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                   </span>
                 </Link>
@@ -135,7 +123,7 @@ export default function CoursesIndexPage() {
           </section>
         </div>
       ) : (
-        <div className="rounded-2xl border border-[#DCE5DF] bg-[#FCFBF8] p-8 text-center text-sm text-[#596860]">
+        <div className="rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] p-8 text-center text-sm text-[#6B6860]">
           No active courses available.
         </div>
       )}

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Globe, Eye, Type } from "lucide-react";
+import { LogOut, Eye, Type, SlidersHorizontal } from "lucide-react";
 import { apiFetch, clearClientSessionTokens } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { Button } from "@/components/ui/Primitives";
@@ -14,28 +14,15 @@ export function TopNav() {
   const pathname = usePathname();
   const {
     user,
-    language,
     highContrast,
     largeTextMode,
     setUser,
-    setLanguage,
     setAccessibility,
   } = useAppStore();
 
   if (pathname?.startsWith("/student/lessons/")) {
     return null;
   }
-
-  const toggleLanguage = () => {
-    const nextLang = language === "en" ? "ml" : "en";
-    setLanguage(nextLang);
-    if (user) {
-      void apiFetch("/api/v1/auth/preferences", {
-        method: "PATCH",
-        body: JSON.stringify({ preferred_language: nextLang }),
-      }).catch(() => undefined);
-    }
-  };
 
   const handleLogout = async () => {
     await apiFetch("/api/v1/auth/logout", { method: "POST" }).catch(() => undefined);
@@ -69,41 +56,14 @@ export function TopNav() {
         </Link>
 
         <nav aria-label="Main controls" className="flex flex-wrap items-center gap-1.5">
-          <div
-            role="group"
-            aria-label="Language switch"
-            className="inline-flex h-8 items-center rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs font-semibold"
+          <Link
+            href="/settings"
+            data-testid="topnav-settings-link"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950"
           >
-            <button
-              type="button"
-              onClick={() => {
-                if (language !== "en") void toggleLanguage();
-              }}
-              data-testid="lang-btn-en"
-              className={`inline-flex h-7 items-center gap-1 rounded-md px-2.5 transition-colors ${
-                language === "en"
-                  ? "bg-[#14241E] text-white shadow-xs"
-                  : "text-zinc-600 hover:text-zinc-950"
-              }`}
-            >
-              <Globe className="h-3 w-3" />
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (language !== "ml") void toggleLanguage();
-              }}
-              data-testid="lang-btn-ml"
-              className={`inline-flex h-7 items-center rounded-md px-2.5 transition-colors ${
-                language === "ml"
-                  ? "bg-[#14241E] text-white shadow-xs"
-                  : "text-zinc-600 hover:text-zinc-950"
-              }`}
-            >
-              മലയാളം
-            </button>
-          </div>
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Settings</span>
+          </Link>
 
           <button
             type="button"

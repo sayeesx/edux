@@ -22,7 +22,6 @@ import {
   ChevronUp,
   FileText,
   Gauge,
-  Globe,
   ListOrdered,
   Maximize2,
   MessageSquare,
@@ -32,10 +31,8 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Sparkles,
-  Star,
+  SlidersHorizontal,
   Sun,
-  UserRound,
   Volume2,
   VolumeX,
   WifiOff,
@@ -64,11 +61,9 @@ import {
   type Selectable,
 } from "@/components/cinema/composition";
 import { clamp01, reveal, StageVisualView, type StageContext } from "@/components/cinema/StageVisuals";
-import { ExpressiveTeacherAvatar } from "@/components/cinema/ExpressiveTeacherAvatar";
-import { STUDIO_VOICE_OPTIONS, useNarrationAudio, type WordTiming } from "@/components/cinema/useNarrationAudio";
+import { useNarrationAudio, type WordTiming } from "@/components/cinema/useNarrationAudio";
 import {
   LessonDirectorProvider,
-  useLessonDirector,
   type DirectorEvent,
 } from "@/components/cinema/lessonDirector";
 import { useReducedMotion } from "@/components/cinema/useReducedMotion";
@@ -103,46 +98,6 @@ function formatClock(sec: number): string {
   return `${m}:${r < 10 ? "0" : ""}${r}`;
 }
 
-function TeacherReactionToast({ sceneId }: { sceneId: string }) {
-  const director = useLessonDirector();
-  const reaction = director?.lastReaction ?? null;
-
-  useEffect(() => {
-    director?.dismissReaction();
-  }, [sceneId]);
-
-  useEffect(() => {
-    if (!reaction) return;
-    const id = setTimeout(() => director?.dismissReaction(), 6500);
-    return () => clearTimeout(id);
-  }, [reaction, director]);
-
-  if (!reaction) return null;
-  return (
-    <motion.div
-      key={reaction.id}
-      initial={{ opacity: 0, x: 10, scale: 0.96 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 10 }}
-      data-testid="teacher-reaction-toast"
-      className="pointer-events-auto absolute right-full top-2 mr-2.5 w-[240px] rounded-2xl border border-teal-400/45 bg-[#0A1322]/95 px-3 py-2 text-[11px] leading-snug text-slate-100 shadow-2xl backdrop-blur-md"
-    >
-      <div className="mb-0.5 flex items-center justify-between gap-2">
-        <span className="font-bold text-teal-300">{reaction.source}</span>
-        <button
-          type="button"
-          aria-label="Dismiss teacher tip"
-          onClick={() => director?.dismissReaction()}
-          className="text-slate-400 hover:text-white"
-        >
-          <X className="h-3 w-3" />
-        </button>
-      </div>
-      <p>{reaction.message}</p>
-    </motion.div>
-  );
-}
-
 export function SceneLessonPlayer({
   lesson,
   scenes,
@@ -167,8 +122,7 @@ export function SceneLessonPlayer({
   initialMode?: "video" | "practice";
 }) {
   const {
-    language: uiLanguage,
-    setLanguage,
+    teacherVoice,
     isOffline,
     setIsOffline,
     lowPerf3dFallback,
@@ -176,7 +130,7 @@ export function SceneLessonPlayer({
     dispatchVisualActions,
   } = useAppStore();
   const reducedMotion = useReducedMotion();
-  const narrationLang: Lang = uiLanguage;
+  const narrationLang: Lang = "en";
   const narrativeArc = useMemo(() => buildNarrativeArcSummary(scenes), [scenes]);
   const [studentActionSummary, setStudentActionSummary] = useState("");
   const [learningMode, setLearningMode] = useState<"video" | "practice">(initialMode);
@@ -197,15 +151,6 @@ export function SceneLessonPlayer({
   const [skippedQuestions, setSkippedQuestions] = useState<Record<string, boolean>>({});
   const [videoDone, setVideoDone] = useState<Record<string, boolean>>({});
   const [measured, setMeasured] = useState<Record<string, number>>({});
-  const [translations, setTranslations] = useState<Record<string, string>>(() => {
-    if (typeof window === "undefined") return {};
-    try {
-      const raw = window.localStorage.getItem(`edux_ml_cache_${lesson.id}`);
-      return raw ? (JSON.parse(raw) as Record<string, string>) : {};
-    } catch {
-      return {};
-    }
-  });
   const [blueLightFilter, setBlueLightFilter] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -231,24 +176,8 @@ export function SceneLessonPlayer({
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [voiceOn, setVoiceOn] = useState(true);
-  const [voicePreset, setVoicePreset] = useState<string>(
-    uiLanguage === "ml" ? "edge_sobhana" : "af_heart"
-  );
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
-  const voiceGender: "female" | "male" = useMemo(() => {
-    const found = STUDIO_VOICE_OPTIONS.find((v) => v.id === voicePreset);
-    return found?.gender ?? "female";
-  }, [voicePreset]);
-  useEffect(() => {
-    const match = STUDIO_VOICE_OPTIONS.find((v) => v.id === voicePreset);
-    if (uiLanguage === "ml" && match?.lang !== "ml") {
-      setVoicePreset("edge_sobhana");
-    } else if (uiLanguage === "en" && match?.lang === "ml") {
-      setVoicePreset("af_heart");
-    }
-  }, [uiLanguage, voicePreset]);
   const [showCaptions, setShowCaptions] = useState(true);
-  const [showTeacher, setShowTeacher] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [rightTab, setRightTab] = useState<"textbook" | "transcript" | "classes" | "tutor">(
     scenes.some((s) => Boolean((s.content as Record<string, unknown> | undefined)?.textbook_card))
@@ -265,7 +194,7 @@ export function SceneLessonPlayer({
     initialProgress?.completed_scene_ids ?? []
   );
   const [syncNotice, setSyncNotice] = useState("");
-  const [tutorSpeaking, setTutorSpeaking] = useState(false);
+  const [, setTutorSpeaking] = useState(false);
 
   /* ------------------------------ timeline compile ------------------------------ */
   const segments = useMemo(
@@ -273,7 +202,7 @@ export function SceneLessonPlayer({
       compileTimeline({
         lessonTitle: lesson.title,
         subjectName: lesson.subject_name_en,
-        language: narrationLang,
+        language: "en",
         scenes,
         questions,
         choices,
@@ -281,10 +210,9 @@ export function SceneLessonPlayer({
         quizResults,
         measured,
         primaryVideoAssetId: lesson.primary_video_asset_id,
-        translate: (txt) =>
-          narrationLang === lesson.language ? txt : translations[`${narrationLang}|${txt}`] ?? txt,
+        translate: (txt) => txt,
       }),
-    [lesson, scenes, questions, choices, detours, quizResults, measured, narrationLang, translations]
+    [lesson, scenes, questions, choices, detours, quizResults, measured]
   );
   const total = segments.length > 0 ? segments[segments.length - 1]!.end : 0;
   const activeIndex = findSegmentIndex(segments, t);
@@ -305,14 +233,14 @@ export function SceneLessonPlayer({
   );
   const holding = Boolean(active && isGateOpen(active) && localT >= active.duration - 0.08);
 
-  /* --------------------------------- audio --------------------------------- */
+  /* --------------------------------- audio (locked to Student Settings voice) --------------------------------- */
   const handleMeasured = useCallback((narration: string, seconds: number) => {
     setMeasured((prev) => (Math.abs((prev[narration] ?? -1) - seconds) < 0.05 ? prev : { ...prev, [narration]: seconds }));
   }, []);
   const audio = useNarrationAudio({
     enabled: voiceOn,
-    language: narrationLang,
-    voice: voicePreset,
+    language: "en",
+    voice: teacherVoice,
     speed: playbackSpeed,
     segments,
     activeIndex,
@@ -497,80 +425,7 @@ export function SceneLessonPlayer({
     };
   }, [setIsOffline]);
 
-  /* ------------------------- realtime EN<->ML pre-warm translation ------------------------- */
-  const requestedRef = useRef(new Set<string>());
-  useEffect(() => {
-    if (previewMode) return;
-    // Always pre-warm Malayalam translations in the background right on lesson mount so switching EN <-> ML is 0ms instant!
-    const targetLang: Lang = lesson.language === "ml" ? "en" : "ml";
-    const textbookTexts: string[] = [];
-    for (const sc of scenes) {
-      if (sc.title) textbookTexts.push(sc.title);
-      const tb = (sc.content as Record<string, unknown> | undefined)?.textbook_card as
-        | {
-            concept_title?: string;
-            short_explanation?: string;
-            detailed_explanation?: string;
-            key_takeaway?: string;
-          }
-        | undefined;
-      if (tb?.concept_title) textbookTexts.push(tb.concept_title);
-      if (tb?.short_explanation) textbookTexts.push(tb.short_explanation);
-      if (tb?.detailed_explanation) textbookTexts.push(tb.detailed_explanation);
-      if (tb?.key_takeaway) textbookTexts.push(tb.key_takeaway);
-    }
-    const allSources = [
-      ...segments.map((s) => s.sourceNarration),
-      ...textbookTexts,
-    ];
-    const pending = Array.from(
-      new Set(
-        allSources
-          .filter((src) => src.trim().length > 1 && !translations[`${targetLang}|${src}`])
-          .filter((src) => !requestedRef.current.has(`${targetLang}|${src}`))
-      )
-    );
-    if (pending.length === 0) return;
-    pending.forEach((p) => requestedRef.current.add(`${targetLang}|${p}`));
-    const chunks: string[][] = [];
-    for (let i = 0; i < pending.length; i += 30) chunks.push(pending.slice(i, i + 30));
-    for (const chunk of chunks) {
-      void apiFetch<{ translations: string[]; provider?: string }>("/api/v1/ai/translate", {
-        method: "POST",
-        body: JSON.stringify({ texts: chunk, target_language: targetLang }),
-      })
-        .then((res) => {
-          if (res.translations.length !== chunk.length || res.provider === "none") {
-            chunk.forEach((p) => requestedRef.current.delete(`${targetLang}|${p}`));
-            return;
-          }
-          setTranslations((prev) => {
-            const next = { ...prev };
-            chunk.forEach((src, i) => {
-              next[`${targetLang}|${src}`] = res.translations[i] ?? src;
-            });
-            try {
-              window.localStorage.setItem(`edux_ml_cache_${lesson.id}`, JSON.stringify(next));
-            } catch {
-              // ignore quota errors
-            }
-            return next;
-          });
-        })
-        .catch(() => {
-          chunk.forEach((p) => requestedRef.current.delete(`${targetLang}|${p}`));
-        });
-    }
-  }, [lesson.id, lesson.language, scenes, segments, translations, previewMode]);
-
-  const tx = useCallback(
-    (txt: string | undefined): string => {
-      if (!txt) return "";
-      if (narrationLang === lesson.language) return txt;
-      return translations[`${narrationLang}|${txt}`] ?? txt;
-    },
-    [narrationLang, lesson.language, translations]
-  );
+  const tx = useCallback((txt: string | undefined): string => txt ?? "", []);
 
   const handleSkipQuestion = useCallback(
     (questionId: string) => {
@@ -776,27 +631,34 @@ export function SceneLessonPlayer({
   const frameRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
+  const fsFallbackTimerRef = useRef<number | null>(null);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [isTheaterFullscreen, setIsTheaterFullscreen] = useState(false);
   const isFullscreen = isNativeFullscreen || isTheaterFullscreen;
+
+  const clearFsFallbackTimer = useCallback(() => {
+    if (fsFallbackTimerRef.current !== null) {
+      window.clearTimeout(fsFallbackTimerRef.current);
+      fsFallbackTimerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     const syncFs = () => {
       const doc = document as Document & { webkitFullscreenElement?: Element | null };
       const activeEl = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
       const nowNative = Boolean(activeEl);
+      clearFsFallbackTimer();
       setIsNativeFullscreen(nowNative);
-      if (!nowNative) {
-        // When user presses Escape out of native fullscreen, keep everything cleanly synced
-      }
     };
     document.addEventListener("fullscreenchange", syncFs);
     document.addEventListener("webkitfullscreenchange", syncFs as EventListener);
     return () => {
+      clearFsFallbackTimer();
       document.removeEventListener("fullscreenchange", syncFs);
       document.removeEventListener("webkitfullscreenchange", syncFs as EventListener);
     };
-  }, []);
+  }, [clearFsFallbackTimer]);
 
   const toggleFullscreen = useCallback(async () => {
     const doc = document as Document & {
@@ -804,6 +666,7 @@ export function SceneLessonPlayer({
       webkitExitFullscreen?: () => Promise<void> | void;
     };
     const nativeEl = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+    clearFsFallbackTimer();
 
     if (nativeEl || isTheaterFullscreen) {
       setIsTheaterFullscreen(false);
@@ -843,15 +706,18 @@ export function SceneLessonPlayer({
         setIsTheaterFullscreen(true);
         return;
       }
-      // Verify native fullscreen actually engaged; if restricted by embed/browser policy, fall back seamlessly
-      window.setTimeout(() => {
-        const currentEl = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
-        if (!currentEl) setIsTheaterFullscreen(true);
-      }, 120);
+      // Only fall back to theater fullscreen if native fullscreen did not engage
+      if (!(doc.fullscreenElement ?? doc.webkitFullscreenElement)) {
+        fsFallbackTimerRef.current = window.setTimeout(() => {
+          fsFallbackTimerRef.current = null;
+          const currentEl = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+          if (!currentEl) setIsTheaterFullscreen(true);
+        }, 120);
+      }
     } catch {
       setIsTheaterFullscreen(true);
     }
-  }, [isTheaterFullscreen]);
+  }, [isTheaterFullscreen, clearFsFallbackTimer]);
 
   useEffect(() => {
     const onFsKey = (e: KeyboardEvent) => {
@@ -961,19 +827,12 @@ export function SceneLessonPlayer({
     }
     return captionWindow(active.narration, speechProgress);
   }, [audio.activeWordTimings, active.narration, localT, speechProgress]);
-  const speakingNow = audio.speaking || tutorSpeaking;
   const sceneTotal = scenes.length;
   const visibleSegments =
     filter === "commands" ? segments.filter((s) => s.kind !== "narration") : segments;
   const commandCount = segments.filter((s) => s.kind !== "narration").length;
-  const bgX = 30 + 12 * Math.sin(t / 7);
-  const bgY = 35 + 10 * Math.cos(t / 9);
-  const stageBg =
-    active.visual.kind === "compare"
-      ? `radial-gradient(circle at ${bgX}% ${82 - bgY / 2}%, rgba(251, 191, 36, 0.14) 0%, transparent 54%), #F7F6F2`
-      : active.visual.kind === "choice"
-      ? `radial-gradient(circle at ${bgX}% ${bgY}%, rgba(253, 224, 71, 0.14) 0%, transparent 54%), #F7F6F2`
-      : `radial-gradient(circle at ${bgX}% ${bgY}%, rgba(3, 93, 68, 0.065) 0%, transparent 52%), radial-gradient(circle at ${100 - bgX}% ${85 - bgY / 3}%, rgba(245, 158, 11, 0.07) 0%, transparent 48%), #F7F6F2`;
+  // Pure calm archival paper backdrop — strictly zero AI glow gradients
+  const stageBg = "#F7F6F2";
 
   const handleDirectorEvent = useCallback(
     (ev: DirectorEvent) => {
@@ -998,8 +857,8 @@ export function SceneLessonPlayer({
     return (
       <ProtectedContent className="flex min-h-screen flex-col items-center justify-center bg-[#F4F1EA] p-4 sm:p-8">
         <StudioWorkbookEngine
-          lessonTitle={narrationLang === "ml" && lesson.title_ml ? lesson.title_ml : lesson.title}
-          language={narrationLang}
+          lessonTitle={lesson.title}
+          language="en"
           exercises={workbookExercises}
           onExit={() => setLearningMode("video")}
           onSwitchToLesson={() => setLearningMode("video")}
@@ -1043,11 +902,10 @@ export function SceneLessonPlayer({
           )}
           <div className="min-w-0">
             <div className="truncate text-[11px] font-medium text-[#6B6860]">
-              {narrationLang === "ml" && lesson.title_ml ? lesson.title_ml : lesson.title} ·{" "}
-              {narrationLang === "ml" ? `ഭാഗം ${active.sceneIndex + 1} / ${sceneTotal}` : `Scene ${active.sceneIndex + 1} of ${sceneTotal}`}
+              {lesson.title} · Part {active.sceneIndex + 1} of {sceneTotal}
             </div>
             <h1 className="truncate text-sm font-bold tracking-tight text-[#1B1A18]">
-              {tx(scenes[active.sceneIndex]?.title) || lesson.title}
+              {scenes[active.sceneIndex]?.title || lesson.title}
             </h1>
           </div>
         </div>
@@ -1064,7 +922,7 @@ export function SceneLessonPlayer({
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#035D44] bg-[#035D44] px-3 text-xs font-semibold text-white transition hover:bg-[#024936]"
             >
               <FileText className="h-3.5 w-3.5" />
-              {narrationLang === "ml" ? "വർക്ക്ബുക്ക്" : "Workbook"} ({workbookExercises.length})
+              Workbook ({workbookExercises.length})
             </button>
           )}
           {isOffline && (
@@ -1073,16 +931,6 @@ export function SceneLessonPlayer({
               Offline
             </span>
           )}
-          <span
-            data-testid="class-stars-badge"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 text-xs font-bold text-amber-900"
-            title="Stars earned in this interactive class"
-          >
-            <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-            {completedSceneIds.length +
-              Object.values(quizResults).filter((r) => r.correct).length +
-              detours.length}
-          </span>
           {syncNotice && <span className="text-[11px] text-[#035D44]">{syncNotice}</span>}
           <button
             type="button"
@@ -1093,20 +941,18 @@ export function SceneLessonPlayer({
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-3 text-xs font-semibold text-[#1B1A18] transition-colors hover:bg-[#EBE8E1]"
           >
             <MessageSquarePlus className="h-3.5 w-3.5 text-[#035D44]" />
-            {narrationLang === "ml" ? "അഭിപ്രായം" : "Feedback"}
+            Feedback
           </button>
-          <button
-            type="button"
-            onClick={() => setShowTeacher((s) => !s)}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
-              showTeacher
-                ? "border-[#035D44] bg-[#E8F2EE] text-[#035D44]"
-                : "border-[#E6E3DC] bg-[#FEFDFB] text-[#6B6860] hover:text-[#1B1A18]"
-            }`}
-          >
-            <UserRound className="h-3.5 w-3.5" />
-            {narrationLang === "ml" ? "അധ്യാപകൻ" : "Teacher"}
-          </button>
+          {!previewMode && (
+            <Link
+              href="/settings"
+              title="Voice & Teacher Settings"
+              aria-label="Voice & Teacher Settings"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] text-[#4A4842] hover:bg-[#EBE8E1] hover:text-[#1B1A18]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+            </Link>
+          )}
           <button
             type="button"
             aria-label="Previous scene"
@@ -1197,8 +1043,12 @@ export function SceneLessonPlayer({
         )}
       </header>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#E6E3DC] bg-[#F4F3F0]/80 px-4 py-1.5" aria-label="Lesson narrative arc">
-        {narrativeArc.map((step) => {
+      {/* Clean Editorial Section Index Bar (replaces bubble pills) */}
+      <nav
+        className="flex items-center gap-5 overflow-x-auto border-b border-[#E6E3DC] bg-[#FEFDFB] px-5 text-[11.5px]"
+        aria-label="Lesson sections"
+      >
+        {narrativeArc.map((step, idx) => {
           const isCur = step.sceneIndex === active.sceneIndex;
           const isDone = completedSceneIds.includes(step.sceneId);
           return (
@@ -1209,24 +1059,20 @@ export function SceneLessonPlayer({
                 setStarted(true);
                 void goToScene(step.sceneIndex);
               }}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-2 border-b-2 py-2 font-semibold transition-colors ${
                 isCur
-                  ? "border-[#035D44] bg-[#E8F2EE] text-[#035D44]"
+                  ? "border-[#035D44] text-[#035D44]"
                   : isDone
-                  ? "border-[#C8DDD4] bg-[#FEFDFB] text-[#1D4E3E]"
-                  : "border-[#E6E3DC] bg-[#FEFDFB] text-[#6B6860] hover:border-[#035D44] hover:text-[#1B1A18]"
+                  ? "border-transparent text-[#3A3832] hover:text-[#1B1A18]"
+                  : "border-transparent text-[#6B6860] hover:text-[#1B1A18]"
               }`}
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isCur ? "bg-[#035D44]" : isDone ? "bg-emerald-600" : "bg-[#C7C3B9]"
-                }`}
-              />
-              {narrationLang === "ml" ? step.shortLabelMl : step.shortLabelEn}
+              <span className="font-mono text-[10.5px] opacity-70">0{idx + 1}</span>
+              <span>{scenes[step.sceneIndex]?.title || step.shortLabelEn}</span>
             </button>
           );
         })}
-      </div>
+      </nav>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* ------------------------------ Seamless EduX-Blended Video Stage Column (Fullscreen Target) ------------------------------ */}
@@ -1267,7 +1113,7 @@ export function SceneLessonPlayer({
                 className="inline-flex items-center gap-1 rounded-full bg-[#035D44] px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-[#024936]"
               >
                 <Minimize2 className="h-3 w-3" />
-                {narrationLang === "ml" ? "പുറത്ത് കടക്കുക" : "Exit Fullscreen"}
+                Exit Fullscreen
               </button>
             </div>
           )}
@@ -1309,22 +1155,22 @@ export function SceneLessonPlayer({
               </AnimatePresence>
             </div>
 
-            {/* Instant Click-to-Pause Visual Ripple Flash */}
+            {/* Instant Click-to-Pause Visual Indicator */}
             {stageFlash && (
               <div
                 data-testid="stage-pause-flash"
                 className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
               >
-                <div className="flex items-center gap-2 rounded-full bg-[#14241E]/85 px-5 py-3 text-sm font-bold text-white shadow-xl backdrop-blur-sm">
+                <div className="flex items-center gap-2 rounded-lg bg-[#1B1A18]/88 px-5 py-2.5 text-sm font-bold text-white shadow-lg">
                   {stageFlash === "paused" ? (
                     <>
-                      <Pause className="h-5 w-5" />
-                      <span>{narrationLang === "ml" ? "നിർത്തി" : "Paused"}</span>
+                      <Pause className="h-4 w-4" />
+                      <span>Paused</span>
                     </>
                   ) : (
                     <>
-                      <Play className="h-5 w-5 fill-current" />
-                      <span>{narrationLang === "ml" ? "തുടരുന്നു" : "Playing"}</span>
+                      <Play className="h-4 w-4 fill-current" />
+                      <span>Playing</span>
                     </>
                   )}
                 </div>
@@ -1334,92 +1180,53 @@ export function SceneLessonPlayer({
             {/* Subtle Voice Sync pill aligned to stage box */}
             <div className="pointer-events-none absolute" style={stageBox}>
               {audio.buffering && (
-                <div className="absolute bottom-[4%] right-[3%] flex items-center gap-2 rounded-full border border-[#DCE5DF] bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-[#14241E] shadow-sm backdrop-blur-sm">
-                  <EduxLoader size={16} tone="default" label="Syncing voice" />
-                  Syncing voice
+                <div className="absolute bottom-[4%] right-[3%] flex items-center gap-2 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB]/95 px-3 py-1.5 text-[11px] font-semibold text-[#1B1A18] shadow-xs">
+                  <EduxLoader size={16} tone="default" label="Syncing audio" />
+                  Syncing audio
                 </div>
               )}
             </div>
 
-            {/* Draggable expressive teacher presence */}
-            {showTeacher && (
-              <motion.div
-                drag
-                dragConstraints={frameRef}
-                dragMomentum={false}
-                data-no-stage-pause="true"
-                className="absolute z-20 flex cursor-grab flex-col items-center active:cursor-grabbing"
-                style={{ right: 12 + Math.max(0, stageLeft), top: 6 + Math.max(0, stageTop) }}
-              >
-                <ExpressiveTeacherAvatar
-                  visual={active.visual}
-                  holding={holding}
-                  speakingNow={speakingNow}
-                  t={t}
-                  voice={voiceGender}
-                />
-                <button
-                  type="button"
-                  data-testid="ask-me-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPlaying(false);
-                    setSidebarOpen(true);
-                    setRightTab("tutor");
-                  }}
-                  className="relative z-10 -mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#057A4B] px-3.5 py-1 text-[11px] font-bold text-white shadow-md transition-transform hover:scale-105 hover:bg-[#04623C]"
-                >
-                  <Sparkles className="h-3 w-3" />
-                  {narrationLang === "ml" ? "ചോദിക്കൂ" : "Ask me"}
-                </button>
-                <TeacherReactionToast sceneId={active.sceneId} />
-              </motion.div>
-            )}
-
-            {/* Bright Warm-Blended Start Hero Overlay */}
+            {/* Clean Editorial Start Plate Overlay (zero AI badges or mascots) */}
             {!started && (
               <div
                 data-no-stage-pause="true"
-                className="absolute inset-0 z-30 flex items-center justify-center bg-[#F7F6F2]/85 p-6 backdrop-blur-[6px]"
+                className="absolute inset-0 z-30 flex items-center justify-center bg-[#F7F6F2]/88 p-6 backdrop-blur-[4px]"
               >
                 <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.35 }}
-                  className="flex max-w-xl flex-col items-center rounded-3xl border border-[#E6E3DC] bg-[#FEFDFB] px-7 py-7 text-center shadow-xl"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="flex max-w-xl flex-col items-start rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] px-8 py-7 text-left shadow-lg"
                 >
-                  <div className="mb-3 inline-flex flex-wrap items-center justify-center gap-2">
-                    <span className="rounded-full border border-[#C8DDD4] bg-[#E8F2EE] px-3 py-1 text-[11px] font-bold tracking-wide text-[#035D44]">
-                      {narrationLang === "ml" ? "സസ്യ ജീവശാസ്ത്രം" : "Plant Biology"} · {lesson.estimated_minutes} min
-                    </span>
+                  <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
+                    NCERT Unit 4 · Plant Physiology · {lesson.estimated_minutes} min
                   </div>
-                  <h2 className="text-xl font-extrabold tracking-tight text-[#1B1A18] sm:text-2xl">
-                    {narrationLang === "ml" && lesson.title_ml ? lesson.title_ml : lesson.title}
+                  <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#1B1A18]">
+                    {lesson.title}
                   </h2>
-                  <p className="mt-2 max-w-md text-xs leading-relaxed text-[#6B6860] sm:text-sm">
+                  <p className="mt-2 text-xs leading-relaxed text-[#57534E] sm:text-sm">
                     {lesson.summary}
                   </p>
                   {lesson.learning_objectives.length > 0 && (
-                    <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+                    <ul className="mt-4 space-y-1.5 border-t border-[#E6E3DC] pt-3.5 text-xs text-[#3A3832]">
                       {lesson.learning_objectives.slice(0, 3).map((obj, idx) => (
-                        <span
-                          key={idx}
-                          className="rounded-xl border border-[#E6E3DC] bg-[#F4F3F0] px-2.5 py-1 text-[11px] font-medium text-[#3A3832]"
-                        >
-                          ✦ {obj}
-                        </span>
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#035D44]" />
+                          <span>{obj}</span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   )}
                   <button
                     type="button"
                     data-testid="start-lesson-btn"
                     onClick={togglePlay}
                     aria-label="Start lesson"
-                    className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#035D44] px-7 py-3.5 text-sm font-extrabold text-white shadow-lg transition-all hover:scale-105 hover:bg-[#024936] active:scale-[0.98]"
+                    className="mt-6 inline-flex items-center gap-2.5 rounded-lg bg-[#035D44] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#024936]"
                   >
-                    <Play className="h-5 w-5 fill-current" />
-                    {narrationLang === "ml" ? "ക്ലാസ് തുടങ്ങാം" : "Start Interactive Class"}
+                    <Play className="h-4 w-4 fill-current" />
+                    Begin Lesson
                   </button>
                 </motion.div>
               </div>
@@ -1523,28 +1330,6 @@ export function SceneLessonPlayer({
               {voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
 
-            <div className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-1.5 text-[11px] font-medium text-[#1B1A18]">
-              <span
-                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#035D44]"
-                title={`Active TTS: ${audio.activeProvider}`}
-              />
-              <select
-                aria-label="Studio neural voice"
-                data-testid="voice-preset-select"
-                value={voicePreset}
-                onChange={(e) => setVoicePreset(e.target.value)}
-                className="max-w-[108px] truncate bg-transparent text-[11px] font-semibold text-[#1B1A18] focus:outline-none"
-              >
-                {STUDIO_VOICE_OPTIONS.filter((v) => v.lang === narrationLang || v.lang === "both").map(
-                  (v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.shortLabel}
-                    </option>
-                  )
-                )}
-              </select>
-            </div>
-
             <button
               type="button"
               aria-label="Playback speed"
@@ -1571,8 +1356,8 @@ export function SceneLessonPlayer({
                   : "border-[#E6E3DC] bg-[#F4F3F0] text-[#4A4842] hover:border-amber-400 hover:bg-amber-50"
               }`}
             >
-              <Sun className={`h-3.5 w-3.5 ${blueLightFilter ? "text-amber-600" : "text-[#5E6D64]"}`} />
-              <span>{narrationLang === "ml" ? "ബ്ലൂ ലൈറ്റ്" : "Blue Light"}</span>
+              <Sun className={`h-3.5 w-3.5 ${blueLightFilter ? "text-amber-600" : "text-[#6B6860]"}`} />
+              <span>Blue Light</span>
             </button>
 
             <button
@@ -1604,35 +1389,6 @@ export function SceneLessonPlayer({
               CC
             </button>
 
-            {/* Instant 0ms English / Malayalam Toggle Pills */}
-            <div
-              role="group"
-              aria-label="Instant language switch"
-              className="inline-flex h-7 items-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] p-0.5 text-[11px] font-bold"
-            >
-              <button
-                type="button"
-                data-testid="player-lang-en"
-                onClick={() => setLanguage("en")}
-                className={`inline-flex h-6 items-center gap-1 rounded-md px-2 transition-colors ${
-                  uiLanguage === "en" ? "bg-[#035D44] text-white" : "text-[#6B6860] hover:text-[#1B1A18]"
-                }`}
-              >
-                <Globe className="h-3 w-3" />
-                EN
-              </button>
-              <button
-                type="button"
-                data-testid="player-lang-ml"
-                onClick={() => setLanguage("ml")}
-                className={`inline-flex h-6 items-center rounded-md px-2 transition-colors ${
-                  uiLanguage === "ml" ? "bg-[#035D44] text-white" : "text-[#6B6860] hover:text-[#1B1A18]"
-                }`}
-              >
-                മലയാളം
-              </button>
-            </div>
-
             <button
               type="button"
               data-testid="fullscreen-toggle-btn"
@@ -1657,10 +1413,10 @@ export function SceneLessonPlayer({
             <div className="grid grid-cols-4 border-b border-[#E6E3DC] bg-[#F4F3F0]/70 text-[11px] font-semibold">
               {(
                 [
-                  { id: "textbook", label: narrationLang === "ml" ? "പാഠം" : "Textbook", icon: BookOpen },
-                  { id: "transcript", label: narrationLang === "ml" ? "വാക്കുകൾ" : "Script", icon: FileText },
-                  { id: "classes", label: narrationLang === "ml" ? "ഭാഗങ്ങൾ" : "Sections", icon: ListOrdered },
-                  { id: "tutor", label: narrationLang === "ml" ? "അധ്യാപകൻ" : "AI Teacher", icon: MessageSquare },
+                  { id: "textbook", label: "Textbook", icon: BookOpen },
+                  { id: "transcript", label: "Script", icon: FileText },
+                  { id: "classes", label: "Sections", icon: ListOrdered },
+                  { id: "tutor", label: "Tutor", icon: MessageSquare },
                 ] as const
               ).map((tab) => {
                 const Icon = tab.icon;
@@ -1704,37 +1460,35 @@ export function SceneLessonPlayer({
                 >
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#035D44]">
-                      {narrationLang === "ml"
-                        ? `ഭാഗം ${active.sceneIndex + 1} / ${scenes.length} · ശാസ്ത്ര കുറിപ്പ്`
-                        : `Section ${active.sceneIndex + 1} of ${scenes.length} · Science Notes`}
+                      Section {active.sceneIndex + 1} of {scenes.length} · Science Notes
                     </div>
                     <h3 className="mt-1 text-base font-extrabold leading-snug text-[#1B1A18]">
-                      {tx(tb?.concept_title || curScene?.title || lesson.title)}
+                      {tb?.concept_title || curScene?.title || lesson.title}
                     </h3>
                   </div>
 
                   <div className="rounded-xl border border-[#C8DDD4] bg-[#EFF6F2] p-3.5">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-[#035D44]">
-                      {narrationLang === "ml" ? "ചുരുക്കത്തിൽ" : "Short Scientific Explanation"}
+                      Short Scientific Explanation
                     </div>
                     <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#143326]">
-                      {tx(tb?.short_explanation || curScene?.learning_objective || lesson.summary)}
+                      {tb?.short_explanation || curScene?.learning_objective || lesson.summary}
                     </p>
                   </div>
 
                   {tb?.detailed_explanation && (
                     <div className="space-y-1.5">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B6860]">
-                        {narrationLang === "ml" ? "കൂടുതൽ അറിയാം" : "Detailed Explanation"}
+                        Detailed Explanation
                       </div>
-                      <p className="leading-relaxed text-[#4A4842]">{tx(tb.detailed_explanation)}</p>
+                      <p className="leading-relaxed text-[#4A4842]">{tb.detailed_explanation}</p>
                     </div>
                   )}
 
                   {tb?.terminology && tb.terminology.length > 0 && (
                     <div className="space-y-2">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B6860]">
-                        {narrationLang === "ml" ? "പ്രധാന പദങ്ങൾ" : "Important Terminology"}
+                        Important Terminology
                       </div>
                       <div className="space-y-1.5">
                         {tb.terminology.map((item) => (
@@ -1753,10 +1507,10 @@ export function SceneLessonPlayer({
                   {tb?.key_takeaway && (
                     <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                        {narrationLang === "ml" ? "ഓർത്തിരിക്കേണ്ടത്" : "Key Takeaway"}
+                        Key Takeaway
                       </div>
                       <p className="mt-1 font-medium leading-relaxed text-amber-950">
-                        {tx(tb.key_takeaway)}
+                        {tb.key_takeaway}
                       </p>
                     </div>
                   )}
@@ -1770,12 +1524,10 @@ export function SceneLessonPlayer({
                   <button
                     type="button"
                     onClick={() => setRightTab("tutor")}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#035D44] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#024936]"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#035D44] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#024936]"
                   >
                     <MessageSquare className="h-3.5 w-3.5" />
-                    {narrationLang === "ml"
-                      ? "AI അധ്യാപകനോട് ചോദിക്കൂ"
-                      : "Ask AI Teacher About This"}
+                    Ask Tutor a Question
                   </button>
 
                   {tb?.references && tb.references.length > 0 && (
@@ -1886,8 +1638,8 @@ export function SceneLessonPlayer({
                       <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#057A4B]">
                         CHAPTER SECTIONS
                       </div>
-                      <div className="mt-0.5 text-xs font-bold text-[#14241E]">
-                        {narrationLang === "ml" && lesson.title_ml ? lesson.title_ml : lesson.title}
+                      <div className="mt-0.5 text-xs font-bold text-[#1B1A18]">
+                        {lesson.title}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-[#5E6D64]">

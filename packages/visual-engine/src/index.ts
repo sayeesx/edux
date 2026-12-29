@@ -482,6 +482,92 @@ export const DIAGRAM_LIBRARY: Record<ApprovedDiagramId, ApprovedDiagramDefinitio
       { from: "light_rxn", to: "outputs", label: "O₂" },
     ],
   },
+  "ncert-starch-koh-lab": {
+    id: "ncert-starch-koh-lab",
+    titleEn: "Section 11.1 — Variegated Leaf & Half-Leaf KOH Starch Tests",
+    titleMl: "Section 11.1 — Starch & KOH Experiments",
+    nodes: [
+      { id: "variegated_leaf", label: "Variegated Leaf", labelMl: "Variegated Leaf", x: 110, y: 180, width: 195, height: 60, color: "#15803D", description: "Only green chlorophyll-bearing patches test blue-black for starch after sunlight exposure.", shape: "rounded" },
+      { id: "black_paper", label: "Black Paper Strip", labelMl: "Black Paper Strip", x: 365, y: 180, width: 195, height: 60, color: "#44403C", description: "Covered region receives no light and tests negative for starch.", shape: "rounded" },
+      { id: "koh_tube", label: "Half-Leaf KOH Tube", labelMl: "Half-Leaf KOH Tube", x: 620, y: 180, width: 205, height: 60, color: "#0369A1", description: "KOH-soaked cotton absorbs CO₂ inside the bottle, proving CO₂ is required for starch synthesis.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "variegated_leaf", to: "black_paper" },
+      { from: "black_paper", to: "koh_tube" },
+    ],
+  },
+  "ncert-early-experiments-lab": {
+    id: "ncert-early-experiments-lab",
+    titleEn: "Section 11.2 — Early Experiments (Priestley, Ingenhousz, Engelmann, van Niel)",
+    titleMl: "Section 11.2 — Early Experiments",
+    nodes: [
+      { id: "priestley", label: "Priestley (1770) Bell Jar", labelMl: "Priestley Bell Jar", x: 90, y: 140, width: 210, height: 60, color: "#B45309", description: "Mint plant restores air fouled by a burning candle or breathing mouse.", shape: "rounded" },
+      { id: "ingenhousz", label: "Ingenhousz (1779) Bubbles", labelMl: "Ingenhousz", x: 360, y: 140, width: 210, height: 60, color: "#15803D", description: "Only green parts of aquatic plants release O₂ bubbles in bright sunlight.", shape: "rounded" },
+      { id: "engelmann", label: "Engelmann Prism & Cladophora", labelMl: "Engelmann", x: 630, y: 140, width: 215, height: 60, color: "#0369A1", description: "Aerobic bacteria cluster in blue and red bands — the first action spectrum.", shape: "rounded" },
+      { id: "vanniel", label: "van Niel (H₂O → O₂)", labelMl: "van Niel", x: 360, y: 280, width: 230, height: 60, color: "#035D44", description: "Proved O₂ released by green plants comes from water (H₂O), not CO₂.", shape: "pill" },
+    ],
+    edges: [
+      { from: "priestley", to: "ingenhousz" },
+      { from: "ingenhousz", to: "engelmann" },
+      { from: "engelmann", to: "vanniel" },
+    ],
+  },
+  "ncert-chloroplast-alignment-lab": {
+    id: "ncert-chloroplast-alignment-lab",
+    titleEn: "Section 11.3 — Chloroplast Ultrastructure (Fig. 11.2) & Light Alignment",
+    titleMl: "Section 11.3 — Chloroplast Structure & Alignment",
+    nodes: [
+      { id: "grana", label: "Grana & Stromal Lamellae", labelMl: "Grana", x: 120, y: 160, width: 220, height: 62, color: "#15803D", description: "Membrane system trapping light energy and synthesising ATP and NADPH (Light reactions).", shape: "rounded" },
+      { id: "stroma", label: "Stroma Matrix", labelMl: "Stroma", x: 430, y: 160, width: 210, height: 62, color: "#B45309", description: "Site of enzymatic carbon reactions synthesising sugar and starch.", shape: "rounded" },
+      { id: "alignment", label: "Mesophyll Wall Alignment", labelMl: "Alignment", x: 685, y: 160, width: 205, height: 62, color: "#0369A1", description: "Parallel to cell walls in dim light; perpendicular in intense light to prevent photodamage.", shape: "pill" },
+    ],
+    edges: [
+      { from: "grana", to: "stroma", label: "ATP + NADPH" },
+      { from: "stroma", to: "alignment" },
+    ],
+  },
+  "ncert-lhc-photosystems-lab": {
+    id: "ncert-lhc-photosystems-lab",
+    titleEn: "Section 11.5 — Light Harvesting Complex (Fig. 11.4) & PS II / PS I",
+    titleMl: "Section 11.5 — Light Harvesting Complex",
+    nodes: [
+      { id: "antenna", label: "LHC Antenna Pigments", labelMl: "LHC Antenna", x: 100, y: 200, width: 210, height: 62, color: "#4D7C0F", description: "Hundreds of protein-bound chlorophyll b, xanthophylls, and carotenoids funnel energy inward.", shape: "rounded" },
+      { id: "reaction_centre", label: "Reaction Centre (P680 / P700)", labelMl: "Reaction Centre", x: 380, y: 200, width: 230, height: 62, color: "#035D44", description: "Single chlorophyll a molecule: P680 in PS II, P700 in PS I.", shape: "ellipse" },
+      { id: "primary_acceptor", label: "Primary Electron Acceptor", labelMl: "Primary Acceptor", x: 675, y: 200, width: 210, height: 62, color: "#B45309", description: "Captures the light-excited high-energy electron.", shape: "pill" },
+    ],
+    edges: [
+      { from: "antenna", to: "reaction_centre", label: "Resonance" },
+      { from: "reaction_centre", to: "primary_acceptor", label: "e⁻" },
+    ],
+  },
+  "ncert-c4-kranz-lab": {
+    id: "ncert-c4-kranz-lab",
+    titleEn: "Section 11.8 — The C₄ Pathway (Hatch & Slack, Fig. 11.9) & Kranz Anatomy",
+    titleMl: "Section 11.8 — C4 Hatch and Slack Pathway",
+    nodes: [
+      { id: "mesophyll", label: "Mesophyll Cell (PEPcase)", labelMl: "Mesophyll Cell", x: 110, y: 190, width: 220, height: 66, color: "#15803D", description: "PEP (3C) fixes HCO₃⁻ via PEPcase into OAA (4C); lacks RuBisCO.", shape: "rounded" },
+      { id: "plasmodesmata", label: "Plasmodesmata Shuttle", labelMl: "Plasmodesmata", x: 390, y: 190, width: 200, height: 58, color: "#0369A1", description: "Transports C₄ malic/aspartic acid inward and C₃ pyruvate back outward.", shape: "pill" },
+      { id: "bundle_sheath", label: "Bundle Sheath (RuBisCO)", labelMl: "Bundle Sheath", x: 645, y: 190, width: 225, height: 66, color: "#035D44", description: "Thick gas-tight Kranz cells decarboxylate C₄ acid to feed high CO₂ into the Calvin cycle.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "mesophyll", to: "plasmodesmata", label: "C₄ acid" },
+      { from: "plasmodesmata", to: "bundle_sheath", label: "CO₂ → Calvin" },
+    ],
+  },
+  "ncert-photorespiration-lab": {
+    id: "ncert-photorespiration-lab",
+    titleEn: "Section 11.9 — Photorespiration & C₃ vs C₄ Comparison (Table 11.1)",
+    titleMl: "Section 11.9 — Photorespiration",
+    nodes: [
+      { id: "rubisco", label: "RuBisCO Active Site", labelMl: "RuBisCO", x: 100, y: 195, width: 205, height: 64, color: "#035D44", description: "Most abundant enzyme on Earth; binds competitively to both CO₂ and O₂.", shape: "ellipse" },
+      { id: "carboxylation", label: "Carboxylation (CO₂)", labelMl: "Carboxylation", x: 385, y: 120, width: 230, height: 60, color: "#15803D", description: "RuBP + CO₂ → 2 × 3-PGA (Productive Calvin cycle).", shape: "rounded" },
+      { id: "oxygenation", label: "Photorespiration (O₂)", labelMl: "Photorespiration", x: 385, y: 270, width: 230, height: 60, color: "#B45309", description: "RuBP + O₂ → 1 PGA + 1 Phosphoglycolate (2C); loses CO₂, consumes ATP, makes no sugar.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "rubisco", to: "carboxylation", label: "High CO₂" },
+      { from: "rubisco", to: "oxygenation", label: "High O₂ (C₃)" },
+    ],
+  },
 };
 
 export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefinition> = {

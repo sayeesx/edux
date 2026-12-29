@@ -1,14 +1,11 @@
 "use client";
 
 /**
- * Studio Neural Narration Audio Engine slaved to the lesson's single authoritative clock.
+ * English Studio Narration Audio Engine locked to the student's Settings voice and the lesson clock.
  *
- * - Routes narration through EduX's FREE ElevenLabs-grade Hybrid Neural TTS stack:
- *   Kokoro-82M ONNX (local CPU studio English) + Edge Neural Streaming (Indian EN / US / Native Malayalam)
- *   + Indic Tiny TTS offline fallback.
- * - Captures exact `word_timings` (WordBoundary timestamps) for millisecond-accurate karaoke captions.
- * - Supports real-time voice preset switching, playback speed (0.85x - 1.25x), and strict concurrency
- *   capping so audio prefetch never starves quiz/progress API calls.
+ * - English-only neural narration via Kokoro-82M ONNX & Edge Neural voices (configured in Student Settings).
+ * - Pre-warms upcoming segments immediately on lesson mount for instant, zero-drift playback.
+ * - Captures exact `word_timings` for millisecond-accurate captions.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
@@ -25,19 +22,66 @@ export interface VoiceOption {
   label: string;
   shortLabel: string;
   gender: "female" | "male";
-  lang: "en" | "ml" | "both";
+  lang: "en";
+  accent: string;
   badge: string;
 }
 
 export const STUDIO_VOICE_OPTIONS: VoiceOption[] = [
-  { id: "af_heart", label: "Heart · Kokoro Studio Female", shortLabel: "Heart (Studio)", gender: "female", lang: "en", badge: "Kokoro-82M" },
-  { id: "af_bella", label: "Bella · Kokoro Expressive", shortLabel: "Bella (Studio)", gender: "female", lang: "en", badge: "Kokoro-82M" },
-  { id: "bf_emma", label: "Emma · British Clear Female", shortLabel: "Emma (UK)", gender: "female", lang: "en", badge: "Kokoro-82M" },
-  { id: "am_michael", label: "Michael · Kokoro Studio Male", shortLabel: "Michael (Studio)", gender: "male", lang: "en", badge: "Kokoro-82M" },
-  { id: "edge_neerja", label: "Neerja · Indian EN Expressive", shortLabel: "Neerja (IN)", gender: "female", lang: "en", badge: "Edge Neural" },
-  { id: "edge_ava", label: "Ava · Multilingual Studio", shortLabel: "Ava (Neural)", gender: "female", lang: "en", badge: "Edge Neural" },
-  { id: "edge_sobhana", label: "Sobhana · മലയാളം Female", shortLabel: "Sobhana (ML)", gender: "female", lang: "ml", badge: "Edge Neural" },
-  { id: "edge_midhun", label: "Midhun · മലയാളം Male", shortLabel: "Midhun (ML)", gender: "male", lang: "ml", badge: "Edge Neural" },
+  {
+    id: "af_heart",
+    label: "Clara · Warm Studio Female",
+    shortLabel: "Clara",
+    gender: "female",
+    lang: "en",
+    accent: "Neutral English",
+    badge: "Studio Neural",
+  },
+  {
+    id: "af_bella",
+    label: "Maya · Expressive Clear Female",
+    shortLabel: "Maya",
+    gender: "female",
+    lang: "en",
+    accent: "Neutral English",
+    badge: "Studio Neural",
+  },
+  {
+    id: "bf_emma",
+    label: "Emma · Documentary British Female",
+    shortLabel: "Emma",
+    gender: "female",
+    lang: "en",
+    accent: "British English",
+    badge: "Studio Neural",
+  },
+  {
+    id: "am_michael",
+    label: "Daniel · Calm Studio Male",
+    shortLabel: "Daniel",
+    gender: "male",
+    lang: "en",
+    accent: "Neutral English",
+    badge: "Studio Neural",
+  },
+  {
+    id: "edge_neerja",
+    label: "Ananya · Clear Indian English Female",
+    shortLabel: "Ananya",
+    gender: "female",
+    lang: "en",
+    accent: "Indian English",
+    badge: "Neural Stream",
+  },
+  {
+    id: "edge_ava",
+    label: "Ava · Crisp Narrator Female",
+    shortLabel: "Ava",
+    gender: "female",
+    lang: "en",
+    accent: "International English",
+    badge: "Neural Stream",
+  },
 ];
 
 interface Entry {
@@ -49,13 +93,12 @@ interface Entry {
   requestedAt: number;
 }
 
-const BUFFER_TIMEOUT_MS = 3200;
+const BUFFER_TIMEOUT_MS = 2800;
 const MAX_INFLIGHT = 2;
 const SERVER_FALLBACK_COOLDOWN_MS = 60_000;
 
 export function useNarrationAudio({
   enabled,
-  language,
   voice = "af_heart",
   speed = 1.0,
   volume = 1.0,
@@ -67,7 +110,7 @@ export function useNarrationAudio({
   onMeasured,
 }: {
   enabled: boolean;
-  language: Lang;
+  language?: Lang;
   voice?: string;
   speed?: number;
   volume?: number;
@@ -83,6 +126,7 @@ export function useNarrationAudio({
   activeWordTimings: WordTiming[];
   activeProvider: string;
 } {
+  const validVoice = STUDIO_VOICE_OPTIONS.some((v) => v.id === voice) ? voice : "af_heart";
   const cacheRef = useRef(new Map<string, Entry>());
   const [, setVersion] = useState(0);
   const speakingRef = useRef(false);
@@ -92,8 +136,8 @@ export function useNarrationAudio({
 
   const safeSpeed = Math.round(Math.max(0.75, Math.min(1.4, speed)) * 100) / 100;
   const keyFor = useCallback(
-    (text: string) => `${language}|${voice}|${safeSpeed}|${text}`,
-    [language, voice, safeSpeed]
+    (text: string) => `en|${validVoice}|${safeSpeed}|${text}`,
+    [validVoice, safeSpeed]
   );
 
   const inflightRef = useRef(0);
@@ -101,7 +145,7 @@ export function useNarrationAudio({
   const serverCooldownUntilRef = useRef(0);
   const lastSpokenBrowserKeyRef = useRef<string>("");
 
-  // Immediately stop old-language/old-voice audio when the student toggles EN <-> ML
+  // Stop stale audio cleanly if the student updates voice or speed
   useEffect(() => {
     for (const e of cacheRef.current.values()) {
       if (e.audio && !e.audio.paused) {
@@ -112,7 +156,7 @@ export function useNarrationAudio({
       window.speechSynthesis.cancel();
     }
     lastSpokenBrowserKeyRef.current = "";
-  }, [language, voice]);
+  }, [validVoice, safeSpeed]);
 
   const ensure = useCallback(
     (text: string, priority: boolean) => {
@@ -161,7 +205,7 @@ export function useNarrationAudio({
       };
 
       const controller = new AbortController();
-      const abortTimer = setTimeout(() => controller.abort(), 18_000);
+      const abortTimer = setTimeout(() => controller.abort(), 16_000);
 
       void apiFetch<{
         audio_base64: string | null;
@@ -175,8 +219,8 @@ export function useNarrationAudio({
         signal: controller.signal,
         body: JSON.stringify({
           text: text.slice(0, 1100),
-          language,
-          voice,
+          language: "en",
+          voice: validVoice,
           speed: safeSpeed,
         }),
       })
@@ -198,9 +242,10 @@ export function useNarrationAudio({
           audio.preload = "auto";
           audio.volume = Math.max(0, Math.min(1, volume));
           audio.onloadedmetadata = () => {
-            const d = Number.isFinite(audio.duration) && audio.duration > 0
-              ? audio.duration
-              : (res.duration_sec ?? 0);
+            const d =
+              Number.isFinite(audio.duration) && audio.duration > 0
+                ? audio.duration
+                : res.duration_sec ?? 0;
             entry.audio = audio;
             entry.duration = d;
             entry.status = d > 0 ? "ready" : "fallback";
@@ -224,7 +269,7 @@ export function useNarrationAudio({
           bump();
         });
     },
-    [keyFor, language, voice, safeSpeed, volume]
+    [keyFor, validVoice, safeSpeed, volume]
   );
 
   const active = activeIndex >= 0 ? segments[activeIndex] : undefined;
@@ -236,7 +281,7 @@ export function useNarrationAudio({
       if (s) ensure(s.narration, true);
     }
     if (inflightRef.current === 0) {
-      for (let i = activeIndex + 2; i < Math.min(segments.length, activeIndex + 5); i++) {
+      for (let i = activeIndex + 2; i < Math.min(segments.length, activeIndex + 6); i++) {
         const s = segments[i];
         if (s && !cacheRef.current.has(keyFor(s.narration))) {
           ensure(s.narration, false);
@@ -290,7 +335,7 @@ export function useNarrationAudio({
             // ignore seek errors before metadata
           }
           void a.play().catch(() => undefined);
-        } else if (Math.abs(a.currentTime - localT) > 0.35) {
+        } else if (Math.abs(a.currentTime - localT) > 0.25) {
           try {
             a.currentTime = Math.max(0, localT);
           } catch {
@@ -307,7 +352,7 @@ export function useNarrationAudio({
         if (lastSpokenBrowserKeyRef.current !== activeKey && localT < Math.max(1.2, active.speechSec - 0.5)) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(active.narration);
-          u.lang = language === "ml" ? "ml-IN" : "en-IN";
+          u.lang = validVoice === "edge_neerja" ? "en-IN" : validVoice === "bf_emma" ? "en-GB" : "en-US";
           u.rate = safeSpeed;
           u.volume = Math.max(0, Math.min(1, volume));
           window.speechSynthesis.speak(u);

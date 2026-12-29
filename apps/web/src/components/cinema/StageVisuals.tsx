@@ -1194,18 +1194,18 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
             data-testid="photosynthesis-stage-lab"
             className="flex h-full flex-col px-[44px] pb-[20px] pt-[20px]"
           >
-            <div className="mb-2.5 flex items-center justify-between gap-3 pr-[145px]">
+            <div className="mb-2.5 flex items-end justify-between gap-3 border-b border-[#E6E3DC] pb-2">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
-                  Interactive Science Lab · Try It Yourself!
+                  Interactive Physiology Experiment
                 </span>
-                <h2 className="mt-0.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[#1B1A18]">
+                <h2 className="mt-0.5 text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-[#1B1A18]">
                   {v.heading}
                 </h2>
               </div>
             </div>
             <div className="min-h-0 flex-1">
-              <PhotosynthesisLabView diagramId={v.diagramId} highlightedId={focusId} />
+              <PhotosynthesisLabView diagramId={v.diagramId} />
             </div>
           </div>
         );
@@ -1299,7 +1299,7 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
             grammarSlots={v.grammarSlots as GrammarSlotRow[] | undefined}
             t={ctx.t}
             speechSec={speech}
-            showMalayalamHints
+            showMalayalamHints={false}
           />
         </div>
       );

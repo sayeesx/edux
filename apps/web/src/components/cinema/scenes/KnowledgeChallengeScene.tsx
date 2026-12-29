@@ -77,10 +77,10 @@ export function KnowledgeChallengeScene({
       data-testid="knowledge-challenge-scene"
       className="flex h-full flex-col justify-center bg-transparent px-[84px] py-[40px]"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 pr-[120px]">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#C8DDD4] bg-[#E8F2EE] px-4 py-1 text-[13px] font-bold uppercase tracking-[0.14em] text-[#035D44]">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E3DC] pb-3">
+        <div className="inline-flex w-fit items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
           <ShieldCheck className="h-4 w-4 text-[#035D44]" />
-          {lang === "ml" ? "ചെറിയ ചോദ്യം" : "Quick Check"}
+          Check Your Understanding
         </div>
 
         {!result && onSkip && (
@@ -88,9 +88,9 @@ export function KnowledgeChallengeScene({
             type="button"
             data-testid="skip-question-btn"
             onClick={() => onSkip(question.id)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] px-4 py-2 text-[15px] font-bold text-[#4A4842] shadow-xs transition hover:border-[#1B1A18] hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E3DC] bg-[#FEFDFB] px-3.5 py-1.5 text-[14px] font-semibold text-[#4A4842] transition hover:border-[#1B1A18] hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
           >
-            <span>{lang === "ml" ? "ചോദ്യം ഒഴിവാക്കുക" : "Skip Question"}</span>
+            <span>Skip Question</span>
             <SkipForward className="h-4 w-4" />
           </button>
         )}

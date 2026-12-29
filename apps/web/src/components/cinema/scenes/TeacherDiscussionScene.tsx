@@ -1,29 +1,28 @@
 "use client";
 
 import React from "react";
-import { Check, MessageSquare, Sparkles } from "lucide-react";
+import { BookOpen, Check, MessageSquare } from "lucide-react";
 import type { Lang } from "@/components/cinema/composition";
 import { emitStudentInteraction, useLessonDirector } from "@/components/cinema/lessonDirector";
 
 /**
- * Teacher-Led Discussion & Reflection Conclusion scene.
- * Lets students pick a Socratic reflection prompt and jump straight into the live AI Tutor.
+ * Editorial Chapter Summary & Seminar Discussion scene.
+ * Warm archival paper aesthetic matching NCERT textbook plates.
  */
 export function TeacherDiscussionScene({
   heading,
   items,
-  lang,
 }: {
   heading: string;
   items: string[];
-  lang: Lang;
+  lang?: Lang;
 }) {
   const director = useLessonDirector();
 
   const prompts = [
-    "Why doesn't Earth ever run out of fresh rainwater?",
-    "What would change in the water cycle if the Sun were cooler?",
-    "Explain evaporation vs condensation in one real-life example.",
+    "Why does O₂ released in photosynthesis come from water rather than CO₂?",
+    "How does Kranz anatomy help C₄ plants like maize avoid photorespiration?",
+    "Why is light rarely a limiting factor in nature outside shaded forests?",
   ];
 
   const openTutorWithPrompt = (prompt: string) => {
@@ -42,14 +41,14 @@ export function TeacherDiscussionScene({
   return (
     <div
       data-testid="teacher-discussion-scene"
-      className="flex h-full flex-col justify-center px-[76px] py-[40px]"
+      className="flex h-full flex-col justify-center bg-[#F7F6F2] px-[72px] py-[40px] text-[#1B1A18]"
     >
-      <div className="mb-6 pr-[150px]">
-        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.16em] text-indigo-300">
-          <MessageSquare className="h-4 w-4" />
-          {lang === "ml" ? "അധ്യാപക ചർച്ച" : "Teacher-Led Reflection"}
+      <div className="mb-6 border-b border-[#E6E3DC] pb-4">
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.14em] text-[#035D44]">
+          <BookOpen className="h-4 w-4" />
+          Chapter Summary &amp; Seminar Review
         </span>
-        <h2 className="mt-1 text-[42px] font-extrabold leading-tight text-white">
+        <h2 className="mt-1 text-[38px] font-extrabold leading-tight tracking-[-0.02em] text-[#1B1A18]">
           {heading}
         </h2>
       </div>
@@ -59,23 +58,23 @@ export function TeacherDiscussionScene({
           {items.map((item, i) => (
             <div
               key={`${item}-${i}`}
-              className="flex items-start gap-4 rounded-2xl border border-white/12 bg-[#0E172A]/90 px-5 py-4 text-slate-100"
+              className="flex items-start gap-3.5 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] px-5 py-4 text-[#1B1A18]"
             >
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF3EE] text-[#035D44]">
                 <Check className="h-4 w-4" />
               </span>
-              <p className="text-[19px] leading-snug">{item}</p>
+              <p className="text-[17px] leading-snug text-[#2F3632]">{item}</p>
             </div>
           ))}
         </div>
 
-        <div className="space-y-3 rounded-3xl border border-indigo-400/25 bg-indigo-950/35 p-6 lg:col-span-6">
-          <div className="flex items-center gap-2 text-[14px] font-bold uppercase tracking-[0.14em] text-indigo-200">
-            <Sparkles className="h-4 w-4 text-indigo-300" />
-            Discuss Live with AI Teacher
+        <div className="space-y-3 rounded-2xl border border-[#DDD8CE] bg-[#FEFDFB] p-6 lg:col-span-6">
+          <div className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.12em] text-[#035D44]">
+            <MessageSquare className="h-4 w-4" />
+            NCERT Concept Discussion
           </div>
-          <p className="text-[16px] text-slate-300">
-            Tap any question below to open a live voice or text conversation with your tutor:
+          <p className="text-[15px] text-[#575550]">
+            Select any biology question below to discuss it step-by-step with your tutor:
           </p>
           <div className="space-y-2.5 pt-1">
             {prompts.map((p) => (
@@ -83,10 +82,10 @@ export function TeacherDiscussionScene({
                 key={p}
                 type="button"
                 onClick={() => openTutorWithPrompt(p)}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3.5 text-left text-[17px] font-semibold text-white transition-colors hover:border-indigo-400 hover:bg-indigo-500/25"
+                className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] px-4 py-3 text-left text-[15px] font-semibold text-[#1B1A18] transition-colors hover:border-[#035D44] hover:bg-[#EEF5F0]"
               >
                 <span>{p}</span>
-                <MessageSquare className="h-4 w-4 shrink-0 text-indigo-300" />
+                <MessageSquare className="h-4 w-4 shrink-0 text-[#035D44]" />
               </button>
             ))}
           </div>

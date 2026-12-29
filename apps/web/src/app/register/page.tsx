@@ -347,7 +347,6 @@ export default function RegisterPage() {
                         className={inputClass}
                       >
                         <option value="en">English</option>
-                        <option value="ml">മലയാളം</option>
                       </select>
                     </div>
                     <div>
@@ -394,7 +393,6 @@ export default function RegisterPage() {
                       className={inputClass}
                     >
                       <option value="en">English</option>
-                      <option value="ml">മലയാളം</option>
                     </select>
                   </div>
                 )}

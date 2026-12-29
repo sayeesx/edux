@@ -29,6 +29,12 @@ APPROVED_DIAGRAM_IDS = frozenset(
         "glucose-metabolic-fate",
         "limiting-factors-sim",
         "complete-photosynthesis-journey",
+        "ncert-starch-koh-lab",
+        "ncert-early-experiments-lab",
+        "ncert-chloroplast-alignment-lab",
+        "ncert-lhc-photosystems-lab",
+        "ncert-c4-kranz-lab",
+        "ncert-photorespiration-lab",
     }
 )
 
@@ -100,6 +106,12 @@ class ShowDiagramAction(_StrictActionBase):
         "glucose-metabolic-fate",
         "limiting-factors-sim",
         "complete-photosynthesis-journey",
+        "ncert-starch-koh-lab",
+        "ncert-early-experiments-lab",
+        "ncert-chloroplast-alignment-lab",
+        "ncert-lhc-photosystems-lab",
+        "ncert-c4-kranz-lab",
+        "ncert-photorespiration-lab",
     ]
     title: str = Field(min_length=1, max_length=140)
     visible_layers: List[str] = Field(default_factory=list, max_length=12)

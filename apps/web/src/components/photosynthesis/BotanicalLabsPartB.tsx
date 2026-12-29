@@ -10,7 +10,6 @@ import {
   Pause,
   Play,
   RefreshCw,
-  Sparkles,
   Sun,
   Zap,
 } from "lucide-react";
@@ -841,7 +840,7 @@ export function LimitingFactorsLab() {
             </div>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#035D44] to-emerald-400 transition-all duration-200"
+                className="h-full rounded-full bg-[#035D44] transition-all duration-200"
                 style={{ width: `${model.relativeRatePct}%` }}
               />
             </div>
@@ -956,9 +955,9 @@ export function CompleteJourneyLab() {
       data-testid="complete-journey-lab"
       className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[#E6E3DC] bg-[#F4F3F0] p-4 text-[#1B1A18]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 pr-[115px]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold text-[#035D44]">
-          <Sparkles className="h-4 w-4 text-amber-500" />
+          <Leaf className="h-4 w-4 text-[#035D44]" />
           <span>Complete Photosynthesis Journey · 8 Connected Steps</span>
         </div>
         <div className="flex items-center gap-2">

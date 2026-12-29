@@ -1,11 +1,8 @@
-"""Complete 10-Chapter Photosynthesis Course Seeder & Safe Legacy Course Archiver.
+"""Complete 10-Section NCERT Chapter 11 Photosynthesis Course Seeder & Legacy Archiver.
 
-Course: PHOTOSYNTHESIS: THE SECRET LIFE OF PLANTS
-Written in clear, warm, easy-to-understand language for young learners (ages 8-12)
-while maintaining 100% scientific accuracy grounded in:
-  - OpenStax Biology 2e (Chapter 8: Photosynthesis; Chapter 30: Plant Form and Physiology)
-  - Biology LibreTexts (Botany & Plant Physiology)
-  - Taiz, Zeiger, Moller & Murphy, Plant Physiology and Development
+Course: Photosynthesis in Higher Plants (NCERT Unit 4: Plant Physiology — Chapter 11, Reprint 2026-27)
+Pure English, scientifically exact, interactive animated course covering Sections 11.1 through 11.10,
+Melvin Calvin's C14 discovery, Figures 11.1 through 11.10, Table 11.1, and NCERT Exercises 1-9.
 
 Safety guarantees:
   - Creates a JSON backup snapshot of existing catalog rows in `storage/backups/` before archiving.
@@ -34,17 +31,16 @@ from app.models.entities import (
     TeacherProfile,
 )
 
-PHOTOSYNTHESIS_COURSE_SLUG_MARKER = "photosynthesis-secret-life-of-plants"
-PHOTOSYNTHESIS_COURSE_TITLE_EN = "Photosynthesis: The Secret Life of Plants"
-PHOTOSYNTHESIS_COURSE_TITLE_ML = "പ്രകാശസംശ്ലേഷണം: സസ്യങ്ങളുടെ രഹസ്യജീവിതം"
+PHOTOSYNTHESIS_COURSE_SLUG_MARKER = "photosynthesis-in-higher-plants"
+PHOTOSYNTHESIS_COURSE_TITLE_EN = "Photosynthesis in Higher Plants"
+PHOTOSYNTHESIS_COURSE_TITLE_ML = "Photosynthesis in Higher Plants"
 
 BACKUP_DIR = Path(__file__).resolve().parents[4] / "storage" / "backups"
 
 BIOLOGICAL_REFERENCES = [
-    "OpenStax Biology 2e — Chapter 8: Photosynthesis",
-    "OpenStax Biology 2e — Chapter 30: Plant Form & Water Transport",
-    "Biology LibreTexts — Plant Physiology",
-    "Taiz & Zeiger — Plant Physiology and Development",
+    "NCERT Class XI Biology — Unit 4: Plant Physiology, Chapter 11: Photosynthesis in Higher Plants (Reprint 2026-27)",
+    "Melvin Calvin & J.A. Bassham — Carbon-14 Pathway of Carbon Assimilation (Nobel Prize in Chemistry, 1961)",
+    "F.F. Blackman (1905) — Optima and Limiting Factors in Plant Physiology",
 ]
 
 
@@ -87,7 +83,11 @@ def _backup_existing_catalog_once(db: Session) -> Path:
     return backup_path
 
 
-def archive_legacy_courses(db: Session, active_course_id: str) -> int:
+def archive_legacy_courses(
+    db: Session,
+    active_course_id: str,
+    active_lesson_slugs: set[str] | None = None,
+) -> int:
     _backup_existing_catalog_once(db)
     archived_count = 0
 
@@ -97,1491 +97,1500 @@ def archive_legacy_courses(db: Session, active_course_id: str) -> int:
             archived_count += 1
 
     for les in db.scalars(select(Lesson)).all():
-        if les.course_id != active_course_id and les.status != "archived":
+        is_legacy_course = les.course_id != active_course_id
+        is_stale_slug = bool(active_lesson_slugs is not None and les.slug not in active_lesson_slugs)
+        if (is_legacy_course or is_stale_slug) and les.status != "archived":
             les.status = "archived"
 
     db.flush()
     return archived_count
 
 
+def _tb(
+    concept_title: str,
+    short_explanation: str,
+    detailed_explanation: str,
+    terminology: List[Dict[str, str]],
+    key_takeaway: str,
+    scale_note: str | None = None,
+) -> Dict[str, Any]:
+    card: Dict[str, Any] = {
+        "concept_title": concept_title,
+        "short_explanation": short_explanation,
+        "detailed_explanation": detailed_explanation,
+        "terminology": terminology,
+        "key_takeaway": key_takeaway,
+        "references": BIOLOGICAL_REFERENCES,
+    }
+    if scale_note:
+        card["scale_note"] = scale_note
+    return card
+
+
+def _mcq(
+    tag: str,
+    prompt: str,
+    options: List[Dict[str, str]],
+    correct_id: str,
+    hint: str,
+    explanation: str,
+    difficulty: str = "medium",
+) -> Dict[str, Any]:
+    return {
+        "concept_tag": tag,
+        "question_type": "mcq",
+        "difficulty": difficulty,
+        "prompt_text": prompt,
+        "options": options,
+        "correct_answer": {"selected_id": correct_id},
+        "hints": [hint],
+        "explanation_text": explanation,
+    }
+
+
 def _chapter_blueprints() -> List[Dict[str, Any]]:
     return [
         # =====================================================================
-        # CHAPTER 01: MEET THE LIVING PLANT
+        # SECTION 11.1: WHAT DO WE KNOW?
         # =====================================================================
         {
             "order": 1,
-            "slug": "photo-ch01-meet-the-living-plant",
-            "title": "Chapter 01: Meet the Living Plant",
-            "title_ml": "അധ്യായം 01: ജീവനുള്ള സസ്യത്തെ പരിചയപ്പെടാം",
-            "summary": "Meet a real green plant! Discover how its roots, stem, leaves, veins, flower, and tiny green cells team up to make food from sunlight.",
-            "difficulty": "foundation",
+            "slug": "photosynthesis-ch01-meet-the-living-plant",
+            "title": "11.1 What Do We Know?",
+            "title_ml": "11.1 What Do We Know?",
+            "summary": (
+                "Discover why green plants are autotrophs, why photosynthesis is the basis of all food and "
+                "oxygen on Earth, and prove chlorophyll, light, and CO2 are essential through classic starch tests."
+            ),
+            "difficulty": "beginner",
             "estimated_minutes": 12,
             "objectives": [
-                "Spot the main parts of a living plant: roots, stem, leaves, leaf veins, and flowers.",
-                "See how each plant part helps the plant drink water, catch sunlight, and stay alive.",
-                "Zoom into tiny plant cells and green chlorophyll inside every leaf.",
+                "Distinguish autotrophs from heterotrophs and explain why all life depends on sunlight.",
+                "Verify through the variegated leaf, black-paper, and half-leaf KOH starch tests that chlorophyll, light, and CO2 are required.",
+                "Inspect the living flowering plant in 3D to see how roots, stem, and green leaves support photosynthesis.",
             ],
             "verified_facts": [
-                "Roots hold the plant steady in the soil and drink up water and minerals.",
-                "The stem holds leaves up toward the sun and carries water and food inside tiny tubes.",
-                "Leaves are flat green solar panels with veins that bring in water and carry food out.",
-                "Inside leaf cells, tiny green chlorophyll catches sunlight energy.",
-                "Flowers use the food made by leaves to grow seeds for new plants.",
+                "Green plants are autotrophs that carry out photosynthesis—a physico-chemical process using light energy to synthesise organic compounds.",
+                "Photosynthesis is the primary source of all food on Earth and releases oxygen into the atmosphere.",
+                "Variegated leaf and black-paper starch tests prove photosynthesis occurs only in green parts in the presence of light.",
+                "In the half-leaf KOH experiment, KOH-soaked cotton absorbs CO2 inside the tube; only the exposed half tests positive for starch.",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch01_cinematic_opening",
+                    "scene_key": "ch01-opening",
                     "scene_type": "introduction",
-                    "title": "Meet a Plant Powered by Sunlight",
-                    "learning_objective": "See how every part of a living plant works together like one smart team.",
-                    "narration_text": "Say hello to a living green plant soaking up morning sunshine! Plants cannot walk to a kitchen to get lunch. Instead, their roots, stem, leaves, and tiny green cells team up to cook their own food using sunlight, water, and air.",
+                    "title": "Basis of Life on Earth",
+                    "learning_objective": "Understand autotrophic nutrition and the dual importance of photosynthesis.",
+                    "narration_text": (
+                        "All animals, including human beings, depend on green plants for food. Green plants are "
+                        "autotrophs: they carry out photosynthesis, a physico-chemical process that uses sunlight "
+                        "to build organic compounds. Photosynthesis matters for two vital reasons—it is the primary "
+                        "source of all food on Earth, and it releases oxygen into the atmosphere."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
                         "atmosphere": "forest_canopy",
-                        "subtitle": "From roots underground to sunlit green leaves—let us discover how a living plant works!",
-                        "body_text": "Every part of a plant has an important job: roots drink water from the soil, the stem holds the plant tall and carries liquids, leaves catch sunlight and air, and flowers make seeds.",
-                        "textbook_card": {
-                            "concept_title": "How a Living Plant Works as a Team",
-                            "short_explanation": "A green plant makes its own food from sunlight, water, and air—scientists call food-makers like this autotrophs.",
-                            "detailed_explanation": "A plant has two main teams working together. Underground, the roots grip the soil and sip up water and minerals. Above ground, the stem lifts the leaves into bright sunlight so they can catch light and breathe in carbon dioxide from the air.",
-                            "terminology": [
-                                {"term": "Autotroph", "definition": "A living thing (like a green plant) that makes its own food using sunlight."},
-                                {"term": "Leaf Veins", "definition": "Tiny delivery pipes inside a leaf that bring water in and carry sugar out."},
-                                {"term": "Chlorophyll", "definition": "The bright green helper inside leaf cells that catches sunlight energy."},
+                        "headline": "Photosynthesis in Higher Plants",
+                        "sub": "Section 11.1 — How green plants capture sunlight to synthesise food and release oxygen.",
+                        "textbook_card": _tb(
+                            "Autotrophs & The Physico-Chemical Process",
+                            "Green plants synthesise organic food from sunlight, water, and CO2—sustaining all heterotrophs and releasing atmospheric oxygen.",
+                            "Biology studies life at two levels: organismic ecology and cellular physiology. In Unit 4 (Plant Physiology), we examine photosynthesis at cellular and molecular depth inside flowering plants. Every living form on Earth ultimately traces its energy back to sunlight trapped by chlorophyll.",
+                            [
+                                {"term": "Autotrophs", "definition": "Green plants that synthesise their own organic food through photosynthesis."},
+                                {"term": "Heterotrophs", "definition": "Animals and other organisms that depend on green plants for food."},
+                                {"term": "Photosynthesis", "definition": "A physico-chemical process using light energy to drive synthesis of organic compounds."},
                             ],
-                            "key_takeaway": "Every part of a plant—from roots in the dirt to veins in a leaf—helps bring water, air, and sunlight together.",
-                            "scale_note": "First we look at the whole plant you can see with your eyes. Next, we will zoom all the way down into tiny cells!",
-                            "references": BIOLOGICAL_REFERENCES[:2],
-                        },
+                            "Photosynthesis is the primary source of all food on Earth and releases the oxygen we breathe.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "living-plant", "focus_part": "leaves", "hidden_parts": [], "show_labels": True}
-                    ],
                 },
                 {
-                    "scene_key": "ch01_3d_living_plant",
+                    "scene_key": "ch01-3d-plant",
                     "scene_type": "interactive_3d",
-                    "title": "Explore the 3D Living Plant",
-                    "learning_objective": "Spin the 3D plant, zoom into a leaf, and click each part to learn what it does.",
-                    "narration_text": "Try spinning this 3D plant around! Tap the roots in the soil, follow the green stem up, zoom right into a leaf and its veins, and peek inside a magnified plant cell glowing with green chlorophyll.",
+                    "title": "The Living Flowering Plant in 3D",
+                    "learning_objective": "Observe how roots, stem, leaf veins, and green chlorophyll tissues collaborate.",
+                    "narration_text": (
+                        "Watch this living flowering plant rotate in three dimensions. Underground roots anchor the plant "
+                        "and absorb water and minerals, the stem supports leaves toward incoming sunlight, and green "
+                        "leaf blades packed with chlorophyll carry out photosynthesis. Drag to inspect any part or hide "
+                        "layers with the eye icon."
+                    ),
                     "content": {
-                        "immersive_mode": "3d_exploration",
-                        "narrative_stage": "discovery",
-                        "atmosphere": "forest_canopy",
-                        "asset_3d_id": "living-plant",
-                        "body_text": "Drag to spin the plant, tap any part to highlight it, or click the eye icon beside any part to hide or show it!",
-                        "textbook_card": {
-                            "concept_title": "Plant Parts and Their Jobs",
-                            "short_explanation": "Roots drink water, stems stand tall and carry liquids, leaves catch sunlight, veins deliver supplies, and flowers grow seeds.",
-                            "detailed_explanation": "Notice how the leaves spread out around the stem so they do not block each other's sunlight! Each leaf is thin and wide to catch lots of light. Inside every leaf cell, water fills a storage bubble (vacuole) to keep the leaf perky while green chlorophyll soaks up light.",
-                            "terminology": [
-                                {"term": "Roots", "definition": "Underground branches that hold the plant in place and drink soil water."},
-                                {"term": "Stem", "definition": "The main stalk that lifts leaves toward the sun and holds water pipes."},
-                                {"term": "Plant Cell", "definition": "A tiny building block of a plant with a strong wall and green chloroplasts inside."},
+                        "scene_3d_id": "living-plant",
+                        "textbook_card": _tb(
+                            "Organism-to-Cell Organisation",
+                            "Roots supply water and minerals, stems position leaves into sunlight, and green chlorophyll-rich cells fix CO2.",
+                            "Photosynthesis primarily happens in green leaves, though any green part of the plant containing chloroplasts can photosynthesise. Notice how broad, thin leaf blades and branching vascular veins maximise both light interception and gas exchange.",
+                            [
+                                {"term": "Chlorophyll", "definition": "The primary green pigment inside leaf chloroplasts that absorbs light energy."},
+                                {"term": "Leaf Veins", "definition": "Vascular bundles delivering water via xylem and exporting sugars via phloem."},
                             ],
-                            "key_takeaway": "Every shape on a plant has a reason: flat leaves catch more sun, and branching veins reach every tiny cell.",
-                            "scale_note": "The floating green plant cell next to the leaf is zoomed in about 500 times so you can see inside it easily.",
-                            "references": BIOLOGICAL_REFERENCES[:2],
-                        },
+                            "Plant anatomy is engineered from root to leaf to bring light, water, and CO2 together.",
+                            scale_note="The inset cell next to the leaf is magnified ~500x to reveal internal green chloroplasts.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "living-plant", "focus_part": "leaves", "hidden_parts": [], "show_labels": True}
-                    ],
+                    "visual_actions": [{"action": "show_3d_scene", "asset_id": "living-plant", "focus_part": None, "hidden_parts": [], "show_labels": True}],
                 },
                 {
-                    "scene_key": "ch01_structure_survival",
+                    "scene_key": "ch01-starch-koh-lab",
                     "scene_type": "diagram",
-                    "title": "How Plant Parts Help Each Other",
-                    "learning_objective": "See how roots, stem, leaves, and flowers depend on each other to survive.",
-                    "narration_text": "Watch how the whole plant shares its work. Roots send water upward, the stem lifts leaves into the sunshine, and leaves make sweet food that feeds even the roots down in the dark soil.",
+                    "title": "Variegated Leaf, Black Paper & Half-Leaf KOH Tests",
+                    "learning_objective": "Test experimentally that chlorophyll, sunlight, and CO2 are all required for starch formation.",
+                    "narration_text": (
+                        "Before exploring molecular pathways, verify what classic school experiments prove. Switch between "
+                        "the variegated leaf, the black-paper mask, and the half-leaf potassium hydroxide test tube. "
+                        "Run the iodine starch test to see why only green, sunlit regions exposed to carbon dioxide turn blue-black."
+                    ),
                     "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "explanation",
-                        "atmosphere": "editorial_parchment",
-                        "diagram_id": "plant-parts",
-                        "body_text": "Tap each plant part on the diagram to see how it helps the whole plant stay healthy.",
-                        "textbook_card": {
-                            "concept_title": "Everyone Helps Everyone",
-                            "short_explanation": "No part of a plant can live alone—roots need sugar from leaves, and leaves need water from roots.",
-                            "detailed_explanation": "Because roots live underground in the dark, they cannot catch sunlight to make food. Leaves send sugar down to feed the roots, and roots send fresh water up to keep the leaves cool and full!",
-                            "terminology": [
-                                {"term": "Root System", "definition": "All the roots underground that anchor the plant and absorb water."},
-                                {"term": "Shoot System", "definition": "Everything above ground—stems, leaves, and flowers."},
+                        "diagram_id": "ncert-starch-koh-lab",
+                        "textbook_card": _tb(
+                            "Experimental Proof of Essential Requirements",
+                            "Iodine starch tests prove chlorophyll, light, and CO2 are all essential for photosynthesis.",
+                            "When a variegated leaf or a leaf partially masked with black paper is exposed to light and tested with iodine, starch forms only in the exposed green areas. In the half-leaf experiment, enclosing one half inside a bottle with KOH-soaked cotton removes CO2—so only the half exposed to open air tests positive for starch.",
+                            [
+                                {"term": "Variegated Leaf", "definition": "A leaf having both green (chlorophyll-bearing) and white/yellow (chlorophyll-free) patches."},
+                                {"term": "KOH (Potassium Hydroxide)", "definition": "Chemical soaked into cotton inside the test tube to absorb CO2 from the enclosed air."},
+                                {"term": "Starch Test (Iodine)", "definition": "Turns blue-black where starch has formed and remains yellow-brown where starch is absent."},
                             ],
-                            "key_takeaway": "Making plant food takes teamwork between sunny leaves above ground and thirsty roots below ground.",
-                            "references": BIOLOGICAL_REFERENCES[:2],
-                        },
+                            "Remove any one of chlorophyll, light, or CO2 and starch synthesis stops immediately.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "plant-parts", "title": "Parts of a Flowering Plant", "visible_layers": []}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "ncert-starch-koh-lab", "title": "Starch & KOH Lab"}],
                 },
                 {
-                    "scene_key": "ch01_knowledge_check",
+                    "scene_key": "ch01-quiz",
                     "scene_type": "quiz",
-                    "title": "Quick Check: Living Plant Parts",
-                    "learning_objective": "Check what you learned about plant parts.",
-                    "narration_text": "Time for a quick check! Let us see what you discovered about the living plant.",
+                    "title": "Check: Section 11.1 Foundations",
+                    "learning_objective": "Confirm understanding of the half-leaf KOH and variegated leaf experiments.",
+                    "narration_text": "Let us verify what you observed in the classic variegated leaf and half-leaf KOH starch experiments.",
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "textbook_card": _tb(
+                            "Section 11.1 Quick Check",
+                            "Verify what each classic starch experiment demonstrates.",
+                            "Remember: KOH absorbs CO2, black paper blocks light, and variegated white regions lack chlorophyll.",
+                            [],
+                            "Starch forms strictly where chlorophyll, light, and CO2 are all present simultaneously.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "plant_anatomy_veins",
-                    "difficulty": "foundation",
-                    "prompt_text": "What is the main job of the tiny veins you can see running through a green leaf?",
-                    "options": [
-                        {"id": "a", "label": "Bringing water from the roots to leaf cells and carrying sugar out"},
-                        {"id": "b", "label": "Catching sunlight instead of chlorophyll"},
-                        {"id": "c", "label": "Pulling air directly out of the underground dirt"},
-                        {"id": "d", "label": "Growing flower petals inside the leaf"},
+                _mcq(
+                    "ncert_11_1_koh",
+                    "In the half-leaf experiment, why does the portion of the leaf enclosed inside the test tube with KOH-soaked cotton test negative for starch?",
+                    [
+                        {"id": "a", "label": "KOH absorbs CO2 inside the tube, depriving that half of carbon dioxide"},
+                        {"id": "b", "label": "KOH destroys all chlorophyll pigments inside the leaf"},
+                        {"id": "c", "label": "Glass test tubes block all red and blue wavelengths of sunlight"},
+                        {"id": "d", "label": "Starch dissolves automatically inside closed glass bottles"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Think of leaf veins like tiny water pipes and food highways inside the leaf."],
-                    "explanation_text": "Leaf veins are tiny tubes (xylem and phloem) that bring fresh water from the roots into the leaf and carry newly made sugars out to the rest of the plant.",
-                },
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "chlorophyll_location",
-                    "difficulty": "foundation",
-                    "prompt_text": "Where inside a green plant do we find chlorophyll that catches sunlight?",
-                    "options": [
-                        {"id": "a", "label": "Inside tiny chloroplasts in green leaf cells"},
-                        {"id": "b", "label": "On underground root hairs in the dark soil"},
-                        {"id": "c", "label": "Only on colorful flower petals"},
-                        {"id": "d", "label": "Inside empty dry bark"},
+                    "a",
+                    "Think about what gas potassium hydroxide (KOH) removes from the air inside the test tube.",
+                    "KOH-soaked cotton absorbs CO2 inside the tube. Without CO2, photosynthesis cannot produce starch in the enclosed portion.",
+                ),
+                _mcq(
+                    "ncert_11_1_variegated",
+                    "When a sunlit variegated leaf is tested with iodine, where does the blue-black starch colour appear?",
+                    [
+                        {"id": "a", "label": "Only in the green chlorophyll-containing regions"},
+                        {"id": "b", "label": "Only in the white non-green regions"},
+                        {"id": "c", "label": "Equally across both green and white regions"},
+                        {"id": "d", "label": "Only inside the petiole stalk"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Think about which part of the plant is bright green and loves sunshine!"],
-                    "explanation_text": "Chlorophyll sits inside tiny green parts called chloroplasts within leaf cells, where sunlight shines right onto them.",
-                },
+                    "a",
+                    "Which pigment is present in the green patches but missing in the pale patches?",
+                    "Photosynthesis occurs only in green parts containing chlorophyll in the presence of light.",
+                ),
             ],
         },
+
         # =====================================================================
-        # CHAPTER 02: HOW WATER TRAVELS THROUGH A PLANT
+        # SECTION 11.2: EARLY EXPERIMENTS
         # =====================================================================
         {
             "order": 2,
-            "slug": "photo-ch02-water-transport",
-            "title": "Chapter 02: How Water Travels Through a Plant",
-            "title_ml": "അധ്യായം 02: സസ്യത്തിലൂടെ ജലം എങ്ങനെ സഞ്ചരിക്കുന്നു",
-            "summary": "Follow one drop of water as it climbs from damp soil through fuzzy root hairs, up stem xylem tubes, into leaf veins, and out into the air!",
-            "difficulty": "foundation",
+            "slug": "photosynthesis-ch02-how-water-travels",
+            "title": "11.2 Early Experiments",
+            "title_ml": "11.2 Early Experiments",
+            "summary": (
+                "Re-run the landmark experiments of Priestley (1770), Ingenhousz (1779), Julius von Sachs (1854), "
+                "T.W. Engelmann (1882), and Cornelius van Niel (1931) that revealed how plants release O2 from H2O."
+            ),
+            "difficulty": "beginner",
             "estimated_minutes": 14,
             "objectives": [
-                "Follow water across all 8 stops from soil to the sky.",
-                "Understand how fuzzy root hairs soak up water using osmosis.",
-                "See how xylem tubes and leaf evaporation (transpiration) pull water upward like a straw.",
+                "Explain Joseph Priestley's bell jar experiment (Figure 11.1) with a burning candle, mouse, and mint plant.",
+                "Describe Jan Ingenhousz's sunlight bubble test and Julius von Sachs's discovery of glucose/starch in chloroplasts.",
+                "Explain T.W. Engelmann's prism experiment on Cladophora and Cornelius van Niel's proof that O2 comes from H2O.",
             ],
             "verified_facts": [
-                "Soil water moves into tiny root hairs by osmosis—water naturally flows from wet soil into thirsty root cells.",
-                "Root hairs are super-thin hair-like extensions that give roots huge soaking surface area.",
-                "Xylem are hollow water tubes running from roots up the stem and into leaf veins.",
-                "Water molecules stick to each other (cohesion) so they move up together like a chain.",
-                "When water evaporates out of leaves (transpiration), it gently pulls more water up from the roots.",
+                "Joseph Priestley (1770) showed a mint plant restores air damaged by a burning candle or breathing mouse; he discovered oxygen in 1774.",
+                "Jan Ingenhousz proved sunlight is essential and only green plant parts release O2 bubbles in bright light.",
+                "Julius von Sachs (1854) proved green plants produce glucose in chloroplasts and usually store it as starch.",
+                "T.W. Engelmann split light with a prism onto Cladophora; aerobic bacteria clustered in blue and red light, yielding the first action spectrum.",
+                "Cornelius van Niel studied purple and green sulphur bacteria (using H2S) and inferred that O2 evolved by green plants comes from H2O, not CO2.",
+                "Balanced overall equation: 6 CO2 + 12 H2O --Light--> C6H12O6 + 6 H2O + 6 O2.",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch02_opening",
+                    "scene_key": "ch02-opening",
                     "scene_type": "introduction",
-                    "title": "How Does Water Climb Uphill?",
-                    "learning_objective": "Discover how plants lift water all the way to their top leaves without a heart or pump.",
-                    "narration_text": "Water always falls downward when you pour it—so how does a plant lift water all the way up from the ground to its highest leaves with no heart and no muscles? Let us slice open a plant and watch nature's clever water elevator!",
+                    "title": "Five Experiments That Unlocked Photosynthesis",
+                    "learning_objective": "Trace how simple experiments gradually uncovered the complete equation of photosynthesis.",
+                    "narration_text": (
+                        "Our modern equation for photosynthesis did not appear overnight. Over nearly two centuries, "
+                        "five remarkable scientists—Joseph Priestley, Jan Ingenhousz, Julius von Sachs, T.W. Engelmann, "
+                        "and Cornelius van Niel—each uncovered one crucial piece of the puzzle using candles, bell jars, "
+                        "aquatic shoots, a glass prism, and sulphur bacteria."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
                         "atmosphere": "monsoon_sky",
-                        "subtitle": "From wet soil and fuzzy root hairs up hollow xylem tubes to the leaves.",
-                        "textbook_card": {
-                            "concept_title": "Nature's Giant Drinking Straw",
-                            "short_explanation": "Plants pull water up from wet soil through tiny tubes called xylem when water evaporates from their leaves.",
-                            "detailed_explanation": "Have you ever sipped juice through a straw? When you suck at the top, juice climbs up from the bottom! In a plant, warm sunlight dries tiny bits of water out of the leaves (transpiration). That gentle pull lifts a whole chain of water right up from the roots!",
-                            "terminology": [
-                                {"term": "Osmosis", "definition": "Water naturally moving from a wetter place (moist soil) into a thirstier place (inside root hair cells)."},
-                                {"term": "Root Hairs", "definition": "Tiny hair-like fingers on roots that soak up water fast."},
-                                {"term": "Xylem", "definition": "Hollow plant tubes that carry water strictly upward from roots to leaves."},
-                                {"term": "Transpiration", "definition": "Water turning into invisible vapour and floating out of tiny pores in leaves."},
+                        "headline": "Early Experiments",
+                        "sub": "Section 11.2 — From Priestley's 1770 bell jar to van Niel's balanced equation.",
+                        "textbook_card": _tb(
+                            "From Bell Jars to the Balanced Equation",
+                            "Five classic experiments revealed air restoration, sunlight, starch in chloroplasts, blue/red action peaks, and water as the oxygen source.",
+                            "By the mid-19th century, scientists wrote CO2 + H2O -> [CH2O] + O2. Cornelius van Niel's study of purple and green sulphur bacteria (2H2A + CO2 -> 2A + CH2O + H2O) revealed that hydrogen from water reduces CO2 and that evolved O2 originates entirely from H2O—giving the true equation 6CO2 + 12H2O -> C6H12O6 + 6H2O + 6O2.",
+                            [
+                                {"term": "Action Spectrum", "definition": "Graph showing the rate of photosynthesis across visible wavelengths—first observed by Engelmann using aerobic bacteria."},
+                                {"term": "Hydrogen Donor", "definition": "H2O in green plants (oxidised to O2) vs. H2S in purple and green sulphur bacteria (oxidised to sulphur/sulphate)."},
                             ],
-                            "key_takeaway": "Leaves pull water upward like a drinking straw—water travels up through xylem from soil to sky!",
-                            "scale_note": "The blue beads in our 3D model show the real direction water flows inside the plant—real water molecules are millions of times smaller.",
-                            "references": BIOLOGICAL_REFERENCES[:2],
-                        },
+                            "The oxygen released during photosynthesis comes from water (H2O), proven later using radioisotopes.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "plant-water-transport", "focus_part": "root_hairs", "hidden_parts": [], "show_labels": True}
-                    ],
                 },
                 {
-                    "scene_key": "ch02_3d_cutaway",
-                    "scene_type": "interactive_3d",
-                    "title": "3D Plant Cutaway: Watch Water Climb!",
-                    "learning_objective": "See water moving upward from soil through root hairs, stem xylem, leaf veins, and out as vapour.",
-                    "narration_text": "Look inside this 3D cutaway plant. Blue water slips into the fuzzy root hairs, enters the hollow xylem straws in the stem, branches into the leaf veins, and drifts into the air as water vapour.",
-                    "content": {
-                        "immersive_mode": "3d_exploration",
-                        "narrative_stage": "demonstration",
-                        "atmosphere": "monsoon_sky",
-                        "asset_3d_id": "plant-water-transport",
-                        "body_text": "Try the camera buttons (Root Hairs, Stem Xylem, Leaf Veins), hide layers with the eye buttons, or slide Transpiration Pull Rate!",
-                        "textbook_card": {
-                            "concept_title": "Why the Water Chain Never Breaks",
-                            "short_explanation": "Water molecules hold hands tightly (cohesion) and hug the xylem walls (adhesion), forming an unbroken column.",
-                            "detailed_explanation": "Because water molecules attract each other like tiny magnets, pulling one water molecule out of a leaf gently tugs the next one up behind it—all the way down through the stem to the roots in the soil!",
-                            "terminology": [
-                                {"term": "Cohesion", "definition": "Water molecules sticking to each other like holding hands in a chain."},
-                                {"term": "Adhesion", "definition": "Water molecules gently clinging to the inside walls of xylem tubes."},
-                            ],
-                            "key_takeaway": "Water always climbs UP in xylem: soil → root hairs → root tissues → stem xylem → leaf veins → leaf cells → transpiration.",
-                            "scale_note": "Each glowing blue drop stands for billions of real water molecules moving together.",
-                            "references": BIOLOGICAL_REFERENCES[:2],
-                        },
-                    },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "plant-water-transport", "focus_part": "xylem", "hidden_parts": [], "show_labels": True}
-                    ],
-                },
-                {
-                    "scene_key": "ch02_follow_water_molecule",
+                    "scene_key": "ch02-early-lab",
                     "scene_type": "diagram",
-                    "title": "Ride Along With One Water Molecule (8 Stops)",
-                    "learning_objective": "Follow one H₂O molecule across all 8 stops from soil to sky.",
-                    "narration_text": "Now let us follow one single water molecule on its eight-stop trip! Tap any numbered stop to see how it enters a root hair by osmosis, rides up the xylem, visits a green leaf cell, and floats away in transpiration.",
+                    "title": "Interactive Lab: Priestley, Ingenhousz, Engelmann & van Niel",
+                    "learning_objective": "Simulate Figure 11.1 Priestley's bell jar, Ingenhousz's aquatic bubbles, and Engelmann's prism.",
+                    "narration_text": (
+                        "Step inside the historical laboratory! First, place or remove the mint plant inside Priestley's "
+                        "bell jar and watch the candle flame and mouse respond. Next, switch to Ingenhousz's aquatic "
+                        "plant in sunlight versus darkness, then examine Engelmann's prism spectrum on Cladophora and "
+                        "van Niel's H2O versus H2S comparison."
+                    ),
                     "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "student_interaction",
-                        "atmosphere": "monsoon_sky",
-                        "diagram_id": "water-transport-pathway",
-                        "body_text": "Click any of the 8 stations—or press Play Journey—to follow one H₂O molecule from the soil all the way to the air.",
-                        "textbook_card": {
-                            "concept_title": "All 8 Stops of a Water Molecule",
-                            "short_explanation": "1. Soil → 2. Root hairs → 3. Root tissues → 4. Xylem entry → 5. Up the stem → 6. Leaf veins → 7. Leaf cells → 8. Transpiration.",
-                            "detailed_explanation": "Once water reaches a leaf cell at Stop 7, a small share goes into chloroplasts to help make food in photosynthesis. Most of it evaporates into the air at Stop 8—which keeps the pull going so fresh water keeps climbing!",
-                            "terminology": [
-                                {"term": "Water Potential", "definition": "How freely water can move—water always moves from wet soil toward drier air."},
+                        "diagram_id": "ncert-early-experiments-lab",
+                        "textbook_card": _tb(
+                            "Figure 11.1 & Landmark Discoveries",
+                            "Interact with Priestley's bell jar, Ingenhousz's bubbles, Engelmann's bacteria clusters, and van Niel's equation.",
+                            "Why are 12 molecules of H2O written as substrate in 6CO2 + 12H2O -> C6H12O6 + 6H2O + 6O2? Because all 6 O2 molecules (12 oxygen atoms) evolved into the air come exclusively from the 12 water molecules split during the light reaction, while 6 new water molecules form during carbohydrate synthesis.",
+                            [
+                                {"term": "Joseph Priestley (1770)", "definition": "Showed mint plants restore air fouled by burning candles or breathing mice; discovered O2 in 1774."},
+                                {"term": "Jan Ingenhousz (1779)", "definition": "Showed sunlight is essential and only green parts release O2 bubbles."},
+                                {"term": "Julius von Sachs (1854)", "definition": "Proved glucose is made in green chloroplasts and stored as starch."},
+                                {"term": "T.W. Engelmann (1843-1909)", "definition": "Used a prism, Cladophora, and aerobic bacteria to map blue and red O2-evolution peaks."},
                             ],
-                            "key_takeaway": "Evaporation at the top of the leaf is what pulls fresh water up from the ground.",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "6 CO2 + 12 H2O --Light--> C6H12O6 + 6 H2O + 6 O2 is a multistep process where O2 comes from H2O.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "water-transport-pathway", "title": "Water Ascent: Soil to Leaf Transpiration", "visible_layers": []}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "ncert-early-experiments-lab", "title": "Early Experiments Lab"}],
                 },
                 {
-                    "scene_key": "ch02_quiz",
-                    "scene_type": "quiz",
-                    "title": "Quick Check: How Water Travels",
-                    "learning_objective": "Check your understanding of osmosis, root hairs, xylem, and transpiration.",
-                    "narration_text": "Let us try two quick questions about how water climbs through a plant!",
+                    "scene_key": "ch02-3d-water",
+                    "scene_type": "interactive_3d",
+                    "title": "3D Water Delivery to Green Leaves",
+                    "learning_objective": "Visualise how higher plants supply the 12 H2O substrate molecules from soil to leaf.",
+                    "narration_text": (
+                        "Because water is the hydrogen donor that splits to release oxygen, higher plants must lift "
+                        "continuous water columns from soil through root hairs and xylem vessels straight up into leaf "
+                        "veins. Observe this auto-rotating cutaway specimen."
+                    ),
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "scene_3d_id": "plant-water-transport",
+                        "textbook_card": _tb(
+                            "Supplying Water to the Photosynthetic Machinery",
+                            "Root hairs absorb soil water by osmosis and xylem transports it upward to leaf mesophyll cells.",
+                            "Continuous transpiration from leaves pulls water upward through xylem vessels, ensuring mesophyll chloroplasts stay hydrated and supplied with H2O for photolysis.",
+                            [
+                                {"term": "Xylem Vessels", "definition": "Hollow vascular conduits transporting water and minerals from roots to leaves."},
+                                {"term": "Photolysis of Water", "definition": "Light-driven splitting of H2O releasing electrons, protons, and O2 gas."},
+                            ],
+                            "Every molecule of atmospheric O2 released by a leaf starts as liquid water absorbed by the roots.",
+                        ),
+                    },
+                    "visual_actions": [{"action": "show_3d_scene", "asset_id": "plant-water-transport", "focus_part": None, "hidden_parts": [], "show_labels": True}],
+                },
+                {
+                    "scene_key": "ch02-quiz",
+                    "scene_type": "quiz",
+                    "title": "Check: Section 11.2 Early Experiments",
+                    "learning_objective": "Check mastery of Priestley, Engelmann, and van Niel's conclusions.",
+                    "narration_text": "Test your grasp of what Engelmann and Cornelius van Niel proved about photosynthesis.",
+                    "content": {
+                        "textbook_card": _tb(
+                            "Section 11.2 Quick Check",
+                            "Connect each scientist to their breakthrough observation.",
+                            "Priestley -> air restoration; Ingenhousz -> sunlight & green parts; Sachs -> glucose/starch; Engelmann -> blue/red action spectrum; van Niel -> O2 comes from H2O.",
+                            [],
+                            "Oxygen evolved in photosynthesis comes from splitting H2O, not from CO2.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "osmosis_root_hairs",
-                    "difficulty": "foundation",
-                    "prompt_text": "How does water move from wet soil into a plant's tiny root hairs?",
-                    "options": [
-                        {"id": "a", "label": "By osmosis—water naturally moves into the thirstier root hair cells"},
-                        {"id": "b", "label": "By tiny muscles pumping water underground"},
-                        {"id": "c", "label": "By sunlight shining under the dirt"},
-                        {"id": "d", "label": "By flowers pulling rain down the stem"},
+                _mcq(
+                    "ncert_11_2_vanniel",
+                    "Based on his studies of purple and green sulphur bacteria (which use H2S instead of H2O), what milestone conclusion did Cornelius van Niel make about green plants?",
+                    [
+                        {"id": "a", "label": "The O2 released by green plants comes from H2O, not from CO2"},
+                        {"id": "b", "label": "Green plants release sulphur instead of oxygen in dim light"},
+                        {"id": "c", "label": "Oxygen is formed directly by splitting carbon dioxide"},
+                        {"id": "d", "label": "Plants do not require water to make carbohydrates"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Remember the special word for water moving into root hairs across their thin skin."],
-                    "explanation_text": "Root hairs have minerals and sugars inside, so water from the moist soil flows right into them naturally by osmosis!",
-                },
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "xylem_transpiration_pull",
-                    "difficulty": "standard",
-                    "prompt_text": "What pulls the water column up through the xylem tubes to the leaves?",
-                    "options": [
-                        {"id": "a", "label": "Transpiration—water evaporating from leaves pulls cohesive water molecules upward"},
-                        {"id": "b", "label": "Gravity pushing water upward"},
-                        {"id": "c", "label": "Oxygen bubbles blowing up from the dirt"},
-                        {"id": "d", "label": "Waxy leaf skin squeezing the stem"},
+                    "a",
+                    "When H2S is the hydrogen donor, sulphur is released instead of O2. What replaces H2S in green plants?",
+                    "Because sulphur bacteria oxidised H2S to sulphur/sulphate without releasing O2, van Niel inferred that green plants oxidise H2O to O2—later confirmed using radioisotopes.",
+                ),
+                _mcq(
+                    "ncert_11_2_engelmann",
+                    "In T.W. Engelmann's prism experiment with Cladophora and aerobic bacteria, where did the bacteria accumulate most densely?",
+                    [
+                        {"id": "a", "label": "In the green and yellow regions of the spectrum"},
+                        {"id": "b", "label": "Mainly in the blue and red regions of the split spectrum"},
+                        {"id": "c", "label": "Only in complete darkness away from the prism"},
+                        {"id": "d", "label": "Uniformly across every wavelength with no peaks"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Think about sipping through a drinking straw—what happens at the top of the leaf?"],
-                    "explanation_text": "When water evaporates from leaves through transpiration, it pulls the chain of water molecules right up the xylem tubes!",
-                },
+                    "b",
+                    "Aerobic bacteria gather wherever the green alga releases the most O2.",
+                    "Bacteria clustered densely in the blue and red light regions where chlorophyll absorbs maximally and evolves the most oxygen—forming the first action spectrum.",
+                ),
             ],
         },
+
         # =====================================================================
-        # CHAPTER 03: INSIDE THE LEAF
+        # SECTION 11.3: WHERE DOES PHOTOSYNTHESIS TAKE PLACE?
         # =====================================================================
         {
             "order": 3,
-            "slug": "photo-ch03-inside-the-leaf",
-            "title": "Chapter 03: Inside the Leaf",
-            "title_ml": "അധ്യായം 03: ഇലയുടെ ഉള്ളിലേക്ക്",
-            "summary": "Zoom right inside a paper-thin leaf! Slice it open to see all 11 real layers—from its waxy raincoat on top to tiny breathing pores underneath.",
-            "difficulty": "standard",
+            "slug": "photosynthesis-ch03-inside-the-leaf",
+            "title": "11.3 Where Does Photosynthesis Take Place?",
+            "title_ml": "11.3 Where Does Photosynthesis Take Place?",
+            "summary": (
+                "Explore leaf mesophyll cells, see how chloroplasts align parallel or perpendicular to light, "
+                "and inspect the 3D chloroplast ultrastructure (Figure 11.2) showing clear division of labour."
+            ),
+            "difficulty": "beginner",
             "estimated_minutes": 15,
             "objectives": [
-                "Find all 11 layers inside a leaf: cuticle, upper epidermis, palisade mesophyll, spongy mesophyll, air spaces, vein, xylem, phloem, lower epidermis, guard cells, and stomata.",
-                "See why the top skin is clear and why tall palisade cells sit right underneath it.",
-                "Understand how spongy air spaces, veins, and stomata let air and water meet inside the leaf.",
+                "Inspect a 3D dicot leaf cross-section showing mesophyll cells packed with chloroplasts.",
+                "Explain when chloroplasts align parallel versus perpendicular to mesophyll cell walls.",
+                "Identify all 8 structures of NCERT Figure 11.2 inside the 3D chloroplast and distinguish light reactions from carbon reactions.",
             ],
             "verified_facts": [
-                "The waxy cuticle is a waterproof raincoat that stops the leaf from drying out.",
-                "The upper epidermis is a clear window layer that lets sunlight shine right through.",
-                "Palisade mesophyll are tall, tightly packed green cells full of chloroplasts that catch the most light.",
-                "Spongy mesophyll has round cells with open air spaces so CO2 gas can float around easily.",
-                "Leaf veins have xylem on top (bringing water in) and phloem on bottom (carrying sugar out).",
-                "The lower epidermis has tiny pores called stomata controlled by paired guard cells.",
+                "Photosynthesis occurs mainly in green leaves (and other green plant parts) inside mesophyll cell chloroplasts.",
+                "Chloroplasts align parallel to cell walls in low/moderate light for maximum absorption, and perpendicular along side walls in intense light to prevent photodamage.",
+                "NCERT Figure 11.2 chloroplast parts: outer membrane, inner membrane, stromal lamella, grana, stroma, ribosomes, starch granule, and lipid droplet.",
+                "Division of labour: the membrane system (grana & stromal lamellae) traps light and makes ATP & NADPH (light reactions); the stroma runs enzymatic carbon reactions synthesising sugar & starch.",
+                "Calling carbon reactions 'dark reactions' is only a convention—they do not require darkness and depend on light-reaction products (ATP & NADPH).",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch03_opening",
+                    "scene_key": "ch03-opening",
                     "scene_type": "introduction",
-                    "title": "A Busy City Hidden Inside a Leaf",
-                    "learning_objective": "Picture a paper-thin leaf as a layered miniature solar factory.",
-                    "narration_text": "Hold a leaf between your fingers—it feels thinner than a sheet of paper! Yet zoom in with a microscope, and it is a busy multi-story building with eleven special layers built to catch light, hold water, and let air move inside.",
+                    "title": "Inside Green Leaves & Mesophyll Chloroplasts",
+                    "learning_objective": "Understand the division of labour inside the chloroplast.",
+                    "narration_text": (
+                        "Where does photosynthesis actually take place? Inside the mesophyll cells of green leaves, "
+                        "dozens of chloroplasts line up along the cell walls to capture the optimum amount of sunlight. "
+                        "Within every chloroplast there is a clear division of labour: the membrane system runs light "
+                        "reactions, while the surrounding stroma fluid runs carbon reactions to build sugars."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
                         "atmosphere": "forest_canopy",
-                        "subtitle": "Let us slice open a leaf and explore all 11 microscopic layers inside!",
-                        "textbook_card": {
-                            "concept_title": "Why a Leaf Has So Many Layers",
-                            "short_explanation": "Even though a leaf is thinner than a fingernail, every layer inside has a special job to help make food.",
-                            "detailed_explanation": "Top to bottom, a leaf works like a smart greenhouse: a waxy raincoat seals in water, clear window cells let sunbeams in, tall green palisade cells catch light, spongy rooms let air swirl around, veins deliver water and carry away sugar, and tiny bottom doors let gases in and out!",
-                            "terminology": [
-                                {"term": "Mesophyll", "definition": "The 'middle of the leaf' where most green food-making cells live."},
-                                {"term": "Cuticle", "definition": "A thin, shiny waxy coat on top of the leaf that keeps water from drying out."},
+                        "headline": "Where Does Photosynthesis Take Place?",
+                        "sub": "Section 11.3 — Mesophyll alignment, Figure 11.2 chloroplast ultrastructure, and division of labour.",
+                        "textbook_card": _tb(
+                            "Division of Labour Within the Chloroplast",
+                            "Grana and stromal lamellae trap light to make ATP and NADPH; the stroma matrix uses them to synthesise sugars and starch.",
+                            "Although carbon reactions in the stroma are not directly driven by photons, they depend completely on ATP and NADPH produced by the membrane light reactions. Calling them 'dark reactions' is purely a historical convention—it must never be misunderstood to mean they happen in the dark.",
+                            [
+                                {"term": "Light Reactions", "definition": "Directly light-driven photochemical reactions in thylakoid membranes generating ATP, NADPH, and O2."},
+                                {"term": "Carbon (Dark) Reactions", "definition": "Enzymatic biosynthetic reactions in the stroma using ATP and NADPH to fix CO2 into sugar and starch."},
+                                {"term": "Mesophyll Cells", "definition": "Chloroplast-rich photosynthetic tissue inside leaves."},
                             ],
-                            "key_takeaway": "Because a leaf is super thin, sunlight and carbon dioxide only have to travel a tiny distance to reach green cells.",
-                            "scale_note": "A whole leaf cross-section is only about 0.3 millimeters thick—about as thick as three sheets of paper!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "Membranes trap light and make ATP + NADPH; the stroma synthesises sugar and starch.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "leaf-cross-section", "focus_part": "palisade_mesophyll", "hidden_parts": [], "show_labels": True}
-                    ],
                 },
                 {
-                    "scene_key": "ch03_3d_leaf_section",
+                    "scene_key": "ch03-3d-chloroplast",
                     "scene_type": "interactive_3d",
-                    "title": "3D Leaf Cross-Section: Explore All 11 Layers",
-                    "learning_objective": "Inspect every real layer inside a 3D slice of a leaf, including xylem on top of phloem inside the vein.",
-                    "narration_text": "Look inside this 3D block sliced from a green leaf. On top sits the shiny cuticle and clear upper skin. Right below stand tall palisade cells packed with green chloroplasts. Below them are round spongy cells, open air spaces, a vein with blue xylem above orange phloem, and a stomatal door on the bottom.",
+                    "title": "3D Chloroplast Ultrastructure (Figure 11.2)",
+                    "learning_objective": "Inspect outer/inner membranes, grana, stromal lamellae, stroma, ribosomes, starch granules, and lipid droplets.",
+                    "narration_text": (
+                        "Watch this hyperrealistic 3D cutaway of a chloroplast matching NCERT Figure 11.2. Notice the "
+                        "double outer and inner membrane envelope, stacked disc-like grana connected by flat stromal "
+                        "lamellae, and the stroma matrix holding ribosomes, white starch granules, and golden lipid "
+                        "droplets. Click any structure or hide the outer membranes with the eye icon."
+                    ),
                     "content": {
-                        "immersive_mode": "3d_exploration",
-                        "narrative_stage": "discovery",
-                        "atmosphere": "forest_canopy",
-                        "asset_3d_id": "leaf-cross-section",
-                        "body_text": "Tap any layer to inspect it, click Explode to pull the layers apart, or use the eye icon to hide a layer and peek behind it!",
-                        "textbook_card": {
-                            "concept_title": "Meeting All 11 Structures Inside a Leaf",
-                            "short_explanation": "Cuticle, upper epidermis, palisade mesophyll, spongy mesophyll, air spaces, vein, xylem, phloem, lower epidermis, guard cells, and stomata.",
-                            "detailed_explanation": "Look at the round vein on the right: blue xylem tubes sit in the upper half bringing fresh water from the roots, while amber phloem tubes sit in the lower half carrying sweet food back out to the stem!",
-                            "terminology": [
-                                {"term": "Palisade Mesophyll", "definition": "Tall upright cells right under the top skin—packed with chloroplasts to catch sunlight."},
-                                {"term": "Spongy Mesophyll", "definition": "Loosely spaced round cells with big air pockets between them for gas movement."},
-                                {"term": "Xylem & Phloem", "definition": "The two delivery pipes inside a vein: xylem brings water in, phloem carries sugar out."},
+                        "scene_3d_id": "chloroplast-3d",
+                        "textbook_card": _tb(
+                            "Figure 11.2 — Section of a Chloroplast",
+                            "A double-membrane organelle housing a stacked thylakoid membrane system suspended in enzyme-rich stroma.",
+                            "Hide the outer and inner membranes using the eye toggle to inspect the internal grana stacks, stromal lamellae bridges, 70S ribosomes, starch granules, and lipid droplets.",
+                            [
+                                {"term": "Grana", "definition": "Stacks of thylakoid membranes where both PS II and PS I trap light energy."},
+                                {"term": "Stromal Lamellae", "definition": "Flat membrane bridges joining grana across the stroma."},
+                                {"term": "Stroma", "definition": "Aqueous matrix containing Calvin cycle enzymes, ribosomes, starch granules, and lipid droplets."},
                             ],
-                            "key_takeaway": "Every layer sits in the smartest spot: clear glass on top for sunlight, air doors underneath where it is cooler!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "The chloroplast separates photochemical energy capture (membranes) from sugar synthesis (stroma).",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "leaf-cross-section", "focus_part": "palisade_mesophyll", "hidden_parts": [], "show_labels": True}
-                    ],
+                    "visual_actions": [{"action": "show_3d_scene", "asset_id": "chloroplast-3d", "focus_part": None, "hidden_parts": [], "show_labels": True}],
                 },
                 {
-                    "scene_key": "ch03_histology_hotspots",
+                    "scene_key": "ch03-alignment-lab",
                     "scene_type": "diagram",
-                    "title": "Slice Open the Leaf: Interactive 11-Part Inspector",
-                    "learning_objective": "Slide open the leaf and click every structure to learn its role.",
-                    "narration_text": "Use the Cut Open Leaf slider to peel open the leaf yourself! Then tap any of the eleven parts—like the waxy cuticle, palisade cells, xylem, phloem, or guard cells—to light it up and see what it does.",
+                    "title": "Interactive Lab: Chloroplast Alignment & Division of Labour",
+                    "learning_objective": "Test how chloroplasts re-orient along mesophyll cell walls as light intensity changes.",
+                    "narration_text": (
+                        "Drag the incident sunlight slider from low light to intense noon sun and watch the chloroplasts "
+                        "reposition inside the mesophyll cell. In dim light, they align flat and parallel to capture "
+                        "every photon; in blinding sunlight, they move perpendicular along the side walls to protect "
+                        "chlorophyll from photodamage."
+                    ),
                     "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "student_interaction",
-                        "atmosphere": "editorial_parchment",
-                        "diagram_id": "leaf-cross-section-lab",
-                        "body_text": "Move the Cut Open Leaf slider and click any of the 11 labels to highlight that part.",
-                        "textbook_card": {
-                            "concept_title": "Why Most Pores Sit Under the Leaf",
-                            "short_explanation": "The underside of a leaf is cooler and shadier, so keeping stomata underneath saves precious water.",
-                            "detailed_explanation": "Sunlight shines straight down on the top of a leaf, making the top warmer. By sealing the top with a waxy cuticle and placing breathing pores (stomata) mostly on the cooler underside, the plant can take in carbon dioxide without drying out too fast!",
-                            "terminology": [
-                                {"term": "Upper & Lower Epidermis", "definition": "The protective top and bottom skin layers of a leaf."},
-                                {"term": "Guard Cells & Stomata", "definition": "Two bean-shaped cells that open and close a tiny breathing hole (stoma)."},
+                        "diagram_id": "ncert-chloroplast-alignment-lab",
+                        "textbook_card": _tb(
+                            "Mesophyll Chloroplast Orientation",
+                            "Parallel alignment maximises light absorption in weak light; perpendicular alignment shields against excessive light.",
+                            "NCERT asks: 'When will chloroplasts align with their flat surfaces parallel to the walls, and when perpendicular to incident light?' Under weak/moderate light they spread parallel along upper and lower walls; under intense light they line up perpendicularly along vertical side walls.",
+                            [
+                                {"term": "Parallel Alignment", "definition": "Flat surface facing incoming weak light for maximum absorption."},
+                                {"term": "Perpendicular Alignment", "definition": "Edge-on alignment along side walls in intense sunlight to prevent photo-oxidation."},
                             ],
-                            "key_takeaway": "Sunlight enters from the top, air enters from the bottom, and veins connect to the middle!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "Chloroplasts actively reposition along mesophyll walls to receive optimum—not excessive—light.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "leaf-cross-section-lab", "title": "Histological Cross-Section of a Dicot Leaf", "visible_layers": []}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "ncert-chloroplast-alignment-lab", "title": "Chloroplast Alignment Lab"}],
                 },
                 {
-                    "scene_key": "ch03_quiz",
-                    "scene_type": "quiz",
-                    "title": "Quick Check: Inside the Leaf",
-                    "learning_objective": "Check what you learned about leaf layers.",
-                    "narration_text": "Let us check how well you know the hidden layers inside a leaf!",
+                    "scene_key": "ch03-3d-leaf",
+                    "scene_type": "interactive_3d",
+                    "title": "3D Dicot Leaf Tissue Cross-Section",
+                    "learning_objective": "Locate mesophyll cells, vascular veins, and stomata inside the living leaf.",
+                    "narration_text": (
+                        "Step back to the whole leaf tissue block in 3D. Below the waxy cuticle and transparent upper "
+                        "epidermis sit vertical palisade mesophyll cells and airy spongy mesophyll cells surrounding "
+                        "the central vein."
+                    ),
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "scene_3d_id": "leaf-cross-section",
+                        "textbook_card": _tb(
+                            "Leaf Architecture Supporting Chloroplasts",
+                            "Transparent epidermis transmits sunlight directly to chloroplast-dense mesophyll layers.",
+                            "Air spaces in the spongy mesophyll connect lower stomatal pores to every photosynthetic cell, while xylem delivers water and phloem exports sucrose.",
+                            [
+                                {"term": "Palisade Mesophyll", "definition": "Upper columnar cells densely packed with chloroplasts."},
+                                {"term": "Spongy Mesophyll", "definition": "Loosely arranged cells creating internal CO2 diffusion air spaces."},
+                            ],
+                            "Every tissue layer in a leaf cooperates to deliver sunlight, water, and CO2 to chloroplasts.",
+                        ),
+                    },
+                    "visual_actions": [{"action": "show_3d_scene", "asset_id": "leaf-cross-section", "focus_part": None, "hidden_parts": [], "show_labels": True}],
+                },
+                {
+                    "scene_key": "ch03-quiz",
+                    "scene_type": "quiz",
+                    "title": "Check: Section 11.3 Chloroplast Structure",
+                    "learning_objective": "Verify light-reaction vs stroma division of labour and chloroplast alignment.",
+                    "narration_text": "Check your understanding of chloroplast division of labour and why 'dark reaction' is a misnomer.",
+                    "content": {
+                        "textbook_card": _tb(
+                            "Section 11.3 Quick Check",
+                            "Distinguish the roles of grana membranes and the stroma matrix.",
+                            "Membrane system -> light trapping, ATP & NADPH synthesis. Stroma -> enzymatic sugar/starch synthesis.",
+                            [],
+                            "Carbon reactions happen in the stroma and depend on light-reaction ATP and NADPH.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "palisade_mesophyll_function",
-                    "difficulty": "standard",
-                    "prompt_text": "Which layer of tall upright cells right below the top skin holds the most chloroplasts to catch sunlight?",
-                    "options": [
-                        {"id": "a", "label": "Palisade mesophyll"},
-                        {"id": "b", "label": "Waxy cuticle"},
-                        {"id": "c", "label": "Xylem water pipes"},
-                        {"id": "d", "label": "Lower epidermis"},
+                _mcq(
+                    "ncert_11_3_division",
+                    "Within a chloroplast, where are ATP and NADPH synthesised, and where are enzymatic reactions that build sugar and starch located?",
+                    [
+                        {"id": "a", "label": "ATP & NADPH in the membrane system (grana/lamellae); sugar synthesis in the stroma"},
+                        {"id": "b", "label": "ATP & NADPH in the stroma; sugar synthesis inside the outer membrane"},
+                        {"id": "c", "label": "Both processes occur strictly inside the lipid droplets"},
+                        {"id": "d", "label": "Both processes occur exclusively on the outer epidermis"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Think of the tall green tower cells standing side by side near the top of the leaf."],
-                    "explanation_text": "Palisade mesophyll cells stand tall right under the clear upper epidermis and are packed with chloroplasts to catch maximum sunlight!",
-                },
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "spongy_air_spaces",
-                    "difficulty": "standard",
-                    "prompt_text": "Why are there open air spaces between the spongy mesophyll cells?",
-                    "options": [
-                        {"id": "a", "label": "So carbon dioxide gas can float easily from the stomata to green leaf cells"},
-                        {"id": "b", "label": "To store hard rocks inside the leaf"},
-                        {"id": "c", "label": "To block sunlight from getting in"},
-                        {"id": "d", "label": "To catch rainwater from the sky"},
+                    "a",
+                    "Recall the clear division of labour described in NCERT Section 11.3.",
+                    "The membrane system (grana and stromal lamellae) traps light and synthesises ATP and NADPH, while enzymatic reactions in the stroma synthesise sugar and starch.",
+                ),
+                _mcq(
+                    "ncert_11_3_dark_misnomer",
+                    "Why should 'dark reactions' (carbon reactions) NOT be taken to mean that they occur only in darkness?",
+                    [
+                        {"id": "a", "label": "Because they depend directly on ATP and NADPH produced by light reactions"},
+                        {"id": "b", "label": "Because stroma enzymes are destroyed if the leaf enters darkness"},
+                        {"id": "c", "label": "Because CO2 enters leaves exclusively at midnight"},
+                        {"id": "d", "label": "Because dark reactions directly absorb 680 nm photons"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Gases move super fast through open air spaces!"],
-                    "explanation_text": "Air spaces inside the spongy layer act like open hallways so CO₂ entering through stomata can quickly reach every green cell.",
-                },
+                    "a",
+                    "What happens to sugar synthesis shortly after light is switched off?",
+                    "Carbon reactions are not directly photon-driven, but they rapidly stop once light-generated ATP and NADPH run out.",
+                ),
             ],
         },
+
         # =====================================================================
-        # CHAPTER 04: THE CHLOROPLAST
+        # SECTION 11.4: HOW MANY TYPES OF PIGMENTS ARE INVOLVED?
         # =====================================================================
         {
             "order": 4,
-            "slug": "photo-ch04-the-chloroplast",
-            "title": "Chapter 04: The Chloroplast",
-            "title_ml": "അധ്യായം 04: ഹരിതകണം (ക്ലോറോപ്ലാസ്റ്റ്)",
-            "summary": "Shrink down and fly inside a real 3D chloroplast—see its double wall, stacked pancake-like thylakoids (grana), liquid stroma, and glowing chlorophyll!",
-            "difficulty": "standard",
+            "slug": "photosynthesis-ch04-the-chloroplast",
+            "title": "11.4 Pigments in Photosynthesis",
+            "title_ml": "11.4 Pigments in Photosynthesis",
+            "summary": (
+                "Separate the four leaf pigments by paper chromatography (Chlorophyll a, Chlorophyll b, "
+                "Xanthophylls, and Carotenoids) and compare absorption vs. action spectra (Figures 11.3a, b, c)."
+            ),
+            "difficulty": "intermediate",
             "estimated_minutes": 13,
             "objectives": [
-                "Spot the outer membrane, inner membrane, stroma, thylakoids, grana, thylakoid membrane, and pigments.",
-                "Learn the two workspaces inside a chloroplast: thylakoids catch light, and stroma builds sugars.",
-                "See how chlorophyll pigments sit on thylakoid membranes to absorb light energy.",
+                "Name the four leaf pigments separated by paper chromatography and their exact chromatogram colours.",
+                "Interpret NCERT Figures 11.3a, 11.3b, and 11.3c to explain why Chlorophyll a is the chief pigment.",
+                "Explain the dual role of accessory pigments: widening absorption range and protecting Chlorophyll a from photo-oxidation.",
             ],
             "verified_facts": [
-                "A chloroplast has two protective skins: an outer membrane and an inner membrane.",
-                "The stroma is the warm, enzyme-rich liquid filling the inside of the chloroplast.",
-                "Thylakoids are flat green discs stacked like neat piles of coins called grana.",
-                "Chlorophyll and other light-catching pigments sit inside the thylakoid membrane.",
-                "Stacking thylakoids into grana packs tons of sunlight-catching surface into a tiny space.",
+                "Paper chromatography reveals four leaf pigments: Chlorophyll a (bright or blue-green), Chlorophyll b (yellow-green), Xanthophylls (yellow), and Carotenoids (yellow to yellow-orange).",
+                "Chlorophyll a is the most abundant plant pigment in the world and the chief pigment associated with photosynthesis.",
+                "Maximum absorption by Chlorophyll a and maximum rate of photosynthesis (action spectrum) both peak in the blue and red regions.",
+                "Because action and Chlorophyll a absorption spectra do not overlap 1-to-1, accessory pigments (Chl b, xanthophylls, carotenoids) absorb additional wavelengths and transfer energy to Chl a.",
+                "Accessory pigments also shield Chlorophyll a from photo-oxidation.",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch04_opening",
+                    "scene_key": "ch04-opening",
                     "scene_type": "introduction",
-                    "title": "Inside the Leaf's Tiny Solar Kitchen",
-                    "learning_objective": "See that a chloroplast is not a plain green ball—it has detailed rooms inside!",
-                    "narration_text": "One single green leaf cell can hold fifty to a hundred chloroplasts! If you shrink down and step inside one, you will see it is not a plain green ball—it has two outer walls, neat stacks of green coin-like discs, and a busy liquid space all around them.",
+                    "title": "Four Pigments Behind Every Shade of Green",
+                    "learning_objective": "Identify the four photosynthetic pigments separated by paper chromatography.",
+                    "narration_text": (
+                        "Have you ever wondered why leaves show so many shades of green—even on the same plant? "
+                        "Paper chromatography reveals that leaf colour is not due to a single pigment, but four: "
+                        "bright blue-green Chlorophyll a, yellow-green Chlorophyll b, yellow xanthophylls, and "
+                        "yellow-orange carotenoids."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
                         "atmosphere": "forest_canopy",
-                        "subtitle": "Double walls, coin-like stacks called grana, enzyme-rich stroma, and light-catching chlorophyll.",
-                        "textbook_card": {
-                            "concept_title": "Two Rooms Inside Every Chloroplast",
-                            "short_explanation": "A chloroplast has flat stacked discs (thylakoids) that catch sunlight, surrounded by liquid (stroma) where sugars are built.",
-                            "detailed_explanation": "Imagine a mini kitchen with two stations: Station 1 is the tall green stacks of discs called grana (made of thylakoids), where chlorophyll catches light energy. Station 2 is the watery stroma all around the stacks, where enzymes use that energy to build plant food!",
-                            "terminology": [
-                                {"term": "Thylakoid", "definition": "A flat, coin-shaped green sac inside a chloroplast that holds chlorophyll."},
-                                {"term": "Grana", "definition": "Neat vertical stacks of thylakoid discs (one stack is called a granum)."},
-                                {"term": "Stroma", "definition": "The clear, enzyme-filled fluid surrounding the grana where sugars are made."},
+                        "headline": "Photosynthetic Pigments",
+                        "sub": "Section 11.4 — Paper chromatography & Figures 11.3a, 11.3b, and 11.3c.",
+                        "textbook_card": _tb(
+                            "Paper Chromatography of Leaf Pigments",
+                            "Leaves contain four pigment classes: Chlorophyll a (chief pigment) plus three accessory pigments.",
+                            "Pigments are molecules that absorb light at specific visible wavelengths (VIBGYOR, 400-700 nm). Chlorophyll a is the chief reaction pigment, while Chlorophyll b, xanthophylls, and carotenoids act as accessory pigments transferring captured energy to Chlorophyll a and protecting it from photo-oxidation.",
+                            [
+                                {"term": "Chlorophyll a", "definition": "Bright or blue-green in chromatograms; the chief photosynthetic pigment."},
+                                {"term": "Chlorophyll b", "definition": "Yellow-green accessory pigment broadening light capture."},
+                                {"term": "Xanthophylls", "definition": "Yellow accessory pigments aiding energy transfer and photoprotection."},
+                                {"term": "Carotenoids", "definition": "Yellow to yellow-orange accessory pigments shielding Chl a from photo-oxidation."},
                             ],
-                            "key_takeaway": "Thylakoid stacks catch sunlight; the surrounding stroma builds the sugar!",
-                            "scale_note": "A real chloroplast is tiny—about 50 of them lined up would only match the width of one human hair!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "Accessory pigments widen the usable sunlight spectrum and protect Chlorophyll a from photo-oxidation.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "chloroplast-3d", "focus_part": "grana", "hidden_parts": [], "show_labels": True}
-                    ],
                 },
                 {
-                    "scene_key": "ch04_3d_chloroplast",
-                    "scene_type": "interactive_3d",
-                    "title": "Zoom Inside the 3D Chloroplast",
-                    "learning_objective": "Explore all 7 parts of a real cutaway chloroplast and watch light energy hit the pigment spots.",
-                    "narration_text": "Fly right inside this open 3D chloroplast! Click the outer and inner walls, peek at the stacks of thylakoids called grana connected by bridges, inspect the stroma fluid, and watch golden light packets land right on the chlorophyll pigments.",
+                    "scene_key": "ch04-spectra-lab",
+                    "scene_type": "diagram",
+                    "title": "Interactive Lab: Absorption vs. Action Spectrum (Fig. 11.3)",
+                    "learning_objective": "Compare Chlorophyll a, Chlorophyll b, and Carotenoid absorption against photosynthetic rate.",
+                    "narration_text": (
+                        "Explore NCERT Figures 11.3a, b, and c interactively. Sweep the wavelength slider from 400 to "
+                        "700 nanometres. Notice the twin absorption peaks in the blue and red regions, the low absorption "
+                        "trough in green light around 535 nanometres, and why photosynthesis continues across intermediate "
+                        "wavelengths thanks to accessory pigments."
+                    ),
                     "content": {
-                        "immersive_mode": "3d_exploration",
-                        "narrative_stage": "discovery",
-                        "atmosphere": "lab_obsidian",
-                        "asset_3d_id": "chloroplast-3d",
-                        "body_text": "Click 'Zoom Inside Stroma' or 'Pigment Complexes', tap any part, or hide the outer membrane with the eye icon to see better!",
-                        "textbook_card": {
-                            "concept_title": "Why Thylakoids Stack Like Pancakes",
-                            "short_explanation": "Stacking flat thylakoid discs packs a huge amount of chlorophyll into a tiny space so the plant can catch more sun.",
-                            "detailed_explanation": "Chlorophyll molecules do not float loosely around. They are tucked right inside the thylakoid membrane! When a tiny packet of sunlight (a photon) hits chlorophyll, it energizes electrons and kick-starts photosynthesis.",
-                            "terminology": [
-                                {"term": "Outer & Inner Membrane", "definition": "The double wall protecting the chloroplast and controlling what moves in and out."},
-                                {"term": "Thylakoid Membrane", "definition": "The skin of each green disc where chlorophyll pigments sit."},
-                                {"term": "Photosynthetic Pigments", "definition": "Color molecules like chlorophyll that soak up light energy."},
+                        "diagram_id": "sunlight-absorption-spectrum",
+                        "textbook_card": _tb(
+                            "Figures 11.3a, 11.3b & 11.3c Explained",
+                            "Maximum photosynthesis matches Chlorophyll a absorption peaks in blue and red light, broadened by accessory pigments.",
+                            "Figure 11.3c superimposes the action spectrum of photosynthesis on Chlorophyll a's absorption spectrum. They match closely in blue and red—confirming Chl a as chief pigment—yet there is no complete 1-to-1 overlap because Chl b, xanthophylls, and carotenoids harvest additional wavelengths.",
+                            [
+                                {"term": "Absorption Spectrum", "definition": "Graph of how strongly each pigment absorbs light across 400-700 nm (Fig. 11.3a)."},
+                                {"term": "Action Spectrum", "definition": "Graph of photosynthesis rate (measured by O2 release) across wavelengths (Fig. 11.3b)."},
+                                {"term": "Photo-oxidation", "definition": "Light-induced oxidative damage to chlorophyll prevented by carotenoid accessory pigments."},
                             ],
-                            "key_takeaway": "More stacked thylakoids = more chlorophyll = more sunlight captured!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "Blue and red light drive peak photosynthesis; green light is largely reflected and transmitted.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "chloroplast-3d", "focus_part": "photosynthetic_pigments", "hidden_parts": [], "show_labels": True}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "sunlight-absorption-spectrum", "title": "Absorption & Action Spectra"}],
                 },
                 {
-                    "scene_key": "ch04_quiz",
+                    "scene_key": "ch04-quiz",
                     "scene_type": "quiz",
-                    "title": "Quick Check: The Chloroplast",
-                    "learning_objective": "Verify the roles of grana, thylakoid membranes, and stroma.",
-                    "narration_text": "Let us see how well you remember the parts inside a chloroplast!",
+                    "title": "Check: Section 11.4 Photosynthetic Pigments",
+                    "learning_objective": "Apply NCERT Exercise 5 on Chlorophyll a vs accessory pigments.",
+                    "narration_text": "Now answer NCERT's thought experiment comparing Chlorophyll a and accessory pigments.",
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "textbook_card": _tb(
+                            "Section 11.4 Quick Check",
+                            "Verify the unique role of Chlorophyll a versus accessory pigments.",
+                            "NCERT Exercise 5 asks: could a plant with abundant Chlorophyll b but zero Chlorophyll a carry out photosynthesis? No—only Chl a forms the reaction centre!",
+                            [],
+                            "Chlorophyll a is irreplaceable as the chief reaction centre; accessory pigments boost efficiency and photoprotection.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "chloroplast_grana_thylakoids",
-                    "difficulty": "standard",
-                    "prompt_text": "What are the coin-like stacks of flat thylakoid discs inside a chloroplast called?",
-                    "options": [
-                        {"id": "a", "label": "Grana"},
-                        {"id": "b", "label": "Stomata"},
-                        {"id": "c", "label": "Xylem tubes"},
-                        {"id": "d", "label": "Cuticles"},
+                _mcq(
+                    "ncert_11_4_ex5",
+                    "NCERT Exercise 5: Suppose a plant had high concentrations of Chlorophyll b but completely lacked Chlorophyll a. Would it carry out photosynthesis?",
+                    [
+                        {"id": "a", "label": "No—Chlorophyll a is the chief pigment forming the reaction centre; accessory pigments only transfer energy to it"},
+                        {"id": "b", "label": "Yes—Chlorophyll b directly splits water without Chlorophyll a"},
+                        {"id": "c", "label": "Yes—Carotenoids can replace Chlorophyll a as the reaction centre"},
+                        {"id": "d", "label": "Yes, but only in green light at 540 nm"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Think of neat stacks of green coins inside the chloroplast—one stack is a granum."],
-                    "explanation_text": "Flat thylakoid discs stack up like coins into grana, giving the chloroplast lots of room to hold chlorophyll!",
-                },
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "chloroplast_stroma_role",
-                    "difficulty": "standard",
-                    "prompt_text": "Where inside the chloroplast are the green chlorophyll pigments located?",
-                    "options": [
-                        {"id": "a", "label": "Inside the thylakoid membrane"},
-                        {"id": "b", "label": "Outside the plant in the dirt"},
-                        {"id": "c", "label": "Floating in empty leaf air spaces"},
-                        {"id": "d", "label": "On top of the waxy cuticle"},
+                    "a",
+                    "Which single pigment forms the actual reaction centre in both PS I and PS II?",
+                    "Photosynthesis requires Chlorophyll a at the reaction centre. Chlorophyll b, xanthophylls, and carotenoids are accessory pigments that capture extra wavelengths and protect Chl a from photo-oxidation.",
+                ),
+                _mcq(
+                    "ncert_11_4_chrom",
+                    "In a paper chromatogram of leaf pigments, what colours identify Chlorophyll a and Chlorophyll b respectively?",
+                    [
+                        {"id": "a", "label": "Chlorophyll a: bright or blue-green; Chlorophyll b: yellow-green"},
+                        {"id": "b", "label": "Chlorophyll a: yellow-orange; Chlorophyll b: bright red"},
+                        {"id": "c", "label": "Chlorophyll a: pure yellow; Chlorophyll b: blue-violet"},
+                        {"id": "d", "label": "Both pigments appear identical dark brown"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Look at the glowing golden spots sitting on the green stacked discs in the 3D chloroplast."],
-                    "explanation_text": "Chlorophyll pigments are embedded right inside the thylakoid membrane so they can pass captured light energy straight to the reaction centers.",
-                },
+                    "a",
+                    "Recall the four chromatogram band colours in Section 11.4.",
+                    "Paper chromatography separates Chlorophyll a (bright/blue-green), Chlorophyll b (yellow-green), xanthophylls (yellow), and carotenoids (yellow to yellow-orange).",
+                ),
             ],
         },
+
         # =====================================================================
-        # CHAPTER 05: HOW PLANTS CAPTURE SUNLIGHT
+        # SECTION 11.5: WHAT IS LIGHT REACTION?
         # =====================================================================
         {
             "order": 5,
-            "slug": "photo-ch05-capturing-sunlight",
-            "title": "Chapter 05: How Plants Capture Sunlight",
-            "title_ml": "അധ്യായം 05: സസ്യങ്ങൾ സൂര്യപ്രകാശം എങ്ങനെ പിടിച്ചെടുക്കുന്നു",
-            "summary": "Shine rainbow colors onto a leaf! See which colors chlorophyll absorbs, which pass through, and why green light bounces back to your eyes.",
-            "difficulty": "standard",
-            "estimated_minutes": 13,
+            "slug": "photosynthesis-ch05-how-plants-capture-sunlight",
+            "title": "11.5 What Is Light Reaction?",
+            "title_ml": "11.5 What Is Light Reaction?",
+            "summary": (
+                "Discover the photochemical phase: Light Harvesting Complexes (antennae, Figure 11.4), "
+                "and the distinct Chlorophyll a reaction centres P680 (PS II) and P700 (PS I)."
+            ),
+            "difficulty": "intermediate",
+            "estimated_minutes": 12,
             "objectives": [
-                "Tell the difference between absorbed light, reflected light, and transmitted light.",
-                "Explain why green leaves look green to our eyes.",
-                "See how chlorophyll a, chlorophyll b, and carotenoids work together to catch blue and red light.",
+                "List the four core events of the photochemical light reaction.",
+                "Explain how the Light Harvesting Complex (LHC / antennae) funnels photon energy into the reaction centre (Figure 11.4).",
+                "Contrast Photosystem II (P680) and Photosystem I (P700), including why they are numbered by discovery order.",
             ],
             "verified_facts": [
-                "White sunlight is actually a mix of rainbow colors from violet and blue to green, yellow, and red.",
-                "Chlorophyll strongly absorbs blue and red light to power photosynthesis.",
-                "Chlorophyll barely absorbs green light—instead, green light bounces off (reflects) and passes through (transmits).",
-                "That bounced green light travels into our eyes, which is why healthy plants look green!",
+                "Light reactions (photochemical phase) include light absorption, water splitting, oxygen release, and formation of high-energy ATP and NADPH.",
+                "Pigments are organised into two discrete Light Harvesting Complexes (LHC) inside Photosystem I (PS I) and Photosystem II (PS II).",
+                "PS I and PS II are named in the sequence of their discovery, NOT the sequence in which they function during the light reaction.",
+                "Each LHC has hundreds of protein-bound pigment molecules forming antennae around a single Chlorophyll a reaction centre.",
+                "PS I reaction centre Chlorophyll a peaks at 700 nm (P700); PS II reaction centre peaks at 680 nm (P680).",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch05_opening",
+                    "scene_key": "ch05-opening",
                     "scene_type": "introduction",
-                    "title": "The Secret Reason Leaves Are Green!",
-                    "learning_objective": "Discover that leaves look green because they bounce green light away, not because they eat it.",
-                    "narration_text": "Here is a fun surprise: sunlight looks white, yet it hides every color of the rainbow! When sunlight hits a leaf, chlorophyll drinks up blue and red light—and bounces green light right back to your eyes. That is why leaves look green!",
+                    "title": "The Photochemical Phase & Two Photosystems",
+                    "learning_objective": "Understand the four outputs of light reactions and how PS II and PS I are organised.",
+                    "narration_text": (
+                        "The light reaction—also called the photochemical phase—does four essential jobs: absorbing "
+                        "light, splitting water, releasing oxygen, and forming high-energy ATP and NADPH. To capture "
+                        "photons efficiently, thylakoid membranes organise hundreds of pigment molecules into two "
+                        "discrete Light Harvesting Complexes: Photosystem I and Photosystem II."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
-                        "atmosphere": "forest_canopy",
-                        "subtitle": "Absorbed, reflected, and transmitted light—let us see how leaves play with rainbow colors!",
-                        "textbook_card": {
-                            "concept_title": "Why Do Plants Look Green?",
-                            "short_explanation": "Chlorophyll soaks up blue and red sunlight for energy, while bouncing green light away to our eyes.",
-                            "detailed_explanation": "When a sunbeam hits a leaf, three things happen: (1) Absorbed light gets soaked up by chlorophyll to power food-making; (2) Reflected light bounces off the leaf into your eyes so you see its color; (3) Transmitted light passes straight through the leaf (that is why leaves glow green when the sun shines behind them!).",
-                            "terminology": [
-                                {"term": "Absorbed Light", "definition": "Light energy soaked up by chlorophyll—mostly blue and red colors."},
-                                {"term": "Reflected Light", "definition": "Light that bounces off a leaf into your eyes—mostly green!"},
-                                {"term": "Transmitted Light", "definition": "Light that passes right through a thin leaf."},
+                        "atmosphere": "sunlit_meadow",
+                        "headline": "What Is Light Reaction?",
+                        "sub": "Section 11.5 — Light Harvesting Complexes (Figure 11.4), P680, and P700.",
+                        "textbook_card": _tb(
+                            "Photosystems I & II and Their Antennae",
+                            "Hundreds of antenna pigments harvest light and pass excitation energy to one central Chlorophyll a reaction centre.",
+                            "Note an important naming fact: PS I and PS II are numbered in the order scientists discovered them—NOT the order they operate! In non-cyclic electron flow, PS II (P680) acts first and PS I (P700) acts second.",
+                            [
+                                {"term": "LHC (Antennae)", "definition": "Hundreds of protein-bound pigment molecules absorbing varied wavelengths to boost efficiency."},
+                                {"term": "Reaction Centre", "definition": "The single Chlorophyll a molecule at each photosystem's core that launches excited electrons."},
+                                {"term": "P680 (PS II)", "definition": "Photosystem II reaction centre Chlorophyll a with absorption maximum at 680 nm."},
+                                {"term": "P700 (PS I)", "definition": "Photosystem I reaction centre Chlorophyll a with absorption peak at 700 nm."},
                             ],
-                            "key_takeaway": "Green is the color chlorophyll uses the LEAST—so green bounces back to your eyes!",
-                            "scale_note": "The curves in the next lab show real light measurements for Chlorophyll a, Chlorophyll b, and Carotenoids.",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "Antennae capture diverse wavelengths; the single Chl a reaction centre (P680 or P700) converts light into excited electrons.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "sunlight-absorption-spectrum", "title": "Photosynthetic Pigment Absorption Spectrum (400–700 nm)", "visible_layers": []}
-                    ],
                 },
                 {
-                    "scene_key": "ch05_sunlight_lab",
+                    "scene_key": "ch05-lhc-lab",
                     "scene_type": "diagram",
-                    "title": "Play With Sunlight Colors on a Leaf!",
-                    "learning_objective": "Test Blue, Green, Red, and White light beams and see how chlorophyll reacts.",
-                    "narration_text": "Try clicking Blue, Green, and Red light—or slide the color bar yourself! Watch how blue and red beams get soaked right into the leaf, while green light bounces off toward your eyes.",
+                    "title": "Interactive Animation: Light Harvesting Complex (Figure 11.4)",
+                    "learning_objective": "Observe photons striking antenna pigments, resonance transfer to P680/P700, and electron ejection.",
+                    "narration_text": (
+                        "Watch NCERT Figure 11.4 in live motion. Fire a photon onto the antenna pigments and follow the "
+                        "energy hopping from molecule to molecule until it hits the central Chlorophyll a reaction centre—"
+                        "boosting an excited electron straight up to the primary electron acceptor. Toggle between PS II "
+                        "P680 and PS I P700."
+                    ),
                     "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "student_interaction",
-                        "atmosphere": "lab_obsidian",
-                        "diagram_id": "sunlight-absorption-spectrum",
-                        "body_text": "Click White Sunlight, Blue 440 nm, Green 535 nm, or Red 665 nm—or drag the wavelength slider to test every rainbow color!",
-                        "textbook_card": {
-                            "concept_title": "A Team of Light-Catching Pigments",
-                            "short_explanation": "Chlorophyll a, chlorophyll b, and yellow-orange carotenoids team up to grab as many useful colors as possible.",
-                            "detailed_explanation": "Chlorophyll a loves violet-blue and deep red light. Chlorophyll b catches slightly different blue and red shades, and carotenoids catch blue-green light and act like sunglasses protecting the leaf! In autumn, when green chlorophyll fades away, those yellow and orange carotenoids show through!",
-                            "terminology": [
-                                {"term": "Chlorophyll a & b", "definition": "The two main green pigments that absorb blue and red light."},
-                                {"term": "Carotenoids", "definition": "Yellow-orange helper pigments that catch extra light and protect the leaf."},
+                        "diagram_id": "ncert-lhc-photosystems-lab",
+                        "textbook_card": _tb(
+                            "Figure 11.4 — The Light Harvesting Complex",
+                            "Photon -> Antenna Pigment Molecules -> Single Chl a Reaction Centre -> Primary Electron Acceptor.",
+                            "Because each LHC bundles hundreds of pigment molecules with proteins, the photosystem captures far more incoming light energy than a lone chlorophyll molecule ever could.",
+                            [
+                                {"term": "Primary Acceptor", "definition": "The specialised electron-accepting molecule positioned directly above the reaction centre."},
+                                {"term": "Excitation", "definition": "Light energy boosts an electron in P680 or P700 into a higher-energy orbital."},
                             ],
-                            "key_takeaway": "Blue and red light power photosynthesis best; green light is mostly reflected and transmitted.",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "PS II peaks at 680 nm (P680); PS I peaks at 700 nm (P700).",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "sunlight-absorption-spectrum", "title": "Photosynthetic Pigment Absorption Spectrum (400–700 nm)", "visible_layers": []}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "ncert-lhc-photosystems-lab", "title": "LHC Antenna Lab"}],
                 },
                 {
-                    "scene_key": "ch05_quiz",
+                    "scene_key": "ch05-quiz",
                     "scene_type": "quiz",
-                    "title": "Quick Check: Sunlight & Colors",
-                    "learning_objective": "Check why leaves look green.",
-                    "narration_text": "Quick check! Let us see if you can explain why plants appear green.",
+                    "title": "Check: Section 11.5 Light Harvesting Complexes",
+                    "learning_objective": "Verify P680 vs P700 peaks and the discovery-order naming rule.",
+                    "narration_text": "Check your knowledge of Photosystem I, Photosystem II, and the Light Harvesting Complex.",
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "textbook_card": _tb(
+                            "Section 11.5 Quick Check",
+                            "Match each photosystem to its exact reaction centre absorption peak.",
+                            "PS I -> P700 (700 nm); PS II -> P680 (680 nm). Named by discovery sequence, not functional sequence.",
+                            [],
+                            "Each photosystem's reaction centre is a single Chlorophyll a molecule.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "why_plants_appear_green",
-                    "difficulty": "standard",
-                    "prompt_text": "Why do healthy plant leaves look green to our eyes in sunlight?",
-                    "options": [
-                        {"id": "a", "label": "Chlorophyll absorbs blue and red light, and reflects green light back to our eyes"},
-                        {"id": "b", "label": "Chlorophyll absorbs only green light and bounces blue and red away"},
-                        {"id": "c", "label": "Sunlight only contains the color green"},
-                        {"id": "d", "label": "Water inside the stem glows green"},
+                _mcq(
+                    "ncert_11_5_peaks",
+                    "Which reaction centre absorption peaks correctly match Photosystem I (PS I) and Photosystem II (PS II)?",
+                    [
+                        {"id": "a", "label": "PS I has P700 (700 nm); PS II has P680 (680 nm)"},
+                        {"id": "b", "label": "PS I has P680 (680 nm); PS II has P700 (700 nm)"},
+                        {"id": "c", "label": "Both PS I and PS II absorb maximally at 550 nm green light"},
+                        {"id": "d", "label": "PS I uses Chlorophyll b as its reaction centre; PS II uses xanthophyll"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Remember: we see the color of light that bounces OFF an object into our eyes!"],
-                    "explanation_text": "Chlorophyll uses blue and red light for energy, so green light bounces off the leaf into your eyes—making plants look green!",
-                },
+                    "a",
+                    "Remember: PS I was discovered first (P700) and PS II second (P680).",
+                    "In PS I, the single reaction centre Chlorophyll a peaks at 700 nm (P700), while in PS II it peaks at 680 nm (P680).",
+                ),
             ],
         },
+
         # =====================================================================
-        # CHAPTER 06: HOW CARBON DIOXIDE ENTERS THE PLANT
+        # SECTION 11.6: THE ELECTRON TRANSPORT, PHOTOPHOSPHORYLATION & CHEMIOSMOSIS
         # =====================================================================
         {
             "order": 6,
-            "slug": "photo-ch06-stomata-and-co2",
-            "title": "Chapter 06: How Carbon Dioxide Enters the Plant",
-            "title_ml": "അധ്യായം 06: കാർബൺ ഡൈ ഓക്സൈഡ് സസ്യത്തിലേക്ക് എങ്ങനെ പ്രവേശിക്കുന്നു",
-            "summary": "Zoom onto the underside of a leaf to watch tiny breathing doors (stomata) open and close—letting CO₂ in while trying not to lose too much water!",
-            "difficulty": "standard",
-            "estimated_minutes": 13,
+            "slug": "photosynthesis-ch06-how-co2-enters",
+            "title": "11.6 Electron Transport & Chemiosmosis",
+            "title_ml": "11.6 Electron Transport & Chemiosmosis",
+            "summary": (
+                "Follow the Z-scheme (Fig. 11.5), water splitting at PS II, cyclic (Fig. 11.6) vs. non-cyclic "
+                "photophosphorylation, and chemiosmotic ATP synthesis via CF0-CF1 ATP synthase (Fig. 11.7)."
+            ),
+            "difficulty": "intermediate",
+            "estimated_minutes": 18,
             "objectives": [
-                "Spot guard cells and the stomatal pore on the bottom of a leaf.",
-                "Watch how filling guard cells with water makes the pore curve open, and losing water closes it.",
-                "Understand why opening stomata lets CO₂ in, O₂ out, and a lot of water vapour escape faster.",
+                "Trace uphill and downhill redox electron transport in the Z-scheme from PS II to NADP+ (Figure 11.5).",
+                "Write the water-splitting reaction (2H2O -> 4H+ + O2 + 4e-) on the inner lumen side of PS II.",
+                "Compare non-cyclic photophosphorylation (grana: ATP + NADPH) with cyclic photophosphorylation (stroma lamellae: ATP only, Figure 11.6).",
+                "Explain the three causes of the lumen proton gradient and how CF0-CF1 ATP synthase builds ATP (Figure 11.7).",
             ],
             "verified_facts": [
-                "Stomata are tiny pores mostly on the underside of leaves, each framed by two bean-shaped guard cells.",
-                "When guard cells fill up with water (turgid), they bend apart and open the pore.",
-                "When water runs low, guard cells go soft (flaccid) and close the pore to save water.",
-                "Through open stomata, CO2 enters, O2 exits, and water vapour escapes—and water vapour escapes much faster than CO2 enters.",
+                "Z-scheme: PS II (P680) excites electrons uphill to an acceptor -> downhill through cytochromes ETS to PS I (P700) -> excited uphill to acceptor -> downhill to NADP+ forming NADPH + H+.",
+                "Splitting of water on the inner (lumen) side of PS II: 2 H2O -> 4 H+ + O2 + 4 e-, replacing electrons lost from PS II.",
+                "Non-cyclic photophosphorylation uses both PS II and PS I in grana to synthesise both ATP and NADPH + H+.",
+                "Cyclic photophosphorylation occurs in stroma lamellae (which lack PS II and NADP reductase) or at wavelengths >680 nm, cycling electrons in PS I to make ATP only.",
+                "Chemiosmotic Hypothesis (Fig. 11.7): Lumen H+ increases due to (a) water splitting in lumen, (b) H-carrier (plastoquinone) pumping H+ from stroma to lumen, and (c) NADP reductase consuming stroma H+.",
+                "Protons diffuse from lumen back to stroma through the transmembrane CF0 channel of ATP synthase, triggering a conformational change in CF1 that catalyses ATP synthesis.",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch06_opening",
+                    "scene_key": "ch06-opening",
                     "scene_type": "introduction",
-                    "title": "Tiny Living Doors Under Every Leaf",
-                    "learning_objective": "See how stomata balance breathing in carbon dioxide with saving water.",
-                    "narration_text": "Flip a leaf over and zoom way in! Covering the underside are thousands of tiny living doors called stomata. Two bean-shaped guard cells open each door to let carbon dioxide air in—and close it tight when the plant gets too thirsty!",
+                    "title": "The Z-Scheme, Photophosphorylation & Proton Gradient",
+                    "learning_objective": "Connect electron transport, water splitting, and chemiosmotic ATP synthesis.",
+                    "narration_text": (
+                        "When P680 in Photosystem II absorbs 680 nanometre red light, excited electrons jump uphill to "
+                        "an acceptor, glide downhill along cytochromes to Photosystem I, leap uphill again at 700 "
+                        "nanometres, and finally reduce NADP plus to NADPH. Plotted on a redox potential scale, this "
+                        "path traces the famous Z-scheme—while simultaneously pumping protons into the thylakoid lumen "
+                        "to spin ATP synthase."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
-                        "atmosphere": "forest_canopy",
-                        "subtitle": "Guard cells, stomatal pores, CO₂ coming in, O₂ leaving, and water vapour escaping.",
-                        "textbook_card": {
-                            "concept_title": "The Plant's Tricky Trade-Off",
-                            "short_explanation": "Open stomata let CO₂ air inside to make food, let O₂ out, and also let lots of water vapour escape.",
-                            "detailed_explanation": "Here is the plant's daily puzzle: inside a leaf it is super humid (almost 100% damp), while outside air is much drier and has very little CO₂. So whenever a stoma opens, water vapour rushes out much faster than CO₂ drifts in! That is why plants close their stomata when soil gets dry.",
-                            "terminology": [
-                                {"term": "Stomata", "definition": "Tiny adjustable pores on a leaf that let gases enter and leave."},
-                                {"term": "Guard Cells", "definition": "Two curved gatekeeper cells that open and close each stoma."},
-                                {"term": "Turgor", "definition": "Water fullness inside a cell—full guard cells bend open; soft ones close shut!"},
+                        "atmosphere": "sunlit_meadow",
+                        "headline": "Electron Transport & Chemiosmosis",
+                        "sub": "Section 11.6 — Z-Scheme (Fig. 11.5), Cyclic Flow (Fig. 11.6), and CF0-CF1 ATP Synthase (Fig. 11.7).",
+                        "textbook_card": _tb(
+                            "Z-Scheme, Splitting of Water & Chemiosmosis",
+                            "Light excites electrons through PS II and PS I, splits water in the lumen, builds a proton gradient, and drives CF0-CF1 ATP synthase.",
+                            "Three simultaneous actions create a high proton concentration (low pH) inside the thylakoid lumen compared to the stroma: (a) water splitting releases H+ inside the lumen, (b) plastoquinone carries H+ from stroma into the lumen, and (c) stroma-side NADP reductase consumes stroma H+ to form NADPH + H+. Breakdown of this gradient through CF0-CF1 ATP synthase produces ATP.",
+                            [
+                                {"term": "Z-Scheme (Fig. 11.5)", "definition": "Characteristic Z-shaped electron flow path on a redox potential scale from PS II to NADP+."},
+                                {"term": "Cyclic Photophosphorylation", "definition": "PS I-only electron loop in stroma lamellae (lacking PS II & NADP reductase) making only ATP."},
+                                {"term": "CF0-CF1 ATP Synthase", "definition": "CF0 forms the transmembrane proton channel; CF1 protrudes into the stroma and synthesises ATP."},
                             ],
-                            "key_takeaway": "Stomata do more than one job: they let CO₂ in, release O₂, and control water loss—and gases do not move at the same speed!",
-                            "scale_note": "Stomata are microscopic—dozens can fit on the tip of a sharp pencil!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "Chemiosmosis requires four things: a membrane, a proton pump, a proton gradient, and ATP synthase.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "stomata-closeup", "focus_part": "guard_cells", "hidden_parts": [], "show_labels": True}
-                    ],
                 },
                 {
-                    "scene_key": "ch06_3d_stomata",
+                    "scene_key": "ch06-3d-thylakoid",
                     "scene_type": "interactive_3d",
-                    "title": "3D Close-Up: Watch Stomata Open and Close",
-                    "learning_objective": "Inspect guard cells, the pore, CO₂ entering, O₂ leaving, and faster H₂O vapour escaping in 3D.",
-                    "narration_text": "Watch these two green guard cells gently bend open and pull closer! Notice grey carbon dioxide drifting down inside, green oxygen floating out, and a busy stream of blue water vapour rising out even faster.",
+                    "title": "3D Thylakoid Membrane & Rotating ATP Synthase",
+                    "learning_objective": "Inspect PS II, water-splitting complex, Cyt b6f, PS I, FNR, and rotating CF0-CF1 ATP synthase in 3D.",
+                    "narration_text": (
+                        "Explore this hyperrealistic auto-rotating 3D model of the thylakoid phospholipid bilayer. "
+                        "Watch electrons stream from Photosystem II through Cytochrome b6f to Photosystem I, oxygen "
+                        "bubbles drift off the lumen water-splitting complex, and protons rush through the rotating "
+                        "CF0-CF1 ATP synthase turbine into the stroma."
+                    ),
                     "content": {
-                        "immersive_mode": "3d_exploration",
-                        "narrative_stage": "demonstration",
-                        "atmosphere": "forest_canopy",
-                        "asset_3d_id": "stomata-closeup",
-                        "body_text": "Spin around the leaf surface, click any gas stream or guard cell, or hide parts with the eye buttons!",
-                        "textbook_card": {
-                            "concept_title": "How Guard Cells Open Like Balloons",
-                            "short_explanation": "When morning light arrives, guard cells take in water and swell up—their thicker inner wall makes them curve apart!",
-                            "detailed_explanation": "Imagine taping a thick strip of tape along one side of a balloon and blowing it up: it bends into a banana shape! Guard cells have a thicker inner wall facing the pore, so when water fills them up, they bow outward and open the doorway.",
-                            "terminology": [
-                                {"term": "Turgid (Full)", "definition": "Plump with water—guard cells curve apart so the pore opens."},
-                                {"term": "Flaccid (Soft)", "definition": "Low on water—guard cells flatten together so the pore closes."},
+                        "scene_3d_id": "thylakoid-reactions",
+                        "textbook_card": _tb(
+                            "Figure 11.7 — 3D Molecular Machinery",
+                            "Embedded protein complexes span the thylakoid membrane separating stroma (low H+) from lumen (high H+).",
+                            "Notice the orientation: the water-splitting complex sits on the inner lumen side of PS II, while NADP reductase (FNR) and the CF1 catalytic head of ATP synthase face outward into the stroma so ATP and NADPH are released right where the Calvin cycle needs them.",
+                            [
+                                {"term": "Water Splitting", "definition": "2 H2O -> 4 H+ + O2 + 4 e- on the inner lumen side of PS II."},
+                                {"term": "Thylakoid Lumen", "definition": "Interior space where H+ ions accumulate (measurable drop in pH)."},
                             ],
-                            "key_takeaway": "Water pressure inside guard cells acts like the hinge that opens and shuts every stoma!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "Unlike mitochondria (where H+ accumulates in the intermembrane space), chloroplasts accumulate H+ inside the thylakoid lumen.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "stomata-closeup", "focus_part": "stomatal_pore", "hidden_parts": [], "show_labels": True}
-                    ],
+                    "visual_actions": [{"action": "show_3d_scene", "asset_id": "thylakoid-reactions", "focus_part": None, "hidden_parts": [], "show_labels": True}],
                 },
                 {
-                    "scene_key": "ch06_stomata_lab",
+                    "scene_key": "ch06-light-lab",
                     "scene_type": "diagram",
-                    "title": "Open & Close the Stomata Yourself!",
-                    "learning_objective": "Slide guard cell water fullness up and down to compare CO₂, O₂, and water vapour flow.",
-                    "narration_text": "Now you control the guard cells! Slide water fullness up for a sunny watered morning, then slide it down for a dry afternoon—and watch what happens to carbon dioxide, oxygen, and water vapour.",
+                    "title": "Interactive Lab: Z-Scheme, Cyclic Flow & Chemiosmosis",
+                    "learning_objective": "Step interactively through every phase of the light-dependent membrane reactions.",
+                    "narration_text": (
+                        "Step through the five molecular stages inside the thylakoid membrane—from 680 nanometre photon "
+                        "excitation and water photolysis through Cytochrome b6f proton pumping, PS I NADPH production, "
+                        "and chemiosmotic ATP synthesis."
+                    ),
                     "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "student_interaction",
-                        "atmosphere": "editorial_parchment",
-                        "diagram_id": "stomata-gas-exchange",
-                        "body_text": "Try Bright Morning, Warm Noon, and Drought / Night—or drag the slider yourself!",
-                        "textbook_card": {
-                            "concept_title": "Different Gases, Different Speeds",
-                            "short_explanation": "Water vapour escapes much faster than CO₂ enters because the inside of the leaf is wet while air has only a tiny bit of CO₂.",
-                            "detailed_explanation": "During a hot drought, closing the stomata stops the plant from wilting—even though it has to pause taking in fresh CO₂ until water returns.",
-                            "terminology": [
-                                {"term": "Gas Exchange", "definition": "CO₂ moving into the leaf while O₂ and water vapour move out."},
+                        "diagram_id": "light-dependent-reactions",
+                        "textbook_card": _tb(
+                            "Cyclic vs. Non-Cyclic Photophosphorylation",
+                            "Grana membranes carry out non-cyclic flow (ATP + NADPH + O2); stroma lamellae perform cyclic flow (ATP only).",
+                            "Why do plants need cyclic photophosphorylation? Because the Calvin cycle consumes 3 ATP for every 2 NADPH per CO2 fixed—cyclic electron flow around PS I tops up the extra ATP required.",
+                            [
+                                {"term": "Non-Cyclic Flow", "definition": "PS II + PS I in series; splits water; produces ATP, NADPH + H+, and O2."},
+                                {"term": "Cyclic Flow (Fig. 11.6)", "definition": "PS I only (>680 nm, stroma lamellae); no water splitting, no O2, no NADPH—produces ATP only."},
                             ],
-                            "key_takeaway": "Closing stomata during dry weather saves the plant's life by keeping water inside!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "Stroma lamellae lack both PS II and NADP reductase, so electron flow there is strictly cyclic.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "stomata-gas-exchange", "title": "Stomatal Aperture, Gas Exchange & Transpiration Trade-Off", "visible_layers": []}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "light-dependent-reactions", "title": "Light Reactions Lab"}],
                 },
                 {
-                    "scene_key": "ch06_quiz",
+                    "scene_key": "ch06-quiz",
                     "scene_type": "quiz",
-                    "title": "Quick Check: Stomata & Gases",
-                    "learning_objective": "Check understanding of guard cells and unequal gas movement.",
-                    "narration_text": "Time for a quick check on how stomata control gases and water!",
+                    "title": "Check: Section 11.6 Electron Transport & Chemiosmosis",
+                    "learning_objective": "Test understanding of cyclic photophosphorylation and the chemiosmotic proton gradient.",
+                    "narration_text": "Check your mastery of cyclic vs. non-cyclic photophosphorylation and chemiosmosis.",
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "textbook_card": _tb(
+                            "Section 11.6 Quick Check",
+                            "Verify where protons accumulate and what cyclic photophosphorylation produces.",
+                            "Protons accumulate inside the thylakoid lumen; CF0 conducts H+ back to the stroma; CF1 synthesises ATP.",
+                            [],
+                            "Cyclic flow makes only ATP; non-cyclic Z-scheme flow makes both ATP and NADPH + H+ plus O2.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "stomata_tradeoff",
-                    "difficulty": "standard",
-                    "prompt_text": "When stomata open wide on a warm sunny day, what happens to the gases moving through the pore?",
-                    "options": [
-                        {"id": "a", "label": "CO₂ enters the leaf while O₂ leaves and a much larger amount of water vapour escapes"},
-                        {"id": "b", "label": "Only CO₂ goes in and zero water can ever escape"},
-                        {"id": "c", "label": "CO₂, O₂, and water vapour all move at the exact same speed"},
-                        {"id": "d", "label": "Liquid rain pours inside the leaf through stomata"},
+                _mcq(
+                    "ncert_11_6_cyclic",
+                    "Why does cyclic photophosphorylation in the stroma lamellae produce ONLY ATP and neither O2 nor NADPH + H+?",
+                    [
+                        {"id": "a", "label": "Stroma lamellae membranes lack both PS II and NADP reductase enzyme"},
+                        {"id": "b", "label": "Stroma lamellae lack Chlorophyll a completely"},
+                        {"id": "c", "label": "Stroma lamellae have no ATP synthase or electron transport chain"},
+                        {"id": "d", "label": "Cyclic flow occurs only in complete darkness without photons"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Remember our lab: which blue gas rushed out much faster than CO₂ came in?"],
-                    "explanation_text": "Open stomata let CO₂ enter and O₂ exit, while much more water vapour escapes out—so plants must carefully open and close them!",
-                },
+                    "a",
+                    "Check NCERT Section 11.6.2: which two complexes are absent from stroma lamellae membranes?",
+                    "Stroma lamellae contain PS I and the electron transport chain but lack PS II (no water splitting/O2) and lack NADP reductase (no NADPH), so excited electrons cycle back to PS I making only ATP.",
+                ),
+                _mcq(
+                    "ncert_11_6_chemiosmosis",
+                    "During chemiosmosis in chloroplasts (Figure 11.7), where do protons (H+) accumulate to lower pH, and which enzyme subunit forms their transmembrane diffusion channel?",
+                    [
+                        {"id": "a", "label": "Inside the thylakoid lumen; protons exit via the CF0 channel of ATP synthase"},
+                        {"id": "b", "label": "In the outer stroma; protons enter the lumen through RuBisCO"},
+                        {"id": "c", "label": "Inside the vacuole; protons cross via guard cells"},
+                        {"id": "d", "label": "Between the outer and inner envelope membranes; protons exit via PEPcase"},
+                    ],
+                    "a",
+                    "Compare chloroplasts (lumen) to mitochondria (intermembrane space), and recall CF0 vs CF1.",
+                    "Protons accumulate inside the thylakoid lumen (lowering lumen pH) and diffuse back into the stroma through the transmembrane CF0 channel, activating CF1 to synthesise ATP.",
+                ),
             ],
         },
+
         # =====================================================================
-        # CHAPTER 07: THE TWO MAIN STAGES OF PHOTOSYNTHESIS
+        # SECTION 11.7: WHERE ARE THE ATP AND NADPH USED? (CALVIN CYCLE)
         # =====================================================================
         {
             "order": 7,
-            "slug": "photo-ch07-two-stages-of-photosynthesis",
-            "title": "Chapter 07: The Two Main Stages of Photosynthesis",
-            "title_ml": "അധ്യായം 07: പ്രകാശസംശ്ലേഷണത്തിന്റെ രണ്ട് പ്രധാന ഘട്ടങ്ങൾ",
-            "summary": "Discover the two big teams inside a chloroplast: Stage A uses sunlight to charge ATP & NADPH and release oxygen; Stage B (the Calvin Cycle) builds sugar blocks called G3P!",
-            "difficulty": "challenge",
-            "estimated_minutes": 18,
+            "slug": "photosynthesis-ch07-two-stages",
+            "title": "11.7 The Calvin Cycle (Using ATP & NADPH)",
+            "title_ml": "11.7 The Calvin Cycle (Using ATP & NADPH)",
+            "summary": (
+                "Follow Melvin Calvin's Nobel Prize C14 discovery, the 5-carbon acceptor RuBP, the three stages "
+                "of the Calvin cycle (Fig. 11.8), and the exact 18 ATP + 12 NADPH glucose ledger."
+            ),
+            "difficulty": "intermediate",
+            "estimated_minutes": 16,
             "objectives": [
-                "Follow Stage A (Light-Dependent Reactions) on the thylakoid membrane: PSII, water splitting (O₂), electrons, protons, PSI, NADPH, and spinning ATP synthase.",
-                "Follow Stage B (Calvin Cycle) in the stroma: RuBisCO grabs CO₂, makes 3-PGA, turns it into G3P, and recycles RuBP.",
-                "Remember clearly: the Calvin cycle makes 3-carbon G3P blocks first—two G3P blocks join together to build one glucose!",
+                "Describe how Melvin Calvin used radioactive 14C to identify 3-phosphoglyceric acid (3-PGA) and map the biosynthetic pathway.",
+                "Explain why the primary CO2 acceptor turned out to be the 5-carbon ketose sugar RuBP rather than a 2-carbon compound.",
+                "Walk through the three stages of Figure 11.8: Carboxylation (RuBisCO), Reduction (2 ATP + 2 NADPH), and Regeneration (1 ATP).",
+                "Verify the 6-turn glucose balance: 6 CO2 + 18 ATP + 12 NADPH -> 1 Glucose + 18 ADP + 12 NADP+.",
             ],
             "verified_facts": [
-                "Stage A (Light-Dependent Reactions) happens on the thylakoid membrane: sunlight splits water (releasing O2) and charges up ATP and NADPH.",
-                "At Photosystem II, sunlight excites electrons and splits water (2 H2O -> 4 H+ + 4 e- + O2).",
-                "Electrons move along carriers while protons (H+) build up inside and spin ATP synthase to make ATP; Photosystem I helps make NADPH.",
-                "Stage B (The Calvin Cycle) happens in the stroma: the enzyme RuBisCO fixes CO2 onto RuBP to make 3-PGA.",
-                "ATP and NADPH turn 3-PGA into 3-carbon G3P blocks—one G3P leaves to help build sugars (2 G3P make 1 glucose), while the rest rebuild RuBP!",
+                "Melvin Calvin (1911-1997, Nobel Prize 1961) used radioactive 14C in algal photosynthesis to prove the first stable CO2 fixation product in C3 plants is 3-phosphoglyceric acid (3-PGA, 3C).",
+                "In C4 plants the first stable CO2 fixation product is 4-carbon oxaloacetic acid (OAA), yet the Calvin cycle occurs in ALL photosynthetic plants (both C3 and C4).",
+                "The primary CO2 acceptor is unexpectedly a 5-carbon ketose sugar: ribulose-1,5-bisphosphate (RuBP).",
+                "Three stages of the Calvin cycle (Fig. 11.8): (1) Carboxylation by RuBisCO forming 2 x 3-PGA, (2) Reduction using 2 ATP + 2 NADPH per CO2 to make triose phosphate (G3P), (3) Regeneration of RuBP using 1 ATP per CO2.",
+                "Per CO2 fixed: 3 ATP and 2 NADPH are consumed. Making 1 molecule of glucose requires 6 turns: 6 CO2 + 18 ATP + 12 NADPH -> 1 Glucose + 18 ADP + 12 NADP+.",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch07_opening",
+                    "scene_key": "ch07-opening",
                     "scene_type": "introduction",
-                    "title": "Two Steps That Make Plant Food",
-                    "learning_objective": "Understand how Stage A charges energy batteries and Stage B uses them to build sugar blocks.",
-                    "narration_text": "Photosynthesis happens in two super-organized steps inside every chloroplast! First, on the thylakoid skin, sunlight splits water, releases fresh oxygen, and charges up tiny energy batteries called ATP and NADPH. Second, in the stroma fluid, the Calvin cycle spends those batteries to snap carbon dioxide into sugar building blocks!",
+                    "title": "Melvin Calvin & The Biosynthetic Phase",
+                    "learning_objective": "Understand Melvin Calvin's C14 discovery and the 5-carbon RuBP acceptor.",
+                    "narration_text": (
+                        "Just after World War II, chemist Melvin Calvin put radioactive Carbon-14 to peaceful scientific "
+                        "use—tracing how green algae convert carbon dioxide into sugar, work that earned him the 1961 "
+                        "Nobel Prize. Scientists spent years searching for a 2-carbon CO2 acceptor before discovering "
+                        "that CO2 actually binds to a 5-carbon ketose sugar called RuBP, splitting immediately into "
+                        "two 3-carbon molecules of 3-PGA."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
-                        "atmosphere": "lab_obsidian",
-                        "subtitle": "Stage A: Light Reactions (charge ATP & NADPH + release O₂) → Stage B: Calvin Cycle (build G3P sugar blocks).",
-                        "textbook_card": {
-                            "concept_title": "Charge First, Build Second!",
-                            "short_explanation": "Stage A uses sunlight and water to make oxygen, ATP, and NADPH. Stage B uses ATP and NADPH to turn CO₂ into G3P sugar blocks.",
-                            "detailed_explanation": "Think of ATP and NADPH like rechargeable batteries. Sunlight charges them up in Stage A (on the thylakoid membrane). Then Stage B (the Calvin cycle in the stroma) uses their power to build food—and sends the empty batteries (ADP and NADP⁺) right back to be recharged!",
-                            "terminology": [
-                                {"term": "ATP", "definition": "A tiny rechargeable energy battery used by every living cell."},
-                                {"term": "NADPH", "definition": "A helper carrier that brings energized electrons to the Calvin cycle."},
-                                {"term": "G3P", "definition": "A 3-carbon sugar building block made by the Calvin cycle—two G3P join to make one 6-carbon glucose!"},
+                        "atmosphere": "forest_canopy",
+                        "headline": "The Calvin Cycle",
+                        "sub": "Section 11.7 — Carboxylation, Reduction, and Regeneration in the stroma (Figure 11.8).",
+                        "textbook_card": _tb(
+                            "Melvin Calvin's C14 Discovery & Primary Acceptor RuBP",
+                            "The Calvin pathway operates in ALL photosynthetic plants—both C3 and C4—using ATP and NADPH in the stroma.",
+                            "When CO2 enters the stroma, RuBP carboxylase-oxygenase (RuBisCO) joins 1 CO2 (1C) to 1 RuBP (5C), forming two 3-carbon 3-PGA molecules. Every turn requires 3 ATP and 2 NADPH, so 6 full turns fix 6 CO2 into one 6-carbon glucose equivalent via triose phosphate (G3P).",
+                            [
+                                {"term": "Melvin Calvin (1961 Nobel)", "definition": "Mapped the carbon assimilation cycle using radioactive 14C in green algae."},
+                                {"term": "RuBP (5C)", "definition": "Ribulose-1,5-bisphosphate—the 5-carbon ketose sugar primary CO2 acceptor."},
+                                {"term": "RuBisCO", "definition": "RuBP carboxylase-oxygenase—catalyses carboxylation of RuBP to two 3-PGA molecules."},
+                                {"term": "3-PGA (3C)", "definition": "3-phosphoglyceric acid—the first stable product of CO2 fixation in C3 plants."},
                             ],
-                            "key_takeaway": "Stage A charges the energy batteries and releases oxygen; Stage B spends those batteries to build G3P sugar blocks.",
-                            "scale_note": "These tiny protein machines are measured in nanometers—we enlarge them so you can watch every electron and proton clearly.",
-                            "references": BIOLOGICAL_REFERENCES,
-                        },
+                            "6 turns of the Calvin cycle take in 6 CO2, 18 ATP, and 12 NADPH to output 1 Glucose, 18 ADP, and 12 NADP+.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "thylakoid-reactions", "focus_part": "psii", "hidden_parts": [], "show_labels": True}
-                    ],
                 },
                 {
-                    "scene_key": "ch07_3d_thylakoid",
-                    "scene_type": "interactive_3d",
-                    "title": "Stage A (3D): Inside the Thylakoid Membrane",
-                    "learning_objective": "Watch electrons, protons, water splitting, and the spinning ATP synthase wheel in 3D.",
-                    "narration_text": "Welcome to the thylakoid membrane! Watch glowing yellow electrons hop from Photosystem II across to Photosystem I to make NADPH, green oxygen bubbles float away from split water, and pink protons spin the orange ATP synthase wheel to charge ATP!",
-                    "content": {
-                        "immersive_mode": "3d_exploration",
-                        "narrative_stage": "demonstration",
-                        "atmosphere": "lab_obsidian",
-                        "asset_3d_id": "thylakoid-reactions",
-                        "body_text": "Click PSII, Water-Splitting Complex, PSI, or the spinning ATP Synthase wheel to see each machine in action!",
-                        "textbook_card": {
-                            "concept_title": "Stage A: Light-Dependent Reactions",
-                            "short_explanation": "Sunlight splits water (giving us oxygen to breathe!) and powers machines that charge ATP and NADPH.",
-                            "detailed_explanation": "Here is an awesome fact: all the fresh oxygen (O₂) plants release into Earth's air comes from splitting WATER molecules at Photosystem II—not from carbon dioxide! Meanwhile, hydrogen protons pile up inside the thylakoid and rush out through ATP synthase, spinning it like a waterwheel to make ATP.",
-                            "terminology": [
-                                {"term": "Photosystem II & I", "definition": "Two green light-catching protein stations in the thylakoid membrane."},
-                                {"term": "Water Splitting", "definition": "Breaking H₂O apart to supply electrons, H⁺ protons, and O₂ oxygen gas."},
-                                {"term": "ATP Synthase", "definition": "A spinning molecular waterwheel powered by protons to make ATP."},
-                            ],
-                            "key_takeaway": "Water supplies the electrons and oxygen; sunlight powers ATP and NADPH!",
-                            "references": BIOLOGICAL_REFERENCES,
-                        },
-                    },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "thylakoid-reactions", "focus_part": "atp_synthase", "hidden_parts": [], "show_labels": True}
-                    ],
-                },
-                {
-                    "scene_key": "ch07_light_reactions_lab",
+                    "scene_key": "ch07-calvin-lab",
                     "scene_type": "diagram",
-                    "title": "Stage A Step-by-Step: Follow Electrons & Protons",
-                    "learning_objective": "Click each of the 5 steps of the light-dependent reactions.",
-                    "narration_text": "Let us walk through Stage A one easy step at a time. Tap any step on the right to see how light, water, electrons, and protons team up to make oxygen, ATP, and NADPH.",
+                    "title": "Interactive Lab: Figure 11.8 — Three Stages of the Calvin Cycle",
+                    "learning_objective": "Step through Carboxylation, Reduction, and Regeneration and inspect the 6-turn ATP/NADPH ledger.",
+                    "narration_text": (
+                        "Step through NCERT Figure 11.8 stage by stage. First, RuBisCO fixes carbon dioxide onto RuBP "
+                        "during carboxylation. Second, ATP and NADPH drive reduction to form triose phosphate—exporting "
+                        "G3P to build sucrose and starch. Third, one more ATP per CO2 regenerates RuBP so the cycle "
+                        "runs uninterrupted."
+                    ),
                     "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "student_interaction",
-                        "atmosphere": "lab_obsidian",
-                        "diagram_id": "light-dependent-reactions",
-                        "body_text": "Click steps 1 through 5—or press Animate—to watch the full thylakoid relay.",
-                        "textbook_card": {
-                            "concept_title": "What Goes In & What Comes Out of Stage A",
-                            "short_explanation": "Goes in: Sunlight + Water. Comes out: Oxygen gas (to the air) + ATP & NADPH (to the Calvin cycle).",
-                            "detailed_explanation": "Notice that no sugar has been built yet! Stage A's job is capturing solar energy into chemical batteries (ATP and NADPH) so Stage B can build sugars right next door.",
-                            "terminology": [
-                                {"term": "Proton Gradient", "definition": "A crowd of H⁺ protons packed inside the thylakoid waiting to rush out through ATP synthase."},
-                            ],
-                            "key_takeaway": "Stage A = Light + Water → Oxygen + ATP + NADPH.",
-                            "references": BIOLOGICAL_REFERENCES,
-                        },
-                    },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "light-dependent-reactions", "title": "Stage 1: Light-Dependent Reactions in the Thylakoid Membrane", "visible_layers": []}
-                    ],
-                },
-                {
-                    "scene_key": "ch07_calvin_cycle_lab",
-                    "scene_type": "diagram",
-                    "title": "Stage B Lab: The Calvin Cycle in the Stroma",
-                    "learning_objective": "Step through Carbon Fixation (RuBisCO → 3-PGA), Reduction (→ G3P), and RuBP Regeneration.",
-                    "narration_text": "Now glide into the stroma fluid for Stage B: the Calvin cycle! First, the helper enzyme RuBisCO grabs carbon dioxide and builds 3-PGA. Next, ATP and NADPH upgrade it into 3-carbon G3P blocks—one G3P leaves to help build glucose and starch, while the rest recycle back into RuBP!",
-                    "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "student_interaction",
-                        "atmosphere": "lab_obsidian",
                         "diagram_id": "calvin-cycle-stroma",
-                        "body_text": "Click Advance Phase (or tap Phases 1, 2, and 3) to follow every carbon atom around the cycle!",
-                        "textbook_card": {
-                            "concept_title": "Stage B: The Calvin Cycle Made Simple",
-                            "short_explanation": "1. RuBisCO grabs CO₂ to make 3-PGA → 2. ATP & NADPH turn it into G3P (1 G3P exits!) → 3. Remaining G3P rebuilds RuBP.",
-                            "detailed_explanation": "Important science truth: the Calvin cycle does NOT pop out a full 6-carbon glucose in one jump! Every 3 CO₂ molecules that enter produce ONE extra 3-carbon building block called G3P. Two G3P blocks (after 6 CO₂ enter) snap together later to build one 6-carbon glucose sugar!",
-                            "terminology": [
-                                {"term": "RuBisCO", "definition": "A super-busy helper enzyme that grabs CO₂ from the air and attaches it to RuBP."},
-                                {"term": "3-PGA", "definition": "The first 3-carbon molecule formed right after RuBisCO grabs CO₂."},
-                                {"term": "RuBP", "definition": "The 5-carbon starter molecule that gets rebuilt at the end so the cycle keeps spinning."},
+                        "textbook_card": _tb(
+                            "Figure 11.8 — Carboxylation · Reduction · Regeneration",
+                            "Per CO2 fixed: 2 ATP + 2 NADPH in Reduction, plus 1 ATP in Regeneration = 3 ATP & 2 NADPH total.",
+                            "NCERT Input/Output Table for 1 Glucose (6 turns): IN = 6 CO2, 18 ATP, 12 NADPH. OUT = 1 Glucose (built from 2 exported 3C triose-phosphate G3P molecules), 18 ADP, 12 NADP+. Notice the cycle exports 3-carbon G3P rather than popping out 6-carbon glucose in a single step!",
+                            [
+                                {"term": "1. Carboxylation", "definition": "Crucial fixation step: RuBP (5C) + CO2 -> 2 x 3-PGA (3C) catalysed by RuBisCO."},
+                                {"term": "2. Reduction", "definition": "Uses 2 ATP + 2 NADPH per CO2 to reduce 3-PGA to triose phosphate (G3P)."},
+                                {"term": "3. Regeneration", "definition": "Uses 1 ATP per CO2 to phosphorylate and reform RuBP so CO2 fixation continues."},
                             ],
-                            "key_takeaway": "The Calvin cycle makes 3-carbon G3P blocks—two G3P blocks join to build one glucose!",
-                            "scale_note": "Count the carbons: 3 CO₂ (3C) + 3 RuBP (15C) = 18C → 1 G3P (3C) leaves + 5 G3P (15C) rebuild 3 RuBP!",
-                            "references": BIOLOGICAL_REFERENCES,
-                        },
+                            "Because each CO2 needs 3 ATP vs 2 NADPH, cyclic photophosphorylation supplies the extra ATP.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "calvin-cycle-stroma", "title": "Stage 2: The Calvin Cycle in the Chloroplast Stroma", "visible_layers": []}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "calvin-cycle-stroma", "title": "Calvin Cycle Fig 11.8"}],
                 },
                 {
-                    "scene_key": "ch07_quiz",
+                    "scene_key": "ch07-quiz",
                     "scene_type": "quiz",
-                    "title": "Quick Check: The Two Stages",
-                    "learning_objective": "Check where oxygen comes from and what the Calvin cycle exports.",
-                    "narration_text": "Let us try two quick questions on the Light Reactions and the Calvin Cycle!",
+                    "title": "Check: Section 11.7 The Calvin Cycle",
+                    "learning_objective": "Verify the 5C RuBP acceptor and the 18 ATP / 12 NADPH tally for 1 glucose.",
+                    "narration_text": "Verify the exact carbon count and ATP/NADPH budget of the Calvin cycle.",
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "textbook_card": _tb(
+                            "Section 11.7 Quick Check",
+                            "Count carbons and energy carriers across 6 turns of the Calvin cycle.",
+                            "1 CO2 -> 3 ATP + 2 NADPH. Multiply by 6 turns for 1 glucose -> 18 ATP + 12 NADPH.",
+                            [],
+                            "RuBP is a 5-carbon ketose sugar; 6 turns consume 18 ATP and 12 NADPH.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "oxygen_source_water_splitting",
-                    "difficulty": "standard",
-                    "prompt_text": "During Stage A (Light-Dependent Reactions), which molecule gets split at Photosystem II to release oxygen (O₂)?",
-                    "options": [
-                        {"id": "a", "label": "Water (H₂O)"},
-                        {"id": "b", "label": "Carbon dioxide (CO₂)"},
-                        {"id": "c", "label": "Glucose sugar"},
-                        {"id": "d", "label": "RuBP"},
+                _mcq(
+                    "ncert_11_7_ledger",
+                    "How many molecules of ATP and NADPH are required across 6 turns of the Calvin cycle to synthesise ONE molecule of glucose?",
+                    [
+                        {"id": "a", "label": "18 ATP and 12 NADPH"},
+                        {"id": "b", "label": "6 ATP and 6 NADPH"},
+                        {"id": "c", "label": "12 ATP and 18 NADPH"},
+                        {"id": "d", "label": "3 ATP and 2 NADPH"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Think about which liquid molecule breaks apart at the bottom of Photosystem II."],
-                    "explanation_text": "Photosystem II splits water (H₂O) to get electrons and releases fresh oxygen (O₂) gas into the air!",
-                },
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "calvin_cycle_g3p_product",
-                    "difficulty": "challenge",
-                    "prompt_text": "What 3-carbon building block leaves the Calvin cycle so the plant can build glucose and other sugars?",
-                    "options": [
-                        {"id": "a", "label": "G3P—two G3P blocks join together to make one 6-carbon glucose"},
-                        {"id": "b", "label": "A complete glucose molecule made in one single step"},
-                        {"id": "c", "label": "ATP synthase"},
-                        {"id": "d", "label": "Chlorophyll"},
+                    "a",
+                    "Each single CO2 fixed requires 3 ATP and 2 NADPH. Multiply by 6 CO2 molecules!",
+                    "For every CO2 molecule fixed, 3 ATP (2 in reduction + 1 in regeneration) and 2 NADPH are used. Over 6 turns, that equals 18 ATP and 12 NADPH.",
+                ),
+                _mcq(
+                    "ncert_11_7_acceptor",
+                    "What is the primary CO2 acceptor in the Calvin cycle, and how many carbon atoms does it contain?",
+                    [
+                        {"id": "a", "label": "Ribulose-1,5-bisphosphate (RuBP) — a 5-carbon ketose sugar"},
+                        {"id": "b", "label": "A 2-carbon compound that joins CO2 to make 3-PGA"},
+                        {"id": "c", "label": "3-phosphoglyceric acid (3-PGA) — a 3-carbon acid"},
+                        {"id": "d", "label": "Glucose — a 6-carbon hexose sugar"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Remember: it takes TWO of these 3-carbon blocks to build one 6-carbon glucose!"],
-                    "explanation_text": "The Calvin cycle exports 3-carbon G3P blocks. Two G3P blocks combine afterward to build one 6-carbon glucose!",
-                },
+                    "a",
+                    "Scientists expected a 2-carbon acceptor, but the real acceptor splits into TWO 3-carbon 3-PGA molecules.",
+                    "5-carbon RuBP + 1-carbon CO2 produces an unstable 6-carbon intermediate that immediately yields two 3-carbon 3-PGA molecules.",
+                ),
             ],
         },
+
         # =====================================================================
-        # CHAPTER 08: HOW GLUCOSE IS USED
+        # SECTION 11.8: THE C4 PATHWAY (HATCH & SLACK)
         # =====================================================================
         {
             "order": 8,
-            "slug": "photo-ch08-how-glucose-is-used",
-            "title": "Chapter 08: How Glucose Is Used",
-            "title_ml": "അധ്യായം 08: ഗ്ലൂക്കോസ് സസ്യം എങ്ങനെ ഉപയോഗിക്കുന്നു",
-            "summary": "See the 5 amazing ways plants use their sugar: energy for living, growing bigger, saving starch for later, building tough cellulose walls, and making proteins & oils!",
-            "difficulty": "standard",
-            "estimated_minutes": 12,
+            "slug": "photosynthesis-ch08-how-glucose-is-used",
+            "title": "11.8 The C4 Pathway & Kranz Anatomy",
+            "title_ml": "11.8 The C4 Pathway & Kranz Anatomy",
+            "summary": (
+                "Discover how dry tropical plants like maize and sorghum use Kranz wreath bundle sheath anatomy "
+                "and the Hatch & Slack Pathway (Figure 11.9) to concentrate CO2 for high biomass productivity."
+            ),
+            "difficulty": "intermediate",
+            "estimated_minutes": 14,
             "objectives": [
-                "See why plants use glucose for cellular respiration day and night to stay alive.",
-                "Tell the difference between starch (saved lunchbox food) and cellulose (strong cell walls).",
-                "Learn how sugars mix with soil minerals to build proteins, oils, and new plant parts.",
+                "Describe Kranz ('wreath') leaf anatomy: thick gas-tight bundle sheath cells rich in chloroplasts with no intercellular spaces.",
+                "Trace all four stages of the Hatch & Slack Pathway (Figure 11.9) across mesophyll and bundle sheath cells.",
+                "Contrast enzyme localisation: mesophyll cells have PEPcase (lack RuBisCO), whereas bundle sheath cells have RuBisCO (lack PEPcase).",
             ],
             "verified_facts": [
-                "Plants burn glucose in cellular respiration day and night to get energy (ATP) for staying alive.",
-                "Phloem carries sugars to growing tips so the plant can grow new leaves, stems, roots, and flowers.",
-                "Extra glucose is packed away as insoluble starch in roots, tubers (like potatoes), and seeds.",
-                "Glucose links into strong cellulose fibres to build sturdy plant cell walls and wood.",
-                "Mixing sugar building blocks with soil minerals (like nitrates) builds proteins, oils, and new chlorophyll.",
+                "C4 plants (e.g., maize, sorghum) are adapted to dry tropical regions: they tolerate higher temperatures, respond to high light, lack photorespiration, and produce greater biomass.",
+                "Kranz ('wreath') anatomy consists of several layers of large bundle sheath cells around vascular bundles with abundant chloroplasts, thick walls impervious to gas exchange, and no intercellular spaces.",
+                "In mesophyll cells (which lack RuBisCO), 3-carbon PEP fixes CO2 via PEP carboxylase (PEPcase) to form 4-carbon oxaloacetic acid (OAA), then malic/aspartic acid.",
+                "C4 acids travel via plasmodesmata to bundle sheath cells (which are rich in RuBisCO and lack PEPcase), where decarboxylation releases CO2 into the Calvin cycle.",
+                "The remaining 3-carbon acid returns to mesophyll cells to regenerate PEP, completing the Hatch & Slack cycle.",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch08_opening",
+                    "scene_key": "ch08-opening",
                     "scene_type": "introduction",
-                    "title": "What Does a Plant Do With Its Sugar?",
-                    "learning_objective": "See how sugars built from air and sunlight turn into roots, wood, potatoes, and flowers.",
-                    "narration_text": "Have you ever wondered where a huge tree gets all its heavy wood from? Not from eating dirt! Almost all of a plant's body is built from the sugars it makes during photosynthesis—turned into energy, strong cell walls, stored starch, and fresh new growth!",
+                    "title": "Dry Tropical Specialists & Kranz Anatomy",
+                    "learning_objective": "Understand why C4 leaves build a wreath of thick-walled bundle sheath cells.",
+                    "narration_text": (
+                        "Plants adapted to hot, dry tropical regions—such as maize and sorghum—evolved a remarkable "
+                        "two-cell turbocharger called the C4 or Hatch and Slack pathway. Under a microscope, you can "
+                        "spot a C4 leaf instantly by its Kranz anatomy: a wreath of large, thick-walled bundle sheath "
+                        "cells packed tightly with chloroplasts around every leaf vein."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
-                        "atmosphere": "forest_canopy",
-                        "subtitle": "Energy, growth, starch storage, tough cellulose walls, and proteins—5 jobs for plant sugar!",
-                        "textbook_card": {
-                            "concept_title": "Five Smart Uses for Plant Sugar",
-                            "short_explanation": "Plants use glucose for living energy (respiration), growing bigger, storing starch, building cellulose walls, and making proteins & oils.",
-                            "detailed_explanation": "Many people think only animals breathe and burn food—but plants do too! Every living plant cell burns glucose day and night (cellular respiration) to get energy, especially root cells sitting in the dark soil.",
-                            "terminology": [
-                                {"term": "Cellular Respiration", "definition": "Breaking down glucose inside cells to release usable energy (ATP) day and night."},
-                                {"term": "Starch", "definition": "Extra glucose packed together safely like a plant's pantry (found in potatoes and rice!)."},
-                                {"term": "Cellulose", "definition": "Strong chains of glucose that build stiff plant cell walls and crunchy stems."},
+                        "atmosphere": "sunlit_meadow",
+                        "headline": "The C4 Pathway & Kranz Anatomy",
+                        "sub": "Section 11.8 — Hatch & Slack Pathway (Figure 11.9) in maize and sorghum.",
+                        "textbook_card": _tb(
+                            "Kranz Anatomy & Two-Cell Cooperation",
+                            "C4 plants initially fix CO2 into 4-carbon OAA in mesophyll cells, then run the Calvin cycle inside gas-tight bundle sheath cells.",
+                            "Even though only the bundle sheath cells carry out the Calvin cycle in C4 leaves (NCERT Exercise 3), C4 plants achieve higher productivity because they actively pump and trap high concentrations of CO2 around RuBisCO, completely preventing wasteful photorespiration.",
+                            [
+                                {"term": "Kranz Anatomy", "definition": "'Wreath' arrangement of thick-walled, gas-tight bundle sheath cells around vascular bundles with no intercellular spaces."},
+                                {"term": "PEP (3C) & PEPcase", "definition": "3-carbon phosphoenol pyruvate and enzyme PEP carboxylase in mesophyll cells (which lack RuBisCO)."},
+                                {"term": "OAA (4C)", "definition": "Oxaloacetic acid—the first stable 4-carbon product formed in C4 mesophyll cells."},
                             ],
-                            "key_takeaway": "Photosynthesis makes the sugar bricks; the plant turns those bricks into energy, food stores, and its entire body!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "The Calvin cycle is common to BOTH C3 and C4 plants—in C4 plants it simply runs inside bundle sheath cells.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "glucose-metabolic-fate", "title": "How Plants Use Carbohydrates Built from G3P & Glucose", "visible_layers": []}
-                    ],
                 },
                 {
-                    "scene_key": "ch08_glucose_fate_lab",
+                    "scene_key": "ch08-c4-lab",
                     "scene_type": "diagram",
-                    "title": "Explore All 5 Pathways of Plant Sugar",
-                    "learning_objective": "Click each of the 5 sugar pathways to see where it happens and what it builds.",
-                    "narration_text": "Click each of the five pathways to see where the plant sends its sugar—powering cells in respiration, building new leaves and roots, packing starch into tubers, weaving cellulose walls, and making proteins and oils.",
+                    "title": "Interactive Animation: Hatch & Slack Pathway (Figure 11.9)",
+                    "learning_objective": "Follow C4 acids down plasmodesmata into bundle sheath cells and C3 return to regenerate PEP.",
+                    "narration_text": (
+                        "Watch NCERT Figure 11.9 come alive! In the upper mesophyll cell, PEPcase fixes atmospheric "
+                        "carbon dioxide onto 3-carbon PEP to build a 4-carbon acid. Follow that C4 acid streaming "
+                        "through plasmodesmata into the thick-walled bundle sheath cell, where decarboxylation floods "
+                        "the Calvin cycle with CO2 while the 3-carbon acid shuttles back up to rebuild PEP."
+                    ),
                     "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "student_interaction",
-                        "atmosphere": "editorial_parchment",
-                        "diagram_id": "glucose-metabolic-fate",
-                        "body_text": "Tap each of the 5 colorful pathways on the diagram to see what the plant builds!",
-                        "textbook_card": {
-                            "concept_title": "Why Pack Extra Sugar Into Starch?",
-                            "short_explanation": "Starch does not dissolve in water, so plants can store huge amounts of food without making cells swell up.",
-                            "detailed_explanation": "If a cell piled up lots of loose sugar, extra water would rush in by osmosis! By linking glucose into neat, solid starch grains (like in a potato or banana), the plant saves energy safely—and unpacks it at night when the sun goes down.",
-                            "terminology": [
-                                {"term": "Phloem", "definition": "Living food tubes that carry dissolved sugar from leaves to roots, buds, and fruits."},
+                        "diagram_id": "ncert-c4-kranz-lab",
+                        "textbook_card": _tb(
+                            "Figure 11.9 — Hatch & Slack Cycle Step-by-Step",
+                            "1. Mesophyll Fixation (PEPcase) -> 2. Plasmodesmata Transport -> 3. Bundle Sheath Decarboxylation & Calvin Cycle (RuBisCO) -> 4. PEP Regeneration.",
+                            "Remember the strict enzyme split: Mesophyll cells have PEPcase and LACK RuBisCO. Bundle sheath cells are rich in RuBisCO and LACK PEPcase.",
+                            [
+                                {"term": "Plasmodesmata", "definition": "Microscopic cytoplasmic bridges shuttling C4 malic/aspartic acid inward and C3 acid outward."},
+                                {"term": "Decarboxylation", "definition": "Breakdown of C4 acid inside bundle sheath cells releasing concentrated CO2 + a 3-carbon acid."},
                             ],
-                            "key_takeaway": "Starch = saved food; Cellulose = strong walls; Respiration = energy 24 hours a day!",
-                            "references": BIOLOGICAL_REFERENCES[:3],
-                        },
+                            "NCERT Exercise 2: You identify a C4 plant internally by inspecting a leaf vertical section for Kranz bundle sheath anatomy.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "glucose-metabolic-fate", "title": "How Plants Use Carbohydrates Built from G3P & Glucose", "visible_layers": []}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "ncert-c4-kranz-lab", "title": "Hatch & Slack Lab Fig 11.9"}],
                 },
                 {
-                    "scene_key": "ch08_quiz",
+                    "scene_key": "ch08-quiz",
                     "scene_type": "quiz",
-                    "title": "Quick Check: How Glucose Is Used",
-                    "learning_objective": "Check understanding of cellulose, starch, and plant respiration.",
-                    "narration_text": "Let us check what you remember about how plants use their sugar!",
+                    "title": "Check: Section 11.8 The C4 Pathway",
+                    "learning_objective": "Verify Kranz anatomy, PEPcase vs RuBisCO location, and NCERT Exercise 2.",
+                    "narration_text": "Check your mastery of Kranz anatomy and enzyme localisation in C4 plants.",
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "textbook_card": _tb(
+                            "Section 11.8 Quick Check",
+                            "Match each enzyme and cycle to the exact C4 leaf cell type.",
+                            "Mesophyll = PEPcase + initial C4 fixation. Bundle sheath = RuBisCO + Calvin cycle.",
+                            [],
+                            "Kranz bundle sheath cells are thick-walled, gas-impervious, chloroplast-rich, and lack intercellular spaces.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "cellulose_vs_starch",
-                    "difficulty": "standard",
-                    "prompt_text": "Which strong material made from glucose builds sturdy plant cell walls?",
-                    "options": [
-                        {"id": "a", "label": "Cellulose"},
-                        {"id": "b", "label": "Chlorophyll"},
-                        {"id": "c", "label": "Oxygen gas"},
-                        {"id": "d", "label": "Carbon dioxide"},
+                _mcq(
+                    "ncert_11_8_enzymes",
+                    "In a C4 plant such as maize, where are PEPcase and RuBisCO located respectively?",
+                    [
+                        {"id": "a", "label": "PEPcase in mesophyll cells (lacking RuBisCO); RuBisCO in bundle sheath cells (lacking PEPcase)"},
+                        {"id": "b", "label": "RuBisCO in mesophyll cells; PEPcase in bundle sheath cells"},
+                        {"id": "c", "label": "Both enzymes work exclusively inside guard cells"},
+                        {"id": "d", "label": "C4 plants do not possess RuBisCO or the Calvin cycle"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Starch is for storing food; this other glucose material builds stiff walls around every plant cell."],
-                    "explanation_text": "Cellulose is made of straight glucose chains woven into tough fibres that give plant cell walls their strength!",
-                },
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "plant_respiration_night_day",
-                    "difficulty": "standard",
-                    "prompt_text": "Do green plants perform cellular respiration to get energy from glucose?",
-                    "options": [
-                        {"id": "a", "label": "Yes—living plant cells respire day and night to stay alive"},
-                        {"id": "b", "label": "No—only animals ever do cellular respiration"},
-                        {"id": "c", "label": "Only flowers respire, never roots or leaves"},
-                        {"id": "d", "label": "Only when it rains outside"},
+                    "a",
+                    "Trace Figure 11.9: initial fixation happens in the upper mesophyll cell and the Calvin cycle in the lower bundle sheath cell.",
+                    "In C4 plants, mesophyll cells contain PEPcase (no RuBisCO) to make C4 acids, while bundle sheath cells contain RuBisCO (no PEPcase) to run the Calvin cycle.",
+                ),
+                _mcq(
+                    "ncert_11_8_kranz",
+                    "NCERT Exercise 2: By inspecting which internal leaf structure under a microscope can you distinguish a C4 plant from a C3 plant?",
+                    [
+                        {"id": "a", "label": "Kranz anatomy — wreath-like layers of large, thick-walled, chloroplast-rich bundle sheath cells around vascular bundles"},
+                        {"id": "b", "label": "Presence of a waxy upper cuticle"},
+                        {"id": "c", "label": "Presence of green chlorophyll a inside chloroplasts"},
+                        {"id": "d", "label": "Presence of xylem vessels inside leaf veins"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Think of underground root cells—they have no sunlight, so they burn glucose for energy!"],
-                    "explanation_text": "Every living plant cell burns glucose in cellular respiration 24 hours a day to power growth and stay alive.",
-                },
+                    "a",
+                    "Both C3 and C4 leaves have cuticles, xylem, and chlorophyll a. What unique wreath of cells surrounds C4 veins?",
+                    "Vertical leaf sections reveal Kranz ('wreath') anatomy—large, gas-impervious bundle sheath cells tightly ringing the vascular bundles—exclusively in C4 plants.",
+                ),
             ],
         },
+
         # =====================================================================
-        # CHAPTER 09: WHAT AFFECTS PHOTOSYNTHESIS?
+        # SECTION 11.9: PHOTORESPIRATION & C3 VS C4 COMPARISON
         # =====================================================================
         {
             "order": 9,
-            "slug": "photo-ch09-what-affects-photosynthesis",
-            "title": "Chapter 09: What Affects Photosynthesis?",
-            "title_ml": "അധ്യായം 09: പ്രകാശസംശ്ലേഷണത്തെ സ്വാധീനിക്കുന്ന ഘടകങ്ങൾ",
-            "summary": "Be a plant scientist! Change light, carbon dioxide, water, and temperature in a live greenhouse simulator to discover what speeds up or slows down a plant.",
-            "difficulty": "challenge",
-            "estimated_minutes": 15,
+            "slug": "photosynthesis-ch09-what-affects-photosynthesis",
+            "title": "11.9 Photorespiration & C3 vs C4 Plants",
+            "title_ml": "11.9 Photorespiration & C3 vs C4 Plants",
+            "summary": (
+                "Understand RuBisCO's competitive binding to CO2 and O2, why photorespiration wastes ATP and "
+                "releases CO2 in C3 plants, why C4 plants avoid it, and master NCERT Table 11.1."
+            ),
+            "difficulty": "intermediate",
+            "estimated_minutes": 14,
             "objectives": [
-                "Test how light intensity, CO₂ level, water supply, and temperature affect photosynthesis.",
-                "Spot the limiting factor—the one missing ingredient holding the plant back.",
-                "See why too much heat slows photosynthesis down by hurting plant enzymes.",
+                "Explain why RuBisCO's active site binds competitively to both CO2 and O2 depending on their relative concentration.",
+                "Describe the wasteful photorespiratory pathway in C3 plants (1 PGA + 1 phosphoglycolate, CO2 released, ATP used, no sugar/ATP/NADPH made).",
+                "Explain why C4 plants suppress RuBisCO oxygenase activity and complete NCERT Table 11.1.",
             ],
             "verified_facts": [
-                "A limiting factor is whichever single ingredient (light, CO2, water, or temperature) is in shortest supply and sets the speed limit.",
-                "More light speeds up photosynthesis at first, then flattens out when CO2 or enzymes cannot go faster.",
-                "More CO2 helps the Calvin cycle go faster until light or enzyme speed hits its limit.",
-                "When water runs low, stomata close to prevent wilting—which blocks CO2 and slows photosynthesis.",
-                "Warm temperatures help enzymes work faster up to an ideal zone (~25-30 C), but very high heat damages enzymes and makes the rate drop.",
+                "RuBisCO is the most abundant enzyme in the world; its active site binds competitively to both CO2 and O2, though affinity for CO2 is much higher when CO2:O2 is nearly equal.",
+                "In C3 plants, when O2 binds RuBisCO, RuBP forms one 3-carbon phosphoglycerate (PGA) and one 2-carbon phosphoglycolate—initiating photorespiration.",
+                "Photorespiration produces NO sugars, NO ATP, and NO NADPH; instead it releases CO2 while utilising ATP.",
+                "C4 plants avoid photorespiration by breaking down C4 acids inside bundle sheath cells to raise intracellular CO2 at the RuBisCO active site, ensuring carboxylase activity.",
+                "NCERT Table 11.1 temperature optima: C3 plants 20-25 C vs C4 plants 30-40 C.",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch09_opening",
+                    "scene_key": "ch09-opening",
                     "scene_type": "introduction",
-                    "title": "Step Into the Plant Greenhouse Lab!",
-                    "learning_objective": "Understand limiting factors using an everyday cooking comparison.",
-                    "narration_text": "Imagine making sandwiches: if you have a mountain of bread but only two slices of cheese, you can only make two sandwiches! Plants work the exact same way—light, carbon dioxide, water, and temperature all have to be in balance. Whichever one is running low slows the whole plant down!",
+                    "title": "RuBisCO's Dual Nature & The Cost of Photorespiration",
+                    "learning_objective": "Understand why photorespiration reduces C3 yields but does not occur in C4 plants.",
+                    "narration_text": (
+                        "RuBisCO is the most abundant enzyme on Earth, yet it has a surprising quirk built into its name: "
+                        "RuBP carboxylase-oxygenase. Its active site can bind both carbon dioxide and oxygen competitively. "
+                        "When oxygen wins in a C3 plant, photorespiration begins—releasing CO2, spending ATP, and making "
+                        "zero sugar."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
-                        "atmosphere": "monsoon_sky",
-                        "subtitle": "Change sunlight, CO₂, soil water, and temperature in our interactive greenhouse!",
-                        "textbook_card": {
-                            "concept_title": "What Is a Limiting Factor?",
-                            "short_explanation": "A limiting factor is the one ingredient in shortest supply that sets the speed limit for photosynthesis.",
-                            "detailed_explanation": "Even in blazing bright sunshine, a dry plant slows down because its stomata close to save water. And in a dark room, giving a plant extra CO₂ will not help until you turn the light back on! Scientists call this rule Blackman's Law of Limiting Factors.",
-                            "terminology": [
-                                {"term": "Limiting Factor", "definition": "The single missing or low condition holding photosynthesis back right now."},
-                                {"term": "Optimal Temperature", "definition": "The 'just right' warmth (~25–30 °C for many garden plants) where leaf enzymes work best."},
-                                {"term": "Denaturation", "definition": "When extreme heat warps an enzyme's shape so it can no longer do its job."},
+                        "atmosphere": "sunlit_meadow",
+                        "headline": "Photorespiration",
+                        "sub": "Section 11.9 — Competitive binding at RuBisCO & NCERT Table 11.1 (C3 vs C4).",
+                        "textbook_card": _tb(
+                            "Carboxylase vs. Oxygenase Activity of RuBisCO",
+                            "Relative CO2:O2 concentration decides whether RuBisCO runs productive carboxylation or wasteful photorespiration.",
+                            "In C3 plants, O2 binding splits RuBP into one 3-carbon PGA and one 2-carbon phosphoglycolate. Photorespiration makes neither sugar nor ATP nor NADPH—instead it loses fixed CO2 while consuming ATP. In C4 plants, bundle sheath decarboxylation keeps CO2 concentrated right at RuBisCO, minimising oxygenase activity.",
+                            [
+                                {"term": "Photorespiration", "definition": "Wasteful oxygenation pathway in C3 plants forming phosphoglycolate (2C), releasing CO2, and consuming ATP without making sugar."},
+                                {"term": "Competitive Binding", "definition": "CO2 and O2 compete for the exact same active site on RuBisCO; whichever has favourable relative concentration wins."},
                             ],
-                            "key_takeaway": "To help a plant photosynthesize faster, you must fix whichever single factor is holding it back!",
-                            "scale_note": "Our simulator shows a clear 0–100% relative activity scale based on a typical garden (C3) leaf model so you can see real cause-and-effect patterns.",
-                            "references": BIOLOGICAL_REFERENCES,
-                        },
+                            "NCERT Exercise 4: C4 plants carry out far more carboxylation because bundle sheath C4 breakdown keeps intracellular CO2 high at RuBisCO.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "limiting-factors-sim", "title": "Environmental Limiting Factors Interactive Simulation", "visible_layers": []}
-                    ],
                 },
                 {
-                    "scene_key": "ch09_limiting_factors_lab",
+                    "scene_key": "ch09-photoresp-lab",
                     "scene_type": "diagram",
-                    "title": "Interactive Greenhouse: Test All 4 Factors!",
-                    "learning_objective": "Experiment with Light, CO₂, Water, and Temperature sliders and watch the limiting factor change live.",
-                    "narration_text": "Welcome to your plant lab! Slide light, carbon dioxide, water, and temperature up and down—or try presets like Drought Stress and Heat Wave—and watch the oxygen bubbles, curve, and limiting factor update right away!",
+                    "title": "Interactive Lab: RuBisCO Competition & NCERT Table 11.1",
+                    "learning_objective": "Test how O2:CO2 stress affects C3 vs C4 plants and inspect every row of NCERT Table 11.1.",
+                    "narration_text": (
+                        "Toggle between a C3 plant and a C4 plant and raise the O2-to-CO2 stress slider. Watch C3 "
+                        "RuBisCO divert into wasteful phosphoglycolate photorespiration while C4 RuBisCO stays locked "
+                        "on carboxylation! Then open the NCERT Table 11.1 tab to compare C3 and C4 plants side by side."
+                    ),
                     "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "student_interaction",
-                        "atmosphere": "lab_obsidian",
-                        "diagram_id": "limiting-factors-sim",
-                        "body_text": "Move the 4 sliders or try the quick presets to see what happens during drought, shade, or a heat wave!",
-                        "textbook_card": {
-                            "concept_title": "Reading Your Experiment Results",
-                            "short_explanation": "Light and CO₂ climb then flatten out; low water closes stomata; temperature rises to a sweet spot then drops in extreme heat.",
-                            "detailed_explanation": "Open 'View Scientific Model Assumptions' inside the lab to see how the simulation works: it models a healthy temperate leaf on a 0–100% relative scale rather than guessing fake laboratory numbers.",
-                            "terminology": [
-                                {"term": "Plateau", "definition": "The flat part of the graph where adding more light stops helping because something else is limiting."},
+                        "diagram_id": "ncert-photorespiration-lab",
+                        "textbook_card": _tb(
+                            "NCERT Table 11.1 — C3 vs C4 Mastery",
+                            "Compare cell types, primary acceptors (RuBP 5C vs PEP 3C), first products (3-PGA 3C vs OAA 4C), photorespiration, and temperature optima.",
+                            "Key contrasts from Table 11.1: C3 fixes CO2 in 1 cell type (mesophyll), primary acceptor RuBP (5C), first product PGA (3C), high photorespiration at high light/low CO2, optimum 20-25 C. C4 uses 2 cell types (mesophyll + bundle sheath), primary acceptor PEP (3C), first product OAA (4C), negligible photorespiration, optimum 30-40 C.",
+                            [
+                                {"term": "Phosphoglycolate (2C)", "definition": "Two-carbon product formed alongside 3-PGA when O2 binds RuBisCO."},
+                                {"term": "Temperature Optimum", "definition": "C3 plants peak around 20-25 C; tropical C4 plants thrive at 30-40 C."},
                             ],
-                            "key_takeaway": "Plants love balance—too little light, water, or CO₂ slows them down, and too much heat hurts their enzymes!",
-                            "references": BIOLOGICAL_REFERENCES,
-                        },
+                            "Eliminating photorespiration is why C4 crops deliver superior yields in hot, bright climates.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "limiting-factors-sim", "title": "Environmental Limiting Factors Interactive Simulation", "visible_layers": []}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "ncert-photorespiration-lab", "title": "Photorespiration & Table 11.1"}],
                 },
                 {
-                    "scene_key": "ch09_quiz",
+                    "scene_key": "ch09-quiz",
                     "scene_type": "quiz",
-                    "title": "Quick Check: Limiting Factors",
-                    "learning_objective": "Apply limiting factors to real plant situations.",
-                    "narration_text": "Test your scientist thinking with two quick greenhouse puzzles!",
+                    "title": "Check: Section 11.9 Photorespiration",
+                    "learning_objective": "Verify the products of photorespiration and why C4 suppresses it.",
+                    "narration_text": "Verify what happens during photorespiration in C3 plants versus C4 plants.",
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "textbook_card": _tb(
+                            "Section 11.9 Quick Check",
+                            "Distinguish productive carboxylation from wasteful photorespiration.",
+                            "Photorespiration makes NO sugar, NO ATP, NO NADPH—it consumes ATP and releases CO2.",
+                            [],
+                            "C4 decarboxylation floods bundle sheath RuBisCO with CO2 so oxygenation cannot compete.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "limiting_factor_plateau",
-                    "difficulty": "challenge",
-                    "prompt_text": "A watered leaf sits in very bright light, and turning the lamp even brighter does not speed up photosynthesis anymore. Why?",
-                    "options": [
-                        {"id": "a", "label": "Something else—like CO₂ or enzyme speed—has become the limiting factor"},
-                        {"id": "b", "label": "Chlorophyll stops working forever whenever light is bright"},
-                        {"id": "c", "label": "The leaf stopped needing water"},
-                        {"id": "d", "label": "Light is never needed for photosynthesis"},
+                _mcq(
+                    "ncert_11_9_photoresp",
+                    "In C3 plants, what happens when O2 binds to RuBisCO instead of CO2 during photorespiration?",
+                    [
+                        {"id": "a", "label": "RuBP forms one PGA and one 2-carbon phosphoglycolate; CO2 is released, ATP is consumed, and no sugar or NADPH is made"},
+                        {"id": "b", "label": "Extra glucose and extra ATP are synthesised faster than normal"},
+                        {"id": "c", "label": "RuBP converts directly into 4-carbon oxaloacetic acid (OAA)"},
+                        {"id": "d", "label": "Water splitting accelerates to double oxygen production"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Think about the flat line on the graph when the leaf already has plenty of light."],
-                    "explanation_text": "Once the leaf has all the light it can use, another ingredient—like carbon dioxide—sets the speed limit!",
-                },
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "water_stress_stomata",
-                    "difficulty": "standard",
-                    "prompt_text": "Why does dry soil slow down photosynthesis so quickly on a sunny day?",
-                    "options": [
-                        {"id": "a", "label": "Guard cells lose water and close the stomata, blocking CO₂ from entering"},
-                        {"id": "b", "label": "The sun stops shining on the leaf"},
-                        {"id": "c", "label": "Chlorophyll turns into dirt"},
-                        {"id": "d", "label": "Flowers block the roots"},
+                    "a",
+                    "Review Section 11.9: does photorespiration generate sugar, ATP, or NADPH?",
+                    "Photorespiration produces one phosphoglycerate and one 2-carbon phosphoglycolate, yields neither sugar nor ATP nor NADPH, and wastes ATP while releasing CO2.",
+                ),
+                _mcq(
+                    "ncert_11_9_ex4",
+                    "NCERT Exercise 4: Why does RuBisCO carry out predominantly carboxylation (not oxygenation) in C4 plants?",
+                    [
+                        {"id": "a", "label": "Decarboxylation of C4 acids inside bundle sheath cells maintains a very high CO2 concentration at the RuBisCO active site"},
+                        {"id": "b", "label": "C4 RuBisCO has lost its binding site for both gases"},
+                        {"id": "c", "label": "C4 plants grow strictly underwater where no oxygen exists"},
+                        {"id": "d", "label": "PEPcase destroys all O2 molecules inside the mesophyll"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Remember Chapter 06: what do guard cells do when a plant runs low on water?"],
-                    "explanation_text": "To keep from drying out, guard cells close the stomata—which also shuts the door on fresh CO₂ gas!",
-                },
+                    "a",
+                    "Remember RuBisCO binding is competitive—it depends on the local CO2:O2 ratio.",
+                    "Breaking down C4 acids in gas-tight bundle sheath cells elevates intracellular CO2 around RuBisCO, ensuring carboxylase activity dominates.",
+                ),
             ],
         },
+
         # =====================================================================
-        # CHAPTER 10: THE COMPLETE PHOTOSYNTHESIS JOURNEY
+        # SECTION 11.10: FACTORS AFFECTING PHOTOSYNTHESIS
         # =====================================================================
         {
             "order": 10,
-            "slug": "photo-ch10-complete-journey",
-            "title": "Chapter 10: The Complete Photosynthesis Journey",
-            "title_ml": "അധ്യായം 10: പ്രകാശസംശ്ലേഷണത്തിന്റെ സമ്പൂർണ്ണ യാത്ര",
-            "summary": "Put every single piece together! Watch sunlight, water, roots, xylem, stomata, light reactions, and the Calvin cycle work as one amazing living system.",
-            "difficulty": "challenge",
-            "estimated_minutes": 15,
+            "slug": "photosynthesis-ch10-complete-journey",
+            "title": "11.10 Factors Affecting Photosynthesis",
+            "title_ml": "11.10 Factors Affecting Photosynthesis",
+            "summary": (
+                "Apply Blackman's (1905) Law of Limiting Factors across Light (Fig. 11.10 A-E, 10% saturation), "
+                "CO2 Concentration (360 vs >450 uL/L), Temperature, and Water Stress—plus 3D stomatal control."
+            ),
+            "difficulty": "intermediate",
+            "estimated_minutes": 16,
             "objectives": [
-                "Connect all 8 steps of photosynthesis from sunlight and soil to sugar and oxygen.",
-                "Read the complete photosynthesis equation: 6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂.",
-                "See how photosynthesis gives Earth its breathable oxygen and feeds life on our planet.",
+                "State Blackman's (1905) Law of Limiting Factors and distinguish internal plant factors from external environmental factors.",
+                "Interpret NCERT Figure 11.10 regions A, B, C, D, and E (NCERT Exercise 8) and note light saturation at 10% of full sunlight.",
+                "Contrast CO2 saturation in C4 (~360 uL/L) vs C3 (>450 uL/L) plants and explain greenhouse CO2 enrichment for tomatoes and bell peppers.",
+                "Explain how temperature controls enzymatic carbon reactions and how water stress closes stomata and wilts leaves.",
             ],
             "verified_facts": [
-                "The overall summary equation is 6 CO2 + 6 H2O + light -> C6H12O6 + 6 O2 (built across two stages through G3P).",
-                "Sunlight hits leaves, roots and xylem bring up water, and stomata let in CO2.",
-                "Light reactions split water to release O2 and charge ATP and NADPH.",
-                "The Calvin cycle uses ATP and NADPH to turn CO2 into G3P blocks that build glucose, starch, and cellulose.",
-                "Photosynthesis creates the oxygen we breathe and the food energy that starts almost every food chain on Earth!",
+                "Internal factors: number, size, age, orientation of leaves, mesophyll cells, chloroplasts, internal CO2, and chlorophyll amount.",
+                "External factors: sunlight, temperature, CO2 concentration, and water availability.",
+                "Blackman's (1905) Law of Limiting Factors: If a chemical process is affected by more than one factor, its rate is determined by the factor nearest to its minimal value.",
+                "Figure 11.10 (Light): Linear increase at low light (region A, light is limiting); saturates at ~10% of full sunlight (point D / plateau C where another factor limits); extreme light breaks down chlorophyll.",
+                "CO2 is the major limiting factor (atmosphere ~0.03-0.04%). C4 saturates at ~360 uL/L, whereas C3 responds beyond 450 uL/L (used in CO2-enriched greenhouses for tomatoes and bell peppers).",
+                "Dark reactions are enzymatic and temperature-controlled (C4 higher optimum than C3; tropical > temperate). Water stress acts mainly indirectly by closing stomata (cutting CO2) and wilting leaves.",
             ],
             "scenes": [
                 {
-                    "scene_key": "ch10_opening",
+                    "scene_key": "ch10-opening",
                     "scene_type": "introduction",
-                    "title": "Sun, Soil, and Sky Working as One",
-                    "learning_objective": "Connect everything from Chapters 01 to 09 into one clear big picture.",
-                    "narration_text": "You have traveled from wet soil around a tiny root hair all the way to electrons zooming inside a chloroplast! Now let us put every piece together and watch the whole living plant work in harmony.",
+                    "title": "Blackman's Law of Limiting Factors",
+                    "learning_objective": "Understand how internal and external factors interact to set photosynthetic rate.",
+                    "narration_text": (
+                        "In nature, sunlight, carbon dioxide, temperature, and water all act on a leaf at the exact "
+                        "same moment. In 1905, F.F. Blackman formulated the Law of Limiting Factors: when several "
+                        "factors influence a biochemical process, its rate is governed by whichever factor sits nearest "
+                        "to its minimal value—changing that factor directly changes the rate."
+                    ),
                     "content": {
-                        "immersive_mode": "cinematic_storytelling",
-                        "narrative_stage": "opening_hook",
-                        "atmosphere": "forest_canopy",
-                        "subtitle": "Sunlight → Roots → Xylem → Stomata → Light Reactions → Calvin Cycle → Sugar & Oxygen!",
-                        "textbook_card": {
-                            "concept_title": "The Complete Photosynthesis Story",
-                            "short_explanation": "Plants connect sun, soil, and air to turn light, water, and CO₂ into sugar food and fresh oxygen.",
-                            "detailed_explanation": "Remember: 6 CO₂ + 6 H₂O + sunlight → C₆H₁₂O₆ + 6 O₂ is a neat summary of dozens of tiny steps working together—from root osmosis and xylem transport to light reactions and six turns of the Calvin cycle!",
-                            "terminology": [
-                                {"term": "Primary Producer", "definition": "Green plants and algae that capture sunlight to feed ecosystems on Earth."},
+                        "atmosphere": "sunlit_meadow",
+                        "headline": "Factors Affecting Photosynthesis",
+                        "sub": "Section 11.10 — Blackman's Law, Figure 11.10 Light Curve, CO2, Temperature & Water.",
+                        "textbook_card": _tb(
+                            "Blackman's (1905) Law of Limiting Factors",
+                            "When multiple factors affect photosynthesis, the rate is limited by the single factor nearest its minimum value.",
+                            "Even a bright, CO2-rich leaf cannot photosynthesise if temperature is near freezing; warm it to its optimum and the rate climbs immediately. Internal factors (leaf age, size, orientation, chlorophyll) reflect genetics and growth, while external factors are light, CO2, temperature, and water.",
+                            [
+                                {"term": "Light Saturation (10%)", "definition": "Photosynthesis reaches light saturation at just 10% of full sunlight, so light rarely limits outdoor plants except in shade."},
+                                {"term": "CO2 Major Limiting Factor", "definition": "Atmospheric CO2 is only 0.03-0.04%. C4 saturates near 360 uL/L; C3 responds past 450 uL/L."},
+                                {"term": "Water Stress Effect", "definition": "Acts mainly indirectly by closing stomata (reducing CO2 entry) and causing leaves to wilt (reducing surface area)."},
                             ],
-                            "key_takeaway": "Every breath of oxygen you take and every fruit or vegetable you eat started with photosynthesis!",
-                            "references": BIOLOGICAL_REFERENCES,
-                        },
+                            "Greenhouse growers enrich air with CO2 to boost yields of C3 crops such as tomatoes and bell peppers.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "complete-photosynthesis-journey", "title": "Complete Photosynthesis System: Whole Plant to Molecule", "visible_layers": []}
-                    ],
                 },
                 {
-                    "scene_key": "ch10_complete_journey_lab",
+                    "scene_key": "ch10-limiting-lab",
                     "scene_type": "diagram",
-                    "title": "The Complete 8-Step Photosynthesis Journey",
-                    "learning_objective": "Play or click through all 8 connected steps from sunlight to oxygen release.",
-                    "narration_text": "Watch all eight steps flow in order: sunlight warms the leaf, roots drink soil water, xylem lifts it up, stomata let carbon dioxide in, light reactions split water and charge batteries, the Calvin cycle builds G3P sugar blocks, the plant grows and stores food, and fresh oxygen floats into the sky!",
+                    "title": "Interactive Simulator: Blackman's Law & Figure 11.10 Curve",
+                    "learning_objective": "Adjust Light, CO2, Water, and Temperature simultaneously and observe plateau shifts.",
+                    "narration_text": (
+                        "Take control of the four external factors—Light Intensity, CO2 Concentration, Water Availability, "
+                        "and Temperature. Watch the live light-response curve rise linearly at low light and flatten into "
+                        "a plateau once another factor becomes limiting, just as shown in NCERT Figure 11.10."
+                    ),
                     "content": {
-                        "immersive_mode": "interactive_diagram",
-                        "narrative_stage": "demonstration",
-                        "atmosphere": "forest_canopy",
-                        "diagram_id": "complete-photosynthesis-journey",
-                        "body_text": "Press Play Sequence or tap any of the 8 cards to trace the full journey.",
-                        "textbook_card": {
-                            "concept_title": "Follow Every Atom!",
-                            "short_explanation": "Oxygen gas (O₂) comes from water; carbon in sugar comes from CO₂; and sunlight supplies the energy!",
-                            "detailed_explanation": "Nothing is ever created from nothing—plants simply rearrange atoms from water and carbon dioxide using solar energy to build living food and release oxygen.",
-                            "terminology": [
-                                {"term": "Balanced Equation", "definition": "Same number of carbon, hydrogen, and oxygen atoms on both sides of the arrow."},
+                        "diagram_id": "limiting-factors-sim",
+                        "textbook_card": _tb(
+                            "NCERT Figure 11.10 & Exercise 8 Analysis",
+                            "Region A: light is limiting (linear rise). Point D: light saturation intensity. Region C/E: maximum rate capped by another limiting factor such as CO2 or temperature.",
+                            "Notice how raising light intensity past point D does not raise photosynthesis until you raise the limiting factor (e.g., CO2 or water). And pushing temperature too high denatures enzymatic carbon reactions!",
+                            [
+                                {"term": "Region A (Fig. 11.10)", "definition": "Low light intensities showing a linear relationship where light is the limiting factor."},
+                                {"term": "Point D & Plateau C", "definition": "D is light saturation (~10% full sun); along C, another factor (CO2/temperature) caps the rate."},
                             ],
-                            "key_takeaway": "Plants are Earth's solar-powered food and oxygen makers!",
-                            "references": BIOLOGICAL_REFERENCES,
-                        },
+                            "Extreme incident light beyond saturation causes chlorophyll breakdown and lowers photosynthesis.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_diagram", "diagram_id": "complete-photosynthesis-journey", "title": "Complete Photosynthesis System: Whole Plant to Molecule", "visible_layers": []}
-                    ],
+                    "visual_actions": [{"action": "show_diagram", "diagram_id": "limiting-factors-sim", "title": "Blackman Limiting Factors Lab"}],
                 },
                 {
-                    "scene_key": "ch10_equation_formula",
-                    "scene_type": "formula",
-                    "title": "The Photosynthesis Equation",
-                    "learning_objective": "Read the balanced net equation and match each ingredient to its job.",
-                    "narration_text": "Here is the famous recipe of photosynthesis written in science symbols: six carbon dioxide plus six water, powered by sunlight and chlorophyll, make one glucose sugar (built from G3P) plus six oxygen molecules!",
-                    "content": {
-                        "immersive_mode": "mathematical_visualisation",
-                        "narrative_stage": "explanation",
-                        "atmosphere": "editorial_parchment",
-                        "latex": r"6\,\text{CO}_2 + 6\,\text{H}_2\text{O} \xrightarrow{\text{Sunlight, Chlorophyll}} \text{C}_6\text{H}_{12}\text{O}_6 + 6\,\text{O}_2",
-                        "steps": [
-                            "6 CO₂ enter through tiny stomata under the leaf and join the Calvin cycle.",
-                            "6 H₂O climb from roots up xylem tubes; splitting water releases 6 O₂.",
-                            "Sunlight caught by chlorophyll charges ATP and NADPH on thylakoid membranes.",
-                            "Two 3-carbon G3P blocks join to build 1 glucose (C₆H₁₂O₆) for energy, growth, starch, and cellulose!",
-                        ],
-                        "textbook_card": {
-                            "concept_title": "Reading the Recipe Like a Scientist",
-                            "short_explanation": "Six CO₂ + six H₂O + sunlight make one glucose equivalent plus six O₂.",
-                            "detailed_explanation": "Water is split in Stage A (thylakoids) and CO₂ is built into G3P in Stage B (stroma), linked together by ATP and NADPH!",
-                            "terminology": [
-                                {"term": "C₆H₁₂O₆", "definition": "The chemical formula of glucose—6 carbons, 12 hydrogens, and 6 oxygens."},
-                            ],
-                            "key_takeaway": "Now you know the real step-by-step science hidden inside that one famous line!",
-                            "references": BIOLOGICAL_REFERENCES,
-                        },
-                    },
-                    "visual_actions": [
-                        {
-                            "action": "show_formula",
-                            "latex": r"6\,\text{CO}_2 + 6\,\text{H}_2\text{O} \xrightarrow{\text{Sunlight}} \text{C}_6\text{H}_{12}\text{O}_6 + 6\,\text{O}_2",
-                            "label": "Balanced Photosynthesis Equation",
-                            "steps": [
-                                "Stage A (Thylakoid): Water + Light → Oxygen + ATP + NADPH",
-                                "Stage B (Stroma): CO₂ + ATP + NADPH → G3P → Sugars",
-                            ],
-                        }
-                    ],
-                },
-                {
-                    "scene_key": "ch10_3d_finale",
+                    "scene_key": "ch10-3d-stomata",
                     "scene_type": "interactive_3d",
-                    "title": "Look at the Living Plant With New Eyes!",
-                    "learning_objective": "Inspect the 3D living plant one last time knowing every secret happening inside it.",
-                    "narration_text": "Take one last look at this living green plant. Next time you walk past a tree or touch a leaf, you will know the amazing invisible story happening inside—water climbing, stomata breathing, and chloroplasts catching sunshine!",
+                    "title": "3D Guard Cells & Stomatal Water-CO2 Tradeoff",
+                    "learning_objective": "Visualise how water stress closes stomata and restricts CO2 entry.",
+                    "narration_text": (
+                        "Finally, examine this auto-rotating 3D stomatal pore on the lower epidermis. Water stress "
+                        "causes guard cells to lose turgor and close the pore—saving water vapour while immediately "
+                        "choking off the CO2 supply needed by the Calvin cycle."
+                    ),
                     "content": {
-                        "immersive_mode": "3d_exploration",
-                        "narrative_stage": "conclusion",
-                        "atmosphere": "forest_canopy",
-                        "asset_3d_id": "living-plant",
-                        "body_text": "Spin the living plant one final time, then finish the capstone check!",
+                        "scene_3d_id": "stomata-closeup",
+                        "textbook_card": _tb(
+                            "Section 11.10.4 — How Water Limits Photosynthesis",
+                            "Water affects photosynthesis primarily through stomatal closure and leaf wilting rather than solely as a light-reaction reactant.",
+                            "Because CO2 enters and water vapour exits through the exact same stomatal pores, drought stress forces guard cells shut—cutting CO2 availability while wilted leaves lose surface area and metabolic activity.",
+                            [
+                                {"term": "Guard Cells", "definition": "Paired epidermal cells that open the stomatal pore when turgid and close it under water stress."},
+                                {"term": "Stomatal Closure", "definition": "Protective drought response that conserves water but limits CO2 diffusion into the leaf."},
+                            ],
+                            "Water stress reduces photosynthesis indirectly via stomatal closure and reduced wilted leaf area.",
+                        ),
                     },
-                    "visual_actions": [
-                        {"action": "show_3d_scene", "asset_id": "living-plant", "focus_part": "leaves", "hidden_parts": [], "show_labels": True}
-                    ],
+                    "visual_actions": [{"action": "show_3d_scene", "asset_id": "stomata-closeup", "focus_part": None, "hidden_parts": [], "show_labels": True}],
                 },
                 {
-                    "scene_key": "ch10_capstone_quiz",
+                    "scene_key": "ch10-quiz",
                     "scene_type": "quiz",
-                    "title": "Final Challenge: Complete Photosynthesis",
-                    "learning_objective": "Show off everything you mastered across all 10 chapters!",
-                    "narration_text": "You made it to the final challenge! Let us celebrate everything you learned about the secret life of plants.",
+                    "title": "Check: Section 11.10 & NCERT Exercises",
+                    "learning_objective": "Verify NCERT Exercise 8 (Figure 11.10) and CO2 saturation in C3 vs C4 crops.",
+                    "narration_text": "Complete the final chapter check grounded directly in NCERT Section 11.10 and Exercise 8.",
                     "content": {
-                        "immersive_mode": "knowledge_challenge",
-                        "narrative_stage": "verification",
-                        "atmosphere": "editorial_parchment",
+                        "textbook_card": _tb(
+                            "Chapter 11 Final Mastery Check",
+                            "Apply Blackman's Law, Figure 11.10, and C3 vs C4 CO2 saturation.",
+                            "You have completed all 10 sections of NCERT Class XI Chapter 11: Photosynthesis in Higher Plants!",
+                            [],
+                            "CO2 is the major limiting factor; C3 greenhouse crops like tomatoes and bell peppers thrive under CO2 enrichment.",
+                        ),
                     },
                 },
             ],
             "questions": [
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "complete_system_coupling",
-                    "difficulty": "challenge",
-                    "prompt_text": "Which two rechargeable energy carriers connect Stage A (Light Reactions) to Stage B (Calvin Cycle)?",
-                    "options": [
-                        {"id": "a", "label": "ATP and NADPH"},
-                        {"id": "b", "label": "Starch and cellulose"},
-                        {"id": "c", "label": "Xylem and phloem"},
-                        {"id": "d", "label": "Soil and bark"},
+                _mcq(
+                    "ncert_11_10_co2",
+                    "At high light intensity, how do C4 and C3 plants differ in their CO2 saturation point, and which crops benefit from CO2-enriched greenhouses?",
+                    [
+                        {"id": "a", "label": "C4 saturates near 360 uL/L while C3 saturates only beyond 450 uL/L; C3 greenhouse crops like tomatoes and bell peppers gain higher yields"},
+                        {"id": "b", "label": "C3 saturates at 100 uL/L while C4 requires 2000 uL/L"},
+                        {"id": "c", "label": "Neither C3 nor C4 responds to CO2 changes at high light"},
+                        {"id": "d", "label": "Atmospheric CO2 is 21% so CO2 is never a limiting factor"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Remember the two 'batteries' charged by sunlight on the thylakoid membrane!"],
-                    "explanation_text": "ATP and NADPH carry energy and electrons from the thylakoid membrane straight to the Calvin cycle in the stroma!",
-                },
-                {
-                    "question_type": "mcq",
-                    "concept_tag": "complete_equation_inputs_outputs",
-                    "difficulty": "standard",
-                    "prompt_text": "How do the three main ingredients of photosynthesis enter a green plant?",
-                    "options": [
-                        {"id": "a", "label": "Water enters through root hairs & xylem; CO₂ enters through stomata; sunlight shines through the top of the leaf"},
-                        {"id": "b", "label": "CO₂ enters through roots; water enters through the waxy top skin"},
-                        {"id": "c", "label": "Glucose enters through roots and sunlight comes from soil"},
-                        {"id": "d", "label": "Everything enters only through flower petals"},
+                    "a",
+                    "Check Section 11.10.2: atmospheric CO2 is 0.03-0.04% (300-400 uL/L). Which group still responds above 450 uL/L?",
+                    "C4 plants saturate near 360 uL/L, whereas C3 plants keep responding past 450 uL/L—making current atmospheric CO2 limiting for C3 crops like greenhouse tomatoes and bell peppers.",
+                ),
+                _mcq(
+                    "ncert_11_10_ex8",
+                    "NCERT Exercise 8 (Figure 11.10): On the light-intensity vs. photosynthesis graph, at which region is light intensity the limiting factor, and at what percentage of full sunlight does light saturation occur?",
+                    [
+                        {"id": "a", "label": "Region A (steep linear rise); light saturation occurs at about 10% of full sunlight"},
+                        {"id": "b", "label": "Region C (flat plateau); light saturation occurs only at 100% desert noon sun"},
+                        {"id": "c", "label": "Light is never limiting in any region of Figure 11.10"},
+                        {"id": "d", "label": "Region A is limited by soil minerals; saturation occurs at 95% sunlight"},
                     ],
-                    "correct_answer": {"selected_id": "a"},
-                    "hints": ["Think about Roots (water), Stomata (air), and Top Leaf Skin (sunlight)!"],
-                    "explanation_text": "Water climbs up from roots through xylem, CO₂ drifts in through leaf stomata, and sunlight enters through the clear upper leaf skin!",
-                },
+                    "a",
+                    "Look at Figure 11.10: where does increasing light intensity directly increase the rate linearly?",
+                    "In Region A (low light intensities), rate rises linearly with light intensity so light is limiting; light saturation (point D) occurs at just 10% of full sunlight.",
+                ),
             ],
         },
     ]
 
 
 def seed_photosynthesis_course(db: Session) -> Course:
-    """Idempotently seed the single flagship 10-chapter Photosynthesis course and archive legacy courses."""
+    """Create or update the single published NCERT Chapter 11 Photosynthesis course and archive legacy courses."""
     curr = db.scalar(select(Curriculum).where(Curriculum.code == "CBSE"))
     if not curr:
         curr = Curriculum(
             code="CBSE",
-            name_en="Plant Biology Curriculum",
-            name_ml="സസ്യ ജീവശാസ്ത്ര പാഠ്യപദ്ധതി",
-            description_en="Clear, kid-friendly, scientifically accurate interactive biology.",
-            description_ml="ലളിതവും ശാസ്ത്രീയവുമായ ജീവശാസ്ത്ര പഠനം.",
+            name="NCERT / CBSE Plant Physiology",
+            description="Interactive NCERT Class XI Biology curriculum — Unit 4: Plant Physiology.",
         )
         db.add(curr)
         db.flush()
@@ -1596,32 +1605,39 @@ def seed_photosynthesis_course(db: Session) -> Course:
         subj = Subject(
             curriculum_id=curr.id,
             code="BIO-PHOTO-10",
-            grade=8,
-            name_en="Plant Biology",
-            name_ml="സസ്യ ജീവശാസ്ത്രം",
+            grade=11,
+            name_en="Plant Physiology",
+            name_ml="Plant Physiology",
             icon_key="sprout",
             color_token="emerald",
         )
         db.add(subj)
         db.flush()
+    else:
+        subj.grade = 11
+        subj.name_en = "Plant Physiology"
+        subj.name_ml = "Plant Physiology"
 
     teacher = db.scalar(select(TeacherProfile))
 
-    course = db.scalar(
-        select(Course).where(Course.title_en == PHOTOSYNTHESIS_COURSE_TITLE_EN)
+    course = db.scalar(select(Course).where(Course.subject_id == subj.id))
+    if not course:
+        course = db.scalar(select(Course).where(Course.title_en == PHOTOSYNTHESIS_COURSE_TITLE_EN))
+
+    course_desc = (
+        "NCERT Unit 4 · Chapter 11 — Master all 10 sections from Priestley's bell jar and chloroplast "
+        "ultrastructure to the Z-scheme, chemiosmosis, Calvin cycle, C4 Kranz pathway, photorespiration, "
+        "and Blackman's Law with hyperrealistic 3D specimens and interactive animations."
     )
     if not course:
         course = Course(
             author_teacher_id=teacher.id if teacher else None,
             curriculum_id=curr.id,
             subject_id=subj.id,
-            grade=8,
+            grade=11,
             title_en=PHOTOSYNTHESIS_COURSE_TITLE_EN,
             title_ml=PHOTOSYNTHESIS_COURSE_TITLE_ML,
-            description=(
-                "Explore a real living plant from its roots to inside a leaf with 3D models, "
-                "fun animations, hands-on science labs, and a friendly AI teacher."
-            ),
+            description=course_desc,
             status="published",
         )
         db.add(course)
@@ -1629,11 +1645,10 @@ def seed_photosynthesis_course(db: Session) -> Course:
     else:
         course.status = "published"
         course.subject_id = subj.id
+        course.grade = 11
+        course.title_en = PHOTOSYNTHESIS_COURSE_TITLE_EN
         course.title_ml = PHOTOSYNTHESIS_COURSE_TITLE_ML
-        course.description = (
-            "Explore a real living plant from its roots to inside a leaf with 3D models, "
-            "fun animations, hands-on science labs, and a friendly AI teacher."
-        )
+        course.description = course_desc
 
     base_ts = datetime(2026, 1, 1, 8, 0, 0, tzinfo=timezone.utc)
     blueprints = _chapter_blueprints()
@@ -1662,6 +1677,7 @@ def seed_photosynthesis_course(db: Session) -> Course:
             ch.title_en = bp["title"]
             ch.title_ml = bp["title_ml"]
             ch.summary_en = bp["summary"]
+            ch.summary_ml = bp["summary"]
             ch.approved_facts_json = [{"fact": f} for f in bp["verified_facts"]]
 
         les = db.scalar(select(Lesson).where(Lesson.slug == bp["slug"]))
@@ -1674,7 +1690,7 @@ def seed_photosynthesis_course(db: Session) -> Course:
                 chapter_id=ch.id,
                 course_id=course.id,
                 language="en",
-                grade=8,
+                grade=11,
                 title=bp["title"],
                 title_ml=bp["title_ml"],
                 summary=bp["summary"],
@@ -1695,13 +1711,15 @@ def seed_photosynthesis_course(db: Session) -> Course:
                     version_number=1,
                     title=bp["title"],
                     language="en",
-                    change_notes="Kid-friendly scientifically accurate 10-chapter Photosynthesis course.",
+                    change_notes="NCERT Unit 4 Chapter 11: Photosynthesis in Higher Plants (10 interactive sections).",
                 )
             )
         else:
             les.course_id = course.id
             les.subject_id = subj.id
             les.chapter_id = ch.id
+            les.grade = 11
+            les.language = "en"
             les.title = bp["title"]
             les.title_ml = bp["title_ml"]
             les.summary = bp["summary"]
@@ -1765,8 +1783,10 @@ def seed_photosynthesis_course(db: Session) -> Course:
             q.concept_tag: q
             for q in db.scalars(select(Question).where(Question.lesson_id == les.id)).all()
         }
+        desired_tags = set()
         for q_bp in bp["questions"]:
             ctag = q_bp["concept_tag"]
+            desired_tags.add(ctag)
             q_row = existing_qs.get(ctag)
             if not q_row:
                 db.add(
@@ -1796,6 +1816,11 @@ def seed_photosynthesis_course(db: Session) -> Course:
                 q_row.hints_json = q_bp["hints"]
                 q_row.explanation_text = q_bp["explanation_text"]
 
-    archive_legacy_courses(db, course.id)
+        for old_tag, old_q in existing_qs.items():
+            if old_tag not in desired_tags:
+                db.delete(old_q)
+
+    active_slugs = {bp["slug"] for bp in blueprints}
+    archive_legacy_courses(db, course.id, active_lesson_slugs=active_slugs)
     db.commit()
     return course

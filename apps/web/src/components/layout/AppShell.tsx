@@ -31,11 +31,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const {
     user,
-    language,
     highContrast,
     largeTextMode,
     setUser,
-    setLanguage,
     setAccessibility,
   } = useAppStore();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -59,17 +57,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isPublicFullBleed) {
     return <div className="min-h-screen bg-[#FEFDFB]">{children}</div>;
   }
-
-  const toggleLanguage = () => {
-    const nextLang = language === "en" ? "ml" : "en";
-    setLanguage(nextLang);
-    if (user) {
-      void apiFetch("/api/v1/auth/preferences", {
-        method: "PATCH",
-        body: JSON.stringify({ preferred_language: nextLang }),
-      }).catch(() => undefined);
-    }
-  };
 
   const handleLogout = async () => {
     await apiFetch("/api/v1/auth/logout", { method: "POST" }).catch(() => undefined);
@@ -106,14 +93,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       : "/student";
 
   const primaryNav: Array<{ href: string; label: string; bi: string; externalStyle?: boolean }> = [
-    { href: dashboardHref, label: language === "ml" ? "ഹോം" : "Overview", bi: "bi-grid-1x2-fill" },
-    { href: "/courses", label: language === "ml" ? "പ്രകാശസംശ്ലേഷണം" : "Photosynthesis", bi: "bi-flower1" },
-    { href: "/ask", label: language === "ml" ? "AI അധ്യാപകൻ" : "AI Teacher", bi: "bi-stars" },
+    { href: dashboardHref, label: "Overview", bi: "bi-grid-1x2-fill" },
+    { href: "/courses", label: "Photosynthesis", bi: "bi-flower1" },
+    { href: "/ask", label: "Study Tutor", bi: "bi-chat-left-text" },
+    { href: "/settings", label: "Settings", bi: "bi-sliders" },
     ...(user?.role === "teacher" || user?.role === "admin" || !user
-      ? [{ href: "/teacher", label: language === "ml" ? "ടീച്ചർ സ്റ്റുഡിയോ" : "Teacher Studio", bi: "bi-easel2" }]
+      ? [{ href: "/teacher", label: "Teacher Studio", bi: "bi-easel2" }]
       : []),
     ...(user?.role === "parent" || user?.role === "admin" || !user
-      ? [{ href: "/parent", label: language === "ml" ? "രക്ഷിതാക്കൾ" : "Parent Controls", bi: "bi-shield-check" }]
+      ? [{ href: "/parent", label: "Parent Controls", bi: "bi-shield-check" }]
       : []),
     ...(user?.role === "admin"
       ? [{ href: "/admin", label: "Admin CMS", bi: "bi-sliders2" }]
@@ -182,9 +170,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className={`bi ${courseIcon(co.subject_code, co.title_en)} text-[13px] text-[#6E6C66]`}
                     aria-hidden="true"
                   />
-                  <span className="truncate">
-                    {language === "ml" && co.title_ml ? co.title_ml : co.title_en}
-                  </span>
+                  <span className="truncate">{co.title_en}</span>
                 </Link>
               );
             })}
@@ -192,43 +178,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Compact Accessibility & Account Footer */}
+      {/* Compact Settings, Accessibility & Account Footer */}
       <div className="mt-auto space-y-2 border-t border-[#E6E4DF] p-3">
         <div className="flex items-center gap-1.5">
-          <div
-            role="group"
-            aria-label="Language switch"
-            className="inline-flex h-8 flex-1 items-center rounded-lg border border-[#E5E3DD] bg-[#F4F2EC] p-0.5 text-[11px] font-semibold"
+          <Link
+            href="/settings"
+            data-testid="sidebar-settings-link"
+            onClick={() => setMobileOpen(false)}
+            className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E5E3DD] bg-white px-2.5 text-[11.5px] font-semibold text-[#141413] transition-colors hover:bg-[#F0EFEA]"
           >
-            <button
-              type="button"
-              onClick={() => {
-                if (language !== "en") void toggleLanguage();
-              }}
-              data-testid="sidebar-lang-en"
-              className={`h-7 flex-1 rounded-md transition-colors ${
-                language === "en"
-                  ? "bg-[#14241E] text-white"
-                  : "text-[#575550] hover:text-[#141413]"
-              }`}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (language !== "ml") void toggleLanguage();
-              }}
-              data-testid="sidebar-lang-ml"
-              className={`h-7 flex-1 rounded-md transition-colors ${
-                language === "ml"
-                  ? "bg-[#14241E] text-white"
-                  : "text-[#575550] hover:text-[#141413]"
-              }`}
-            >
-              മലയാളം
-            </button>
-          </div>
+            <i className="bi bi-sliders text-[12px] text-[#035D44]" aria-hidden="true" />
+            Voice &amp; Style
+          </Link>
           <button
             type="button"
             aria-label="Toggle high contrast accessibility mode"
@@ -347,24 +308,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Right Compact Action Buttons */}
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void toggleLanguage()}
-            aria-label="Switch language between English and Malayalam"
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E6E4DF] bg-[#FAF9F6] px-2.5 text-xs font-medium text-[#141413] hover:bg-[#F0EFEA] lg:hidden"
-          >
-            <i className="bi bi-translate text-[#035D44]" aria-hidden="true" />
-            {language === "en" ? "CBSE" : "SCERT"}
-          </button>
-
           {user ? (
             <>
               <Link
-                href="/ask"
+                href="/settings"
                 className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#E6E4DF] bg-[#FAF9F6] px-3 text-xs font-semibold text-[#141413] hover:bg-[#F0EFEA] sm:inline-flex"
               >
-                <i className="bi bi-stars text-[#0052CC]" aria-hidden="true" />
-                Ask AI
+                <i className="bi bi-sliders text-[#035D44]" aria-hidden="true" />
+                Settings
               </Link>
               <button
                 type="button"

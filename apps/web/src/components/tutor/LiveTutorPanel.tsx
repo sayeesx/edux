@@ -12,9 +12,8 @@ import {
 } from "lucide-react";
 import { UI_COPY } from "@edux/schemas";
 import { apiFetch, getStoredAccessToken, WS_BASE_URL } from "@/lib/api";
-import { useAppStore } from "@/store/useAppStore";
+import { TEACHER_PERSONALITIES, useAppStore } from "@/store/useAppStore";
 import { Button } from "@/components/ui/Primitives";
-import { STUDIO_VOICE_OPTIONS } from "@/components/cinema/useNarrationAudio";
 import { useLessonDirector } from "@/components/cinema/lessonDirector";
 
 interface AdaptiveStateHUD {
@@ -45,9 +44,12 @@ export function LiveTutorPanel({
   darkTheme?: boolean;
   onSpeakingChange?: (speaking: boolean) => void;
 }) {
-  const { user, language, dispatchVisualAction, dispatchVisualActions } = useAppStore();
+  const { user, teacherVoice, teacherPersonality, dispatchVisualAction, dispatchVisualActions } = useAppStore();
+  const language = "en" as const;
   const director = useLessonDirector();
-  const copy = UI_COPY[language];
+  const copy = UI_COPY.en;
+  const personalitySpec =
+    TEACHER_PERSONALITIES.find((p) => p.id === teacherPersonality) ?? TEACHER_PERSONALITIES[0]!;
 
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [wsConnected, setWsConnected] = useState<boolean>(false);
@@ -59,7 +61,6 @@ export function LiveTutorPanel({
   const [interimVoiceText, setInterimVoiceText] = useState<string>("");
   const [micLevel, setMicLevel] = useState<number>(0);
   const [adaptiveState, setAdaptiveState] = useState<AdaptiveStateHUD | null>(null);
-  const [tutorVoice, setTutorVoice] = useState<string>(language === "ml" ? "edge_sobhana" : "af_heart");
   const [inputText, setInputText] = useState<string>("");
   const [errorBanner, setErrorBanner] = useState<string>("");
 
@@ -127,7 +128,7 @@ export function LiveTutorPanel({
 
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       const utter = new SpeechSynthesisUtterance(next.text);
-      utter.lang = next.lang === "ml" ? "ml-IN" : "en-IN";
+      utter.lang = "en-US";
       utter.rate = 0.98;
       utter.onend = () => {
         isPlayingQueueRef.current = false;
@@ -201,6 +202,7 @@ export function LiveTutorPanel({
     ws.onopen = () => {
       setWsConnected(true);
       setErrorBanner("");
+      ws.send(JSON.stringify({ type: "set_voice", voice: teacherVoice }));
     };
 
     ws.onmessage = (ev) => {
@@ -329,7 +331,10 @@ export function LiveTutorPanel({
     setInputText("");
 
     const actionCtx = studentActionContext || director?.bus.buildStudentContextSummary() || "";
-    const enrichedMessage = actionCtx ? `${trimmed}\n[Context: ${actionCtx}]` : trimmed;
+    const styleNote = `Teaching style: ${personalitySpec.promptStyle}`;
+    const enrichedMessage = actionCtx
+      ? `${trimmed}\n[Context: ${actionCtx}. ${styleNote}]`
+      : `${trimmed}\n[${styleNote}]`;
 
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(
@@ -376,7 +381,7 @@ export function LiveTutorPanel({
         "/api/v1/ai/tts",
         {
           method: "POST",
-          body: JSON.stringify({ text: fallbackRes.reply_text, language }),
+          body: JSON.stringify({ text: fallbackRes.reply_text, language: "en", voice: teacherVoice }),
         }
       ).catch(() => null);
       enqueueSegment(
@@ -448,7 +453,7 @@ export function LiveTutorPanel({
           start: () => void;
           stop: () => void;
         })();
-        rec.lang = language === "ml" ? "ml-IN" : "en-IN";
+        rec.lang = "en-IN";
         rec.continuous = false;
         rec.interimResults = true;
         rec.onresult = (ev) => {
@@ -517,19 +522,11 @@ export function LiveTutorPanel({
 
   return (
     <aside
-      aria-label="Live AI Teacher"
+      aria-label="Biology Study Tutor"
       data-testid="live-tutor-panel"
-      className={`flex flex-col rounded-2xl p-3.5 ${
-        darkTheme
-          ? "border border-white/[0.08] bg-[#131724] text-slate-100"
-          : "border border-slate-200/90 bg-white text-slate-900 shadow-sm"
-      }`}
+      className="flex flex-col rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] p-3.5 text-[#1B1A18]"
     >
-      <div
-        className={`mb-2.5 flex items-center justify-between gap-2 pb-2.5 ${
-          darkTheme ? "border-b border-white/[0.07]" : "border-b border-slate-100"
-        }`}
-      >
+      <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#E6E3DC] pb-2.5">
         <div className="flex items-center gap-2">
           <span
             className={`h-2 w-2 rounded-full ${
@@ -537,37 +534,18 @@ export function LiveTutorPanel({
                 ? "animate-ping bg-red-500"
                 : sessionId
                 ? wsConnected
-                  ? "bg-emerald-400"
-                  : "bg-amber-400"
-                : "bg-slate-400"
+                  ? "bg-[#035D44]"
+                  : "bg-amber-500"
+                : "bg-[#B8B4A9]"
             }`}
           />
-          <h3 className="text-xs font-bold tracking-tight">EduX AI Tutor</h3>
+          <div>
+            <h3 className="text-xs font-bold tracking-tight text-[#1B1A18]">Biology Tutor</h3>
+            <div className="text-[10px] text-[#6B6860]">{personalitySpec.name}</div>
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <select
-            aria-label="Tutor neural voice"
-            value={tutorVoice}
-            onChange={(e) => {
-              const nv = e.target.value;
-              setTutorVoice(nv);
-              if (wsRef.current?.readyState === WebSocket.OPEN) {
-                wsRef.current.send(JSON.stringify({ type: "set_voice", voice: nv }));
-              }
-            }}
-            className={`max-w-[116px] rounded-lg border px-1.5 py-1 text-[10px] font-semibold focus:outline-none ${
-              darkTheme
-                ? "border-white/10 bg-[#0B0E17] text-slate-200"
-                : "border-slate-200 bg-slate-50 text-slate-700"
-            }`}
-          >
-            {STUDIO_VOICE_OPTIONS.filter((v) => v.lang === language || v.lang === "both").map((v) => (
-              <option key={v.id} value={v.id} className="bg-slate-900 text-white">
-                {v.shortLabel}
-              </option>
-            ))}
-          </select>
           <button
             type="button"
             aria-label={voiceOutputEnabled ? "Mute tutor voice" : "Unmute tutor voice"}
@@ -575,32 +553,22 @@ export function LiveTutorPanel({
               if (voiceOutputEnabled) stopAllSpeechOutput();
               setVoiceOutputEnabled((v) => !v);
             }}
-            className={`rounded-lg p-1.5 transition-colors ${
-              darkTheme
-                ? "text-slate-400 hover:bg-white/10 hover:text-white"
-                : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-            }`}
+            className="rounded-lg p-1.5 text-[#6B6860] transition-colors hover:bg-[#F4F3F0] hover:text-[#1B1A18]"
           >
             {voiceOutputEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
           </button>
         </div>
       </div>
 
-      {/* Live BKT Adaptive Teaching Strategy HUD */}
+      {/* Live Adaptive Progress Note */}
       {sessionId && adaptiveState && (
         <div
           data-testid="adaptive-strategy-hud"
-          className={`mb-2 flex flex-wrap items-center justify-between gap-1.5 rounded-xl px-2.5 py-1.5 text-[10px] ${
-            darkTheme
-              ? "border border-teal-500/25 bg-teal-950/35 text-teal-200"
-              : "border border-teal-200 bg-teal-50/80 text-teal-900"
-          }`}
+          className="mb-2 flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-[#E6E3DC] bg-[#F7F6F2] px-2.5 py-1.5 text-[10px] text-[#4A4842]"
         >
-          <span className="font-bold">
-            Adaptive: {adaptiveState.strategy_label}
-          </span>
-          <span className="font-mono font-semibold">
-            BKT Mastery {adaptiveState.mastery_pct}% · {adaptiveState.recommended_difficulty}
+          <span className="font-semibold text-[#1B1A18]">{adaptiveState.strategy_label}</span>
+          <span className="font-mono">
+            Mastery {adaptiveState.mastery_pct}% · {adaptiveState.recommended_difficulty}
           </span>
         </div>
       )}
@@ -629,16 +597,16 @@ export function LiveTutorPanel({
 
       {!sessionId ? (
         <div className="space-y-2.5 py-1">
-          <p className={`text-xs leading-relaxed ${darkTheme ? "text-slate-400" : "text-slate-600"}`}>
-            Ask questions by voice or text, interrupt anytime, or request a visual demonstration on the stage.
+          <p className="text-xs leading-relaxed text-[#6B6860]">
+            Ask questions by voice or text about the current section. Change voice or teaching personality anytime in Settings.
           </p>
           <button
             type="button"
             onClick={() => void startSession()}
             data-testid="start-tutor-btn"
-            className="flex min-h-[40px] w-full items-center justify-center rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-teal-500"
+            className="flex min-h-[40px] w-full items-center justify-center rounded-lg bg-[#035D44] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#024936]"
           >
-            Start Live AI Tutor
+            Start Study Session
           </button>
         </div>
       ) : (
@@ -713,11 +681,7 @@ export function LiveTutorPanel({
                 type="text"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                placeholder={
-                  language === "ml"
-                    ? "നിങ്ങളുടെ സംശയം ചോദിക്കൂ..."
-                    : "Ask a question..."
-                }
+                placeholder="Ask a question..."
                 aria-label="Ask AI Tutor"
                 data-testid="tutor-input"
                 className={`min-h-[38px] flex-1 rounded-xl border px-3 text-xs focus:outline-none ${

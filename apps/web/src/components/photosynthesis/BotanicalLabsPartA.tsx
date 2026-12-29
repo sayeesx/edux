@@ -7,7 +7,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Sparkles,
   Sun,
   Wind,
 } from "lucide-react";
@@ -1024,8 +1023,8 @@ export function SunlightAbsorptionLab() {
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#D4DFD7] bg-white p-4 lg:col-span-4">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-[#035D44]">
-            <Sparkles className="h-4 w-4 text-amber-500" />
-            <span>Test Any Rainbow Color</span>
+            <Sun className="h-4 w-4 text-amber-600" />
+            <span>Test Any Wavelength</span>
           </div>
           <label className="block space-y-1.5 text-xs">
             <div className="flex justify-between font-semibold">

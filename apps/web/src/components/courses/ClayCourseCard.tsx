@@ -67,11 +67,10 @@ export function ClayCourseCard({
   onSelect?: () => void;
 }) {
   const { frame, img } = pickCourseArtwork(course.title_en, course.subject_code, index);
-  const title = language === "ml" && course.title_ml ? course.title_ml : course.title_en;
-  const levelLabel =
-    language === "ml"
-      ? `സസ്യ ജീവശാസ്ത്രം · ${course.lesson_count} അധ്യായങ്ങൾ`
-      : `Plant Biology · ${course.lesson_count} ${course.lesson_count === 1 ? "chapter" : "chapters"}`;
+  const title = course.title_en;
+  const levelLabel = `NCERT Unit 4 · Plant Physiology · ${course.lesson_count} ${
+    course.lesson_count === 1 ? "section" : "sections"
+  }`;
 
   return (
     <div
@@ -99,7 +98,7 @@ export function ClayCourseCard({
             {title}
           </h3>
           <p className="mt-0.5 text-[12.5px] font-medium text-white/85">
-            {levelLabel} · {course.total_minutes} {language === "ml" ? "മിനിറ്റ്" : "min"}
+            {levelLabel} · {course.total_minutes} min
           </p>
         </div>
 
@@ -125,7 +124,7 @@ export function ClayCourseCard({
           />
           <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-[#141413]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
             <i className="bi bi-box-seam text-emerald-300" aria-hidden="true" />
-            {language === "ml" ? "3D & ലാബ്" : "Interactive 3D Course"}
+            Interactive 3D Course
           </span>
         </Link>
 
@@ -143,15 +142,11 @@ export function ClayCourseCard({
               >
                 <div className="min-w-0">
                   <div className="truncate text-[13px] font-semibold text-[#141413]">
-                    {language === "ml" && les.title_ml ? les.title_ml : les.title}
+                    {les.title}
                   </div>
                   <div className="text-[11px] text-[#7A7872]">
-                    {language === "ml"
-                      ? `അധ്യായം ${li + 1} / ${course.lesson_count}`
-                      : `Chapter ${li + 1} of ${course.lesson_count}`}
-                    {les.estimated_minutes
-                      ? ` · ${les.estimated_minutes} ${language === "ml" ? "മിനിറ്റ്" : "min"}`
-                      : ""}
+                    Section {li + 1} of {course.lesson_count}
+                    {les.estimated_minutes ? ` · ${les.estimated_minutes} min` : ""}
                   </div>
                 </div>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E2E0DA] bg-white text-[#141413]">

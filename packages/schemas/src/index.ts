@@ -73,6 +73,12 @@ export const APPROVED_DIAGRAM_IDS = [
   "glucose-metabolic-fate",
   "limiting-factors-sim",
   "complete-photosynthesis-journey",
+  "ncert-starch-koh-lab",
+  "ncert-early-experiments-lab",
+  "ncert-chloroplast-alignment-lab",
+  "ncert-lhc-photosystems-lab",
+  "ncert-c4-kranz-lab",
+  "ncert-photorespiration-lab",
 ] as const;
 
 export const ApprovedDiagramIdSchema = z.enum(APPROVED_DIAGRAM_IDS);

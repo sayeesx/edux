@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "EduX Interactive AI Learning Platform",
     short_name: "EduX",
     description:
-      "Interactive English, Maths & Science courses with accurate 2D diagrams and bilingual English & Malayalam narration.",
+      "Interactive NCERT Biology & Science courses with accurate diagrams, 3D specimens, and studio English narration.",
     start_url: "/",
     display: "standalone",
     orientation: "any",

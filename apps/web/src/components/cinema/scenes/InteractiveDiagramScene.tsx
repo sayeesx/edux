@@ -34,18 +34,18 @@ export function InteractiveDiagramScene({
       data-testid="interactive-diagram-scene"
       className="flex h-full flex-col px-[58px] pt-[36px]"
     >
-      <div className="mb-5 flex items-end justify-between gap-4 pr-[150px]">
+      <div className="mb-5 flex items-end justify-between gap-4 border-b border-[#E6E3DC] pb-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.16em] text-[#035D44]">
             <ZoomIn className="h-3.5 w-3.5" />
-            {lang === "ml" ? "ഇന്ററാക്ടീവ് ചിത്രം" : "Interactive Diagram"}
+            Interactive Textbook Plate
           </span>
-          <h2 className="mt-1 text-[40px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#1B1A18]">
+          <h2 className="mt-1 text-[34px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#1B1A18]">
             {heading}
           </h2>
         </div>
-        <span className="shrink-0 rounded-full border border-[#E6E3DC] bg-[#FEFDFB] px-4 py-1.5 text-[14px] font-semibold text-[#1B1A18]">
-          {lang === "ml" ? "വിശദാംശങ്ങൾക്ക് തൊടൂ" : "Tap any part to explore"}
+        <span className="shrink-0 text-[13px] font-medium text-[#6B6860]">
+          Select any labelled structure to inspect
         </span>
       </div>
 

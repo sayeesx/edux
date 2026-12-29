@@ -6,7 +6,10 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   AdaptiveDpr,
   AdaptiveEvents,
+  ContactShadows,
+  Environment,
   Html,
+  Lightformer,
   OrbitControls,
   PerformanceMonitor,
   Stars,
@@ -24,8 +27,8 @@ import {
   Gauge,
   Pause,
   Play,
+  RefreshCw,
   RotateCcw,
-  Sparkles,
   Tag,
 } from "lucide-react";
 import {
@@ -690,6 +693,8 @@ export default function R3FSceneEngine({
   const [loadMode, setLoadMode] = useState<"loading" | "glb" | "procedural_fallback">("loading");
   const [dpr, setDpr] = useState(1.5);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [userInteracted, setUserInteracted] = useState(false);
   const [activePresetId, setActivePresetId] = useState<string>(asset.cameraPresets[0]?.id ?? "wide");
   const [localSimVal, setLocalSimVal] = useState<number>(
     simulationValue ?? asset.simulationControl?.defaultValue ?? 28
@@ -726,12 +731,14 @@ export default function R3FSceneEngine({
     }
   }, []);
 
-  // Reset cleanly on asset switch
+  // Reset cleanly on asset switch — auto-rotate & showcase immediately on arrival
   useEffect(() => {
     const initial = asset.parts.find((p) => p.id === focusPartId) ?? asset.parts[0] ?? null;
     setSelectedPart(initial);
     setHiddenSet(new Set(initialHiddenParts));
     setExploded(false);
+    setAutoRotate(true);
+    setUserInteracted(false);
     setLoadMode(asset.glbUrl ? "loading" : "procedural_fallback");
     const preset = asset.cameraPresets[0];
     setActivePresetId(preset?.id ?? "wide");
@@ -742,6 +749,26 @@ export default function R3FSceneEngine({
     }));
   }, [asset.id]);
 
+  // Automatic Guided Showcase Tour: gently cycles through key anatomical viewpoints for the viewer
+  useEffect(() => {
+    if (!autoRotate || paused || reducedMotion || userInteracted || asset.cameraPresets.length < 2) {
+      return;
+    }
+    let idx = 0;
+    const timer = window.setInterval(() => {
+      idx = (idx + 1) % asset.cameraPresets.length;
+      const nextPreset = asset.cameraPresets[idx];
+      if (!nextPreset) return;
+      setActivePresetId(nextPreset.id);
+      setCamGoal((g) => ({ pos: nextPreset.position, target: nextPreset.target, key: g.key + 1 }));
+      if (nextPreset.focusPart) {
+        const p = asset.parts.find((x) => x.id === nextPreset.focusPart);
+        if (p) setSelectedPart(p);
+      }
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [autoRotate, paused, reducedMotion, userInteracted, asset.id, asset.cameraPresets, asset.parts]);
+
   // External focusPartId (from AI tutor / narration cues)
   useEffect(() => {
     if (!focusPartId) return;
@@ -750,6 +777,7 @@ export default function R3FSceneEngine({
   }, [focusPartId, asset.parts]);
 
   const handleSelectPart = (part: Part3DSpec, center?: [number, number, number]) => {
+    setUserInteracted(true);
     setSelectedPart(part);
     onSelectPart?.(part.id);
     if (center) {
@@ -757,14 +785,14 @@ export default function R3FSceneEngine({
     }
     emitStudentInteraction(director, {
       kind: "3d_part_select",
-      label: language === "ml" ? part.labelMl : part.labelEn,
+      label: part.labelEn,
       detail: part.detail,
-      teacherReaction: `Look at the ${part.labelEn}: ${part.detail}`,
       mood: "curious",
     });
   };
 
   const applyCameraPreset = (preset: CameraPreset3D) => {
+    setUserInteracted(true);
     setActivePresetId(preset.id);
     setCamGoal((g) => ({ pos: preset.position, target: preset.target, key: g.key + 1 }));
     if (preset.focusPart) {
@@ -810,29 +838,29 @@ export default function R3FSceneEngine({
     const fallbackDiagram = DIAGRAM_LIBRARY[asset.fallbackDiagramId];
     return (
       <div key="r3f-2d-lite" className="space-y-2.5" data-testid="three-3d-lab">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-slate-950 px-3 py-2 pr-[128px] text-xs text-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] px-3 py-2 text-xs text-[#1B1A18]">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-amber-400" />
-            <span className="font-bold text-amber-200">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <span className="font-bold text-[#1B1A18]">
               {webglUnavailable
-                ? "WebGL Unavailable — 2D Interactive Fallback"
-                : "2D Lite Mode (Performance Fallback Active)"}
+                ? "WebGL Unavailable — Interactive 2D Plate"
+                : "2D Lite Mode Active"}
             </span>
           </div>
           {!webglUnavailable && (
             <button
               type="button"
               onClick={() => setAccessibility({ lowPerf3dFallback: false })}
-              className="inline-flex h-7 items-center gap-1 rounded-lg bg-teal-600 px-2.5 text-[11px] font-bold text-white hover:bg-teal-500"
+              className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#035D44] px-2.5 text-[11px] font-bold text-white hover:bg-[#024936]"
             >
               <Box className="h-3 w-3" />
-              Switch to Full 3D
+              Switch to 3D Specimen
             </button>
           )}
         </div>
         <div
           data-testid="three-3d-canvas"
-          className="flex items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-[#FCFBF8] p-3"
+          className="flex items-center justify-center overflow-hidden rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB] p-3"
         >
           <div className="w-full max-w-[820px]">
             {fallbackDiagram ? (
@@ -840,11 +868,11 @@ export default function R3FSceneEngine({
                 diagramId={fallbackDiagram.id}
                 activeId={selectedPart?.id ?? null}
                 paramValue={effectiveSimVal}
-                lang={language}
+                lang="en"
               />
             ) : (
-              <div className="p-8 text-center text-sm text-slate-600">
-                2D fallback diagram ready for {asset.titleEn}.
+              <div className="p-8 text-center text-sm text-[#6B6860]">
+                2D plate ready for {asset.titleEn}.
               </div>
             )}
           </div>
@@ -855,28 +883,21 @@ export default function R3FSceneEngine({
 
   return (
     <div key="r3f-full-3d" className="space-y-2.5" data-testid="three-3d-lab">
-      {/* Warm EduX Studio Toolbar — pr-[128px] keeps right-side controls clear of the draggable Teacher Avatar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] px-3 py-2 pr-[128px] text-xs text-[#1B1A18] shadow-2xs">
+      {/* Clean Editorial 3D Specimen Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E3DC] bg-[#FEFDFB] px-3 py-2 text-xs text-[#1B1A18]">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10.5px] font-bold ${
-              loadMode === "glb"
-                ? "bg-[#E8F2EE] text-[#035D44]"
-                : loadMode === "procedural_fallback"
-                ? "bg-amber-100 text-amber-900"
-                : "bg-sky-100 text-sky-800"
-            }`}
+            data-testid="specimen-3d-status"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E3DC] bg-[#F4F3F0] px-2 py-0.5 text-[10.5px] font-semibold text-[#4A4842]"
           >
-            <Box className="h-3 w-3" />
+            <Box className="h-3 w-3 text-[#035D44]" />
             {loadMode === "glb"
-              ? "Blender PBR GLB · R3F"
+              ? "Interactive 3D Specimen"
               : loadMode === "procedural_fallback"
-              ? "Fallback 3D Geometry (GLB Unavailable)"
-              : "Loading GLB..."}
+              ? "3D Geometry View"
+              : "Loading 3D Specimen..."}
           </span>
-          <span className="font-bold text-[#1B1A18]">
-            {language === "ml" ? asset.titleMl : asset.titleEn}
-          </span>
+          <span className="font-bold text-[#1B1A18]">{asset.titleEn}</span>
           {secondaryAsset && (
             <button
               type="button"
@@ -888,21 +909,36 @@ export default function R3FSceneEngine({
                   kind: "3d_model_switch",
                   label: next ? secondaryAsset.titleEn : primaryAsset.titleEn,
                   detail: `Switched 3D lab to ${next ? secondaryAsset.titleEn : primaryAsset.titleEn}`,
-                  teacherReaction: next
-                    ? "Now you're looking right inside a single drop of water — two hydrogen atoms bonded to one oxygen atom!"
-                    : "Back to the full watershed terrain to see trillions of H₂O molecules cycling together.",
                   mood: "curious",
                 });
               }}
-              className="inline-flex h-6 items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 text-[10.5px] font-bold text-indigo-800 hover:bg-indigo-100"
+              className="inline-flex h-6 items-center gap-1 rounded-md border border-[#E6E3DC] bg-[#F4F3F0] px-2 text-[10.5px] font-semibold text-[#1B1A18] hover:bg-[#EBE8E1]"
             >
-              <Sparkles className="h-3 w-3" />
               {useSecondary ? `Back to ${primaryAsset.titleEn.replace("3D ", "")}` : `Inspect ${secondaryAsset.titleEn.replace("3D ", "")}`}
             </button>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            data-testid="toggle-autorotate-3d"
+            aria-pressed={autoRotate}
+            onClick={() => {
+              const next = !autoRotate;
+              setAutoRotate(next);
+              if (next) setUserInteracted(false);
+            }}
+            className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold transition-colors ${
+              autoRotate
+                ? "border-[#C8DDD4] bg-[#E8F2EE] text-[#035D44]"
+                : "border-[#E6E3DC] bg-[#F4F3F0] text-[#1B1A18] hover:bg-[#EBE8E1]"
+            }`}
+            title="Toggle automatic 3D specimen showcase rotation"
+          >
+            <RefreshCw className={`h-3 w-3 ${autoRotate && !paused ? "animate-spin" : ""}`} style={{ animationDuration: "6s" }} />
+            Auto-Rotate
+          </button>
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
@@ -1014,7 +1050,12 @@ export default function R3FSceneEngine({
             near: 0.1,
             far: 120,
           }}
-          gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping }}
+          gl={{
+            antialias: true,
+            powerPreference: "high-performance",
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.08,
+          }}
           onCreated={({ gl }) => {
             glCleanupRef.current?.();
             const onLost = (e: Event) => {
@@ -1055,28 +1096,40 @@ export default function R3FSceneEngine({
                 <AdaptiveDpr pixelated />
                 <AdaptiveEvents />
 
-                {/* Natural warm botanical sunlight studio */}
+                {/* Hyperrealistic Studio Botanical Environment (Procedural HDRI Lightformers — natural warm daylight specular & cuticle sheen) */}
+                <Environment resolution={256} frames={1} environmentIntensity={0.62}>
+                  <group rotation={[-Math.PI / 3, 0, 1]}>
+                    <Lightformer form="rect" intensity={1.75} position={[0, 6, 3]} scale={[10, 6, 1]} color="#FFFDF7" />
+                    <Lightformer form="ring" intensity={0.95} position={[-6, 4, -4]} scale={8} color="#F3F7F2" />
+                    <Lightformer form="circle" intensity={1.55} position={[6, 3, -5]} scale={5} color="#FEF6DD" />
+                    <Lightformer form="rect" intensity={0.75} position={[0, -5, 0]} scale={[14, 14, 1]} color="#D6D3C9" />
+                  </group>
+                </Environment>
+
+                {/* Natural three-point museum daylight studio lighting */}
                 <hemisphereLight
                   args={[
                     "#FFFDF8",
-                    isBotanical ? "#C7D8C9" : "#D6D3CB",
-                    1.55,
+                    isBotanical ? "#B2C9B6" : "#D6D3CB",
+                    1.05,
                   ]}
                 />
                 <directionalLight
                   position={[6, 10, 7]}
-                  intensity={2.2}
-                  color="#FFFBEB"
+                  intensity={2.25}
+                  color="#FFF9EB"
                   castShadow
+                  shadow-mapSize={[1024, 1024]}
+                  shadow-bias={-0.0004}
                 />
                 <directionalLight
                   position={[-7, 5, -6]}
-                  intensity={0.9}
-                  color="#E8F4FA"
+                  intensity={0.7}
+                  color="#F5F6F0"
                 />
                 <pointLight
                   position={[-4, 2, 5]}
-                  intensity={0.55}
+                  intensity={0.6}
                   color="#FEF3C7"
                   distance={25}
                 />
@@ -1084,9 +1137,13 @@ export default function R3FSceneEngine({
                 {asset.id === "solar-system" ? (
                   <Stars radius={40} depth={25} count={800} factor={3} saturation={0.1} fade speed={paused || reducedMotion ? 0 : 0.6} />
                 ) : (
-                  <gridHelper
-                    args={[16, 16, "#D6D3C9", "#E8E5DC"]}
-                    position={[0, -2.1, 0]}
+                  <ContactShadows
+                    position={[0, -2.25, 0]}
+                    opacity={0.34}
+                    scale={12}
+                    blur={2.4}
+                    far={5.5}
+                    color="#2B2822"
                   />
                 )}
               </>
@@ -1152,6 +1209,9 @@ export default function R3FSceneEngine({
             ref={controlsRef}
             enableDamping
             dampingFactor={0.07}
+            autoRotate={autoRotate && !paused && !reducedMotion}
+            autoRotateSpeed={1.25}
+            onStart={() => setUserInteracted(true)}
             minDistance={2.0}
             maxDistance={24.0}
           />

@@ -2,12 +2,13 @@
 
 import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import { Compass, Sparkles } from "lucide-react";
 import type { AtmosphereTheme } from "@edux/schemas";
 import { useReducedMotion } from "@/components/cinema/useReducedMotion";
 
 /**
- * Bright sunlit botanical textbook opening scene powered by GSAP choreography.
+ * Editorial biology documentary title plate powered by GSAP line-draw choreography.
+ * Inspired by classic print botanical plates (NCERT Unit 4 / Campbell Biology) —
+ * crisp botanical ink illustration, archival paper tones, zero AI/SaaS gradients or badges.
  */
 export function CinematicStoryScene({
   eyebrow,
@@ -29,56 +30,54 @@ export function CinematicStoryScene({
     const el = rootRef.current;
     if (!el) return;
     if (reduced) {
-      gsap.set(el.querySelectorAll("[data-gsap]"), { opacity: 1, y: 0, scale: 1 });
+      gsap.set(el.querySelectorAll("[data-gsap]"), { opacity: 1, y: 0, x: 0, strokeDashoffset: 0 });
       return;
     }
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       tl.fromTo(
-        "[data-gsap='backdrop']",
-        { scale: 1.05, opacity: 0.8 },
-        { scale: 1, opacity: 1, duration: 1.4, ease: "power2.out" }
+        "[data-gsap='rule']",
+        { scaleX: 0, transformOrigin: "left center" },
+        { scaleX: 1, duration: 0.6 }
       )
         .fromTo(
           "[data-gsap='eyebrow']",
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.5 },
-          "-=1.0"
-        )
-        .fromTo(
-          "[data-gsap='headline']",
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.65 },
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.45 },
           "-=0.4"
         )
         .fromTo(
+          "[data-gsap='headline']",
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.6 },
+          "-=0.3"
+        )
+        .fromTo(
           "[data-gsap='sub']",
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.55 },
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.5 },
           "-=0.35"
+        )
+        .fromTo(
+          "[data-gsap='chip']",
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.45 },
+          "-=0.25"
         );
 
-      gsap.to("[data-gsap='drift-a']", {
-        x: 20,
-        y: -7,
-        duration: 7.5,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
-      gsap.to("[data-gsap='drift-b']", {
-        x: -16,
-        y: 6,
-        duration: 9,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
-      gsap.to("[data-gsap='glow']", {
-        scale: 1.06,
-        opacity: 0.9,
-        duration: 4.5,
+      // Smooth botanical ink line-draw animation on the specimen plate
+      gsap.fromTo(
+        "[data-gsap='ink-stroke']",
+        { strokeDashoffset: 900, opacity: 0.25 },
+        { strokeDashoffset: 0, opacity: 1, duration: 1.8, stagger: 0.14, ease: "power2.out" }
+      );
+
+      gsap.to("[data-gsap='sway']", {
+        rotation: 1.8,
+        y: -4,
+        transformOrigin: "70% 85%",
+        duration: 5.5,
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut",
@@ -88,103 +87,110 @@ export function CinematicStoryScene({
     return () => ctx.revert();
   }, [headline, atmosphere, reduced]);
 
-  const isMonsoon = atmosphere === "monsoon_sky";
-
   return (
     <div
       ref={rootRef}
       data-testid="cinematic-story-scene"
-      className="relative flex h-full w-full items-center overflow-hidden bg-transparent px-[78px]"
+      className="relative flex h-full w-full items-center overflow-hidden bg-transparent px-[82px]"
     >
-      {/* Warm Sunlit EduX Ivory-Botanical Backdrop (blends seamlessly into #F7F6F2 page canvas) */}
+      {/* Editorial Print Botanical Specimen Engraving on Right */}
       <div
-        data-gsap="backdrop"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-y-0 right-0 flex w-[46%] items-center justify-center pr-[44px]"
       >
-        <svg
-          viewBox="0 0 1280 720"
-          className="h-full w-full"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <defs>
-            <linearGradient id="cs-light-bg" x1="0" y1="0" x2="1" y2="1">
-              {isMonsoon ? (
-                <>
-                  <stop offset="0%" stopColor="#F7F6F2" stopOpacity="0" />
-                  <stop offset="60%" stopColor="#EEF5F2" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#EBF3F5" stopOpacity="0.7" />
-                </>
-              ) : (
-                <>
-                  <stop offset="0%" stopColor="#F7F6F2" stopOpacity="0" />
-                  <stop offset="55%" stopColor="#F3F7F2" stopOpacity="0.55" />
-                  <stop offset="100%" stopColor="#FCF6E3" stopOpacity="0.7" />
-                </>
-              )}
-            </linearGradient>
-            <radialGradient id="cs-light-sun" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0%" stopColor="#FDE047" stopOpacity="0.85" />
-              <stop offset="45%" stopColor="#FBBF24" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#FEFCE8" stopOpacity="0" />
-            </radialGradient>
-          </defs>
+        <svg viewBox="0 0 520 620" className="h-[88%] w-full">
+          {/* Subtle archival specimen frame */}
+          <rect
+            x="28"
+            y="36"
+            width="464"
+            height="548"
+            rx="4"
+            fill="#FEFDFB"
+            stroke="#E2DFD7"
+            strokeWidth="1.5"
+          />
+          <line x1="52" y1="74" x2="468" y2="74" stroke="#E2DFD7" strokeWidth="1" />
+          <text x="52" y="62" fill="#6B6860" fontSize="11" fontWeight="700" letterSpacing="2">
+            UNIT IV · PLANT PHYSIOLOGY · PLATE XI
+          </text>
+          <text x="468" y="62" textAnchor="end" fill="#8A8882" fontSize="10.5" fontFamily="monospace">
+            FIG. 11
+          </text>
 
-          <rect width="1280" height="720" fill="url(#cs-light-bg)" />
-
-          {/* Warm Morning Sun Glow */}
-          <circle data-gsap="glow" cx="1020" cy="180" r="250" fill="url(#cs-light-sun)" />
-
-          {/* Soft Golden Sunlight Shafts */}
-          <g opacity="0.24">
-            <polygon points="990,140 580,720 770,720" fill="#FDE047" />
-            <polygon points="1030,170 840,720 1080,720" fill="#FEF08A" />
-          </g>
-
-          {/* Layered Botanical Leaves & Veins on Right Side */}
-          <g data-gsap="drift-a" opacity="0.9">
+          {/* Animated Botanical Leaf & Microscopic Stoma Engraving */}
+          <g data-gsap="sway">
+            {/* Primary botanical leaf silhouette in muted herbarium olive */}
             <path
-              d="M780 620 C820 440 990 310 1215 268 C1170 462 1020 588 780 620 Z"
-              fill="#22C55E"
+              d="M115 510 C128 320 245 170 412 132 C398 318 292 448 115 510 Z"
+              fill="#DCEAD8"
+              stroke="#1F4E3D"
+              strokeWidth="2.4"
+              strokeDasharray="900"
+              data-gsap="ink-stroke"
             />
-            <path d="M780 620 Q1000 450 1192 282" fill="none" stroke="#DCFCE7" strokeWidth="4" />
+            {/* Secondary shadow leaf */}
             <path
-              d="M900 520 L980 410 M980 460 L1070 365 M1055 395 L1130 330"
+              d="M210 538 C260 408 356 322 444 304 C418 424 334 504 210 538 Z"
+              fill="#BBD4B8"
+              fillOpacity="0.65"
+              stroke="#1F4E3D"
+              strokeWidth="1.8"
+              strokeDasharray="900"
+              data-gsap="ink-stroke"
+            />
+            {/* Midrib & lateral veins */}
+            <path
+              d="M95 528 Q265 340 404 140"
               fill="none"
-              stroke="#DCFCE7"
-              strokeWidth="2.2"
-              opacity="0.85"
+              stroke="#1F4E3D"
+              strokeWidth="2.6"
+              strokeDasharray="900"
+              data-gsap="ink-stroke"
+            />
+            <path
+              d="M175 438 L220 345 M222 385 L278 298 M274 328 L334 252 M224 388 L302 360 M274 330 L348 312 M180 442 L255 426"
+              fill="none"
+              stroke="#1F4E3D"
+              strokeWidth="1.5"
+              opacity="0.72"
+              strokeDasharray="900"
+              data-gsap="ink-stroke"
             />
           </g>
-          <g data-gsap="drift-b" opacity="0.72">
-            <path d="M930 720 C990 560 1120 470 1280 455 L1280 720 Z" fill="#15803D" />
-            <path d="M675 720 C720 605 845 540 995 548 C925 648 815 706 675 720 Z" fill="#4ADE80" />
+
+          {/* Inset Microscopic Stoma Circle matching NCERT Unit 4 Cover */}
+          <g transform="translate(132, 198)">
+            <circle cx="0" cy="0" r="64" fill="#F7F6F2" stroke="#1F4E3D" strokeWidth="1.8" />
+            <ellipse cx="-14" cy="0" rx="18" ry="36" fill="#C6DC9C" stroke="#1F4E3D" strokeWidth="1.8" />
+            <ellipse cx="14" cy="0" rx="18" ry="36" fill="#C6DC9C" stroke="#1F4E3D" strokeWidth="1.8" />
+            <ellipse cx="0" cy="0" rx="5.5" ry="20" fill="#1B1A18" />
+            <text x="0" y="82" textAnchor="middle" fill="#6B6860" fontSize="10" fontWeight="600">
+              Stomatal Apparatus (×400)
+            </text>
           </g>
 
-          {/* Floating Sunlit Oxygen / Pollen Dots */}
-          <g data-gsap="drift-a" opacity="0.75">
-            <circle cx="845" cy="235" r="6" fill="#F59E0B" />
-            <circle cx="915" cy="340" r="5" fill="#10B981" />
-            <circle cx="770" cy="395" r="5" fill="#0EA5E9" />
-            <circle cx="1070" cy="215" r="6" fill="#22C55E" />
-          </g>
+          <line x1="52" y1="548" x2="468" y2="548" stroke="#E2DFD7" strokeWidth="1" />
+          <text x="52" y="568" fill="#6B6860" fontSize="10.5">
+            6 CO₂ + 12 H₂O  —Light→  C₆H₁₂O₆ + 6 H₂O + 6 O₂
+          </text>
         </svg>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F7F6F2]/92 via-[#F7F6F2]/65 to-transparent" />
       </div>
 
-      {/* Foreground Storytelling Content in EduX Ink */}
-      <div className="relative z-10 max-w-[760px] space-y-6">
+      {/* Left Column: Pure Editorial Documentary Typography */}
+      <div className="relative z-10 max-w-[610px] space-y-5">
+        <div data-gsap="rule" className="h-[3px] w-14 bg-[#035D44]" />
+
         <div
           data-gsap="eyebrow"
-          className="inline-flex items-center gap-2 rounded-full border border-[#C8DDD4] bg-[#E8F2EE] px-4 py-1.5 text-[15px] font-bold uppercase tracking-[0.14em] text-[#035D44]"
+          className="text-[13px] font-bold uppercase tracking-[0.18em] text-[#035D44]"
         >
-          <Sparkles className="h-4 w-4 text-[#035D44]" />
-          {eyebrow}
+          NCERT CHAPTER 11 · {eyebrow}
         </div>
 
         <h1
           data-gsap="headline"
-          className="text-[60px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#1B1A18]"
+          className="text-[54px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#1B1A18]"
         >
           {headline}
         </h1>
@@ -192,7 +198,7 @@ export function CinematicStoryScene({
         {sub && (
           <p
             data-gsap="sub"
-            className="max-w-[660px] text-[25px] font-medium leading-relaxed text-[#4A4842]"
+            className="max-w-[560px] text-[22px] font-normal leading-relaxed text-[#4A4842]"
           >
             {sub}
           </p>
@@ -201,10 +207,9 @@ export function CinematicStoryScene({
         {objective && (
           <div
             data-gsap="chip"
-            className="inline-flex items-center gap-2.5 rounded-2xl border border-[#E6E3DC] bg-[#FEFDFB]/95 px-4 py-2.5 text-[16px] font-semibold text-[#1B1A18] shadow-xs"
+            className="border-l-2 border-[#035D44] bg-[#FEFDFB] px-4 py-2.5 text-[15px] font-medium text-[#3A3832]"
           >
-            <Compass className="h-5 w-5 text-[#035D44]" />
-            <span>{objective}</span>
+            {objective}
           </div>
         )}
       </div>

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s · EduX",
   },
   description:
-    "Interactive English, Mathematics, Logic & Science courses with scientifically accurate 2D diagrams and bilingual narration in English and Malayalam.",
+    "Interactive NCERT Biology & Science courses with scientifically accurate diagrams, interactive 3D models, and studio English voice narration.",
   applicationName: "EduX",
   keywords: [
     "EduX",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     siteName: "EduX",
     title: "EduX — Make learning feel like magic",
     description:
-      "Interactive English, Mathematics, Logic & Science courses with accurate 2D textbook diagrams and bilingual narration in English and Malayalam.",
+      "Interactive NCERT Biology & Science courses with accurate textbook diagrams, 3D specimens, and English narration.",
     images: [
       {
         url: "/opengraph-image.png",
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "EduX — Make learning feel like magic",
     description:
-      "Interactive English, Mathematics, Logic & Science courses with accurate 2D textbook diagrams and bilingual narration in English and Malayalam.",
+      "Interactive NCERT Biology & Science courses with accurate textbook diagrams, 3D specimens, and English narration.",
     images: ["/twitter-image.png"],
   },
 };

@@ -1,4 +1,4 @@
-"""Verification tests for the single-course Photosynthesis platform transformation."""
+"""Verification tests for the recreated NCERT Chapter 11 Photosynthesis course."""
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -17,7 +17,7 @@ def test_single_published_photosynthesis_course_with_10_chapters():
         seed_initial_catalog(db)
         pub_courses = db.scalars(select(Course).where(Course.status == "published")).all()
         assert len(pub_courses) == 1
-        assert pub_courses[0].title_en == "Photosynthesis: The Secret Life of Plants"
+        assert pub_courses[0].title_en == "Photosynthesis in Higher Plants"
 
         pub_lessons = db.scalars(
             select(Lesson)
@@ -25,8 +25,8 @@ def test_single_published_photosynthesis_course_with_10_chapters():
             .order_by(Lesson.created_at.asc())
         ).all()
         assert len(pub_lessons) == 10
-        assert pub_lessons[0].title.startswith("Chapter 01:")
-        assert pub_lessons[9].title.startswith("Chapter 10:")
+        assert pub_lessons[0].title.startswith("11.1 ")
+        assert pub_lessons[9].title.startswith("11.10 ")
 
         # Historical users preserved
         users = db.scalars(select(User)).all()
@@ -40,7 +40,7 @@ def test_catalog_api_exposes_only_photosynthesis_and_validates_zero_errors():
         courses = res.json()["courses"]
         assert len(courses) == 1
         co = courses[0]
-        assert co["title_en"] == "Photosynthesis: The Secret Life of Plants"
+        assert co["title_en"] == "Photosynthesis in Higher Plants"
         assert co["lesson_count"] == 10
 
         detail = client.get(f"/api/v1/catalog/courses/{co['id']}")
@@ -73,13 +73,13 @@ def test_all_six_blender_botanical_glbs_are_valid_gltf_binaries():
 def test_ai_teacher_detects_photosynthesis_misconceptions_and_syncs_3d():
     ctx = TutorContext(
         student_name="Test Explorer",
-        grade=8,
+        grade=11,
         language="en",
         curriculum_code="CBSE",
-        subject_name="Plant Biology & Physiology",
-        chapter_title="Chapter 07: The Two Main Stages of Photosynthesis",
-        lesson_title="Chapter 07: The Two Main Stages of Photosynthesis",
-        current_scene_title="Stage B: The Calvin Cycle",
+        subject_name="Plant Physiology",
+        chapter_title="11.7 The Calvin Cycle (Using ATP & NADPH)",
+        lesson_title="11.7 The Calvin Cycle (Using ATP & NADPH)",
+        current_scene_title="Interactive Lab: Figure 11.8 — Three Stages of the Calvin Cycle",
         current_scene_type="diagram",
         learning_objective="Understand G3P production in the Calvin cycle.",
         approved_facts=["The Calvin cycle exports 3-carbon G3P, not glucose directly."],

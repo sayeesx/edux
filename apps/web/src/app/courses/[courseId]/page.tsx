@@ -57,13 +57,13 @@ interface CourseDetailData {
 /**
  * EduX Original Editorial Textbook Monograph & Syllabus Page.
  * Warm archival paper surface, deep forest ink, numbered chapters, verified curriculum axioms,
- * full English / Malayalam switching, and non-copyable protected content.
+ * and non-copyable protected content.
  */
 export default function CourseDetailPage() {
   const params = useParams<{ courseId: string }>();
   const router = useRouter();
-  const { user, language } = useAppStore();
-  const isMl = language === "ml";
+  const { user } = useAppStore();
+  const isMl = false;
   const [course, setCourse] = useState<CourseDetailData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -184,9 +184,9 @@ export default function CourseDetailPage() {
           </div>
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7A756B]">
-              {isMl ? "ഭാഷാ പിന്തുണ" : "Voice & Text"}
+              Voice &amp; Text
             </div>
-            <div className="mt-0.5 text-sm font-bold text-[#184E3B]">English &amp; മലയാളം</div>
+            <div className="mt-0.5 text-sm font-bold text-[#184E3B]">English Studio Audio</div>
           </div>
         </div>
       </section>
@@ -292,19 +292,11 @@ export default function CourseDetailPage() {
             <div className="space-y-2.5">
               <div className="flex items-center gap-2.5">
                 <Volume2 className="h-4 w-4 text-[#184E3B]" />
-                <span>
-                  {isMl
-                    ? "മലയാളം & ഇംഗ്ലീഷ് നാച്ചുറൽ വോയ്സ് നറേഷൻ"
-                    : "Bilingual English & Malayalam neural voice narration"}
-                </span>
+                <span>Studio English voice narration (configurable in Settings)</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <BookOpen className="h-4 w-4 text-[#184E3B]" />
-                <span>
-                  {isMl
-                    ? "കൃത്യമായ 2D ശാസ്ത്ര-ഗണിത ഡയഗ്രമുകൾ"
-                    : "Scientifically accurate 2D diagrams & guided exercises"}
-                </span>
+                <span>NCERT diagrams, interactive 3D models &amp; guided exercises</span>
               </div>
             </div>
           </div>

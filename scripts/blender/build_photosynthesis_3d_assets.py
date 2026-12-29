@@ -76,7 +76,9 @@ def make_pbr_material(
         set_input(bsdf, "Emission Strength", emission_strength)
     if coat > 0:
         set_input(bsdf, "Coat Weight", coat)
-        set_input(bsdf, "Coat Roughness", 0.12)
+        set_input(bsdf, "Coat Roughness", 0.08)
+        set_input(bsdf, "Coat IOR", 1.52)
+    set_input(bsdf, "Specular IOR Level", 0.58 if coat > 0.2 else 0.48)
     if subsurface > 0:
         set_input(bsdf, "Subsurface Weight", subsurface)
     if alpha < 0.999:
@@ -419,12 +421,32 @@ def build_living_plant():
     cell_wall_mat = make_pbr_material("PlantCellWall", "#15803D", roughness=0.35, alpha=0.78)
     vacuole_mat = make_pbr_material("CellVacuole", "#38BDF8", roughness=0.15, alpha=0.6)
 
+    # 1. NATURAL REALISTIC BOTANICAL MATERIALS FOR LIVING PLANT
+    soil_pebble_mat = make_pbr_material("SoilPebble", "#5C4738", roughness=0.88)
+    dew_mat = make_pbr_material("MorningDew", "#E0F2FE", roughness=0.04, coat=1.0, alpha=0.72)
+    anther_mat = make_pbr_material("FlowerAnther", "#D97706", roughness=0.35, coat=0.2)
+
     # Natural soil mound (half-cutaway in front so roots are clearly visible!)
-    soil_back = add_cylinder("soil_mound", 1.55, 1.15, loc=(0, 0.25, -0.78), verts=32, mat=soil_mat)
+    soil_back = add_cylinder("soil_mound", 1.55, 1.15, loc=(0, 0.25, -0.78), verts=40, mat=soil_mat)
     soil_back.scale = (1.0, 0.65, 1.0)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    soil_top = add_uv_sphere("soil_moss", 1.48, loc=(0, 0.12, -0.24), scale=(1.0, 0.68, 0.14), segs=24, rings=12, mat=soil_rim_mat)
-    join_objects([soil_back, soil_top], "soil_base")
+    soil_top = add_uv_sphere("soil_moss", 1.48, loc=(0, 0.12, -0.24), scale=(1.0, 0.68, 0.14), segs=32, rings=16, mat=soil_rim_mat)
+    soil_extras = [soil_back, soil_top]
+    for p_i in range(14):
+        ang = (p_i / 14.0) * 2.0 * math.pi + 0.3
+        rad = 0.45 + (p_i % 4) * 0.24
+        soil_extras.append(
+            add_uv_sphere(
+                f"soil_clod_{p_i}",
+                0.065 + (p_i % 3) * 0.022,
+                loc=(math.cos(ang) * rad, math.sin(ang) * rad * 0.55 + 0.15, -0.18),
+                scale=(1.2, 0.9, 0.55),
+                segs=10,
+                rings=8,
+                mat=soil_pebble_mat,
+            )
+        )
+    join_objects(soil_extras, "soil_base")
 
     # 1. ROOTS (Taproot + lateral branches + root hairs)
     root_parts = []
@@ -544,7 +566,24 @@ def build_living_plant():
         )
         pet.rotation_euler = (0, -0.35, a)
         flower_parts.append(pet)
-    flower_parts.append(add_uv_sphere("flower_disk", 0.20, loc=(0, 0, fz + 0.14), scale=(1.0, 1.0, 0.55), mat=stamen_mat))
+    flower_parts.append(add_uv_sphere("flower_disk", 0.20, loc=(0, 0, fz + 0.14), scale=(1.0, 1.0, 0.55), segs=24, rings=14, mat=stamen_mat))
+    for st_i in range(12):
+        sa = (st_i / 12.0) * 2.0 * math.pi
+        flower_parts.append(
+            add_uv_sphere(
+                f"anther_{st_i}",
+                0.032,
+                loc=(math.cos(sa) * 0.15, math.sin(sa) * 0.15, fz + 0.23),
+                scale=(1.1, 0.85, 1.3),
+                segs=10,
+                rings=8,
+                mat=anther_mat,
+            )
+        )
+    # Add glistening morning dewdrops onto leaf canopy
+    for di, (dx, dy, dz) in enumerate([(-0.48, 0.42, 0.72), (0.56, -0.28, 1.24), (-0.32, -0.45, 1.58)]):
+        dew = add_uv_sphere(f"dewdrop_{di}", 0.042, loc=(dx, dy, dz), scale=(1.15, 1.15, 0.75), segs=14, rings=10, mat=dew_mat)
+        flower_parts.append(dew)
     flower_obj = join_objects(flower_parts, "flower")
     keyframe_gentle_sway(flower_obj, amp_x=0.03, amp_y=0.02)
 
@@ -831,15 +870,16 @@ def build_leaf_cross_section():
 def build_chloroplast_3d():
     reset_scene()
 
-    outer_mat = make_pbr_material("ChlOuterMem", "#166534", roughness=0.32, coat=0.35, alpha=0.88)
-    inner_mat = make_pbr_material("ChlInnerMem", "#22C55E", roughness=0.35, alpha=0.78)
-    stroma_mat = make_pbr_material("ChlStroma", "#FEF08A", roughness=0.25, alpha=0.26)
-    thyl_mat = make_pbr_material("ThylakoidDisc", "#15803D", roughness=0.28, coat=0.28)
-    grana_rim_mat = make_pbr_material("GranaRim", "#10B981", roughness=0.24, emission_hex="#10B981", emission_strength=0.22)
-    lamella_mat = make_pbr_material("StromalLamella", "#4ADE80", roughness=0.32)
-    pigment_mat = make_pbr_material("PigmentComplex", "#FACC15", roughness=0.18, emission_hex="#FDE047", emission_strength=1.15)
-    dna_mat = make_pbr_material("ChlDNA", "#EC4899", roughness=0.38)
-    starch_mat = make_pbr_material("StarchGranule", "#F8FAFC", roughness=0.45)
+    outer_mat = make_pbr_material("ChlOuterMem", "#165E32", roughness=0.22, coat=0.72, alpha=0.88)
+    inner_mat = make_pbr_material("ChlInnerMem", "#2B8A4E", roughness=0.28, coat=0.45, alpha=0.78)
+    stroma_mat = make_pbr_material("ChlStroma", "#F5E9A3", roughness=0.22, coat=0.3, alpha=0.28)
+    thyl_mat = make_pbr_material("ThylakoidDisc", "#146B34", roughness=0.22, coat=0.58)
+    grana_rim_mat = make_pbr_material("GranaRim", "#1D8F4B", roughness=0.20, coat=0.5)
+    lamella_mat = make_pbr_material("StromalLamella", "#3AA360", roughness=0.26, coat=0.35)
+    pigment_mat = make_pbr_material("PigmentComplex", "#EAB308", roughness=0.14, coat=0.6, emission_hex="#FDE047", emission_strength=0.95)
+    ribosome_mat = make_pbr_material("ChlRibosome", "#57534E", roughness=0.42)
+    lipid_mat = make_pbr_material("LipidDroplet", "#D97706", roughness=0.12, coat=0.88)
+    starch_mat = make_pbr_material("StarchGranule", "#F7F5EE", roughness=0.36, coat=0.25)
 
     def make_cutaway_ellipsoid(name: str, rx: float, ry: float, rz: float, mat):
         """Build a clean open-front hemispherical/cutaway lens shell so internal grana are unobstructed."""
@@ -880,11 +920,22 @@ def build_chloroplast_3d():
     make_cutaway_ellipsoid("outer_membrane", 2.45, 1.55, 1.25, outer_mat)
     make_cutaway_ellipsoid("inner_membrane", 2.26, 1.38, 1.10, inner_mat)
 
-    # 3. STROMA (Translucent enzyme-rich interior fluid bed + circular cpDNA + starch granules)
-    stroma_bed = add_uv_sphere("stroma_fluid", 1.0, loc=(0, 0.15, -0.45), scale=(2.05, 1.15, 0.36), segs=24, rings=12, mat=stroma_mat)
-    cp_dna = add_torus("cp_dna", 0.32, 0.024, loc=(1.32, -0.18, -0.32), rot=(0.35, 0.25, 0), mat=dna_mat, maj_seg=28, min_seg=8)
-    starch_1 = add_uv_sphere("starch_1", 0.18, loc=(-1.35, -0.12, -0.35), scale=(1.35, 0.9, 0.72), segs=14, rings=10, mat=starch_mat)
-    join_objects([stroma_bed, cp_dna, starch_1], "stroma")
+    # 3. STROMA (Enzyme-rich matrix + NCERT Fig 11.2 ribosomes, starch granules, and lipid droplets!)
+    stroma_bed = add_uv_sphere("stroma_fluid", 1.0, loc=(0, 0.15, -0.45), scale=(2.05, 1.15, 0.36), segs=32, rings=16, mat=stroma_mat)
+    starch_1 = add_uv_sphere("starch_1", 0.22, loc=(-1.35, -0.10, -0.34), scale=(1.42, 0.92, 0.68), segs=18, rings=12, mat=starch_mat)
+    starch_2 = add_uv_sphere("starch_2", 0.17, loc=(0.92, -0.22, -0.42), scale=(1.35, 0.88, 0.64), segs=16, rings=10, mat=starch_mat)
+    lipid_1 = add_uv_sphere("lipid_1", 0.11, loc=(1.38, -0.14, -0.26), segs=16, rings=12, mat=lipid_mat)
+    lipid_2 = add_uv_sphere("lipid_2", 0.085, loc=(-0.82, -0.32, -0.44), segs=14, rings=10, mat=lipid_mat)
+    stroma_objs = [stroma_bed, starch_1, starch_2, lipid_1, lipid_2]
+    # 70S chloroplast ribosomes scattered across the stroma (matching NCERT Figure 11.2)
+    rib_coords = [
+        (-1.62, 0.12, -0.12), (-1.45, -0.35, -0.18), (-0.92, -0.42, -0.28),
+        (-0.15, -0.45, -0.38), (0.35, -0.38, -0.34), (0.78, -0.34, -0.12),
+        (1.48, 0.08, -0.18), (1.15, -0.36, -0.25), (-0.52, 0.42, -0.35), (0.48, 0.48, -0.32),
+    ]
+    for ri, rpos in enumerate(rib_coords):
+        stroma_objs.append(add_uv_sphere(f"ribosome_{ri}", 0.036, loc=rpos, segs=10, rings=8, mat=ribosome_mat))
+    join_objects(stroma_objs, "stroma")
 
     # 4 & 5. GRANA (Stacks of coin-like thylakoids) & THYLAKOIDS (individual prominent front discs)
     grana_positions = [
