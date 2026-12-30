@@ -170,7 +170,7 @@ export default function BusinessAgents() {
           <div className="bottom">
             <TutorStories />
             <div className="actions">
-              <Link className="button primary" href="/ask">
+              <Link className="button primary" href="/courses">
                 Try Ask AI Tutor{" "}
                 <span className="arrow-track">
                   <svg viewBox="0 0 24 24">

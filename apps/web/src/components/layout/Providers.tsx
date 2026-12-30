@@ -23,9 +23,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
       })
   );
 
-  const { setUser, setLanguage, language, highContrast, largeTextMode } = useAppStore();
+  const {
+    setUser,
+    setLanguage,
+    hydrateClientSettings,
+    language,
+    highContrast,
+    largeTextMode,
+  } = useAppStore();
 
   useEffect(() => {
+    hydrateClientSettings();
     if (typeof window !== "undefined") {
       const saved = window.localStorage.getItem("edux_language");
       if (saved === "en" || saved === "ml") {
@@ -48,11 +56,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
       .catch(() => {
         clearClientSessionTokens();
       });
-  }, [setUser, setLanguage]);
+  }, [setUser, setLanguage, hydrateClientSettings]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
     document.documentElement.lang = language === "ml" ? "ml" : "en";
+    document.documentElement.classList.toggle("edux-high-contrast", highContrast);
+    document.documentElement.classList.toggle("edux-large-text", largeTextMode);
     document.body.classList.toggle("edux-high-contrast", highContrast);
     document.body.classList.toggle("edux-large-text", largeTextMode);
   }, [language, highContrast, largeTextMode]);

@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/EduxIcons";
 import { useAppStore } from "@/store/useAppStore";
 import { useNarrationAudio } from "@/components/cinema/useNarrationAudio";
+import { VolumeControl } from "@/components/cinema/VolumeControl";
 import { useReducedMotion } from "@/components/cinema/useReducedMotion";
 import {
   computeExitSeamTransform,
@@ -73,20 +74,27 @@ function formatClock(sec: number): string {
 }
 
 export function PhotosynthesisMasterFilm() {
-  const { teacherVoice } = useAppStore();
+  const { teacherVoice, speechSpeed, narrationVolume, autoCaptions, setNarrationVolume } = useAppStore();
   const reducedMotion = useReducedMotion();
 
   const [t, setT] = useState(0);
   const tRef = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
-  const [speed, setSpeed] = useState(1.0);
+  const [speed, setSpeed] = useState(speechSpeed || 1.0);
   const [audioOn, setAudioOn] = useState(true);
-  const [showCaptions, setShowCaptions] = useState(true);
+  const [showCaptions, setShowCaptions] = useState(autoCaptions);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  useEffect(() => {
+    setSpeed(speechSpeed || 1.0);
+  }, [speechSpeed]);
+  useEffect(() => {
+    setShowCaptions(autoCaptions);
+  }, [autoCaptions]);
+
   // Interactive simulation states per act
-  const [solarFlux, setSolarFlux] = useState(1.1);
+  const solarFlux = 1.1;
   const [act2Specimen, setAct2Specimen] = useState<OverviewSpecimenKey>("living-plant");
   const [act2Exploded, setAct2Exploded] = useState(false);
   const [act2UserPinned, setAct2UserPinned] = useState(false);
@@ -165,6 +173,7 @@ export function PhotosynthesisMasterFilm() {
     enabled: audioOn && started,
     voice: teacherVoice,
     speed,
+    volume: audioOn ? narrationVolume : 0,
     segments: narrationSegments,
     activeIndex: activeAct.index,
     localT,
@@ -515,25 +524,8 @@ export function PhotosynthesisMasterFilm() {
                     variant="hook"
                   />
 
-                  <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#141415]/90 px-4 py-2.5 backdrop-blur-md">
-                    <label className="flex flex-1 items-center gap-3 text-xs text-[#A1A1A6]">
-                      <Sun className="h-4 w-4 shrink-0 text-[#85858B]" />
-                      <span className="shrink-0 font-mono tabular-nums text-[#EDEDED]">
-                        Solar flux {Math.round(solarFlux * 100)}%
-                      </span>
-                      <input
-                        type="range"
-                        data-testid="act1-solar-flux-slider"
-                        aria-label="Solar photon flux multiplier"
-                        min={0.2}
-                        max={2.0}
-                        step={0.05}
-                        value={solarFlux}
-                        onChange={(e) => setSolarFlux(Number(e.target.value))}
-                        className="h-1.5 flex-1 cursor-pointer accent-[#EDEDED]"
-                      />
-                    </label>
-                    <div className="rounded-lg border border-white/[0.08] bg-[#19191B] px-3 py-1 text-xs">
+                  <div className="absolute bottom-3 right-3 rounded-xl border border-white/10 bg-[#141415]/90 px-3.5 py-2 backdrop-blur-md">
+                    <div className="text-xs">
                       <KatexFormula latex={activeAct.equationLatex!} />
                     </div>
                   </div>
@@ -814,7 +806,7 @@ export function PhotosynthesisMasterFilm() {
                 Photosynthesis
               </h2>
               <p className="mt-4 text-base font-normal leading-relaxed text-[#A1A1A6]">
-                Every breath you take is chemical exhaust from plants ripping water apart with light.
+                Discover how green leaves combine sunlight, water, and carbon dioxide to make food and release the fresh oxygen we breathe.
               </p>
               <div className="mt-7 flex items-center gap-4">
                 <button
@@ -894,14 +886,17 @@ export function PhotosynthesisMasterFilm() {
           </div>
         </div>
 
-        <button
-          type="button"
-          aria-label={audioOn ? "Mute narration and SFX" : "Unmute narration and SFX"}
-          onClick={() => setAudioOn((a) => !a)}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#19191B] text-[#A1A1A6] transition-colors hover:text-[#EDEDED]"
-        >
-          {audioOn ? <Volume2 className="h-3.5 w-3.5 text-[#EDEDED]" /> : <VolumeX className="h-3.5 w-3.5 text-[#85858B]" />}
-        </button>
+        <VolumeControl
+          theme="dark"
+          volume={narrationVolume}
+          muted={!audioOn || narrationVolume <= 0.001}
+          onVolumeChange={(v) => {
+            setNarrationVolume(v);
+            if (v > 0 && !audioOn) setAudioOn(true);
+            if (v <= 0.001) setAudioOn(false);
+          }}
+          onToggleMute={() => setAudioOn((a) => !a)}
+        />
 
         <button
           type="button"

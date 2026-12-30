@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import get_settings
 from app.db.seed_curriculum import seed_initial_catalog
 from app.db.session import Base, SessionLocal, engine
-from app.routers import admin, ai_tutor_studio, assessments, auth, curriculum, lessons, media_video, parents
+from app.routers import admin, ai_tutor_studio, assessments, auth, curriculum, documentary, lessons, media_video, parents
 
 logger = logging.getLogger("edux.api")
 
@@ -84,6 +84,7 @@ def create_app() -> FastAPI:
     app.include_router(lessons.router)
     app.include_router(assessments.router)
     app.include_router(media_video.router)
+    app.include_router(documentary.router)
     app.include_router(ai_tutor_studio.router)
     app.include_router(admin.router)
 

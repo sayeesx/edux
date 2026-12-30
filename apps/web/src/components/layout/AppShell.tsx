@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       router.push("/courses");
       return;
     }
-    router.push(`/ask?q=${encodeURIComponent(q)}`);
+    router.push(`/courses?q=${encodeURIComponent(q)}`);
   };
 
   const portalLabel = pathname?.startsWith("/teacher")
@@ -97,9 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const primaryNav: Array<{ href: string; label: string; bi: string; externalStyle?: boolean }> = [
     { href: dashboardHref, label: "Overview", bi: "bi-grid-1x2-fill" },
-    { href: "/student/overview", label: "Chapter 11 Film", bi: "bi-film" },
-    { href: "/courses", label: "Photosynthesis", bi: "bi-flower1" },
-    { href: "/ask", label: "Study Tutor", bi: "bi-chat-left-text" },
+    { href: "/courses", label: "Courses", bi: "bi-flower1" },
     { href: "/settings", label: "Settings", bi: "bi-sliders" },
     ...(user?.role === "teacher" || user?.role === "admin" || !user
       ? [{ href: "/teacher", label: "Teacher Studio", bi: "bi-easel2" }]
@@ -286,8 +284,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search EduX courses or ask AI. Learn your way."
-              aria-label="Search EduX courses or ask AI"
+              placeholder="Search EduX courses..."
+              aria-label="Search EduX courses"
               className="h-9 w-full rounded-xl border border-[#E6E4DF] bg-[#FAF9F6] pl-3.5 pr-16 text-[13px] text-[#141413] placeholder:text-[#8A8882] transition-colors focus:border-[#141413] focus:bg-white focus:outline-none"
             />
             <span className="pointer-events-none absolute right-9 hidden items-center gap-1 md:inline-flex">
@@ -373,7 +371,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Search courses or ask AI..."
+                placeholder="Search courses..."
                 className="h-9 w-full rounded-lg border border-[#E6E4DF] bg-white px-3 text-xs text-[#141413]"
               />
             </form>

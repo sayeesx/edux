@@ -6,6 +6,11 @@ export {
 } from "./HomepageShapePrimitives";
 
 export {
+  ToyJoyVectorEmoji,
+  type VectorEmojiName,
+} from "./ToyJoyVectorEmojis";
+
+export {
   isToyJoyLabDiagram,
   ToyJoyLabView,
   TOY_JOY_LAB_DIAGRAM_IDS,

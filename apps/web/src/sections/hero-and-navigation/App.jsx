@@ -177,7 +177,7 @@ export default function HeroAndNavigation() {
             <Link href="/courses" onMouseEnter={() => setActive(null)}>
               Courses
             </Link>
-            <Link href="/ask" onMouseEnter={() => setActive(null)}>
+            <Link href="/courses" onMouseEnter={() => setActive(null)}>
               Ask AI
             </Link>
             <Link href="/teacher" onMouseEnter={() => setActive(null)}>
@@ -259,7 +259,7 @@ export default function HeroAndNavigation() {
             <Link href="/courses" onClick={() => setMobile(false)}>
               Courses
             </Link>
-            <Link href="/ask" onClick={() => setMobile(false)}>
+            <Link href="/courses" onClick={() => setMobile(false)}>
               Ask AI Tutor
             </Link>
             <Link href="/student" onClick={() => setMobile(false)}>
@@ -326,7 +326,7 @@ export default function HeroAndNavigation() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && query.trim()) {
                     setSearch(false);
-                    router.push(`/ask?q=${encodeURIComponent(query.trim())}`);
+                    router.push(`/courses?q=${encodeURIComponent(query.trim())}`);
                   }
                 }}
               />
@@ -346,7 +346,7 @@ export default function HeroAndNavigation() {
             </div>
             <Link
               className="ask"
-              href={query.trim() ? `/ask?q=${encodeURIComponent(query.trim())}` : "/ask"}
+              href={query.trim() ? `/courses?q=${encodeURIComponent(query.trim())}` : "/courses"}
               onClick={() => setSearch(false)}
             >
               <img src="/icon.svg" alt="" width={22} height={22} style={{ display: "block", flexShrink: 0 }} />

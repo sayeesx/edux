@@ -10,9 +10,9 @@ export type CraftFaceKind = "none" | "pig" | "cat" | "puppy" | "bird";
  * (`bento-3dlab.jpg` and `hero-world.jpg`):
  * - Cobalt Blue Cube
  * - Coral/Orange Cuboid (ascending stair blocks)
- * - Violet Purple Cylinder (and Lime Cylinder)
+ * - Violet Purple Cylinder
  * - Emerald Green Cone
- * - Golden-Yellow Sphere (and Magenta/Cobalt glossy balls)
+ * - Golden-Yellow Sphere
  */
 export const HOMEPAGE_SHAPE_PALETTE: Record<
   SolidShapeKind,
@@ -38,7 +38,7 @@ export const HOMEPAGE_SHAPE_PALETTE: Record<
     top: "#60A5FA",
     front: "#2563EB",
     side: "#1D4ED8",
-    highlight: "#BFDBFE",
+    highlight: "#DBEAFE",
     shadow: "#1E3A8A",
     badgeBg: "#EFF6FF",
     badgeText: "#1D4ED8",
@@ -70,7 +70,7 @@ export const HOMEPAGE_SHAPE_PALETTE: Record<
     top: "#A78BFA",
     front: "#6D28D9",
     side: "#4C1D95",
-    highlight: "#DDD6FE",
+    highlight: "#EDE9FE",
     shadow: "#3B0764",
     badgeBg: "#F5F3FF",
     badgeText: "#5B21B6",
@@ -86,7 +86,7 @@ export const HOMEPAGE_SHAPE_PALETTE: Record<
     top: "#6EE7B7",
     front: "#10B981",
     side: "#047857",
-    highlight: "#A7F3D0",
+    highlight: "#D1FAE5",
     shadow: "#065F46",
     badgeBg: "#ECFDF5",
     badgeText: "#047857",
@@ -102,7 +102,7 @@ export const HOMEPAGE_SHAPE_PALETTE: Record<
     top: "#FEF08A",
     front: "#EAB308",
     side: "#A16207",
-    highlight: "#FEF9C3",
+    highlight: "#FEFCE8",
     shadow: "#854D0E",
     badgeBg: "#FEFCE8",
     badgeText: "#A16207",
@@ -120,18 +120,21 @@ export interface GlossyShapeProps {
   size?: number;
   craftFace?: CraftFaceKind;
   showAnatomy?: boolean;
+  animated?: boolean;
   tintOverride?: { top: string; front: string; side: string; highlight: string };
   className?: string;
 }
 
 /**
- * Renders a glossy 3D-shaded solid shape matching the homepage clay/plastic 3D aesthetic.
+ * Mathematically precise 30° isometric & true-perspective glossy 3D solid shapes
+ * matching the EduX homepage clay/plastic 3D aesthetic.
  */
 export function GlossyHomepageShape({
   kind,
   size = 112,
   craftFace = "none",
   showAnatomy = false,
+  animated = false,
   tintOverride,
   className = "",
 }: GlossyShapeProps) {
@@ -144,246 +147,294 @@ export function GlossyHomepageShape({
       width={size}
       height={size}
       viewBox="0 0 120 120"
-      className={`overflow-visible ${className}`}
+      className={`overflow-visible transition-transform duration-300 ease-out ${
+        animated ? "hover:-translate-y-1.5 hover:scale-105" : ""
+      } ${className}`}
       aria-label={base.name}
     >
       <defs>
-        <linearGradient id={`front-${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={colors.top} />
-          <stop offset="55%" stopColor={colors.front} />
+        {/* Top isometric lighting gradient */}
+        <linearGradient id={`top-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={colors.highlight} />
+          <stop offset="35%" stopColor={colors.top} />
+          <stop offset="100%" stopColor={colors.front} />
+        </linearGradient>
+        {/* Left-front lit face */}
+        <linearGradient id={`left-${uid}`} x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor={colors.top} stopOpacity="0.92" />
+          <stop offset="45%" stopColor={colors.front} />
           <stop offset="100%" stopColor={colors.side} />
         </linearGradient>
+        {/* Right-shadowed face */}
+        <linearGradient id={`right-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={colors.front} />
+          <stop offset="100%" stopColor={colors.side} />
+        </linearGradient>
+        {/* Smooth cylindrical/conical wrap shading */}
         <linearGradient id={`cyl-${uid}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor={colors.side} />
-          <stop offset="28%" stopColor={colors.top} />
-          <stop offset="65%" stopColor={colors.front} />
-          <stop offset="100%" stopColor={colors.side} />
+          <stop offset="22%" stopColor={colors.top} />
+          <stop offset="34%" stopColor={colors.highlight} stopOpacity="0.88" />
+          <stop offset="56%" stopColor={colors.front} />
+          <stop offset="88%" stopColor={colors.side} />
+          <stop offset="100%" stopColor={colors.front} stopOpacity="0.9" />
         </linearGradient>
-        <radialGradient id={`sph-${uid}`} cx="34%" cy="30%" r="68%">
-          <stop offset="0%" stopColor={colors.highlight} />
-          <stop offset="32%" stopColor={colors.top} />
-          <stop offset="72%" stopColor={colors.front} />
+        {/* Studio sphere radial shading */}
+        <radialGradient id={`sph-${uid}`} cx="34%" cy="28%" r="68%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+          <stop offset="16%" stopColor={colors.highlight} />
+          <stop offset="44%" stopColor={colors.top} />
+          <stop offset="76%" stopColor={colors.front} />
           <stop offset="100%" stopColor={colors.side} />
         </radialGradient>
+        {/* Soft ambient occlusion contact shadow */}
         <radialGradient id={`sh-${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(20,22,41,0.24)" />
+          <stop offset="0%" stopColor="rgba(20,22,41,0.28)" />
+          <stop offset="65%" stopColor="rgba(20,22,41,0.1)" />
           <stop offset="100%" stopColor="rgba(20,22,41,0)" />
         </radialGradient>
       </defs>
 
-      {/* Soft contact shadow */}
-      <ellipse cx="60" cy="105" rx="38" ry="8" fill={`url(#sh-${uid})`} />
+      {/* Ambient occlusion floor shadow */}
+      <ellipse cx="60" cy="107" rx="40" ry="8.5" fill={`url(#sh-${uid})`} />
 
+      {/* EXACT 30° ISOMETRIC CUBE (side = 42, dx = 36.4, dy = 21) */}
       {kind === "cube" && (
         <g>
           {/* Top face */}
           <polygon
-            points="60,18 98,36 60,54 22,36"
-            fill={colors.top}
+            points="60,16 96.4,37 60,58 23.6,37"
+            fill={`url(#top-${uid})`}
             stroke={colors.highlight}
-            strokeWidth="1.2"
+            strokeWidth="1.4"
             strokeLinejoin="round"
           />
           {/* Left-front face */}
           <polygon
-            points="22,36 60,54 60,98 22,80"
-            fill={colors.front}
+            points="23.6,37 60,58 60,100 23.6,79"
+            fill={`url(#left-${uid})`}
             stroke={colors.side}
+            strokeOpacity="0.45"
             strokeWidth="1"
             strokeLinejoin="round"
           />
           {/* Right-side face */}
           <polygon
-            points="98,36 60,54 60,98 98,80"
-            fill={colors.side}
+            points="96.4,37 60,58 60,100 96.4,79"
+            fill={`url(#right-${uid})`}
             stroke={colors.side}
+            strokeOpacity="0.6"
             strokeWidth="1"
             strokeLinejoin="round"
           />
-          {/* Specular gloss streak */}
-          <path
-            d="M32 36 L60 23 L84 34"
+          {/* Specular beveled rim highlights */}
+          <polyline
+            points="28,37 60,56 92,37"
             fill="none"
             stroke="#FFFFFF"
-            strokeOpacity="0.45"
-            strokeWidth="2.5"
+            strokeOpacity="0.52"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="60"
+            y1="57"
+            x2="60"
+            y2="96"
+            stroke="#FFFFFF"
+            strokeOpacity="0.32"
+            strokeWidth="1.8"
             strokeLinecap="round"
           />
           {craftFace === "pig" && (
-            <g transform="translate(26 48)">
-              {/* Narrow pig eyes & oval snout on front face */}
-              <line x1="6" y1="8" x2="12" y2="10" stroke="#141629" strokeWidth="2.2" strokeLinecap="round" />
-              <line x1="20" y1="14" x2="26" y2="16" stroke="#141629" strokeWidth="2.2" strokeLinecap="round" />
-              <ellipse cx="16" cy="22" rx="9" ry="6.5" fill="#F9A8D4" stroke="#9D174D" strokeWidth="1.3" />
-              <circle cx="13" cy="22" r="1.5" fill="#831843" />
-              <circle cx="19" cy="22" r="1.5" fill="#831843" />
+            <g transform="translate(27 50)">
+              <line x1="6" y1="8" x2="12" y2="11" stroke="#141629" strokeWidth="2.4" strokeLinecap="round" />
+              <line x1="19" y1="15" x2="25" y2="18" stroke="#141629" strokeWidth="2.4" strokeLinecap="round" />
+              <ellipse cx="15" cy="24" rx="9" ry="6.2" transform="rotate(24 15 24)" fill="#F9A8D4" stroke="#9D174D" strokeWidth="1.3" />
+              <circle cx="12.5" cy="23" r="1.5" fill="#831843" />
+              <circle cx="17.5" cy="25.5" r="1.5" fill="#831843" />
             </g>
           )}
           {showAnatomy && (
             <g>
-              <circle cx="98" cy="36" r="4.5" fill="#FACC15" stroke="#141629" strokeWidth="1.5" />
-              <line x1="60" y1="54" x2="60" y2="98" stroke="#FACC15" strokeWidth="3" strokeLinecap="round" />
+              <line x1="60" y1="58" x2="60" y2="100" stroke="#FACC15" strokeWidth="3.5" strokeLinecap="round" />
+              <circle cx="96.4" cy="37" r="5" fill="#FACC15" stroke="#141629" strokeWidth="1.6" />
+              <circle cx="60" cy="16" r="4" fill="#FACC15" stroke="#141629" strokeWidth="1.4" />
             </g>
           )}
         </g>
       )}
 
+      {/* EXACT 30° ISOMETRIC CUBOID (long rectangular prism) */}
       {kind === "cuboid" && (
         <g>
           {/* Top face */}
           <polygon
-            points="52,32 106,46 68,62 14,48"
-            fill={colors.top}
+            points="44,30 106,48 76,66 14,48"
+            fill={`url(#top-${uid})`}
             stroke={colors.highlight}
-            strokeWidth="1.2"
+            strokeWidth="1.4"
             strokeLinejoin="round"
           />
           {/* Front long face */}
           <polygon
-            points="14,48 68,62 68,94 14,80"
-            fill={colors.front}
+            points="14,48 76,66 76,96 14,78"
+            fill={`url(#left-${uid})`}
             stroke={colors.side}
+            strokeOpacity="0.45"
             strokeWidth="1"
             strokeLinejoin="round"
           />
-          {/* Right end face */}
+          {/* Right short end face */}
           <polygon
-            points="106,46 68,62 68,94 106,78"
-            fill={colors.side}
+            points="106,48 76,66 76,96 106,78"
+            fill={`url(#right-${uid})`}
             stroke={colors.side}
+            strokeOpacity="0.6"
             strokeWidth="1"
             strokeLinejoin="round"
           />
-          <path
-            d="M24 47 L52 36 L94 47"
+          <polyline
+            points="18,48 76,64.5 102,49"
             fill="none"
             stroke="#FFFFFF"
-            strokeOpacity="0.45"
-            strokeWidth="2.4"
+            strokeOpacity="0.52"
+            strokeWidth="2.2"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
           {craftFace === "cat" && (
             <g transform="translate(22 57)">
-              <circle cx="10" cy="7" r="2.2" fill="#141629" />
-              <circle cx="26" cy="11" r="2.2" fill="#141629" />
-              <polygon points="18,12 15,16 21,17" fill="#FDE68A" />
-              {/* Long whiskers */}
-              <line x1="-2" y1="10" x2="11" y2="14" stroke="#FFFBEB" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="-3" y1="15" x2="11" y2="16" stroke="#FFFBEB" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="25" y1="17" x2="39" y2="19" stroke="#FFFBEB" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="25" y1="20" x2="38" y2="24" stroke="#FFFBEB" strokeWidth="1.5" strokeLinecap="round" />
+              <circle cx="12" cy="8" r="2.5" fill="#141629" />
+              <circle cx="30" cy="13" r="2.5" fill="#141629" />
+              <polygon points="21,14 18,18 24,19" fill="#FEF08A" />
+              <line x1="-2" y1="10" x2="12" y2="14" stroke="#FFFBEB" strokeWidth="1.7" strokeLinecap="round" />
+              <line x1="-3" y1="15" x2="12" y2="17" stroke="#FFFBEB" strokeWidth="1.7" strokeLinecap="round" />
+              <line x1="29" y1="19" x2="43" y2="21" stroke="#FFFBEB" strokeWidth="1.7" strokeLinecap="round" />
+              <line x1="29" y1="22" x2="42" y2="26" stroke="#FFFBEB" strokeWidth="1.7" strokeLinecap="round" />
             </g>
           )}
           {showAnatomy && (
             <g>
-              <circle cx="106" cy="46" r="4.5" fill="#FACC15" stroke="#141629" strokeWidth="1.5" />
-              <line x1="14" y1="48" x2="68" y2="62" stroke="#FACC15" strokeWidth="3" strokeLinecap="round" />
+              <line x1="14" y1="48" x2="76" y2="66" stroke="#FACC15" strokeWidth="3.5" strokeLinecap="round" />
+              <circle cx="106" cy="48" r="5" fill="#FACC15" stroke="#141629" strokeWidth="1.6" />
             </g>
           )}
         </g>
       )}
 
+      {/* TRUE PERSPECTIVE GLOSSY CYLINDER */}
       {kind === "cylinder" && (
         <g>
-          {/* Body */}
           <path
-            d="M32 28 L32 90 A28 11 0 0 0 88 90 L88 28 Z"
+            d="M31 28 L31 89 A29 11.5 0 0 0 89 89 L89 28 Z"
             fill={`url(#cyl-${uid})`}
           />
-          {/* Top circular face */}
+          {/* Top elliptical flat face */}
           <ellipse
             cx="60"
             cy="28"
-            rx="28"
-            ry="11"
-            fill={colors.top}
+            rx="29"
+            ry="11.5"
+            fill={`url(#top-${uid})`}
             stroke={colors.highlight}
-            strokeWidth="1.5"
+            strokeWidth="1.6"
           />
-          {/* Glossy vertical highlight */}
-          <rect x="42" y="39" width="7" height="52" rx="3.5" fill="#FFFFFF" fillOpacity="0.28" />
+          {/* Rim sheen */}
+          <path
+            d="M35 28 A25 9 0 0 0 85 28"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeOpacity="0.45"
+            strokeWidth="1.8"
+          />
           {craftFace === "puppy" && (
             <g>
-              {/* Wide floppy ears */}
-              <ellipse cx="30" cy="58" rx="9" ry="17" transform="rotate(14 30 58)" fill="#92400E" />
-              <ellipse cx="90" cy="58" rx="9" ry="17" transform="rotate(-14 90 58)" fill="#92400E" />
-              <circle cx="51" cy="56" r="3" fill="#FFFFFF" />
-              <circle cx="69" cy="56" r="3" fill="#FFFFFF" />
-              <circle cx="51" cy="56" r="1.6" fill="#141629" />
-              <circle cx="69" cy="56" r="1.6" fill="#141629" />
-              <ellipse cx="60" cy="64" rx="4.5" ry="3.2" fill="#141629" />
-              <path d="M54 70 Q60 75 66 70" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+              <ellipse cx="29" cy="58" rx="8.5" ry="17" transform="rotate(14 29 58)" fill="#78350F" />
+              <ellipse cx="91" cy="58" rx="8.5" ry="17" transform="rotate(-14 91 58)" fill="#78350F" />
+              <circle cx="51" cy="55" r="3.4" fill="#FFFFFF" />
+              <circle cx="69" cy="55" r="3.4" fill="#FFFFFF" />
+              <circle cx="51" cy="55" r="1.8" fill="#141629" />
+              <circle cx="69" cy="55" r="1.8" fill="#141629" />
+              <ellipse cx="60" cy="64" rx="4.8" ry="3.4" fill="#141629" />
+              <path d="M54 71 Q60 76 66 71" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
             </g>
           )}
           {showAnatomy && (
-            <ellipse
-              cx="60"
-              cy="28"
-              rx="28"
-              ry="11"
-              fill="none"
-              stroke="#FACC15"
-              strokeWidth="2.8"
-            />
+            <g>
+              <ellipse cx="60" cy="28" rx="29" ry="11.5" fill="none" stroke="#FACC15" strokeWidth="3.2" />
+              <path d="M31 89 A29 11.5 0 0 0 89 89" fill="none" stroke="#FACC15" strokeWidth="3.2" />
+            </g>
           )}
         </g>
       )}
 
+      {/* SMOOTH-TANGENT GLOSSY CONE */}
       {kind === "cone" && (
         <g>
           <path
-            d="M60 16 L94 90 A34 11 0 0 1 26 90 Z"
+            d="M60 14 L95 88 A35 12 0 0 1 25 88 Z"
             fill={`url(#cyl-${uid})`}
           />
-          <ellipse cx="60" cy="90" rx="34" ry="11" fill={colors.side} fillOpacity="0.32" />
-          {/* Glossy specular ribbon */}
+          <ellipse cx="60" cy="88" rx="35" ry="12" fill={colors.side} fillOpacity="0.28" />
+          {/* Specular vertical highlight along left slope */}
           <path
-            d="M56 26 L41 84"
+            d="M57 24 L42 84"
             stroke="#FFFFFF"
-            strokeOpacity="0.35"
-            strokeWidth="4.5"
+            strokeOpacity="0.4"
+            strokeWidth="5"
             strokeLinecap="round"
           />
           {craftFace === "bird" && (
             <g>
-              {/* Pointed bird beak at top & eyes */}
-              <polygon points="60,12 52,32 68,32" fill="#FACC15" stroke="#B45309" strokeWidth="1.2" />
-              <circle cx="51" cy="48" r="4.2" fill="#FFFFFF" />
-              <circle cx="69" cy="48" r="4.2" fill="#FFFFFF" />
-              <circle cx="51" cy="48" r="2" fill="#141629" />
-              <circle cx="69" cy="48" r="2" fill="#141629" />
+              <polygon points="60,11 52,32 68,32" fill="#FACC15" stroke="#B45309" strokeWidth="1.3" strokeLinejoin="round" />
+              <circle cx="51" cy="49" r="4.5" fill="#FFFFFF" />
+              <circle cx="69" cy="49" r="4.5" fill="#FFFFFF" />
+              <circle cx="51" cy="49" r="2.2" fill="#141629" />
+              <circle cx="69" cy="49" r="2.2" fill="#141629" />
             </g>
           )}
           {showAnatomy && (
             <g>
-              <circle cx="60" cy="16" r="4.5" fill="#FACC15" stroke="#141629" strokeWidth="1.5" />
-              <path d="M26 90 A34 11 0 0 0 94 90" fill="none" stroke="#FACC15" strokeWidth="2.8" />
+              <circle cx="60" cy="14" r="5" fill="#FACC15" stroke="#141629" strokeWidth="1.6" />
+              <path d="M25 88 A35 12 0 0 0 95 88" fill="none" stroke="#FACC15" strokeWidth="3.2" />
             </g>
           )}
         </g>
       )}
 
+      {/* STUDIO-LIT GLOSSY SPHERE */}
       {kind === "sphere" && (
         <g>
-          <circle cx="60" cy="60" r="38" fill={`url(#sph-${uid})`} />
-          {/* Glossy studio specular oval */}
+          <circle cx="60" cy="59" r="39" fill={`url(#sph-${uid})`} />
+          {/* Primary & secondary studio specular catchlights */}
           <ellipse
             cx="45"
-            cy="41"
-            rx="11"
+            cy="40"
+            rx="11.5"
             ry="6.5"
-            transform="rotate(-30 45 41)"
+            transform="rotate(-32 45 40)"
             fill="#FFFFFF"
-            fillOpacity="0.58"
+            fillOpacity="0.68"
           />
-          <circle cx="38" cy="52" r="2.6" fill="#FFFFFF" fillOpacity="0.45" />
+          <circle cx="37" cy="51" r="2.8" fill="#FFFFFF" fillOpacity="0.52" />
+          {/* Warm bottom rim bounce */}
+          <path
+            d="M36 86 A32 32 0 0 0 84 86"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeOpacity="0.28"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
           {showAnatomy && (
             <path
-              d="M28 60 Q60 76 92 60"
+              d="M24 59 Q60 77 96 59"
               fill="none"
               stroke="#141629"
-              strokeDasharray="4 4"
-              strokeWidth="2"
+              strokeDasharray="5 4"
+              strokeWidth="2.4"
             />
           )}
         </g>

@@ -478,6 +478,12 @@ export default function AdminPortalPage() {
             </h1>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link href="/admin/documentary">
+              <Button size="sm" className="bg-emerald-400 text-[#090C10] hover:bg-emerald-300">
+                <Play className="h-3.5 w-3.5" />
+                Documentary Studio
+              </Button>
+            </Link>
             <Link href="/student">
               <Button variant="outline" size="sm" className="border-white/30 bg-white/10 text-white hover:bg-white/20">
                 Student Catalog

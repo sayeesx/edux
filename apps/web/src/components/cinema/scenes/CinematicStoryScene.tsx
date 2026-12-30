@@ -20,6 +20,42 @@ interface DocumentaryFrameSpec {
 
 const CHAPTER_FRAMES: Array<{ match: RegExp; spec: DocumentaryFrameSpec }> = [
   {
+    match: /toy joy|3d solid|solid|cube|cylinder|cone|sphere|cuboid|animal craft|shapes|blocks|2\.1/i,
+    spec: {
+      heroImg: "/images/landing/bento-3dlab.jpg",
+      heroAlt: "Glossy 3D cobalt cube, violet cylinder, golden sphere, and emerald cone from the EduX learning world",
+      creditLabel: "MATHS MELA · CLASS 3",
+      insetImg: "/images/landing/hero-world.jpg",
+      insetTag: "CHAPTER 2",
+      insetTitle: "5 Solid Shapes",
+      sectionCode: "2.1",
+    },
+  },
+  {
+    match: /rocket|toy engine|devika|jaya|2\.2/i,
+    spec: {
+      heroImg: "/images/landing/hero-world.jpg",
+      heroAlt: "EduX 3D geometric world with colorful cuboids, cylinders, spheres, and cones",
+      creditLabel: "SHAPE BUILDER · CLASS 3",
+      insetImg: "/images/landing/bento-3dlab.jpg",
+      insetTag: "PAGES 9–10",
+      insetTitle: "Rocket & Engine",
+      sectionCode: "2.2",
+    },
+  },
+  {
+    match: /board game|construct|sort|dice|joining cubes|flat faces|curved faces|2\.3|2\.4|2\.5/i,
+    spec: {
+      heroImg: "/images/landing/footer-hills.jpg",
+      heroAlt: "3D emerald hills with colorful glossy geometric spheres and shapes",
+      creditLabel: "TOY JOY LAB · CLASS 3",
+      insetImg: "/images/landing/bento-3dlab.jpg",
+      insetTag: "PAGES 11–15",
+      insetTitle: "Shapes in Action",
+      sectionCode: "2.5",
+    },
+  },
+  {
     match: /early experiment|priestley|ingenhousz|11\.2/i,
     spec: {
       heroImg: "/images/photosynthesis/people/ch02-priestley-1770-lab.jpg",
@@ -235,9 +271,9 @@ export function CinematicStoryScene({
           Section {frameSpec.sectionCode}
         </div>
 
-        <h1 className="mt-3 flex flex-wrap gap-x-[0.22em] gap-y-0.5 text-[48px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#1F1B16]">
+        <h1 className="mt-3 flex flex-wrap gap-x-[0.22em] gap-y-1 text-[48px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#1F1B16]">
           {words.map((w, i) => (
-            <span key={`${w}-${i}`} className="inline-block overflow-hidden py-0.5">
+            <span key={`${w}-${i}`} className="inline-block overflow-hidden py-1.5 -my-1">
               <span data-wf="word" className="inline-block opacity-0">
                 {w}
               </span>

@@ -512,13 +512,19 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
     L(lang, `Let's begin: ${scene.title}.`, `നമുക്ക് തുടങ്ങാം: ${scene.title}.`);
 
   const isTextbookStructured = Boolean(c.textbook_card);
+  const hasDirect3D =
+    scene.scene_type === "interactive_3d" &&
+    (is3D(c.asset_3d_id) || is3D(c.asset_id) || is3D(action3d?.asset_id) || is3D(action3d?.scene_id));
+  const hasDirectLab =
+    scene.scene_type === "interactive_2d" &&
+    (isDiagramId(c.diagram_id) || isDiagramId(diagramAction?.diagram_id));
   const directVisualScene =
     scene.scene_type === "interactive_3d" ||
     scene.scene_type === "diagram" ||
     scene.scene_type === "formula" ||
     scene.scene_type === "quiz";
 
-  if (!isTextbookStructured || !directVisualScene) {
+  if (!hasDirect3D && !hasDirectLab && (!isTextbookStructured || !directVisualScene)) {
     mk("intro", {
       ...baseMeta,
       section: sceneSection,
@@ -774,7 +780,7 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
   }
 
   // 3D model (do not duplicate onto introduction hook scenes)
-  const a3 = action3d?.asset_id;
+  const a3 = action3d?.asset_id ?? action3d?.scene_id;
   const assetId: Approved3DSceneId | null =
     scene.scene_type === "introduction"
       ? null
@@ -792,9 +798,9 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
     const def3 = SCENE_3D_LIBRARY[assetId];
     mk("model", {
       ...baseMeta,
-      section: L(lang, "3D BOTANICAL LAB", "3D കാഴ്ച"),
+      section: L(lang, "3D INTERACTIVE LAB", "3D കാഴ്ച"),
       sourceNarration:
-        (isTextbookStructured && introNarration) ||
+        ((isTextbookStructured || hasDirect3D) && introNarration) ||
         str(c.caption) ||
         L(
           lang,
@@ -804,7 +810,12 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
       kind: "interaction",
       visual: {
         kind: "model3d",
-        heading: isTextbookStructured ? scene.title : lang === "ml" ? def3.titleMl : def3.titleEn,
+        heading:
+          isTextbookStructured || hasDirect3D
+            ? scene.title
+            : lang === "ml"
+            ? def3.titleMl
+            : def3.titleEn,
         assetId,
         secondaryAssetId,
       },
@@ -945,12 +956,16 @@ export function compileTimeline(input: CompileInput): Segment[] {
       const r = input.quizResults[qid];
       if (r) {
         const body = r.correct || !r.hint ? r.feedback : `${r.feedback} ${r.hint}`;
+        const alreadyPrefixed = /^(not quite|correct|great job|well done|ശരിയാണ്|ശരിയായില്ല)/i.test(body.trim());
+        const prefix = alreadyPrefixed
+          ? ""
+          : `${r.correct ? L(lang, "Correct.", "ശരിയാണ്.") : L(lang, "Not quite yet.", "ശരിയായില്ല.")} `;
         expanded.push({
           id: `${d.id}:feedback`,
           sceneId: d.sceneId,
           sceneIndex: d.sceneIndex,
           section: d.section,
-          sourceNarration: `${r.correct ? L(lang, "Correct.", "ശരിയാണ്.") : L(lang, "Not quite.", "ശരിയായില്ല.")} ${body}`,
+          sourceNarration: `${prefix}${body}`,
           kind: "feedback",
           visual: {
             kind: "feedback",

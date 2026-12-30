@@ -69,9 +69,17 @@ pre {
   font-variant-numeric: tabular-nums;
 }
 
+html.edux-high-contrast {
+  filter: contrast(1.18) saturate(1.06);
+}
+
 body.edux-high-contrast {
   background-color: #ffffff;
   color: #000000;
+}
+
+html.edux-large-text {
+  font-size: 118%;
 }
 
 body.edux-large-text {

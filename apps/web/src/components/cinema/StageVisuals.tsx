@@ -33,8 +33,10 @@ import {
   PhotosynthesisLabView,
 } from "@/components/photosynthesis";
 import {
+  GlossyHomepageShape,
   isToyJoyLabDiagram,
   ToyJoyLabView,
+  ToyJoyVectorEmoji,
 } from "@/components/toy-joy";
 import {
   DigitalTeacherStoryboard,
@@ -787,9 +789,8 @@ function ChoiceView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { k
             >
               <div className="flex w-full items-center justify-between">
                 <span className={`flex h-[64px] w-[64px] items-center justify-center rounded-2xl text-[28px] ${active ? "bg-white/15 text-[#C5E000]" : "bg-emerald-50 text-[#035D44]"}`}>
-                  <Glyph name={CHOICE_BI[o.icon]} className="inline-block h-4 w-4" aria-hidden="true"  />
+                  <Icon className="h-7 w-7" />
                 </span>
-                <Icon className={`h-6 w-6 ${active ? "text-emerald-300" : "text-slate-300"}`} />
               </div>
               <span>
                 <span className="block text-[28px] font-semibold leading-tight">{o.label}</span>
@@ -884,6 +885,19 @@ function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }
                 <span className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-[#141629] font-mono text-[18px] font-bold text-white">
                   {String.fromCharCode(65 + i)}
                 </span>
+                {(() => {
+                  const lbl = o.label.toLowerCase();
+                  if (/\bcuboid\b/.test(lbl)) return <GlossyHomepageShape kind="cuboid" size={44} />;
+                  if (/\bcube\b/.test(lbl)) return <GlossyHomepageShape kind="cube" size={44} />;
+                  if (/\bcylinder\b/.test(lbl)) return <GlossyHomepageShape kind="cylinder" size={44} />;
+                  if (/\bcone\b/.test(lbl)) return <GlossyHomepageShape kind="cone" size={44} />;
+                  if (/\bsphere\b/.test(lbl)) return <GlossyHomepageShape kind="sphere" size={44} />;
+                  if (/\bdrum\b/.test(lbl)) return <ToyJoyVectorEmoji name="drum" size={38} />;
+                  if (/\bglobe\b/.test(lbl)) return <ToyJoyVectorEmoji name="globe" size={38} />;
+                  if (/party cap/.test(lbl)) return <ToyJoyVectorEmoji name="party-cap" size={38} />;
+                  if (/\bbook\b/.test(lbl)) return <ToyJoyVectorEmoji name="book" size={38} />;
+                  return null;
+                })()}
                 <span className="leading-snug">{o.label}</span>
               </button>
             );
@@ -918,6 +932,16 @@ function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }
             className="rounded-2xl border border-slate-300 bg-white px-5 py-3 text-[18px] font-semibold text-slate-700 hover:border-slate-500"
           >
             {L(ctx.lang, "Need a hint?", "സൂചന വേണോ?")}
+          </button>
+        )}
+        {!result && ctx.onSkipQuestion && (
+          <button
+            type="button"
+            data-testid="skip-question-btn"
+            onClick={() => ctx.onSkipQuestion?.(q.id)}
+            className="rounded-2xl border border-slate-300 bg-white px-5 py-3 text-[18px] font-semibold text-slate-700 hover:border-[#141629] hover:text-[#141629]"
+          >
+            {L(ctx.lang, "Skip Question", "ചോദ്യം ഒഴിവാക്കുക")}
           </button>
         )}
         {hint && !result && <p className="text-[19px] text-slate-600">{q.hints[0]}</p>}

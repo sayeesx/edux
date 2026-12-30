@@ -13,8 +13,8 @@
     "title": "Platform",
     "links": [
       { "text": "Student Dashboard", "href": "/student" },
-      { "text": "Ask AI Tutor", "href": "/ask" },
-      { "text": "2D & 3D Discovery Lab", "href": "/ask" },
+      { "text": "Ask AI Tutor", "href": "/courses" },
+      { "text": "2D & 3D Discovery Lab", "href": "/courses" },
       { "text": "Interactive Classes", "href": "/courses" },
       { "text": "AI Voice Tutor", "href": "/courses" }
     ]
@@ -43,7 +43,7 @@
       { "text": "Create Free Account", "href": "/register" },
       { "text": "Sign In", "href": "/login" },
       { "text": "Browse Courses", "href": "/courses" },
-      { "text": "Ask AI Now", "href": "/ask" }
+      { "text": "Ask AI Now", "href": "/courses" }
     ]
   }
 ]

@@ -70,6 +70,39 @@ function readLocalStorage(key: string, fallback: string): string {
   }
 }
 
+function readLocalBool(key: string, fallback: boolean): boolean {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw === "true" || raw === "1") return true;
+    if (raw === "false" || raw === "0") return false;
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function readLocalNum(key: string, fallback: number): number {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocalStorage(key: string, value: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // ignore storage quota
+  }
+}
+
 export interface AuthenticatedUser {
   id: string;
   username: string;
@@ -108,15 +141,22 @@ interface AppState {
   language: LanguageCode;
   teacherVoice: string;
   teacherPersonality: TeacherPersonalityId;
+  speechSpeed: number;
+  narrationVolume: number;
+  autoCaptions: boolean;
   highContrast: boolean;
   largeTextMode: boolean;
   lowPerf3dFallback: boolean;
   isOffline: boolean;
   canvasState: CanvasVisualState;
+  hydrateClientSettings: () => void;
   setUser: (user: AuthenticatedUser | null) => void;
   setLanguage: (lang: LanguageCode) => void;
   setTeacherVoice: (voiceId: string) => void;
   setTeacherPersonality: (personality: TeacherPersonalityId) => void;
+  setSpeechSpeed: (speed: number) => void;
+  setNarrationVolume: (vol: number) => void;
+  setAutoCaptions: (enabled: boolean) => void;
   setAccessibility: (opts: {
     highContrast?: boolean;
     largeTextMode?: boolean;
@@ -137,63 +177,91 @@ export const useAppStore = create<AppState>((set, get) => ({
     "edux_teacher_personality",
     "warm_mentor"
   ) as TeacherPersonalityId,
-  highContrast: false,
-  largeTextMode: false,
-  lowPerf3dFallback: false,
+  speechSpeed: readLocalNum("edux_speech_speed", 1.0),
+  narrationVolume: readLocalNum("edux_narration_volume", 0.9),
+  autoCaptions: readLocalBool("edux_auto_captions", true),
+  highContrast: readLocalBool("edux_high_contrast", false),
+  largeTextMode: readLocalBool("edux_large_text", false),
+  lowPerf3dFallback: readLocalBool("edux_low_perf_3d", false),
   isOffline: false,
   canvasState: createInitialCanvasState(),
+  hydrateClientSettings: () => {
+    set({
+      teacherVoice: readLocalStorage("edux_teacher_voice", "af_heart"),
+      teacherPersonality: readLocalStorage(
+        "edux_teacher_personality",
+        "warm_mentor"
+      ) as TeacherPersonalityId,
+      speechSpeed: Math.max(0.75, Math.min(1.4, readLocalNum("edux_speech_speed", 1.0))),
+      narrationVolume: Math.max(0, Math.min(1, readLocalNum("edux_narration_volume", 0.9))),
+      autoCaptions: readLocalBool("edux_auto_captions", true),
+      highContrast: readLocalBool("edux_high_contrast", false),
+      largeTextMode: readLocalBool("edux_large_text", false),
+      lowPerf3dFallback: readLocalBool("edux_low_perf_3d", false),
+    });
+  },
   setUser: (user) =>
     set((prev) => ({
       user,
-      // Strictly English-only learning experience
       language: "en",
       teacherVoice: readLocalStorage("edux_teacher_voice", prev.teacherVoice || "af_heart"),
       teacherPersonality: readLocalStorage(
         "edux_teacher_personality",
         prev.teacherPersonality || "warm_mentor"
       ) as TeacherPersonalityId,
-      highContrast: user?.student_profile?.high_contrast ?? prev.highContrast,
-      largeTextMode: user?.student_profile?.large_text_mode ?? prev.largeTextMode,
-      lowPerf3dFallback:
-        user?.student_profile?.low_perf_3d_fallback ?? prev.lowPerf3dFallback,
+      highContrast: readLocalBool(
+        "edux_high_contrast",
+        user?.student_profile?.high_contrast ?? prev.highContrast
+      ),
+      largeTextMode: readLocalBool(
+        "edux_large_text",
+        user?.student_profile?.large_text_mode ?? prev.largeTextMode
+      ),
+      lowPerf3dFallback: readLocalBool(
+        "edux_low_perf_3d",
+        user?.student_profile?.low_perf_3d_fallback ?? prev.lowPerf3dFallback
+      ),
     })),
   setLanguage: () => {
-    // Strictly English-only platform
-    if (typeof window !== "undefined") {
-      try {
-        window.localStorage.setItem("edux_language", "en");
-      } catch {
-        // ignore storage quota
-      }
-    }
+    writeLocalStorage("edux_language", "en");
     set({ language: "en" });
   },
   setTeacherVoice: (teacherVoice) => {
-    if (typeof window !== "undefined") {
-      try {
-        window.localStorage.setItem("edux_teacher_voice", teacherVoice);
-      } catch {
-        // ignore storage quota
-      }
-    }
+    writeLocalStorage("edux_teacher_voice", teacherVoice);
     set({ teacherVoice });
   },
   setTeacherPersonality: (teacherPersonality) => {
-    if (typeof window !== "undefined") {
-      try {
-        window.localStorage.setItem("edux_teacher_personality", teacherPersonality);
-      } catch {
-        // ignore storage quota
-      }
-    }
+    writeLocalStorage("edux_teacher_personality", teacherPersonality);
     set({ teacherPersonality });
   },
+  setSpeechSpeed: (speed) => {
+    const clamped = Math.round(Math.max(0.75, Math.min(1.4, speed)) * 100) / 100;
+    writeLocalStorage("edux_speech_speed", String(clamped));
+    set({ speechSpeed: clamped });
+  },
+  setNarrationVolume: (vol) => {
+    const clamped = Math.round(Math.max(0, Math.min(1, vol)) * 100) / 100;
+    writeLocalStorage("edux_narration_volume", String(clamped));
+    set({ narrationVolume: clamped });
+  },
+  setAutoCaptions: (autoCaptions) => {
+    writeLocalStorage("edux_auto_captions", String(autoCaptions));
+    set({ autoCaptions });
+  },
   setAccessibility: (opts) =>
-    set((prev) => ({
-      highContrast: opts.highContrast ?? prev.highContrast,
-      largeTextMode: opts.largeTextMode ?? prev.largeTextMode,
-      lowPerf3dFallback: opts.lowPerf3dFallback ?? prev.lowPerf3dFallback,
-    })),
+    set((prev) => {
+      const nextHc = opts.highContrast ?? prev.highContrast;
+      const nextLt = opts.largeTextMode ?? prev.largeTextMode;
+      const nextLp = opts.lowPerf3dFallback ?? prev.lowPerf3dFallback;
+      writeLocalStorage("edux_high_contrast", String(nextHc));
+      writeLocalStorage("edux_large_text", String(nextLt));
+      writeLocalStorage("edux_low_perf_3d", String(nextLp));
+      return {
+        highContrast: nextHc,
+        largeTextMode: nextLt,
+        lowPerf3dFallback: nextLp,
+      };
+    }),
   setIsOffline: (isOffline) => set({ isOffline }),
   resetCanvasState: () => set({ canvasState: createInitialCanvasState() }),
   setCanvasLayer: (layer) =>

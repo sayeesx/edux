@@ -102,7 +102,7 @@ export default function CustomerProof() {
             Built for curious students across CBSE &amp; Kerala SCERT.
             <br className="desktop-break" /> Explore our{" "}
             <Link href="/courses">interactive courses</Link> or meet your{" "}
-            <Link href="/ask">AI tutor</Link>.
+            <Link href="/courses">AI tutor</Link>.
           </div>
           <div
             className="wall"

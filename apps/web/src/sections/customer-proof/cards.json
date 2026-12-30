@@ -119,7 +119,7 @@
     "headline": "Ask anytime",
     "sub": "PERSONAL TEACHING BOARD",
     "quote": "Pause any class, ask by voice or text, watch the tutor sketch on the 2D/3D board, and continue smoothly.",
-    "href": "/ask"
+    "href": "/courses"
   },
   {
     "row": 1,
@@ -181,7 +181,7 @@
     "color": "#0D9488",
     "stat": "SAFE",
     "label": "CURATED 2D & 3D\nDEMONSTRATIONS",
-    "href": "/ask"
+    "href": "/courses"
   },
   {
     "row": 3,

@@ -6,6 +6,7 @@ import type { LessonQuestion } from "@edux/schemas";
 import type { Lang, QuizResult } from "@/components/cinema/composition";
 import { QuestionCard } from "@/components/assessment/QuestionCard";
 import { emitStudentInteraction, useLessonDirector } from "@/components/cinema/lessonDirector";
+import { GlossyHomepageShape, ToyJoyVectorEmoji } from "@/components/toy-joy";
 
 /**
  * Light-themed Knowledge Challenge scene with verified grading, hints, and Skip Question button.
@@ -119,6 +120,19 @@ export function KnowledgeChallengeScene({
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#14241E] font-mono text-[18px] font-bold text-white">
                   {String.fromCharCode(65 + i)}
                 </span>
+                {(() => {
+                  const lbl = o.label.toLowerCase();
+                  if (/\bcuboid\b/.test(lbl)) return <GlossyHomepageShape kind="cuboid" size={44} />;
+                  if (/\bcube\b/.test(lbl)) return <GlossyHomepageShape kind="cube" size={44} />;
+                  if (/\bcylinder\b/.test(lbl)) return <GlossyHomepageShape kind="cylinder" size={44} />;
+                  if (/\bcone\b/.test(lbl)) return <GlossyHomepageShape kind="cone" size={44} />;
+                  if (/\bsphere\b/.test(lbl)) return <GlossyHomepageShape kind="sphere" size={44} />;
+                  if (/\bdrum\b/.test(lbl)) return <ToyJoyVectorEmoji name="drum" size={38} />;
+                  if (/\bglobe\b/.test(lbl)) return <ToyJoyVectorEmoji name="globe" size={38} />;
+                  if (/party cap/.test(lbl)) return <ToyJoyVectorEmoji name="party-cap" size={38} />;
+                  if (/\bbook\b/.test(lbl)) return <ToyJoyVectorEmoji name="book" size={38} />;
+                  return null;
+                })()}
                 <span className="leading-snug">{o.label}</span>
               </button>
             );

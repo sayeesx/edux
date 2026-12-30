@@ -90,7 +90,7 @@ export default function Footer() {
                   <Link className="social_link" href="/courses" aria-label="Courses">
                     <Glyph name="bi-book-half" className="inline-block h-4 w-4" style={{ fontSize: 18, color: "#1b1a18" }}  />
                   </Link>
-                  <Link className="social_link" href="/ask" aria-label="Ask AI Tutor">
+                  <Link className="social_link" href="/courses" aria-label="Ask AI Tutor">
                     <Glyph name="bi-stars" className="inline-block h-4 w-4" style={{ fontSize: 18, color: "#1b1a18" }}  />
                   </Link>
                   <Link className="social_link" href="/teacher" aria-label="Teacher Studio">

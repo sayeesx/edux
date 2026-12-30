@@ -182,18 +182,18 @@ def _chapter_blueprints() -> List[Dict[str, Any]]:
                 {
                     "scene_key": "ch01-opening",
                     "scene_type": "introduction",
-                    "title": "Basis of Life on Earth",
-                    "learning_objective": "Understand autotrophic nutrition and the dual importance of photosynthesis.",
+                    "title": "How Green Plants Make Food & Oxygen",
+                    "learning_objective": "Understand in simple terms how plants use sunlight, water, and CO2 to make food and release oxygen.",
                     "narration_text": (
-                        "All animals, including human beings, depend on green plants for food. Green plants are "
-                        "autotrophs: they carry out photosynthesis, a physico-chemical process that uses sunlight "
-                        "to build organic compounds. Photosynthesis matters for two vital reasons—it is the primary "
-                        "source of all food on Earth, and it releases oxygen into the atmosphere."
+                        "Have you ever wondered how a tall green tree grows without ever eating a meal? "
+                        "Unlike animals, green plants make their own food right inside their leaves using a process called photosynthesis. "
+                        "They take in three simple ingredients — sunlight from the sky, water from the soil, and carbon dioxide from the air — "
+                        "to build sugar for energy and release the fresh oxygen that keeps all living things breathing."
                     ),
                     "content": {
                         "atmosphere": "forest_canopy",
-                        "headline": "Photosynthesis in Higher Plants",
-                        "sub": "Section 11.1 — How green plants capture sunlight to synthesise food and release oxygen.",
+                        "headline": "How Plants Turn Sunlight into Food",
+                        "sub": "Sunlight + Water + Carbon Dioxide → Sugar (Food) + Fresh Oxygen.",
                         "textbook_card": _tb(
                             "Autotrophs & The Physico-Chemical Process",
                             "Green plants synthesise organic food from sunlight, water, and CO2—sustaining all heterotrophs and releasing atmospheric oxygen.",

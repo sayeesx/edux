@@ -178,7 +178,7 @@ export function QuestionCard({
                   onChange={() => setSelectedId(opt.id)}
                   className="h-4 w-4 accent-brand"
                 />
-                <span>{opt.label}</span>
+                <span>{(opt as { label?: string; text?: string }).label || (opt as { text?: string }).text || opt.id}</span>
               </label>
             ))}
           </div>
@@ -206,7 +206,7 @@ export function QuestionCard({
                     }
                     className="h-4 w-4 accent-brand"
                   />
-                  <span>{opt.label}</span>
+                  <span>{(opt as { label?: string; text?: string }).label || (opt as { text?: string }).text || opt.id}</span>
                 </label>
               );
             })}

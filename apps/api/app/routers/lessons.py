@@ -17,6 +17,8 @@ from app.core.deps import (
 from app.db.session import get_db
 from app.models.entities import (
     Curriculum,
+    DocumentaryProject,
+    DocumentaryScene,
     Lesson,
     LessonVersion,
     Progress,
@@ -199,6 +201,57 @@ def get_lesson_detail(
     subj = db.scalar(select(Subject).where(Subject.id == lesson.subject_id))
     curr = db.scalar(select(Curriculum).where(Curriculum.id == lesson.curriculum_id))
 
+    doc_stmt = select(DocumentaryProject).where(DocumentaryProject.lesson_id == lesson.id)
+    if not is_owner_teacher:
+        doc_stmt = doc_stmt.where(DocumentaryProject.status == "published")
+    doc_project = db.scalar(doc_stmt.order_by(DocumentaryProject.updated_at.desc()))
+    documentary_payload = None
+    if doc_project and doc_project.final_video_asset_id:
+        doc_scenes = db.scalars(
+            select(DocumentaryScene)
+            .where(DocumentaryScene.project_id == doc_project.id)
+            .order_by(DocumentaryScene.order_index)
+        ).all()
+        documentary_payload = {
+            "project_id": doc_project.id,
+            "title": doc_project.title,
+            "language": doc_project.language,
+            "status": doc_project.status,
+            "video_asset_id": doc_project.final_video_asset_id,
+            "video_stream_url": f"/api/v1/media/{doc_project.final_video_asset_id}/stream",
+            "poster_url": (
+                f"/api/v1/documentary/files/{doc_project.poster_storage_key}"
+                if doc_project.poster_storage_key
+                else None
+            ),
+            "vtt_url": (
+                f"/api/v1/documentary/files/{doc_project.vtt_storage_key}"
+                if doc_project.vtt_storage_key
+                else None
+            ),
+            "total_duration_ms": doc_project.total_duration_ms,
+            "objectives": doc_project.objectives_json or [],
+            "research_dossier": doc_project.research_dossier_json or {},
+            "qc_score": (doc_project.qc_report_json or {}).get("overall_score", 0),
+            "scenes": [
+                {
+                    "id": ds.id,
+                    "scene_key": ds.scene_key,
+                    "title": ds.title,
+                    "narrative_role": ds.narrative_role,
+                    "visual_format": ds.visual_format,
+                    "narration_text": ds.narration_text,
+                    "start_ms": ds.start_ms,
+                    "duration_ms": ds.duration_ms,
+                    "word_timings": ds.word_timings_json or [],
+                    "interactive_3d_asset_id": (ds.asset_config_json or {}).get("interactive_3d_asset_id"),
+                    "textbook_note": ds.textbook_note_json or {},
+                    "knowledge_check": ds.knowledge_check_json,
+                }
+                for ds in doc_scenes
+            ],
+        }
+
     return {
         "lesson": {
             "id": lesson.id,
@@ -254,6 +307,7 @@ def get_lesson_detail(
             for vi in video_interactions
         ],
         "progress": progress_data,
+        "documentary": documentary_payload,
     }
 
 

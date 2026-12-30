@@ -136,7 +136,7 @@ export default function BuildPrompt() {
       input.current?.focus();
       return;
     }
-    router.push(`/ask?q=${encodeURIComponent(prompt)}`);
+    router.push(`/courses?q=${encodeURIComponent(prompt)}`);
   };
 
   return (

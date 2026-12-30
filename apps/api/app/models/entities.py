@@ -679,3 +679,131 @@ class AuditLog(Base):
     metadata_json: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     ip_hash: Mapped[str] = mapped_column(String(64), default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+# 28. Documentary Projects (FERN-Inspired AI Educational Documentary Production Engine)
+class DocumentaryProject(Base):
+    __tablename__ = "documentary_projects"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    lesson_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("lessons.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    course_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("courses.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    owner_user_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    subject_name: Mapped[str] = mapped_column(String(140), default="Science", nullable=False)
+    topic: Mapped[str] = mapped_column(String(240), nullable=False)
+    curriculum_code: Mapped[str] = mapped_column(String(40), default="CBSE", nullable=False)
+    grade: Mapped[int] = mapped_column(Integer, default=11, nullable=False)
+    language: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
+    voice_id: Mapped[str] = mapped_column(String(80), default="af_heart", nullable=False)
+    visual_style: Mapped[str] = mapped_column(String(60), default="editorial_documentary", nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(32), default="draft", index=True, nullable=False
+    )  # draft | queued | running | review_ready | published | failed
+    current_stage: Mapped[str] = mapped_column(String(40), default="research", nullable=False)
+    stage_progress_json: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
+    objectives_json: Mapped[List[str]] = mapped_column(JSON, default=list, nullable=False)
+    research_dossier_json: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    narrative_arc_json: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    storyboard_json: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    qc_report_json: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    final_video_asset_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("media_assets.id", ondelete="SET NULL"), nullable=True
+    )
+    poster_storage_key: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    vtt_storage_key: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    total_duration_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    scientific_review_approved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    scientific_review_notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    last_error: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+    published_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    scenes: Mapped[List["DocumentaryScene"]] = relationship(
+        back_populates="project", cascade="all, delete-orphan", order_by="DocumentaryScene.order_index"
+    )
+    jobs: Mapped[List["DocumentaryRenderJob"]] = relationship(
+        back_populates="project", cascade="all, delete-orphan"
+    )
+
+
+# 29. Documentary Scenes
+class DocumentaryScene(Base):
+    __tablename__ = "documentary_scenes"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    project_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("documentary_projects.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    order_index: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    scene_key: Mapped[str] = mapped_column(String(80), nullable=False)
+    title: Mapped[str] = mapped_column(String(220), nullable=False)
+    narrative_role: Mapped[str] = mapped_column(String(48), default="mechanism", nullable=False)
+    visual_format: Mapped[str] = mapped_column(String(48), default="motion_graphics", nullable=False)
+    narration_text: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    narration_language: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
+    voice_id: Mapped[str] = mapped_column(String(80), default="af_heart", nullable=False)
+    speech_speed: Mapped[float] = mapped_column(Float, default=1.0, nullable=False)
+    visual_direction: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    animation_instructions: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    sound_design_instructions: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    on_screen_text_json: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    asset_config_json: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    knowledge_check_json: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
+    textbook_note_json: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    start_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=8000, nullable=False)
+    transition_type: Mapped[str] = mapped_column(String(40), default="cut_the_curve", nullable=False)
+    transition_ms: Mapped[int] = mapped_column(Integer, default=450, nullable=False)
+    audio_storage_key: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    audio_mime_type: Mapped[str] = mapped_column(String(60), default="", nullable=False)
+    audio_duration_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    word_timings_json: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
+    video_clip_storage_key: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    preview_frame_storage_key: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    render_status: Mapped[str] = mapped_column(String(24), default="pending", nullable=False)
+    render_error: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    render_engine_used: Mapped[str] = mapped_column(String(60), default="", nullable=False)
+    scientific_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    scientific_notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    project: Mapped["DocumentaryProject"] = relationship(back_populates="scenes")
+
+    __table_args__ = (Index("ix_doc_scenes_project_order", "project_id", "order_index"),)
+
+
+# 30. Documentary Render Jobs
+class DocumentaryRenderJob(Base):
+    __tablename__ = "documentary_render_jobs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    project_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("documentary_projects.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    target_scene_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    job_kind: Mapped[str] = mapped_column(
+        String(32), default="full_pipeline", nullable=False
+    )  # full_pipeline | regenerate_scene | recomposite_only
+    status: Mapped[str] = mapped_column(
+        String(24), default="queued", index=True, nullable=False
+    )  # queued | running | succeeded | failed
+    current_stage: Mapped[str] = mapped_column(String(40), default="research", nullable=False)
+    logs_json: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
+    error_message: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    project: Mapped["DocumentaryProject"] = relationship(back_populates="jobs")

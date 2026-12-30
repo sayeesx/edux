@@ -260,6 +260,41 @@ async def list_neural_voices() -> Dict[str, Any]:
     }
 
 
+@router.post("/tts/preview")
+async def preview_voice_sample(
+    request: Request,
+    payload: SynthesizeSpeechRequest,
+) -> Dict[str, Any]:
+    """Rate-limited studio voice audition endpoint for the Settings Voice & Style Studio."""
+    ip_hash = get_client_ip_hash(request)
+    rate_limiter.check(f"tts_preview:{ip_hash}", limit=25, window_seconds=60)
+    speech = _build_speech_service()
+    sample_text = " ".join(payload.text.strip().split())[:220]
+    res = await speech.synthesize_rich(
+        sample_text,
+        language=payload.language,
+        voice=payload.voice,
+        speed=payload.speed,
+    )
+    if not res:
+        return {
+            "audio_base64": None,
+            "mime_type": None,
+            "provider": "browser_fallback",
+            "voice_used": payload.voice or "af_heart",
+            "duration_sec": 0.0,
+            "word_timings": [],
+        }
+    return {
+        "audio_base64": res.audio_base64,
+        "mime_type": res.mime_type,
+        "provider": res.provider,
+        "voice_used": res.voice_used,
+        "duration_sec": res.duration_sec,
+        "word_timings": res.word_timings,
+    }
+
+
 @router.post("/tts")
 async def synthesize_classroom_narration(
     payload: SynthesizeSpeechRequest,

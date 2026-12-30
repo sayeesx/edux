@@ -73,6 +73,9 @@ import {
 import { useReducedMotion } from "@/components/cinema/useReducedMotion";
 import { ProtectedContent } from "@/components/ui/ProtectedContent";
 import { buildWorkbookExercises, StudioWorkbookEngine } from "@/components/workbook/StudioWorkbookEngine";
+import { DocumentaryFilmPlayer } from "@/components/cinema/DocumentaryFilmPlayer";
+import { VolumeControl } from "@/components/cinema/VolumeControl";
+import type { LessonDocumentaryPayload } from "@/lib/documentary";
 
 export interface LessonMeta {
   id: string;
@@ -108,6 +111,7 @@ export function SceneLessonPlayer({
   questions,
   videoInteractions,
   initialProgress,
+  documentary = null,
   previewMode = false,
   initialMode = "video",
 }: {
@@ -122,11 +126,16 @@ export function SceneLessonPlayer({
     saved_answers?: Record<string, unknown>;
     last_video_position_ms?: number;
   } | null;
+  documentary?: LessonDocumentaryPayload | null;
   previewMode?: boolean;
   initialMode?: "video" | "practice";
 }) {
   const {
     teacherVoice,
+    speechSpeed,
+    narrationVolume,
+    autoCaptions,
+    setNarrationVolume,
     isOffline,
     setIsOffline,
     lowPerf3dFallback,
@@ -137,7 +146,9 @@ export function SceneLessonPlayer({
   const narrationLang: Lang = "en";
   const narrativeArc = useMemo(() => buildNarrativeArcSummary(scenes), [scenes]);
   const [studentActionSummary, setStudentActionSummary] = useState("");
-  const [learningMode, setLearningMode] = useState<"video" | "practice">(initialMode);
+  const [learningMode, setLearningMode] = useState<"documentary" | "video" | "practice">(
+    initialMode === "practice" ? "practice" : documentary ? "documentary" : "video"
+  );
   const workbookExercises = useMemo(
     () => buildWorkbookExercises(scenes, questions, lesson.title),
     [scenes, questions, lesson.title]
@@ -180,8 +191,14 @@ export function SceneLessonPlayer({
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [voiceOn, setVoiceOn] = useState(true);
-  const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
-  const [showCaptions, setShowCaptions] = useState(true);
+  const [playbackSpeed, setPlaybackSpeed] = useState<number>(speechSpeed || 1.0);
+  const [showCaptions, setShowCaptions] = useState(autoCaptions);
+  useEffect(() => {
+    setPlaybackSpeed(speechSpeed || 1.0);
+  }, [speechSpeed]);
+  useEffect(() => {
+    setShowCaptions(autoCaptions);
+  }, [autoCaptions]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [rightTab, setRightTab] = useState<"textbook" | "transcript" | "classes" | "tutor">(
     scenes.some((s) => Boolean((s.content as Record<string, unknown> | undefined)?.textbook_card))
@@ -320,6 +337,7 @@ export function SceneLessonPlayer({
     language: "en",
     voice: teacherVoice,
     speed: playbackSpeed,
+    volume: voiceOn ? narrationVolume : 0,
     segments,
     activeIndex,
     localT,
@@ -931,8 +949,61 @@ export function SceneLessonPlayer({
     []
   );
 
+  if (learningMode === "documentary" && documentary) {
+    return (
+      <ProtectedContent>
+        <DocumentaryFilmPlayer
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          documentary={documentary}
+          questions={questions}
+          videoInteractions={videoInteractions}
+          hasPractice={workbookExercises.length > 0}
+          hasInteractiveStage={scenes.length > 0}
+          onSwitchToInteractiveStage={() => setLearningMode("video")}
+          onSwitchToPractice={() => setLearningMode("practice")}
+          onSyncProgress={(posMs, viId) => {
+            void persistProgress(active?.sceneIndex ?? 0, undefined, posMs, viId);
+          }}
+        />
+      </ProtectedContent>
+    );
+  }
+
+  if (learningMode === "practice") {
+    return (
+      <ProtectedContent className="flex min-h-screen flex-col items-center justify-center bg-[#F7F8FA] p-4 sm:p-8">
+        <StudioWorkbookEngine
+          lessonTitle={lesson.title}
+          language="en"
+          exercises={workbookExercises}
+          onExit={() => setLearningMode(documentary ? "documentary" : "video")}
+          onSwitchToLesson={() => setLearningMode(documentary ? "documentary" : "video")}
+          onComplete={() => {
+            void persistProgress(Math.max(0, scenes.length - 1), scenes[scenes.length - 1]?.id);
+          }}
+        />
+      </ProtectedContent>
+    );
+  }
+
   if (!active) {
-    return <div className="p-8 text-slate-300">This lesson has no scenes yet.</div>;
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F8FA] p-8 text-center">
+        <div className="max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-8 shadow-sm">
+          <p className="text-base font-semibold text-[#111827]">This lesson has no interactive scenes yet.</p>
+          <p className="mt-1.5 text-sm text-[#6B7280]">
+            Return to the course library to explore available 3D lessons and shorts.
+          </p>
+          <Link
+            href="/courses"
+            className="mt-5 inline-flex h-10 items-center rounded-xl bg-[#111827] px-4 text-sm font-medium text-white hover:bg-[#1F2937]"
+          >
+            Back to Courses
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   // Keep frame 0 legible (never blank during TTS buffering or on the poster), while preserving smooth reveal motion
@@ -965,25 +1036,8 @@ export function SceneLessonPlayer({
   const visibleSegments =
     filter === "commands" ? segments.filter((s) => s.kind !== "narration") : segments;
   const commandCount = segments.filter((s) => s.kind !== "narration").length;
-  // Pure calm archival paper backdrop — strictly zero AI glow gradients
-  const stageBg = "#F7F6F2";
-
-  if (learningMode === "practice") {
-    return (
-      <ProtectedContent className="flex min-h-screen flex-col items-center justify-center bg-[#F4F1EA] p-4 sm:p-8">
-        <StudioWorkbookEngine
-          lessonTitle={lesson.title}
-          language="en"
-          exercises={workbookExercises}
-          onExit={() => setLearningMode("video")}
-          onSwitchToLesson={() => setLearningMode("video")}
-          onComplete={() => {
-            void persistProgress(Math.max(0, scenes.length - 1), scenes[scenes.length - 1]?.id);
-          }}
-        />
-      </ProtectedContent>
-    );
-  }
+  // Pure calm light SaaS canvas — strictly zero AI glow gradients
+  const stageBg = "#F7F8FA";
 
   return (
     <LessonDirectorProvider onEvent={handleDirectorEvent}>
@@ -1051,6 +1105,20 @@ export function SceneLessonPlayer({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {documentary && (
+            <button
+              type="button"
+              data-testid="switch-documentary-mode-btn"
+              onClick={() => {
+                setPlaying(false);
+                setLearningMode("documentary");
+              }}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-700/30 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+            >
+              <Play className="h-3.5 w-3.5" />
+              Documentary Film
+            </button>
+          )}
           {workbookExercises.length > 0 && (
             <button
               type="button"
@@ -1387,6 +1455,44 @@ export function SceneLessonPlayer({
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
+            <button
+              type="button"
+              aria-label="Back 10 seconds"
+              title="Back 10 seconds"
+              onClick={() => {
+                const nextT = Math.max(0, tRef.current - 10);
+                tRef.current = nextT;
+                setT(nextT);
+              }}
+              className="inline-flex h-7 shrink-0 items-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-2 font-mono text-[11px] font-semibold text-[#1B1A18] hover:bg-[#EBE8E1]"
+            >
+              -10s
+            </button>
+            <button
+              type="button"
+              aria-label="Skip forward 10 seconds"
+              title="Skip forward 10 seconds"
+              onClick={() => {
+                const nextT = Math.min(total, tRef.current + 10);
+                tRef.current = nextT;
+                setT(nextT);
+              }}
+              className="inline-flex h-7 shrink-0 items-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-2 font-mono text-[11px] font-semibold text-[#1B1A18] hover:bg-[#EBE8E1]"
+            >
+              +10s
+            </button>
+            {active.sceneIndex < sceneTotal - 1 && (
+              <button
+                type="button"
+                aria-label="Next section"
+                title="Jump to next section"
+                onClick={() => void goToScene(active.sceneIndex + 1)}
+                className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] px-2 text-[11px] font-semibold text-[#1B1A18] hover:bg-[#EBE8E1]"
+              >
+                <span>Next</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            )}
             <span className="shrink-0 font-mono text-[11px] font-semibold text-[#6B6860]">
               {formatClock(t)} / {formatClock(total)}
             </span>
@@ -1428,14 +1534,17 @@ export function SceneLessonPlayer({
               </div>
             </div>
 
-            <button
-              type="button"
-              aria-label={voiceOn ? "Mute narration" : "Unmute narration"}
-              onClick={() => setVoiceOn((v) => !v)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] text-[#1B1A18] hover:bg-[#EBE8E1]"
-            >
-              {voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </button>
+            <VolumeControl
+              theme="light"
+              volume={narrationVolume}
+              muted={!voiceOn || narrationVolume <= 0.001}
+              onVolumeChange={(v) => {
+                setNarrationVolume(v);
+                if (v > 0 && !voiceOn) setVoiceOn(true);
+                if (v <= 0.001) setVoiceOn(false);
+              }}
+              onToggleMute={() => setVoiceOn((v) => !v)}
+            />
 
             <button
               type="button"

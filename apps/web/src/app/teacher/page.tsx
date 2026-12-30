@@ -224,6 +224,12 @@ export default function TeacherWorkspacePage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <Link href="/admin/documentary">
+              <Button variant="outline" data-testid="open-documentary-studio-btn">
+                <Glyph name="bi-film" className="inline-block h-4 w-4" aria-hidden="true" />
+                Documentary Studio
+              </Button>
+            </Link>
             <Button onClick={() => setActiveTab("ai_generator")} data-testid="open-ai-generator-btn">
               <Glyph name="bi-stars" className="inline-block h-4 w-4" aria-hidden="true"  />
               AI Lesson Studio

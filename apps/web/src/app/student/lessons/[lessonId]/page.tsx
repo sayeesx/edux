@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import type { LessonQuestion, LessonScene, VideoInteractionItem } from "@edux/schemas";
 import { apiFetch } from "@/lib/api";
 import { type LessonMeta, SceneLessonPlayer } from "@/components/lesson/SceneLessonPlayer";
+import type { LessonDocumentaryPayload } from "@/lib/documentary";
 import { Button, Card } from "@/components/ui/Primitives";
 
 export default function StudentLessonPage() {
@@ -26,6 +27,7 @@ export default function StudentLessonPage() {
       saved_answers?: Record<string, unknown>;
       last_video_position_ms?: number;
     } | null;
+    documentary?: LessonDocumentaryPayload | null;
   } | null>(null);
   const [error, setError] = useState<string>("");
 
@@ -51,23 +53,24 @@ export default function StudentLessonPage() {
 
   if (!bundle) {
     return (
-      <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0E17] text-slate-200">
-        <div className="space-y-2 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
-          <p className="text-sm font-semibold">Entering Interactive Classroom...</p>
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#F7F8FA] text-[#111827]">
+        <div className="space-y-3 rounded-2xl border border-[#E5E7EB] bg-white px-8 py-6 text-center shadow-sm">
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#111827] border-t-transparent" />
+          <p className="text-sm font-medium text-[#374151]">Loading lesson...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-[#0B0E17]">
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-[#F7F8FA]">
       <SceneLessonPlayer
         lesson={bundle.lesson}
         scenes={bundle.scenes}
         questions={bundle.questions}
         videoInteractions={bundle.video_interactions}
         initialProgress={bundle.progress}
+        documentary={bundle.documentary ?? null}
         initialMode={initialMode}
       />
     </div>

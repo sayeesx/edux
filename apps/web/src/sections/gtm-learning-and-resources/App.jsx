@@ -136,7 +136,7 @@ export default function GtmLearningAndResources() {
               </div>
             </Card>
 
-            <Card className="livestream photo-card" href="/ask">
+            <Card className="livestream photo-card" href="/courses">
               <img
                 src="/images/landing/bento-tutor-photo.jpg"
                 alt="Young Indian girl at her study desk asking questions by voice to the AI tutor on a laptop"
