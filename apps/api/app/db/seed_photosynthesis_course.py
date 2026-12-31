@@ -92,16 +92,29 @@ def archive_legacy_courses(
     archived_count = 0
 
     for co in db.scalars(select(Course)).all():
-        is_preserved = co.id == active_course_id or "toy joy" in (co.title_en or "").lower()
+        title_l = (co.title_en or "").lower()
+        is_preserved = (
+            co.id == active_course_id
+            or "toy joy" in title_l
+            or "digestion" in title_l
+            or "motion and time" in title_l
+            or "mechanical keyboard" in title_l
+        )
         if not is_preserved and co.status != "archived":
             co.status = "archived"
             archived_count += 1
 
     for les in db.scalars(select(Lesson)).all():
-        if (les.slug or "").startswith("toy-joy-"):
+        slug_l = les.slug or ""
+        if (
+            slug_l.startswith("toy-joy-")
+            or slug_l.startswith("human-digestion-")
+            or slug_l.startswith("motion-time-")
+            or slug_l.startswith("mech-kbd-")
+        ):
             continue
         is_legacy_course = les.course_id != active_course_id
-        is_stale_slug = bool(active_lesson_slugs is not None and les.slug not in active_lesson_slugs)
+        is_stale_slug = bool(active_lesson_slugs is not None and slug_l not in active_lesson_slugs)
         if (is_legacy_course or is_stale_slug) and les.status != "archived":
             les.status = "archived"
 

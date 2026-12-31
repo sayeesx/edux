@@ -166,9 +166,21 @@ export interface LessonDocumentaryPayload {
     duration_ms: number;
     word_timings: DocumentaryWordTiming[];
     interactive_3d_asset_id: string | null;
+    on_screen_text?: {
+      eyebrow?: string;
+      headline?: string;
+      subtitle?: string;
+      stat_badge?: string;
+      equation_latex?: string;
+      callouts?: string[];
+      lower_third?: string;
+    };
     textbook_note: {
       concept_title?: string;
       summary?: string;
+      short_explanation?: string;
+      detailed_explanation?: string;
+      key_takeaway?: string;
       key_terms?: Array<{ term: string; definition: string }>;
     };
     knowledge_check: Record<string, unknown> | null;

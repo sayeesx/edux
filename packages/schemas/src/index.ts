@@ -84,6 +84,16 @@ export const APPROVED_DIAGRAM_IDS = [
   "toy-joy-sort-properties",
   "toy-joy-dice-builder",
   "toy-joy-board-game",
+  "motion-time-speed-lab",
+  "motion-time-history-lab",
+  "motion-time-pendulum-lab",
+  "motion-time-cutaway-lab",
+  "motion-time-graph-lab",
+  "mech-kbd-switch-lab",
+  "mech-kbd-stems-lab",
+  "mech-kbd-matrix-lab",
+  "mech-kbd-cutaway-lab",
+  "mech-kbd-debounce-lab",
 ] as const;
 
 export const ApprovedDiagramIdSchema = z.enum(APPROVED_DIAGRAM_IDS);

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   BackChevron,
   BookOpen,
@@ -19,13 +20,13 @@ import {
   Play,
   RotateCcw,
   SlidersHorizontal,
+  XCircle,
 } from "@/components/ui/EduxIcons";
 import type { Approved3DSceneId, LessonQuestion, VideoInteractionItem } from "@edux/schemas";
 import { SCENE_3D_LIBRARY } from "@edux/visual-engine";
-import { API_BASE_URL } from "@/lib/api";
+import { apiFetch, API_BASE_URL } from "@/lib/api";
 import { FORMAT_META, type LessonDocumentaryPayload } from "@/lib/documentary";
 import { LiveTutorPanel } from "@/components/tutor/LiveTutorPanel";
-import { QuestionCard } from "@/components/assessment/QuestionCard";
 import { VolumeControl } from "@/components/cinema/VolumeControl";
 import { useAppStore } from "@/store/useAppStore";
 
@@ -37,6 +38,8 @@ const LazyThree3D = dynamic(() => import("@/components/canvas/Three3DLayer"), {
     </div>
   ),
 });
+
+const MOTION_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 function fmtTime(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -93,8 +96,117 @@ export function DocumentaryFilmPlayer({
     "chapters"
   );
   const [activeCheckpoint, setActiveCheckpoint] = useState<VideoInteractionItem | null>(null);
+  const activeCheckpointRef = useRef<VideoInteractionItem | null>(null);
+  activeCheckpointRef.current = activeCheckpoint;
+  const [upcomingCheckpoint, setUpcomingCheckpoint] = useState<VideoInteractionItem | null>(null);
+  const [leadInPct, setLeadInPct] = useState(100);
   const [completedCheckpoints, setCompletedCheckpoints] = useState<Set<string>>(() => new Set());
   const triggeredRef = useRef<Set<string>>(new Set());
+  const leadInSpokenRef = useRef<Set<string>>(new Set());
+  const skippedLeadInsRef = useRef<Set<string>>(new Set());
+
+  // Inline in-video quiz answering & auto-continue state
+  const [pickedOptionId, setPickedOptionId] = useState<string | null>(null);
+  const [submittingAnswer, setSubmittingAnswer] = useState(false);
+  const [answerFeedback, setAnswerFeedback] = useState<{
+    isCorrect: boolean;
+    correctId: string | null;
+    explanation: string;
+    points: number;
+  } | null>(null);
+  const [continueCountdownSec, setContinueCountdownSec] = useState<number | null>(null);
+  const autoContinueTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const LEAD_IN_MS = 3200;
+
+  const restoreVideoVolume = useCallback(() => {
+    const el = videoRef.current;
+    if (el) {
+      el.volume = muted ? 0 : Math.max(0, Math.min(1, narrationVolume));
+    }
+  }, [muted, narrationVolume]);
+
+  const stopSpeechCue = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
+
+  const speakLeadInCue = useCallback(() => {
+    if (muted || narrationVolume <= 0.02) return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance("Now here is a quick question for you.");
+      utter.rate = 1.02;
+      utter.pitch = 1.0;
+      utter.volume = Math.max(0.2, Math.min(1, narrationVolume));
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // ignore speech synthesis restrictions
+    }
+  }, [muted, narrationVolume]);
+
+  const clearAutoContinue = useCallback(() => {
+    if (autoContinueTimerRef.current) {
+      clearInterval(autoContinueTimerRef.current);
+      autoContinueTimerRef.current = null;
+    }
+    setContinueCountdownSec(null);
+  }, []);
+
+  const resumeAfterCheckpoint = useCallback(() => {
+    clearAutoContinue();
+    stopSpeechCue();
+    if (activeCheckpoint) {
+      setCompletedCheckpoints((prev) => {
+        const next = new Set(prev);
+        next.add(activeCheckpoint.id);
+        return next;
+      });
+    }
+    setActiveCheckpoint(null);
+    setUpcomingCheckpoint(null);
+    setPickedOptionId(null);
+    setAnswerFeedback(null);
+    restoreVideoVolume();
+    const el = videoRef.current;
+    if (el) {
+      // If near the very end of the video, stay ready; otherwise seamlessly continue the topic!
+      if (el.currentTime < el.duration - 0.8) {
+        el.playbackRate = playbackSpeed;
+        void el.play().catch(() => undefined);
+      }
+    }
+  }, [activeCheckpoint, clearAutoContinue, playbackSpeed, restoreVideoVolume, stopSpeechCue]);
+
+  const skipUpcomingQuestion = useCallback(() => {
+    if (!upcomingCheckpoint) return;
+    skippedLeadInsRef.current.add(upcomingCheckpoint.id);
+    triggeredRef.current.add(upcomingCheckpoint.id);
+    setUpcomingCheckpoint(null);
+    stopSpeechCue();
+    restoreVideoVolume();
+  }, [restoreVideoVolume, stopSpeechCue, upcomingCheckpoint]);
+
+  useEffect(() => {
+    return () => {
+      clearAutoContinue();
+      stopSpeechCue();
+    };
+  }, [clearAutoContinue, stopSpeechCue]);
+
+  useEffect(() => {
+    if (!activeCheckpoint) {
+      clearAutoContinue();
+      setPickedOptionId(null);
+      setAnswerFeedback(null);
+    }
+  }, [activeCheckpoint, clearAutoContinue]);
 
   useEffect(() => {
     setPlaybackSpeed(speechSpeed || 1.0);
@@ -151,14 +263,26 @@ export function DocumentaryFilmPlayer({
     (targetMs: number) => {
       const el = videoRef.current;
       const clampedSec = Math.max(0, Math.min(durationSec, targetMs / 1000));
+      clearAutoContinue();
+      stopSpeechCue();
       setActiveCheckpoint(null);
+      setUpcomingCheckpoint(null);
+      restoreVideoVolume();
+      // Reset future lead-in & checkpoint triggers if seeking backwards
+      for (const cp of quizCheckpoints) {
+        if (cp.timestamp_ms > targetMs + 400) {
+          triggeredRef.current.delete(cp.id);
+          leadInSpokenRef.current.delete(cp.id);
+          skippedLeadInsRef.current.delete(cp.id);
+        }
+      }
       if (el) {
         el.currentTime = clampedSec;
       }
       setCurrentSec(clampedSec);
       onSyncProgress?.(Math.round(clampedSec * 1000));
     },
-    [durationSec, onSyncProgress]
+    [clearAutoContinue, durationSec, onSyncProgress, quizCheckpoints, restoreVideoVolume, stopSpeechCue]
   );
 
   const cycleSpeed = () => {
@@ -189,26 +313,91 @@ export function DocumentaryFilmPlayer({
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
-    const onTime = () => {
+
+    const evaluateTimeline = () => {
       const tSec = el.currentTime;
       setCurrentSec(tSec);
-      const tMs = tSec * 1000;
-      for (const cp of quizCheckpoints) {
-        if (
-          cp.pause_on_trigger &&
-          !completedCheckpoints.has(cp.id) &&
-          !triggeredRef.current.has(cp.id) &&
-          Math.abs(tMs - cp.timestamp_ms) < 420
-        ) {
-          triggeredRef.current.add(cp.id);
+
+      // Hard pause lock: never allow playback to continue while a question is unanswered!
+      if (activeCheckpointRef.current) {
+        if (!el.paused) {
           el.pause();
           setPlaying(false);
-          setActiveCheckpoint(cp);
+        }
+        return;
+      }
+
+      const tMs = tSec * 1000;
+      let matchedLeadIn: VideoInteractionItem | null = null;
+      let matchedPct = 100;
+
+      for (const cp of quizCheckpoints) {
+        if (
+          !cp.pause_on_trigger ||
+          completedCheckpoints.has(cp.id) ||
+          triggeredRef.current.has(cp.id) ||
+          skippedLeadInsRef.current.has(cp.id)
+        ) {
+          continue;
+        }
+        const delta = cp.timestamp_ms - tMs;
+        // Phase 1: Gentle visual lead-in ONLY while the narrator finishes speaking cleanly (zero voice overlap)
+        if (delta > 160 && delta <= LEAD_IN_MS) {
+          matchedLeadIn = cp;
+          matchedPct = Math.max(0, Math.min(100, (delta / LEAD_IN_MS) * 100));
           break;
         }
+        // Phase 2: Bulletproof pause gate — triggers even if browser throttled timeupdate!
+        if (delta <= 160 && delta >= -3000) {
+          triggeredRef.current.add(cp.id);
+          activeCheckpointRef.current = cp;
+          setUpcomingCheckpoint(null);
+          el.pause();
+          // Clamp playhead cleanly to the exact checkpoint seam
+          el.currentTime = cp.timestamp_ms / 1000;
+          setCurrentSec(cp.timestamp_ms / 1000);
+          setPlaying(false);
+          setActiveCheckpoint(cp);
+          if (!leadInSpokenRef.current.has(cp.id)) {
+            leadInSpokenRef.current.add(cp.id);
+            window.setTimeout(() => {
+              if (videoRef.current && videoRef.current.paused && activeCheckpointRef.current?.id === cp.id) {
+                speakLeadInCue();
+              }
+            }, 180);
+          }
+          return;
+        }
+      }
+
+      if (matchedLeadIn) {
+        setUpcomingCheckpoint(matchedLeadIn);
+        setLeadInPct(matchedPct);
+      } else {
+        setUpcomingCheckpoint((prev) => {
+          if (prev) restoreVideoVolume();
+          return null;
+        });
       }
     };
-    const onPlay = () => setPlaying(true);
+
+    let rafId = 0;
+    const tick = () => {
+      if (!el.paused || activeCheckpointRef.current) {
+        evaluateTimeline();
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+
+    const onPlay = () => {
+      if (activeCheckpointRef.current) {
+        el.pause();
+        setPlaying(false);
+        return;
+      }
+      setPlaying(true);
+    };
     const onPause = () => setPlaying(false);
     const onMeta = () => {
       if (el.duration && Number.isFinite(el.duration)) {
@@ -221,24 +410,122 @@ export function DocumentaryFilmPlayer({
       );
     };
 
-    el.addEventListener("timeupdate", onTime);
+    el.addEventListener("timeupdate", evaluateTimeline);
     el.addEventListener("play", onPlay);
     el.addEventListener("pause", onPause);
     el.addEventListener("loadedmetadata", onMeta);
     el.addEventListener("error", onErr);
     return () => {
-      el.removeEventListener("timeupdate", onTime);
+      cancelAnimationFrame(rafId);
+      el.removeEventListener("timeupdate", evaluateTimeline);
       el.removeEventListener("play", onPlay);
       el.removeEventListener("pause", onPause);
       el.removeEventListener("loadedmetadata", onMeta);
       el.removeEventListener("error", onErr);
     };
-  }, [quizCheckpoints, completedCheckpoints]);
+  }, [
+    LEAD_IN_MS,
+    completedCheckpoints,
+    quizCheckpoints,
+    restoreVideoVolume,
+    speakLeadInCue,
+  ]);
 
   const checkpointQuestion = useMemo(() => {
     if (!activeCheckpoint?.question_id) return null;
     return questions.find((q) => q.id === activeCheckpoint.question_id) ?? null;
   }, [activeCheckpoint, questions]);
+
+  const handleInlineOptionPick = useCallback(
+    async (optId: string) => {
+      if (!activeCheckpoint || !checkpointQuestion || submittingAnswer || answerFeedback) return;
+      stopSpeechCue();
+      setPickedOptionId(optId);
+      setSubmittingAnswer(true);
+
+      let isCorrect = false;
+      let explanation = checkpointQuestion.explanation_text || "";
+      let points = checkpointQuestion.points || 10;
+      const kcFallback = (activeScene?.knowledge_check || {}) as {
+        correct_answer?: { selected_id?: string };
+        explanation_text?: string;
+      };
+      let correctId: string | null = kcFallback.correct_answer?.selected_id ?? null;
+
+      try {
+        const res = await apiFetch<{
+          is_correct: boolean;
+          score_awarded: number;
+          feedback_text: string;
+        }>("/api/v1/assessments/submit", {
+          method: "POST",
+          body: JSON.stringify({
+            question_id: checkpointQuestion.id,
+            lesson_id: lessonId,
+            video_interaction_id: activeCheckpoint.id,
+            submitted_answer: { selected_id: optId },
+            hints_used: 0,
+            response_time_ms: 1200,
+          }),
+        });
+        isCorrect = res.is_correct;
+        if (isCorrect) correctId = optId;
+        explanation = res.feedback_text || explanation;
+        points = res.score_awarded || points;
+      } catch {
+        // Fallback grading from embedded knowledge_check payload if server unreachable
+        isCorrect = Boolean(correctId && optId === correctId);
+        explanation = explanation || kcFallback.explanation_text || "";
+      } finally {
+        setSubmittingAnswer(false);
+      }
+
+      setAnswerFeedback({ isCorrect, correctId, explanation, points });
+      onSyncProgress?.(Math.round(currentSec * 1000), activeCheckpoint.id);
+
+      // Smoothly auto-continue the topic after showing Correct / Wrong feedback!
+      const totalWait = isCorrect ? 3 : 5;
+      setContinueCountdownSec(totalWait);
+      if (autoContinueTimerRef.current) clearInterval(autoContinueTimerRef.current);
+      autoContinueTimerRef.current = setInterval(() => {
+        setContinueCountdownSec((prev) => {
+          if (prev === null || prev <= 1) {
+            resumeAfterCheckpoint();
+            return null;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    },
+    [
+      activeCheckpoint,
+      activeScene,
+      answerFeedback,
+      checkpointQuestion,
+      currentSec,
+      lessonId,
+      onSyncProgress,
+      resumeAfterCheckpoint,
+      stopSpeechCue,
+      submittingAnswer,
+    ]
+  );
+
+  // Timed explainer-video overlay progress (0..1 inside the active scene)
+  const sceneElapsedMs = Math.max(0, currentSec * 1000 - (activeScene?.start_ms ?? 0));
+  const sceneDurationMs = Math.max(1, activeScene?.duration_ms ?? 8000);
+  const sceneProgress = Math.min(1, sceneElapsedMs / sceneDurationMs);
+  const sceneOverlay = activeScene?.on_screen_text;
+  const calloutItems = useMemo(
+    () => (Array.isArray(sceneOverlay?.callouts) ? sceneOverlay.callouts.filter(Boolean) : []),
+    [sceneOverlay]
+  );
+  const showExplainerOverlays = !activeCheckpoint && !videoError && (playing || currentSec > 0.1);
+  const visibleCalloutCount = useMemo(() => {
+    if (!calloutItems.length) return 0;
+    return calloutItems.filter((_, i) => sceneProgress >= 0.08 + i * 0.2).length;
+  }, [calloutItems, sceneProgress]);
+  const showTakeaway = sceneProgress >= 0.56 && sceneProgress <= 0.96;
 
   const active3DAssetId = (activeScene?.interactive_3d_asset_id ||
     "leaf-cross-section") as Approved3DSceneId;
@@ -246,6 +533,7 @@ export function DocumentaryFilmPlayer({
   const pct = durationSec > 0 ? Math.min(100, (currentSec / durationSec) * 100) : 0;
 
   return (
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.28, ease: MOTION_EASE }}>
     <div
       data-testid="documentary-film-player"
       className="relative flex min-h-screen flex-col bg-[#F7F6F2] text-[#1B1A18] lg:h-screen lg:overflow-hidden"
@@ -346,9 +634,9 @@ export function DocumentaryFilmPlayer({
           ref={stageContainerRef}
           className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-[#F7F6F2]"
         >
-          {/* Full-bleed Centered 16:9 Landscape Stage */}
-          <div className="relative flex aspect-video w-full flex-1 items-center justify-center overflow-hidden bg-[#B4C2D2]/25 p-2 sm:p-4 lg:aspect-auto">
-            <div className="relative flex h-full max-h-full w-full max-w-[1280px] items-center justify-center overflow-hidden rounded-2xl bg-[#0B0E14] shadow-sm">
+          {/* Full-bleed Centered 16:9 Landscape Stage (strictly flat, zero shadows) */}
+          <div className="relative flex aspect-video w-full flex-1 items-center justify-center overflow-hidden bg-[#ECEAE4] p-2 sm:p-4 lg:aspect-auto">
+            <div className="relative flex h-full max-h-full w-full max-w-[1280px] items-center justify-center overflow-hidden rounded-2xl border border-[#1B1A18]/10 bg-[#0F1115]">
               <video
                 ref={videoRef}
                 data-testid="documentary-video-el"
@@ -361,83 +649,352 @@ export function DocumentaryFilmPlayer({
                 className="h-full w-full cursor-pointer object-contain"
               />
 
-              {/* Clean Play Overlay when paused */}
-              {!playing && !activeCheckpoint && !videoError && (
-                <button
-                  type="button"
-                  data-testid="doc-big-play-btn"
-                  onClick={togglePlay}
-                  aria-label="Play video"
-                  className="absolute inset-0 flex items-center justify-center bg-black/20 transition hover:bg-black/10"
-                >
-                  <div className="flex items-center gap-2.5 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#1B1A18] shadow-lg">
-                    <Play className="h-4 w-4 fill-current text-[#035D44]" />
-                    <span>{currentSec > 0.5 ? "Resume Lesson" : "Play Lesson"}</span>
-                  </div>
-                </button>
-              )}
+              {/* Motion.dev Timed Explainer-Video On-Screen Texts (flat editorial style, zero shadows, zero blur slop) */}
+              <AnimatePresence mode="wait">
+                {showExplainerOverlays && activeScene && (
+                  <motion.div
+                    key={activeScene.id}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.24, ease: MOTION_EASE }}
+                    className="pointer-events-none absolute inset-0 z-10 overflow-hidden p-4 sm:p-6"
+                  >
+                    {/* Top-Left Concept Title Card */}
+                    <motion.div
+                      initial={{ opacity: 0, y: -8 }}
+                      animate={{
+                        opacity: sceneProgress >= 0.01 && sceneProgress <= 0.97 ? 1 : 0,
+                        y: sceneProgress >= 0.01 && sceneProgress <= 0.97 ? 0 : -6,
+                      }}
+                      transition={{ duration: 0.32, ease: MOTION_EASE }}
+                      className="inline-flex max-w-[68%] flex-col gap-0.5 rounded-xl border border-white/12 bg-[#141517]/92 px-4 py-2.5"
+                    >
+                      <span className="font-mono text-[11px] font-medium text-[#7AD6B3] tabular-nums">
+                        {sceneOverlay?.eyebrow
+                          ? sceneOverlay.eyebrow.replace(/·/g, " · ")
+                          : `${String(activeSceneIndex + 1).padStart(2, "0")} · ${activeScene.narrative_role}`}
+                      </span>
+                      <span className="text-sm font-semibold leading-tight text-[#F7F6F2] sm:text-base">
+                        {sceneOverlay?.headline || activeScene.title}
+                      </span>
+                    </motion.div>
+
+                    {/* Top-Right Key Stat / Formula Tag */}
+                    {(sceneOverlay?.stat_badge || sceneOverlay?.equation_latex) && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{
+                          opacity: sceneProgress >= 0.14 && sceneProgress <= 0.94 ? 1 : 0,
+                          y: sceneProgress >= 0.14 && sceneProgress <= 0.94 ? 0 : -6,
+                        }}
+                        transition={{ duration: 0.3, ease: MOTION_EASE }}
+                        className="absolute right-4 top-4 rounded-xl border border-[#E2B74B]/30 bg-[#141517]/92 px-3.5 py-2 sm:right-6 sm:top-6"
+                      >
+                        <span className="font-mono text-xs font-medium text-[#F0CC6F] tabular-nums">
+                          {sceneOverlay.stat_badge || sceneOverlay.equation_latex}
+                        </span>
+                      </motion.div>
+                    )}
+
+                    {/* Left-Side Sequential Explanatory Callout Cards */}
+                    {calloutItems.length > 0 && (
+                      <div className="mt-3 flex max-w-[300px] flex-col items-start gap-2">
+                        {calloutItems.map((label, idx) => {
+                          const isVisible = idx < visibleCalloutCount;
+                          return (
+                            <motion.div
+                              key={`${activeScene.id}-co-${idx}`}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{
+                                opacity: isVisible ? 1 : 0,
+                                x: isVisible ? 0 : -10,
+                              }}
+                              transition={{ duration: 0.28, ease: MOTION_EASE }}
+                              className="flex items-center gap-2.5 rounded-lg border border-white/12 bg-[#141517]/90 px-3 py-1.5 text-xs font-medium text-[#F4F3F0]"
+                            >
+                              <span className="font-mono text-[11px] font-medium text-[#7AD6B3] tabular-nums">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                              <span className="leading-snug">{label}</span>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Bottom Key Takeaway Strip */}
+                    {(sceneOverlay?.subtitle || activeScene.textbook_note?.key_takeaway) && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{
+                          opacity: showTakeaway ? 1 : 0,
+                          y: showTakeaway ? 0 : 8,
+                        }}
+                        transition={{ duration: 0.3, ease: MOTION_EASE }}
+                        className="absolute bottom-4 left-4 right-4 flex justify-start sm:bottom-5 sm:left-6 sm:right-6"
+                      >
+                        <div className="inline-flex max-w-xl items-center gap-3 rounded-xl border border-white/12 bg-[#141517]/94 px-4 py-2.5">
+                          <span className="h-3.5 w-0.5 shrink-0 rounded-full bg-[#10B981]" />
+                          <span className="text-xs font-medium leading-snug text-[#F4F3F0] sm:text-[13px]">
+                            {activeScene.textbook_note?.key_takeaway || sceneOverlay?.subtitle}
+                          </span>
+                        </div>
+                      </motion.div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Clean Flat Play Overlay when paused */}
+              <AnimatePresence>
+                {!playing && !activeCheckpoint && !videoError && (
+                  <motion.button
+                    type="button"
+                    data-testid="doc-big-play-btn"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2, ease: MOTION_EASE }}
+                    onClick={togglePlay}
+                    aria-label="Play video"
+                    className="absolute inset-0 z-20 flex items-center justify-center bg-[#0F1115]/25"
+                  >
+                    <motion.div
+                      whileTap={{ scale: 0.97 }}
+                      className="flex items-center gap-2.5 rounded-full border border-[#E6E3DC] bg-[#FEFDFB] px-5 py-3 text-sm font-medium text-[#1B1A18]"
+                    >
+                      <Play className="h-4 w-4 fill-current text-[#035D44]" />
+                      <span>{currentSec > 0.5 ? "Resume lesson" : "Play lesson"}</span>
+                    </motion.div>
+                  </motion.button>
+                )}
+              </AnimatePresence>
 
               {/* Honest Error Banner */}
               {videoError && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-6 text-center">
-                  <div className="max-w-md space-y-2 rounded-xl border border-red-200 bg-white p-5 text-[#111827]">
-                    <p className="text-sm font-semibold text-red-700">Video Stream Error</p>
+                <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0F1115]/85 p-6 text-center">
+                  <div className="max-w-md space-y-2 rounded-xl border border-red-300 bg-white p-5 text-[#111827]">
+                    <p className="text-sm font-semibold text-red-700">Video stream error</p>
                     <p className="text-xs text-[#4B5563]">{videoError}</p>
                   </div>
                 </div>
               )}
 
-              {/* Synchronized Knowledge Check Overlay */}
-              {activeCheckpoint && checkpointQuestion && (
-                <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-                  <div className="max-h-full w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E3DC] bg-white p-5 text-[#1B1A18] shadow-2xl">
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <span className="rounded-md bg-[#EAF3EE] px-2.5 py-1 text-[11px] font-semibold text-[#035D44]">
-                        Knowledge Check
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const revisit = Number(
-                            activeCheckpoint.payload.revisit_timestamp_ms ?? 0
+              {/* Smooth Motion.dev Lead-In Cue Before Question (Video finishes speaking cleanly — zero overlap, zero shadows) */}
+              <AnimatePresence>
+                {upcomingCheckpoint && !activeCheckpoint && !videoError && (
+                  <motion.div
+                    data-testid="in-video-question-leadin"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.26, ease: MOTION_EASE }}
+                    className="absolute inset-x-0 bottom-5 z-20 flex justify-center px-4 sm:bottom-7"
+                  >
+                    <div className="w-full max-w-md overflow-hidden rounded-xl border border-white/15 bg-[#141517]/95">
+                      <div className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-[#E2B74B]" />
+                          <span className="text-xs font-medium text-[#F7F6F2] sm:text-sm">
+                            Quick question coming up
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={skipUpcomingQuestion}
+                          className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[#A1A1AA] transition-colors hover:bg-white/10 hover:text-white"
+                        >
+                          Skip
+                        </button>
+                      </div>
+                      <div className="h-0.5 w-full bg-white/10">
+                        <motion.div
+                          className="h-full origin-left bg-[#E2B74B]"
+                          animate={{ scaleX: leadInPct / 100 }}
+                          transition={{ duration: 0.12, ease: "linear" }}
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Integrated In-Video Question Overlay (Flat Editorial Card, Strict Pause Gate Until Answered) */}
+              <AnimatePresence>
+                {activeCheckpoint && checkpointQuestion && (
+                  <motion.div
+                    data-testid="in-video-question-overlay"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.24, ease: MOTION_EASE }}
+                    className="absolute inset-0 z-30 flex items-end justify-center bg-[#0F1115]/72 p-4 sm:items-center sm:p-6"
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      transition={{ duration: 0.3, ease: MOTION_EASE }}
+                      className="w-full max-w-lg rounded-2xl border border-white/14 bg-[#16181C] p-5 text-[#F7F6F2]"
+                    >
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-[#E2B74B]" />
+                          <span className="text-xs font-medium text-[#F0CC6F]">
+                            Now here is a quick question for you
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const revisit = Number(
+                              activeCheckpoint.payload.revisit_timestamp_ms ?? 0
+                            );
+                            clearAutoContinue();
+                            stopSpeechCue();
+                            triggeredRef.current.delete(activeCheckpoint.id);
+                            leadInSpokenRef.current.delete(activeCheckpoint.id);
+                            activeCheckpointRef.current = null;
+                            seekToMs(revisit);
+                            void videoRef.current?.play().catch(() => undefined);
+                          }}
+                          className="text-xs font-medium text-[#A1A1AA] transition-colors hover:text-white"
+                        >
+                          Replay clip
+                        </button>
+                      </div>
+
+                      <p className="mb-4 text-sm font-semibold leading-snug text-white sm:text-base">
+                        {checkpointQuestion.prompt_text}
+                      </p>
+
+                      <div className="grid gap-2">
+                        {(checkpointQuestion.options.length > 0
+                          ? checkpointQuestion.options
+                          : [
+                              { id: "true", label: "True" },
+                              { id: "false", label: "False" },
+                            ]
+                        ).map((opt, idx) => {
+                          const label =
+                            (opt as { label?: string; text?: string }).label ||
+                            (opt as { text?: string }).text ||
+                            opt.id;
+                          const isPicked = pickedOptionId === opt.id;
+                          const isRevealedCorrect =
+                            Boolean(answerFeedback) &&
+                            (answerFeedback?.correctId === opt.id ||
+                              (isPicked && answerFeedback?.isCorrect));
+                          const isRevealedWrong =
+                            Boolean(answerFeedback) && isPicked && !answerFeedback?.isCorrect;
+
+                          let btnCls =
+                            "border-white/12 bg-[#1F2228] text-[#F4F3F0] hover:border-white/30 hover:bg-[#262A31]";
+                          if (isRevealedCorrect) {
+                            btnCls =
+                              "border-[#10B981] bg-[#0B2E22] text-[#D1FAE5]";
+                          } else if (isRevealedWrong) {
+                            btnCls =
+                              "border-[#F43F5E] bg-[#31131A] text-[#FFE4E6]";
+                          } else if (answerFeedback) {
+                            btnCls = "border-white/8 bg-[#1A1C20] text-[#71717A]";
+                          }
+
+                          return (
+                            <motion.button
+                              key={opt.id}
+                              type="button"
+                              whileTap={answerFeedback ? undefined : { scale: 0.99 }}
+                              disabled={submittingAnswer || Boolean(answerFeedback)}
+                              onClick={() => void handleInlineOptionPick(opt.id)}
+                              className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${btnCls}`}
+                            >
+                              <span className="flex items-center gap-2.5">
+                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-white/12 bg-white/5 font-mono text-[11px] font-medium">
+                                  {String.fromCharCode(65 + idx)}
+                                </span>
+                                <span>{label}</span>
+                              </span>
+                              {isRevealedCorrect && (
+                                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" />
+                              )}
+                              {isRevealedWrong && (
+                                <XCircle className="h-4 w-4 shrink-0 text-[#FB7185]" />
+                              )}
+                            </motion.button>
                           );
-                          triggeredRef.current.delete(activeCheckpoint.id);
-                          seekToMs(revisit);
-                        }}
-                        className="text-xs font-medium text-[#5E554A] hover:text-[#1B1A18] hover:underline"
-                      >
-                        Revisit this section
-                      </button>
-                    </div>
-                    <QuestionCard
-                      question={checkpointQuestion}
-                      lessonId={lessonId}
-                      videoInteractionId={activeCheckpoint.id}
-                      onCompleted={() => {
-                        const next = new Set(completedCheckpoints);
-                        next.add(activeCheckpoint.id);
-                        setCompletedCheckpoints(next);
-                        onSyncProgress?.(Math.round(currentSec * 1000), activeCheckpoint.id);
-                      }}
-                    />
-                    <div className="mt-4 flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const next = new Set(completedCheckpoints);
-                          next.add(activeCheckpoint.id);
-                          setCompletedCheckpoints(next);
-                          setActiveCheckpoint(null);
-                          void videoRef.current?.play();
-                        }}
-                        className="rounded-lg bg-[#035D44] px-4 py-2 text-xs font-semibold text-white hover:bg-[#024936]"
-                      >
-                        Continue
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
+                        })}
+                      </div>
+
+                      {/* Instant Correct / Wrong Banner + Auto-Continue Topic */}
+                      <AnimatePresence>
+                        {answerFeedback && (
+                          <motion.div
+                            data-testid="in-video-question-feedback"
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.24, ease: MOTION_EASE }}
+                            className={`mt-4 rounded-xl border p-3.5 ${
+                              answerFeedback.isCorrect
+                                ? "border-[#10B981]/40 bg-[#0B2E22]"
+                                : "border-[#F43F5E]/40 bg-[#31131A]"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                {answerFeedback.isCorrect ? (
+                                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" />
+                                ) : (
+                                  <XCircle className="h-4 w-4 shrink-0 text-[#FB7185]" />
+                                )}
+                                <span
+                                  className={`text-xs font-semibold sm:text-sm ${
+                                    answerFeedback.isCorrect ? "text-[#D1FAE5]" : "text-[#FFE4E6]"
+                                  }`}
+                                >
+                                  {answerFeedback.isCorrect
+                                    ? `Correct (+${answerFeedback.points} pts)`
+                                    : "Not quite"}
+                                </span>
+                              </div>
+                              {continueCountdownSec !== null && (
+                                <span className="font-mono text-[11px] text-[#D4D4D8] tabular-nums">
+                                  Continuing in {continueCountdownSec}s
+                                </span>
+                              )}
+                            </div>
+                            {answerFeedback.explanation && (
+                              <p className="mt-1.5 text-xs leading-relaxed text-[#E4E4E7]">
+                                {answerFeedback.explanation}
+                              </p>
+                            )}
+                            <div className="mt-3 flex items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={clearAutoContinue}
+                                className="text-xs font-medium text-[#A1A1AA] transition-colors hover:text-white"
+                              >
+                                {continueCountdownSec !== null ? "Stay paused" : "Paused"}
+                              </button>
+                              <motion.button
+                                type="button"
+                                whileTap={{ scale: 0.98 }}
+                                onClick={resumeAfterCheckpoint}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#035D44] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#057354]"
+                              >
+                                <span>Continue topic</span>
+                                <ChevronRight className="h-3.5 w-3.5" />
+                              </motion.button>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
@@ -530,7 +1087,7 @@ export function DocumentaryFilmPlayer({
                   );
                 })}
                 <span
-                  className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FEFDFB] bg-[#035D44] shadow"
+                  className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FEFDFB] bg-[#035D44]"
                   style={{ left: `${pct}%` }}
                 />
               </div>
@@ -682,8 +1239,16 @@ export function DocumentaryFilmPlayer({
                       {activeScene?.textbook_note?.concept_title || activeScene?.title}
                     </h3>
                     <p className="mt-2 text-xs leading-relaxed text-[#4E4C47]">
-                      {activeScene?.textbook_note?.summary || activeScene?.narration_text}
+                      {activeScene?.textbook_note?.detailed_explanation ||
+                        activeScene?.textbook_note?.short_explanation ||
+                        activeScene?.textbook_note?.summary ||
+                        activeScene?.narration_text}
                     </p>
+                    {activeScene?.textbook_note?.key_takeaway && (
+                      <p className="mt-2.5 rounded-lg bg-[#EAF3EE] px-2.5 py-2 text-[11px] font-semibold text-[#035D44]">
+                        Key Takeaway: {activeScene.textbook_note.key_takeaway}
+                      </p>
+                    )}
                   </div>
                   {(documentary.research_dossier?.citations || []).length > 0 && (
                     <div className="space-y-1.5 border-t border-[#E6E3DC] pt-3">
@@ -715,5 +1280,6 @@ export function DocumentaryFilmPlayer({
         )}
       </div>
     </div>
+    </MotionConfig>
   );
 }

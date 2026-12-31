@@ -39,6 +39,16 @@ import {
   ToyJoyVectorEmoji,
 } from "@/components/toy-joy";
 import {
+  isMotionTimeLabDiagram,
+  LemoOpuscarStageScene,
+  MotionTimeLabView,
+} from "@/components/motion-time";
+import {
+  isMechKbdLabDiagram,
+  MechKbdLabView,
+  MechKbdStageScene,
+} from "@/components/mech-keyboard";
+import {
   DigitalTeacherStoryboard,
   type DialogueStoryboardData,
   type GrammarSlotRow,
@@ -288,6 +298,9 @@ function DiagramMotion({
   }
   if (isToyJoyLabDiagram(diagramId)) {
     return <ToyJoyLabView diagramId={diagramId} highlightedId={activeId} />;
+  }
+  if (isMotionTimeLabDiagram(diagramId)) {
+    return <MotionTimeLabView diagramId={diagramId} highlightedId={activeId} />;
   }
   if (diagramId === "function-machine") {
     return <FunctionMachineLab />;
@@ -957,57 +970,30 @@ function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }
 }
 
 function FeedbackView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, { kind: "feedback" }> }) {
-  const r = reveal(ctx.t, 0.05, 0.5);
-  const celebBurst = v.correct
-    ? [
-        { icon: "bi-trophy-fill", color: "#F59E0B", x: -165, y: -55, delay: 0.05 },
-        { icon: "bi-star-fill", color: "#10B981", x: 160, y: -60, delay: 0.12 },
-        { icon: "bi-hand-thumbs-up-fill", color: "#0284C7", x: -195, y: 40, delay: 0.18 },
-        { icon: "bi-stars", color: "#D97706", x: 190, y: 35, delay: 0.24 },
-      ]
-    : [{ icon: "bi-lightbulb-fill", color: "#F59E0B", x: 140, y: -45, delay: 0.1 }];
+  const r = reveal(ctx.t, 0.05, 0.45);
   return (
     <div
       data-testid="quiz-feedback-segment"
       className="relative flex h-full flex-col items-center justify-center px-[160px] text-center"
     >
-      <div className="relative flex items-center justify-center">
-        {celebBurst.map((b) => {
-          const br = reveal(ctx.t, b.delay, 0.55);
-          const floatY = Math.sin(ctx.t * 4 + b.x) * 8;
-          return (
-            <span
-              key={b.icon + b.x}
-              aria-hidden="true"
-              className="pointer-events-none absolute text-[40px]"
-              style={{
-                color: b.color,
-                opacity: br,
-                transform: `translate(${(b.x * br).toFixed(1)}px, ${(b.y * br + floatY).toFixed(1)}px) scale(${0.6 + 0.4 * br})`,
-              }}
-            >
-              <Glyph name={b.icon} className="inline-block h-4 w-4"  />
-            </span>
-          );
-        })}
-        <div
-          style={{ opacity: r, transform: `scale(${0.7 + 0.3 * r})` }}
-          className={`flex h-[112px] w-[112px] items-center justify-center rounded-full shadow-lg ${
-            v.correct ? "bg-emerald-600" : "bg-amber-500"
-          }`}
-        >
-          {v.correct ? <CheckCircle2 className="h-14 w-14 text-white" /> : <XCircle className="h-14 w-14 text-white" />}
-        </div>
+      <div
+        style={{ opacity: r, transform: `scale(${0.88 + 0.12 * r})` }}
+        className={`flex h-[96px] w-[96px] items-center justify-center rounded-full border-2 ${
+          v.correct
+            ? "border-[#035D44] bg-[#035D44] text-white"
+            : "border-[#B45309] bg-[#B45309] text-white"
+        }`}
+      >
+        {v.correct ? <CheckCircle2 className="h-12 w-12 text-white" /> : <XCircle className="h-12 w-12 text-white" />}
       </div>
       <h2
         data-testid="question-feedback"
-        style={fx(reveal(ctx.t, 0.2))}
-        className="mt-8 inline-flex items-center gap-3 text-[56px] font-semibold tracking-[-0.025em] text-[#141629]"
+        style={fx(reveal(ctx.t, 0.16))}
+        className="mt-7 text-[52px] font-semibold tracking-[-0.025em] text-[#141629]"
       >
-        <Glyph name={v.correct ? "bi-trophy-fill text-amber-500" : "bi-lightbulb-fill text-amber-500"} className="inline-block h-4 w-4" aria-hidden="true"  />
-        <span>{v.correct ? `${v.heading}!` : v.heading}</span>
+        {v.heading}
       </h2>
-      <p style={fx(reveal(ctx.t, 0.45))} className="mt-5 max-w-[900px] text-[26px] leading-snug text-slate-600">
+      <p style={fx(reveal(ctx.t, 0.35))} className="mt-4 max-w-[860px] text-[25px] leading-snug text-[#4E4C47]">
         {v.body}
       </p>
       {!v.correct && (
@@ -1015,8 +1001,8 @@ function FeedbackView({ ctx, v }: { ctx: StageContext; v: Extract<StageVisual, {
           type="button"
           data-testid="retry-question-btn"
           onClick={() => ctx.onRetry(v.questionId)}
-          style={fx(reveal(ctx.t, 0.75))}
-          className="mt-9 inline-flex items-center gap-2.5 rounded-2xl bg-[#141629] px-7 py-4 text-[20px] font-bold text-white hover:bg-slate-800"
+          style={fx(reveal(ctx.t, 0.65))}
+          className="mt-8 inline-flex items-center gap-2.5 rounded-xl bg-[#141629] px-7 py-3.5 text-[18px] font-semibold text-white transition-colors hover:bg-[#27293D]"
         >
           <RotateCcw className="h-5 w-5" />
           {L(ctx.lang, "Try again", "വീണ്ടും ശ്രമിക്കൂ")}
@@ -1125,6 +1111,32 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
   const speech = ctx.seg.speechSec;
   switch (v.kind) {
     case "title":
+      if (ctx.seg.sceneKey?.startsWith("mt-")) {
+        return (
+          <LemoOpuscarStageScene
+            sceneKey={ctx.seg.sceneKey}
+            headline={v.headline}
+            eyebrow={v.eyebrow}
+            sub={v.sub}
+            narration={ctx.seg.narration}
+            t={ctx.t}
+            speechSec={speech}
+          />
+        );
+      }
+      if (ctx.seg.sceneKey?.startsWith("mk-")) {
+        return (
+          <MechKbdStageScene
+            sceneKey={ctx.seg.sceneKey}
+            headline={v.headline}
+            eyebrow={v.eyebrow}
+            sub={v.sub}
+            narration={ctx.seg.narration}
+            t={ctx.t}
+            speechSec={speech}
+          />
+        );
+      }
       return (
         <CinematicStoryScene
           eyebrow={v.eyebrow}
@@ -1207,6 +1219,30 @@ export function StageVisualView({ ctx }: { ctx: StageContext }) {
           >
             <div className="min-h-0 flex-1">
               <ToyJoyLabView diagramId={v.diagramId} />
+            </div>
+          </div>
+        );
+      }
+      if (isMotionTimeLabDiagram(v.diagramId)) {
+        return (
+          <div
+            data-testid="motion-time-stage-lab"
+            className="flex h-full flex-col px-8 py-5"
+          >
+            <div className="min-h-0 flex-1">
+              <MotionTimeLabView diagramId={v.diagramId} />
+            </div>
+          </div>
+        );
+      }
+      if (isMechKbdLabDiagram(v.diagramId)) {
+        return (
+          <div
+            data-testid="mech-kbd-stage-lab"
+            className="flex h-full flex-col px-8 py-5"
+          >
+            <div className="min-h-0 flex-1">
+              <MechKbdLabView diagramId={v.diagramId} />
             </div>
           </div>
         );

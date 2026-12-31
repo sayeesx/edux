@@ -20,39 +20,111 @@ interface DocumentaryFrameSpec {
 
 const CHAPTER_FRAMES: Array<{ match: RegExp; spec: DocumentaryFrameSpec }> = [
   {
-    match: /toy joy|3d solid|solid|cube|cylinder|cone|sphere|cuboid|animal craft|shapes|blocks|2\.1/i,
+    match: /13\.1|fast, slow|speed race|distance divided by time/i,
     spec: {
-      heroImg: "/images/landing/bento-3dlab.jpg",
-      heroAlt: "Glossy 3D cobalt cube, violet cylinder, golden sphere, and emerald cone from the EduX learning world",
-      creditLabel: "MATHS MELA · CLASS 3",
-      insetImg: "/images/landing/hero-world.jpg",
-      insetTag: "CHAPTER 2",
-      insetTitle: "5 Solid Shapes",
-      sectionCode: "2.1",
+      heroImg: "/images/motion-time/plate-sheet.jpg",
+      heroAlt: "Cyanotype Blueprint engineering sheet for NCERT Class 7 Physics Motion and Time",
+      creditLabel: "Blueprint Sheet · 13.1",
+      insetImg: "/images/motion-time/plate-speedometer.jpg",
+      insetTag: "v = d ÷ t",
+      insetTitle: "Measuring Speed",
+      sectionCode: "13.1",
     },
   },
   {
-    match: /rocket|toy engine|devika|jaya|2\.2/i,
+    match: /13\.2|pendulum|galileo|oscillation|time period/i,
     spec: {
-      heroImg: "/images/landing/hero-world.jpg",
-      heroAlt: "EduX 3D geometric world with colorful cuboids, cylinders, spheres, and cones",
-      creditLabel: "SHAPE BUILDER · CLASS 3",
-      insetImg: "/images/landing/bento-3dlab.jpg",
-      insetTag: "PAGES 9–10",
-      insetTitle: "Rocket & Engine",
+      heroImg: "/images/motion-time/plate-pendulum.jpg",
+      heroAlt: "Blueprint drafting plate of a Simple Pendulum swinging between A, O, and B",
+      creditLabel: "Blueprint Fig. 1 · 13.2",
+      insetImg: "/images/motion-time/plate-escapement.jpg",
+      insetTag: "T = 2.0 s",
+      insetTitle: "Periodic Motion",
+      sectionCode: "13.2",
+    },
+  },
+  {
+    match: /13\.3|cutaway|clockwork|escapement|speedometer|odometer/i,
+    spec: {
+      heroImg: "/images/motion-time/plate-speedometer.jpg",
+      heroAlt: "Line-Art Cutaway plate of a Speedometer and Odometer with 2.4x circular magnifier",
+      creditLabel: "Line-Art Cutaway · 13.3",
+      insetImg: "/images/motion-time/plate-escapement.jpg",
+      insetTag: "Section A–A",
+      insetTitle: "Inside the Clock",
+      sectionCode: "13.3",
+    },
+  },
+  {
+    match: /13\.4|distance.?time graph|graph like a map|slope/i,
+    spec: {
+      heroImg: "/images/motion-time/plate-graph.jpg",
+      heroAlt: "Blueprint Fig. 3 Distance-Time Graph showing uniform, rest, fast, and curved motion",
+      creditLabel: "Blueprint Fig. 3 · 13.4",
+      insetImg: "/images/motion-time/plate-sheet.jpg",
+      insetTag: "Motion Map",
+      insetTitle: "Reading Slopes",
+      sectionCode: "13.4",
+    },
+  },
+  {
+    match: /rocket|toy engine|devika|jaya|building toys|2\.2/i,
+    spec: {
+      heroImg: "/images/toy-joy/story-02-jayas-rocket.png",
+      heroAlt: "Hand-drawn 2D storybook illustration of Jaya building her colorful shape rocket",
+      creditLabel: "Toy Joy Story · 2.2",
+      insetImg: "/images/toy-joy/story-03-devikas-engine.png",
+      insetTag: "Model 2",
+      insetTitle: "Devika's Toy Engine",
       sectionCode: "2.2",
     },
   },
   {
-    match: /board game|construct|sort|dice|joining cubes|flat faces|curved faces|2\.3|2\.4|2\.5/i,
+    match: /sort|classify|shape detective|flat faces|curved faces|2\.3/i,
     spec: {
-      heroImg: "/images/landing/footer-hills.jpg",
-      heroAlt: "3D emerald hills with colorful glossy geometric spheres and shapes",
-      creditLabel: "TOY JOY LAB · CLASS 3",
-      insetImg: "/images/landing/bento-3dlab.jpg",
-      insetTag: "PAGES 11–15",
-      insetTitle: "Shapes in Action",
+      heroImg: "/images/toy-joy/story-04-shape-sort.png",
+      heroAlt: "Hand-drawn 2D storybook illustration of two children sorting 3D shapes on a classroom table",
+      creditLabel: "Toy Joy Story · 2.3",
+      insetImg: "/images/toy-joy/story-01-animal-crafts.png",
+      insetTag: "5 Solids",
+      insetTitle: "Faces & Edges",
+      sectionCode: "2.3",
+    },
+  },
+  {
+    match: /dice|secret of the die|joining cubes|clay|2\.4/i,
+    spec: {
+      heroImg: "/images/toy-joy/story-05-clay-dice-cubes.png",
+      heroAlt: "Hand-drawn 2D storybook illustration of clay sticks cube frame, red die, and joined cubes",
+      creditLabel: "Toy Joy Story · 2.4",
+      insetImg: "/images/toy-joy/story-02-jayas-rocket.png",
+      insetTag: "Die Rule",
+      insetTitle: "Opposite Faces = 7",
+      sectionCode: "2.4",
+    },
+  },
+  {
+    match: /board game|model order|build order|2\.5/i,
+    spec: {
+      heroImg: "/images/toy-joy/story-06-block-bridge-game.png",
+      heroAlt: "Hand-drawn 2D storybook illustration of children building a two-story block bridge and board game",
+      creditLabel: "Toy Joy Story · 2.5",
+      insetImg: "/images/toy-joy/story-03-devikas-engine.png",
+      insetTag: "Build Order",
+      insetTitle: "Bottom to Top",
       sectionCode: "2.5",
+    },
+  },
+  {
+    match: /toy joy|3d solid|solid|cube|cylinder|cone|sphere|cuboid|animal craft|shapes|blocks|2\.1/i,
+    spec: {
+      heroImg: "/images/toy-joy/story-01-animal-crafts.png",
+      heroAlt: "Hand-drawn 2D storybook illustration of four children holding puppy, cat, pig, and bird shape crafts",
+      creditLabel: "Toy Joy Story · 2.1",
+      insetImg: "/images/toy-joy/story-04-shape-sort.png",
+      insetTag: "Chapter 2",
+      insetTitle: "5 Solid Shapes",
+      sectionCode: "2.1",
     },
   },
   {
@@ -293,40 +365,51 @@ export function CinematicStoryScene({
         )}
       </div>
 
-      {/* Right: Clean Documentary Human + Botanical Frame */}
-      <div
-        data-gsap="frame"
-        className="relative h-[520px] w-[624px] shrink-0 overflow-hidden rounded-2xl border border-[#1F1B16]/10 bg-[#1B1A18] shadow-[0_16px_40px_rgba(31,27,22,0.10)]"
-      >
-        <img
-          src={frameSpec.heroImg}
-          alt={frameSpec.heroAlt}
-          data-testid="cinematic-hero-person-img"
-          style={{ transform: `scale(${kenScale.toFixed(4)})` }}
-          className="h-full w-full object-cover object-top transition-transform duration-150 ease-linear"
-        />
+      {/* Right: Clean Documentary Human + Botanical Frame (or white-paper NCERT PDF illustration plate for Toy Joy) */}
+      {(() => {
+        const isPdfPlate = frameSpec.heroImg.startsWith("/images/toy-joy/");
+        return (
+          <div
+            data-gsap="frame"
+            className={`relative h-[520px] w-[624px] shrink-0 overflow-hidden rounded-2xl border border-[#1F1B16]/12 ${
+              isPdfPlate ? "bg-white" : "bg-[#1B1A18]"
+            }`}
+          >
+            <img
+              src={frameSpec.heroImg}
+              alt={frameSpec.heroAlt}
+              data-testid="cinematic-hero-person-img"
+              style={{ transform: `scale(${kenScale.toFixed(4)})` }}
+              className={
+                isPdfPlate
+                  ? "h-full w-full object-contain p-5 pb-20 transition-transform duration-150 ease-linear"
+                  : "h-full w-full object-cover object-top transition-transform duration-150 ease-linear"
+              }
+            />
 
-        {/* Quiet Figure Reference Inset */}
-        <div
-          data-gsap="inset"
-          className="absolute bottom-4 left-4 flex items-center gap-2.5 rounded-xl border border-white/15 bg-[#121213]/90 p-1.5 pr-3.5 text-[#F2F2F3] opacity-0 backdrop-blur-md"
-        >
-          <img
-            src={frameSpec.insetImg}
-            alt=""
-            aria-hidden="true"
-            className="h-11 w-11 rounded-lg object-cover"
-          />
-          <div>
-            <div className="font-mono text-[11px] font-normal text-[#A1A1AA]">
-              {frameSpec.insetTag}
-            </div>
-            <div className="text-[13px] font-medium tracking-tight text-[#F2F2F3]">
-              {frameSpec.insetTitle}
+            {/* Quiet Figure Reference Inset */}
+            <div
+              data-gsap="inset"
+              className="absolute bottom-4 left-4 flex items-center gap-2.5 rounded-xl border border-white/15 bg-[#121213] p-1.5 pr-3.5 text-[#F2F2F3] opacity-0"
+            >
+              <img
+                src={frameSpec.insetImg}
+                alt=""
+                aria-hidden="true"
+                className={`h-11 w-11 rounded-lg ${isPdfPlate ? "bg-white object-contain p-0.5" : "object-cover"}`}
+              />
+              <div>
+                <div className="font-mono text-[11px] font-normal text-[#A1A1AA]">
+                  {frameSpec.insetTag}
+                </div>
+                <div className="text-[13px] font-medium tracking-tight text-[#F2F2F3]">
+                  {frameSpec.insetTitle}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        );
+      })()}
     </div>
   );
 }

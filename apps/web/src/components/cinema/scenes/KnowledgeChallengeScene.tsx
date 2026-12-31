@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Lightbulb, ShieldCheck, SkipForward } from "@/components/ui/EduxIcons";
+import { motion } from "motion/react";
+import { Lightbulb, SkipForward } from "@/components/ui/EduxIcons";
 import type { LessonQuestion } from "@edux/schemas";
 import type { Lang, QuizResult } from "@/components/cinema/composition";
 import { QuestionCard } from "@/components/assessment/QuestionCard";
@@ -74,8 +75,11 @@ export function KnowledgeChallengeScene({
   };
 
   return (
-    <div
+    <motion.div
       data-testid="knowledge-challenge-scene"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className="flex h-full flex-col justify-center bg-transparent px-[84px] py-[40px]"
     >
       <div className="mb-3 flex items-center justify-end gap-3 border-b border-[#E6E3DC] pb-3">
@@ -102,12 +106,16 @@ export function KnowledgeChallengeScene({
             const isSel = selected === o.id;
             const state = result && isSel ? (result.correct ? "right" : "wrong") : isSel ? "pending" : "idle";
             return (
-              <button
+              <motion.button
                 key={o.id}
                 type="button"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                whileTap={result || busy ? undefined : { scale: 0.99 }}
                 disabled={Boolean(result) || busy}
                 onClick={() => void handleAnswer(o.id)}
-                className={`flex items-center gap-4 rounded-[20px] border-2 px-6 py-5 text-left text-[20px] font-semibold shadow-sm transition-colors ${
+                className={`flex items-center gap-4 rounded-[20px] border-2 px-6 py-5 text-left text-[20px] font-semibold transition-colors ${
                   state === "right"
                     ? "border-emerald-600 bg-emerald-50 text-[#064E3B]"
                     : state === "wrong"
@@ -134,12 +142,12 @@ export function KnowledgeChallengeScene({
                   return null;
                 })()}
                 <span className="leading-snug">{o.label}</span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
       ) : (
-        <div className="mt-6 w-[860px] rounded-2xl border border-[#DCE5DF] bg-white p-4 text-slate-900 shadow-sm" style={{ zoom: 1.2 }}>
+        <div className="mt-6 w-[860px] rounded-2xl border border-[#DCE5DF] bg-white p-4 text-slate-900" style={{ zoom: 1.2 }}>
           <QuestionCard
             question={question}
             lessonId={lessonId}
@@ -150,16 +158,6 @@ export function KnowledgeChallengeScene({
       )}
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        {result && isChoiceType && (
-          <div
-            data-testid="question-feedback"
-            className={`rounded-2xl px-5 py-2.5 text-[18px] font-bold ${
-              result.correct ? "bg-emerald-600 text-white" : "bg-amber-500 text-white"
-            }`}
-          >
-            {result.correct ? (lang === "ml" ? "ശരിയാണ്!" : "Great job!") : lang === "ml" ? "ഒന്നുകൂടി നോക്കാം" : "Not quite"}
-          </div>
-        )}
         {!result && question.hints.length > 0 && isChoiceType && (
           <button
             type="button"
@@ -180,10 +178,10 @@ export function KnowledgeChallengeScene({
           <span className="text-[16px] font-semibold text-[#057A4B]">
             {lang === "ml"
               ? "ഉത്തരം തിരഞ്ഞെടുക്കൂ അല്ലെങ്കിൽ ഒഴിവാക്കൂ"
-              : "Pick an answer—or click Skip Question to continue"}
+              : "Pick an answer—or click Skip to continue"}
           </span>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

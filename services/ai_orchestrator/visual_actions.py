@@ -40,6 +40,16 @@ APPROVED_DIAGRAM_IDS = frozenset(
         "toy-joy-sort-properties",
         "toy-joy-dice-builder",
         "toy-joy-board-game",
+        "motion-time-speed-lab",
+        "motion-time-history-lab",
+        "motion-time-pendulum-lab",
+        "motion-time-cutaway-lab",
+        "motion-time-graph-lab",
+        "mech-kbd-switch-lab",
+        "mech-kbd-stems-lab",
+        "mech-kbd-matrix-lab",
+        "mech-kbd-cutaway-lab",
+        "mech-kbd-debounce-lab",
     }
 )
 
@@ -122,6 +132,16 @@ class ShowDiagramAction(_StrictActionBase):
         "toy-joy-sort-properties",
         "toy-joy-dice-builder",
         "toy-joy-board-game",
+        "motion-time-speed-lab",
+        "motion-time-history-lab",
+        "motion-time-pendulum-lab",
+        "motion-time-cutaway-lab",
+        "motion-time-graph-lab",
+        "mech-kbd-switch-lab",
+        "mech-kbd-stems-lab",
+        "mech-kbd-matrix-lab",
+        "mech-kbd-cutaway-lab",
+        "mech-kbd-debounce-lab",
     ]
     title: str = Field(min_length=1, max_length=140)
     visible_layers: List[str] = Field(default_factory=list, max_length=12)

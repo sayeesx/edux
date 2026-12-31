@@ -105,6 +105,7 @@ export type ContextIcon = "home" | "school" | "outdoors";
 export interface Segment {
   id: string;
   sceneId: string;
+  sceneKey?: string;
   sceneIndex: number;
   section: string;
   /** Spoken narration (possibly translated). */
@@ -499,6 +500,7 @@ function sceneDrafts(scene: LessonScene, idx: number, input: CompileInput): Draf
       : undefined;
 
   const baseMeta = {
+    sceneKey: scene.scene_key,
     immersiveMode,
     narrativeStage,
     atmosphere,
@@ -933,13 +935,13 @@ export function compileTimeline(input: CompileInput): Segment[] {
   const family = detectFamily(`${input.lessonTitle} ${input.subjectName}`);
   const drafts: Draft[] = [];
 
-  const hasTextbookScenes = input.scenes.some(
-    (s) => Boolean((s.content as Record<string, unknown> | undefined)?.textbook_card)
+  const allowPersonalizationPrompt = input.scenes.some(
+    (s) => Boolean((s.content as Record<string, unknown> | undefined)?.personalization_prompt)
   );
 
   input.scenes.forEach((scene, idx) => {
     const ds = sceneDrafts(scene, idx, input);
-    if (idx === 0 && !hasTextbookScenes) {
+    if (idx === 0 && allowPersonalizationPrompt) {
       const nonQuiz = ds.filter((d) => d.gate !== "quiz");
       const quiz = ds.filter((d) => d.gate === "quiz");
       drafts.push(...nonQuiz, ...personalizationDrafts(scene, idx, family, input), ...quiz);
@@ -955,8 +957,12 @@ export function compileTimeline(input: CompileInput): Segment[] {
       const qid = d.visual.questionId;
       const r = input.quizResults[qid];
       if (r) {
-        const body = r.correct || !r.hint ? r.feedback : `${r.feedback} ${r.hint}`;
-        const alreadyPrefixed = /^(not quite|correct|great job|well done|ശരിയാണ്|ശരിയായില്ല)/i.test(body.trim());
+        const rawBody = r.correct || !r.hint ? r.feedback : `${r.feedback} ${r.hint}`;
+        const cleanBody =
+          rawBody
+            .replace(/^(correct|not quite(?: yet)?|great job|well done|ശരിയാണ്|ശരിയായില്ല)[!.:—–-\s]+/i, "")
+            .trim() || rawBody;
+        const alreadyPrefixed = /^(not quite|correct|great job|well done|ശരിയാണ്|ശരിയായില്ല)/i.test(rawBody.trim());
         const prefix = alreadyPrefixed
           ? ""
           : `${r.correct ? L(lang, "Correct.", "ശരിയാണ്.") : L(lang, "Not quite yet.", "ശരിയായില്ല.")} `;
@@ -965,7 +971,7 @@ export function compileTimeline(input: CompileInput): Segment[] {
           sceneId: d.sceneId,
           sceneIndex: d.sceneIndex,
           section: d.section,
-          sourceNarration: `${prefix}${body}`,
+          sourceNarration: `${prefix}${cleanBody}`,
           kind: "feedback",
           visual: {
             kind: "feedback",
@@ -974,7 +980,7 @@ export function compileTimeline(input: CompileInput): Segment[] {
             heading: r.correct
               ? L(lang, "Correct", "ശരിയാണ്")
               : L(lang, "Not quite yet", "ഒന്നുകൂടി ശ്രമിക്കാം"),
-            body,
+            body: cleanBody,
           },
         });
       }

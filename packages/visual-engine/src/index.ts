@@ -642,6 +642,148 @@ export const DIAGRAM_LIBRARY: Record<ApprovedDiagramId, ApprovedDiagramDefinitio
       { from: "match-real", to: "model-order", label: "Build Model" },
     ],
   },
+  "motion-time-speed-lab": {
+    id: "motion-time-speed-lab",
+    titleEn: "Blueprint Speed Track — Fast, Slow & v = d ÷ t",
+    titleMl: "വേഗത — ദൂരം ÷ സമയം (ബ്ലൂപ്രിന്റ് ലാബ്)",
+    nodes: [
+      { id: "distance", label: "Distance (d)", labelMl: "ദൂരം (d)", x: 100, y: 130, width: 170, height: 60, color: "#18336B", description: "How far an object travels, measured in metres (m) or kilometres (km).", shape: "rounded" },
+      { id: "time", label: "Time (t)", labelMl: "സമയം (t)", x: 310, y: 130, width: 170, height: 60, color: "#2A58A6", description: "How long the journey takes, measured in seconds (s) or hours (h).", shape: "rounded" },
+      { id: "speed", label: "Speed (v = d ÷ t)", labelMl: "വേഗത (v = d ÷ t)", x: 520, y: 130, width: 190, height: 60, color: "#FF4D1A", description: "Distance covered in unit time. SI unit is m/s; everyday vehicle unit is km/h.", shape: "pill" },
+    ],
+    edges: [
+      { from: "distance", to: "speed", label: "Divide by time" },
+      { from: "time", to: "speed", label: "Per second" },
+    ],
+  },
+  "motion-time-history-lab": {
+    id: "motion-time-history-lab",
+    titleEn: "Blueprint Revision Sheet — Ancient Clocks to Pendulums",
+    titleMl: "സമയത്തിന്റെ ചരിത്രം — ബ്ലൂപ്രിന്റ് റിവിഷൻ",
+    nodes: [
+      { id: "sundial", label: "REV 1: Sundial", labelMl: "സൂര്യഘടികാരം", x: 90, y: 130, width: 175, height: 60, color: "#18336B", description: "Reads the sun's moving shadow during the day (like Jantar Mantar in Jaipur!).", shape: "rounded" },
+      { id: "sandglass", label: "REV 2: Sandglass", labelMl: "മണൽഘടികാരം", x: 300, y: 130, width: 180, height: 60, color: "#2A58A6", description: "Measures a fixed interval using steady sand falling through a narrow neck.", shape: "rounded" },
+      { id: "waterclock", label: "REV 3: Water Clock", labelMl: "ജലഘടികാരം", x: 515, y: 130, width: 185, height: 60, color: "#2A58A6", description: "Uses dripping water to track time even at night without sunlight.", shape: "rounded" },
+      { id: "pendulum", label: "REV 4: Pendulum", labelMl: "ലഘു പെൻഡുലം", x: 305, y: 255, width: 185, height: 60, color: "#FF4D1A", description: "Repeating periodic swings gave humanity its first accurate mechanical clocks.", shape: "pill" },
+    ],
+    edges: [
+      { from: "sundial", to: "sandglass", label: "Needs no sun" },
+      { from: "sandglass", to: "waterclock", label: "Continuous" },
+      { from: "waterclock", to: "pendulum", label: "Periodic!" },
+    ],
+  },
+  "motion-time-pendulum-lab": {
+    id: "motion-time-pendulum-lab",
+    titleEn: "Blueprint Simple Pendulum — Oscillations & Time Period",
+    titleMl: "ലഘു പെൻഡുലവും ആവർത്തനകാലവും",
+    nodes: [
+      { id: "mean-o", label: "Mean Position O", labelMl: "മധ്യസ്ഥാനം O", x: 120, y: 130, width: 180, height: 60, color: "#18336B", description: "The resting center point straight below the rigid support.", shape: "rounded" },
+      { id: "extremes-ab", label: "Extremes A & B", labelMl: "അറ്റങ്ങൾ A, B", x: 350, y: 130, width: 180, height: 60, color: "#2A58A6", description: "One full oscillation swings O → A → O → B → O.", shape: "rounded" },
+      { id: "time-period", label: "Time Period (T = t ÷ n)", labelMl: "ആവർത്തനകാലം T", x: 575, y: 130, width: 200, height: 60, color: "#FF4D1A", description: "Time for 1 full swing. Depends on string length, not bob weight!", shape: "pill" },
+    ],
+    edges: [
+      { from: "mean-o", to: "extremes-ab", label: "1 Oscillation" },
+      { from: "extremes-ab", to: "time-period", label: "Constant T" },
+    ],
+  },
+  "motion-time-cutaway-lab": {
+    id: "motion-time-cutaway-lab",
+    titleEn: "Line-Art Cutaway — Inside a Clock & Speedometer",
+    titleMl: "ക്ലോക്കും സ്പീഡോമീറ്ററും — കട്ട്‌വേ ലാബ്",
+    nodes: [
+      { id: "escapement", label: "12-Tooth Escapement", labelMl: "എസ്കേപ്പ്മെന്റ് ഗിയർ", x: 90, y: 130, width: 195, height: 60, color: "#141414", description: "Every pendulum swing advances one tooth on the beat — turning swings into ticking seconds.", shape: "rounded" },
+      { id: "speedometer", label: "Speedometer (km/h)", labelMl: "സ്പീഡോമീറ്റർ", x: 325, y: 130, width: 195, height: 60, color: "#FF4D1A", description: "Shows how fast a vehicle is moving right at this instant.", shape: "pill" },
+      { id: "odometer", label: "Odometer (km)", labelMl: "ഓഡോമീറ്റർ", x: 560, y: 130, width: 180, height: 60, color: "#4A4A49", description: "Rolling numbered drums that count the total distance travelled in kilometres.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "escapement", to: "speedometer", label: "Periodic Beat" },
+      { from: "speedometer", to: "odometer", label: "Worm Gear" },
+    ],
+  },
+  "motion-time-graph-lab": {
+    id: "motion-time-graph-lab",
+    titleEn: "Blueprint Distance–Time Graph Explorer",
+    titleMl: "ദൂര-സമയ ഗ്രാഫ് (ബ്ലൂപ്രിന്റ് ലാബ്)",
+    nodes: [
+      { id: "uniform", label: "Straight Line = Uniform", labelMl: "നേർരേഖ = സമചലനം", x: 90, y: 130, width: 200, height: 60, color: "#18336B", description: "Constant speed draws a clean straight line; steeper means faster!", shape: "rounded" },
+      { id: "rest", label: "Flat Line = At Rest", labelMl: "തിരശ്ചീന രേഖ = നിശ്ചലം", x: 330, y: 130, width: 185, height: 60, color: "#2A58A6", description: "Distance stays the same as time ticks on — speed is 0 m/s.", shape: "rounded" },
+      { id: "non-uniform", label: "Curve = Non-Uniform", labelMl: "വക്രരേഖ = അസമചലനം", x: 555, y: 130, width: 195, height: 60, color: "#FF4D1A", description: "A curved line means the object is speeding up or slowing down.", shape: "pill" },
+    ],
+    edges: [
+      { from: "uniform", to: "rest", label: "Compare Slope" },
+      { from: "rest", to: "non-uniform", label: "Changing Speed" },
+    ],
+  },
+  "mech-kbd-switch-lab": {
+    id: "mech-kbd-switch-lab",
+    titleEn: "Glass Switch Studio — Inside 4 mm Travel",
+    titleMl: "മെക്കാനിക്കൽ സ്വിച്ച് — 3D ഗ്ലാസ് കട്ട്‌വേ",
+    nodes: [
+      { id: "stem", label: "Cross-Stem Slider", labelMl: "ക്രോസ് സ്റ്റെം", x: 90, y: 130, width: 175, height: 60, color: "#FF4D1A", description: "Guides the keycap smoothly straight down and pushes aside the metal contact leaf.", shape: "rounded" },
+      { id: "spring", label: "Helical Coil Spring", labelMl: "കോയിൽ സ്പ്രിംഗ്", x: 300, y: 130, width: 185, height: 60, color: "#D97706", description: "Sets the actuation force in grams-force (gf) and returns the stem after release.", shape: "rounded" },
+      { id: "leaf", label: "Gold Contact Leaf", labelMl: "കോണ്ടാക്റ്റ് ലീഫ്", x: 520, y: 130, width: 195, height: 60, color: "#0284C7", description: "Two springy copper-gold blades close the electrical circuit at 2.0 mm pre-travel.", shape: "pill" },
+    ],
+    edges: [
+      { from: "stem", to: "leaf", label: "Pushes open/shut" },
+      { from: "spring", to: "stem", label: "Resets key" },
+    ],
+  },
+  "mech-kbd-stems-lab": {
+    id: "mech-kbd-stems-lab",
+    titleEn: "Brick Toy Bench — Linear vs Tactile vs Clicky",
+    titleMl: "ലിനിയർ, ടാക്റ്റൈൽ, ക്ലിക്കി സ്റ്റെമ്മുകൾ",
+    nodes: [
+      { id: "linear", label: "Coral Linear (45 gf)", labelMl: "ലിനിയർ സ്വിച്ച്", x: 90, y: 130, width: 185, height: 60, color: "#C91A09", description: "Straight stem legs glide smoothly top-to-bottom with zero bump or click.", shape: "rounded" },
+      { id: "tactile", label: "Amber Tactile (55 gf)", labelMl: "ടാക്റ്റൈൽ സ്വിച്ച്", x: 315, y: 130, width: 190, height: 60, color: "#D97706", description: "A contoured bump leg signals actuation mid-stroke without a loud snap.", shape: "pill" },
+      { id: "clicky", label: "Cobalt Clicky (60 gf)", labelMl: "ക്ലിക്കി സ്വിച്ച്", x: 540, y: 130, width: 190, height: 60, color: "#0055BF", description: "A split click-jacket snaps sharply against the floor at the actuation point.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "linear", to: "tactile", label: "Add Bump Cam" },
+      { from: "tactile", to: "clicky", label: "Add Click Jacket" },
+    ],
+  },
+  "mech-kbd-matrix-lab": {
+    id: "mech-kbd-matrix-lab",
+    titleEn: "Tilt-Shift City Grid — Matrix Scan & Diodes",
+    titleMl: "കീബോർഡ് മാട്രിക്സും ഡയോഡുകളും",
+    nodes: [
+      { id: "rows-cols", label: "Row × Column Grid", labelMl: "വരി × നിര ഗ്രിഡ്", x: 90, y: 130, width: 185, height: 60, color: "#0284C7", description: "108 keys wire into 6 rows + 18 columns (only 24 MCU pins!).", shape: "rounded" },
+      { id: "diode", label: "One-Way Diode", labelMl: "ഡയോഡ് വാൽവ്", x: 315, y: 130, width: 175, height: 60, color: "#0D9488", description: "Blocks reverse current paths so pressing 3+ keys never triggers false ghosts.", shape: "pill" },
+      { id: "nkro", label: "N-Key Rollover", labelMl: "NKRO സ്കാൻ", x: 530, y: 130, width: 180, height: 60, color: "#D97706", description: "Every key registers accurately even when ten keys are held together.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "rows-cols", to: "diode", label: "Stops backflow" },
+      { from: "diode", to: "nkro", label: "Zero Ghosting" },
+    ],
+  },
+  "mech-kbd-cutaway-lab": {
+    id: "mech-kbd-cutaway-lab",
+    titleEn: "Memphis Diorama — Acoustic Stack & Stabilizers",
+    titleMl: "അക്കോസ്റ്റിക് ലെയറുകളും സ്റ്റെബിലൈസറും",
+    nodes: [
+      { id: "gasket", label: "Gasket & Poron Foam", labelMl: "ഫോം ലെയറുകൾ", x: 90, y: 130, width: 195, height: 60, color: "#2F5BFF", description: "Soft foam and gasket mounts cushion impacts and absorb hollow ringing.", shape: "rounded" },
+      { id: "pcb", label: "Hot-Swap PCB", labelMl: "ഹോട്ട്-സ്വാപ്പ് PCB", x: 325, y: 130, width: 175, height: 60, color: "#2FCB7A", description: "Metal socket clips hold switches solder-free and connect every copper trace.", shape: "rounded" },
+      { id: "stabilizer", label: "Spacebar Wire Stabs", labelMl: "സ്റ്റെബിലൈസർ കമ്പി", x: 540, y: 130, width: 200, height: 60, color: "#FF5A5F", description: "A bent steel torsion bar links left and right stems so long keys drop level.", shape: "pill" },
+    ],
+    edges: [
+      { from: "gasket", to: "pcb", label: "Tuned Acoustic" },
+      { from: "pcb", to: "stabilizer", label: "Level Spacebar" },
+    ],
+  },
+  "mech-kbd-debounce-lab": {
+    id: "mech-kbd-debounce-lab",
+    titleEn: "Contact Chatter, Debounce & USB HID",
+    titleMl: "ഡീബൗൺസ് ഫിൽട്ടറും USB HID പാക്കറ്റും",
+    nodes: [
+      { id: "chatter", label: "Metal Chatter (2–5 ms)", labelMl: "കോണ്ടാക്റ്റ് ബൗൺസ്", x: 90, y: 130, width: 195, height: 60, color: "#FF4D1A", description: "Microscopic spring bounce makes raw electrical voltage flicker on contact.", shape: "rounded" },
+      { id: "debounce", label: "Debounce Filter (5 ms)", labelMl: "ഡീബൗൺസ് ടൈമർ", x: 325, y: 130, width: 190, height: 60, color: "#0284C7", description: "MCU firmware ignores noisy flicker and waits until the signal holds steady.", shape: "pill" },
+      { id: "hid", label: "USB HID Packet (1000 Hz)", labelMl: "USB HID പാക്കറ്റ്", x: 550, y: 130, width: 205, height: 60, color: "#0F766E", description: "Sends a clean 8-byte key report like 0x04 ('A') every 1 millisecond.", shape: "rounded" },
+    ],
+    edges: [
+      { from: "chatter", to: "debounce", label: "Clean edge" },
+      { from: "debounce", to: "hid", label: "1 ms Report" },
+    ],
+  },
 };
 
 export const SCENE_3D_LIBRARY: Record<Approved3DSceneId, Approved3DAssetDefinition> = {

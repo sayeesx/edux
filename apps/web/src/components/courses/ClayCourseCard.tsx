@@ -27,11 +27,17 @@ export interface ClayCourseCardData {
 
 export function pickCourseArtwork(title: string, subjectCode: string, _index: number) {
   const s = `${title} ${subjectCode}`.toLowerCase();
+  if (/(keyboard|switch|keycap|miniature|hw-g8)/.test(s)) {
+    return { frame: "#0F172A", img: "/images/mechanical-keyboard-poster.jpg" };
+  }
+  if (/(motion|pendulum|speedometer|phy-g7|blueprint)/.test(s)) {
+    return { frame: "#18336B", img: "/images/motion-and-time-poster.jpg" };
+  }
   if (/(digestion|digestive|stomach|intestine)/.test(s)) {
     return { frame: "#111827", img: "/images/digestion-zackd-poster.jpg" };
   }
   if (/(toy joy|3d shape|maths mela|math-g3|geometry)/.test(s)) {
-    return { frame: "#1D4ED8", img: "/images/landing/bento-3dlab.jpg" };
+    return { frame: "#1D4ED8", img: "/images/toy-joy/story-01-animal-crafts.png" };
   }
   if (/(chloroplast|organelle|grana)/.test(s)) {
     return { frame: "#035D44", img: "/images/photosynthesis/ch03-chloroplast-cutaway.jpg" };
@@ -61,7 +67,13 @@ export function ClayCourseCard({
   const title = course.title_en;
   const isPhoto = /photosynthesis/i.test(course.title_en);
   const isDigestion = /digestion/i.test(course.title_en);
-  const badgeLabel = isDigestion
+  const isMotion = /motion|blueprint/i.test(course.title_en);
+  const isKeyboard = /keyboard|miniature/i.test(course.title_en);
+  const badgeLabel = isKeyboard
+    ? "Live 3D & Miniature"
+    : isMotion
+    ? "Live HTML · Blueprint"
+    : isDigestion
     ? "3D Visual Short"
     : isPhoto
     ? "Documentary Film"

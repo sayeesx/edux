@@ -650,6 +650,11 @@ export function SceneLessonPlayer({
       ...prev,
       [q.id]: { correct, feedback: q.explanation_text ?? "", hint: q.hints[0] ?? null },
     }));
+    const quizSeg = segmentsRef.current.find(
+      (s) => s.visual.kind === "quiz" && s.visual.questionId === q.id
+    );
+    if (quizSeg) pendingSeekRef.current = `${quizSeg.id}:feedback`;
+    setStarted(true);
     setPlaying(true);
   }, []);
 
@@ -1407,8 +1412,8 @@ export function SceneLessonPlayer({
               </div>
             )}
 
-            {/* Sleek @fern-tv Floating Lower-Third Subtitle Pill Inside Frame */}
-            {showCaptions && started && caption.words.length > 0 && (
+            {/* Sleek @fern-tv Floating Lower-Third Subtitle Pill Inside Frame (hidden on feedback screen to avoid duplicate "Correct!") */}
+            {showCaptions && started && active.visual.kind !== "feedback" && caption.words.length > 0 && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-6">
                 <div className="rounded-lg border border-white/10 bg-[#1B1A18]/90 px-4 py-1.5 text-center text-[14px] font-medium tracking-tight text-[#F7F6F2] backdrop-blur-md">
                   {caption.words.map((w, i) => (

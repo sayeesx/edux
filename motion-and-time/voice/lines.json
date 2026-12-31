@@ -1,0 +1,74 @@
+[
+  {
+    "id": "01",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.94,
+    "text": "Every clock begins with something that repeats.",
+    "sub": "Every clock begins with something that repeats."
+  },
+  {
+    "id": "02",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.96,
+    "text": "A simple pendulum swings from its mean position O, out to point A, then point B, and back.",
+    "sub": "A simple pendulum swings from mean position O, out to point A, point B, and back."
+  },
+  {
+    "id": "03",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.94,
+    "text": "Twenty oscillations in forty seconds give a constant time period: two seconds.",
+    "sub": "20 oscillations in 40 s give a constant time period: 2.0 s."
+  },
+  {
+    "id": "04",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.94,
+    "text": "Cut the housing open, and every swing advances one gear tooth on the beat.",
+    "sub": "Cut the housing open — every swing advances one gear tooth on the beat."
+  },
+  {
+    "id": "05",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.94,
+    "text": "Periodic motion turns time into a ruler.",
+    "sub": "Periodic motion turns time into a ruler."
+  },
+  {
+    "id": "06",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.94,
+    "text": "Pair that clock with distance, and you measure speed: distance divided by time.",
+    "sub": "Pair that clock with distance to measure speed: Distance ÷ Time."
+  },
+  {
+    "id": "07",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.95,
+    "text": "An odometer counts the kilometers; a speedometer reads the speed right now.",
+    "sub": "An odometer counts the km; a speedometer reads the speed right now."
+  },
+  {
+    "id": "08",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.94,
+    "text": "Plot distance against time, and uniform motion draws a clean straight line.",
+    "sub": "Plot distance against time — uniform motion draws a straight line."
+  },
+  {
+    "id": "09",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.94,
+    "text": "Flat means rest. Steeper means faster. A curve means speed is changing.",
+    "sub": "Flat means rest. Steeper means faster. A curve means speed is changing."
+  }
+]

@@ -245,6 +245,7 @@ def get_lesson_detail(
                     "duration_ms": ds.duration_ms,
                     "word_timings": ds.word_timings_json or [],
                     "interactive_3d_asset_id": (ds.asset_config_json or {}).get("interactive_3d_asset_id"),
+                    "on_screen_text": ds.on_screen_text_json or {},
                     "textbook_note": ds.textbook_note_json or {},
                     "knowledge_check": ds.knowledge_check_json,
                 }
