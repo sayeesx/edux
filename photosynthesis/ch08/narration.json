@@ -1,0 +1,59 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {"id": "a1", "text": "Picture a dry summer afternoon in central India. The sun is blazing, and the air feels like an oven."},
+    {"id": "a2", "text": "In one field, wheat leaves are struggling. To save water, they partly close their stomata, and their sugar production stalls."},
+    {"id": "a3", "text": "Right across the road, maize, sugarcane, and sorghum are growing fast under that exact same scorching sun."},
+    {"id": "a4", "text": "In our last lesson, we learned the Calvin cycle, where the first stable product has three carbons. Plants that use only that route, like wheat and rice, are called C three plants."},
+    {"id": "a5", "text": "So how do tropical grasses like maize and sugarcane thrive in fierce heat without wasting water? Make a guess before we slice open a leaf."},
+    {"id": "p_water", "text": "Deep roots help a plant drink, yet even maize has to narrow its stomata on a hot afternoon. The real secret is how it captures C O 2 inside the leaf."},
+    {"id": "p_enz", "text": "Good instinct. Maize still uses RuBisCO to make sugar, just like wheat does. What changes is where RuBisCO sits, and which enzyme greets C O 2 first."},
+    {"id": "p_pump", "text": "Spot on. Maize runs a two cell carbon pump that concentrates C O 2 around RuBisCO, even when stomata barely open."},
+    {"id": "p_shade", "text": "Actually, these plants love full, intense sunlight and high temperatures. Their internal leaf design turns heat into an advantage."},
+
+    {"id": "k1", "text": "Let's put two leaf cross sections under the microscope. On the left is a C three leaf, like wheat. On the right is a C four leaf, like maize."},
+    {"id": "k2", "text": "Look closely at the vascular bundle in the maize leaf. Surrounding the veins is a striking ring of large cells arranged like a wreath."},
+    {"id": "k3", "text": "In German, the word Kranz means wreath. That is why this special leaf architecture is called Kranz anatomy."},
+    {"id": "k4", "text": "These ring cells are called bundle sheath cells. Notice three things about them. They are packed with large chloroplasts, they have thick walls impervious to gas exchange, and there are no air spaces between them."},
+    {"id": "k5", "text": "Outside that tight wreath sits an outer ring of ordinary mesophyll cells. Together, mesophyll and bundle sheath cells work like a two room factory."},
+
+    {"id": "h1", "text": "In nineteen sixty six, Hatch and Slack traced how carbon moves between these two cells. We call this route the Hatch and Slack pathway, or the C four pathway."},
+    {"id": "h2", "text": "Start in the top room, the mesophyll cell. Notice a huge surprise. Mesophyll cells in a C four leaf have no RuBisCO at all. Instead, they carry a sharp eyed enzyme called PEPcase."},
+    {"id": "h3", "text": "Atmospheric C O 2 enters as bicarbonate, and PEPcase joins it to a three carbon acceptor called P E P, phosphoenolpyruvate. Three carbons plus one carbon builds a four carbon acid, O A A, oxaloacetic acid."},
+    {"id": "h4", "text": "Because this first stable product, O A A, has four carbons, the whole route is called the C four pathway. O A A quickly converts into other four carbon acids, like malic acid or aspartic acid."},
+    {"id": "h5", "text": "Now watch the shuttle. That four carbon acid travels through tiny channels called plasmodesmata down into the thick walled bundle sheath cell."},
+    {"id": "h6", "text": "Inside the bundle sheath cell, the four carbon acid is broken down, releasing C O 2 right next to RuBisCO. Bundle sheath cells are rich in RuBisCO, so the Calvin cycle runs smoothly here to make sugar."},
+    {"id": "h7", "text": "The leftover three carbon acid travels back up to the mesophyll cell. There, the plant spends two extra A T P per C O 2 to regenerate P E P, bringing the total cost of one glucose in a C four plant to thirty A T P."},
+
+    {"id": "g1", "text": "Now you run the Hatch and Slack shuttle. Tap the four stations on the diagram in the exact order a carbon atom travels."},
+    {"id": "sh_w1", "text": "Start where air first meets an enzyme. Which cell captures incoming C O 2 onto three carbon P E P?"},
+    {"id": "sh_w2", "text": "You just made a four carbon acid in the mesophyll. Where must it travel before it can release C O 2?"},
+    {"id": "sh_w3", "text": "The four carbon acid is now inside the gas tight bundle sheath cell. Tap the step where it releases C O 2 for RuBisCO and the Calvin cycle."},
+    {"id": "sh_w4", "text": "Only one step left. Send the three carbon acid back to the mesophyll to regenerate P E P using A T P."},
+    {"id": "sh_ok", "text": "Nicely done. Capture on P E P, shuttle down as a four carbon acid, release C O 2 for RuBisCO in the bundle sheath, and regenerate P E P with A T P."},
+
+    {"id": "g2", "text": "Let's make sure the two rooms never blur in your head. Sort each feature into the cell where it belongs in a C four leaf."},
+    {"id": "so_meso", "text": "Remember, initial capture on P E P and P E P regeneration happen in the outer mesophyll cell, which has PEPcase."},
+    {"id": "so_bs", "text": "C O 2 release from the four carbon acid happens deep inside the bundle sheath cell, right beside RuBisCO."},
+    {"id": "so_rub", "text": "In a C four leaf, mesophyll cells lack RuBisCO. All the RuBisCO and the Calvin cycle sit inside the bundle sheath cells."},
+    {"id": "so_wall", "text": "Which cells form that gas tight wreath around the vein so C O 2 cannot leak out? The bundle sheath cells."},
+    {"id": "so_ok", "text": "Clean separation. Mesophyll captures carbon with PEPcase, and the gas tight bundle sheath fixes it into sugar with RuBisCO."},
+
+    {"id": "c0", "text": "Two quick NCERT questions to lock this in."},
+    {"id": "q1_ok", "text": "Exactly right. PEPcase works in the mesophyll cells, while RuBisCO is restricted to the bundle sheath cells."},
+    {"id": "q1_both", "text": "If both enzymes sat together in the mesophyll, there would be no carbon pump into a sealed chamber. They are strictly divided between the two cells."},
+    {"id": "q1_swap", "text": "You have the two cells swapped. Outer mesophyll greets air first with PEPcase, while inner bundle sheath holds RuBisCO."},
+    {"id": "q1_no", "text": "Every C four plant still needs the Calvin cycle and RuBisCO to build sugar. It just keeps RuBisCO inside the bundle sheath."},
+
+    {"id": "q2_ok", "text": "Yes. Looking through a microscope, that wreath of large, thick walled, chloroplast packed bundle sheath cells with no air spaces is the unmistakable signature of Kranz anatomy."},
+    {"id": "q2_stom", "text": "Both C three and C four leaves have stomata on their epidermis. Look deeper, around the vascular bundle."},
+    {"id": "q2_vein", "text": "Both C three and C four leaves have xylem and phloem veins. What is special is the wreath of cells wrapped tightly around those veins."},
+    {"id": "q2_thin", "text": "C three leaves can have a thin, ordinary bundle sheath, not a thick walled, chloroplast packed wreath without air spaces."},
+    {"id": "reveal", "text": "Let me show you the answer, and then we'll keep going."},
+
+    {"id": "w1", "text": "Look at how neatly structure matches function. Kranz anatomy creates a sealed inner room, and the Hatch and Slack shuttle pumps C O 2 straight into it."},
+    {"id": "w2", "text": "Next time, we will see the exact danger this carbon pump prevents, a wasteful detour called photorespiration."}
+  ]
+}

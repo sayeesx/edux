@@ -1,0 +1,59 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {"id": "a1", "text": "Welcome to our tenth and final lesson on photosynthesis. Let's begin inside a small bicycle workshop."},
+    {"id": "a2", "text": "Suppose you have one hundred bicycle frames, one hundred handlebars, and only six wheels."},
+    {"id": "a3", "text": "Each finished bicycle needs two wheels. So with six wheels, you can roll out just three bicycles, and then your whole workshop grinds to a halt."},
+    {"id": "a4", "text": "Now suppose a truck delivers fifty extra frames, but zero wheels. How many extra bicycles can you finish?"},
+    {"id": "p_zero", "text": "Not a single extra bicycle. Until more wheels arrive, frames and handlebars just sit in a pile. Wheels are the limiting factor."},
+    {"id": "p_more", "text": "Look at the wheels again. You used all six wheels to build the first three bicycles. Without new wheels, fifty extra frames cannot roll anywhere."},
+    {"id": "p_half", "text": "A one wheeled unicycle doesn't count here. Every complete bicycle needs two wheels, so wheels alone set the ceiling."},
+
+    {"id": "b1", "text": "A green leaf faces this exact bottleneck every day. Photosynthesis depends on many inputs at once, light, C O 2, temperature, water, and the leaf's own machinery."},
+    {"id": "b2", "text": "In nineteen oh five, the plant physiologist Blackman stated his Law of Limiting Factors. When a process is affected by several factors, its rate is governed by whichever factor is nearest to its minimal value."},
+
+    {"id": "f1", "text": "We group these factors into two families. Internal plant factors come from the plant's genes and growth, such as the number, size, age, and angle of its leaves, its mesophyll cells, and how much chlorophyll it holds."},
+    {"id": "f2", "text": "External factors come from the environment around the plant. Sunlight, temperature, atmospheric C O 2 concentration, and water. Quick check, sort each factor into the right family."},
+    {"id": "so_int", "text": "Ask yourself whether that trait belongs to the leaf's own body and genetics. If it is built inside the plant, it is an internal factor."},
+    {"id": "so_ext", "text": "That comes from the weather, air, or soil outside the plant, so it belongs with external factors."},
+    {"id": "so_ok", "text": "Cleanly sorted. Internal factors set a leaf's potential, while external factors decide how fast it actually runs hour by hour."},
+
+    {"id": "l1", "text": "Let's examine the first external factor, light, using NCERT Figure eleven point ten. On the horizontal axis is light intensity, and on the vertical axis is the rate of photosynthesis."},
+    {"id": "l2", "text": "Look at region A, down at low light intensities. The graph rises in a straight line. Double the light, and you double the rate. Here in region A, light itself is the limiting factor."},
+    {"id": "l3", "text": "As light gets brighter through curve B, the graph bends over and flattens into plateau C. Along region C, pouring on brighter light gives no speedup at all, because some other factor, like C O 2 or temperature, has now become limiting."},
+    {"id": "l4", "text": "Now look down from the saturation point to D on the horizontal axis. Light saturation happens at just ten percent of full sunlight."},
+    {"id": "l5", "text": "Think about what ten percent means. Except for plants growing in deep shade or dense forest floors, light is rarely a limiting factor in nature. Beyond saturation, extreme glare can even break down chlorophyll and lower photosynthesis."},
+
+    {"id": "e1", "text": "So what usually holds plants back outdoors? Carbon dioxide concentration. It is the single major limiting factor for photosynthesis."},
+    {"id": "e2", "text": "Earth's atmosphere holds very little C O 2, only zero point zero three to zero point zero four percent, which is three hundred to four hundred microlitres per litre."},
+    {"id": "e3", "text": "Because C four plants already run an internal C O 2 pump, they reach saturation near three hundred and sixty microlitres per litre. C three plants, however, keep speeding up and saturate only beyond four hundred and fifty microlitres per litre."},
+    {"id": "e4", "text": "That means today's normal air actually starves C three plants. Greenhouse farmers use this fact by enriching greenhouse air with extra C O 2 to grow bigger harvests of C three crops like tomatoes and bell peppers."},
+    {"id": "e5", "text": "What about temperature and water? Carbon fixation runs on enzymes, so it is sensitive to temperature, with C four plants peaking at higher temperatures than C three plants. And water acts mostly indirectly. Water stress makes stomata close, cutting off C O 2, and wilts leaves, shrinking their sunlit surface area."},
+
+    {"id": "g1", "text": "Step into our C three tomato greenhouse. First push the light slider past forty percent to hit the flat plateau in normal air. Then switch on C O 2 enrichment to test Blackman's law for yourself."},
+    {"id": "sim_ok", "text": "There is Blackman's law in action. Once light passed ten percent, extra lamps did nothing until you lifted the real bottleneck, C O 2."},
+
+    {"id": "c0", "text": "Three final NCERT questions to test everything from today's lesson."},
+    {"id": "q1_ok", "text": "Exactly right. Light is limiting along the linear slope in region A, and saturation occurs at just ten percent of full sunlight."},
+    {"id": "q1_c", "text": "Along flat plateau C, raising light does not change the rate, which proves another factor has taken over as limiting. Look at the straight rising slope instead."},
+    {"id": "q1_50", "text": "Leaves saturate surprisingly early, not at fifty percent. Recall the surprise number from point D on the NCERT curve."},
+    {"id": "q1_100", "text": "At one hundred percent full sun, leaves are already far past saturation, and excess light can even damage chlorophyll."},
+
+    {"id": "q2_ok", "text": "Yes. Tomatoes and bell peppers are C three crops that respond to extra C O 2 well beyond four hundred and fifty microlitres per litre, whereas C four crops are already saturated near three hundred and sixty."},
+    {"id": "q2_c4", "text": "Tomatoes and bell peppers are classic C three crops, not C four plants."},
+    {"id": "q2_no", "text": "C four crops saturate around three hundred and sixty microlitres per litre, which is already met by normal air, so extra C O 2 barely boosts them."},
+    {"id": "q2_o2", "text": "Greenhouses enrich C O 2 so RuBisCO fixes more carbon and avoids photorespiration, not to increase photorespiration."},
+
+    {"id": "q3_ok", "text": "Spot on. Less than one percent of absorbed water is split directly, so drought mainly hurts photosynthesis indirectly by closing stomata, starving the leaf of C O 2, and wilting leaves."},
+    {"id": "q3_dir", "text": "Even in dry soil, a leaf still holds far more water molecules than it splits in PS two. The real choke point is stomatal closure cutting off C O 2."},
+    {"id": "q3_chl", "text": "Water stress closes guard cells long before all chlorophyll disappears. Think about how C O 2 enters the leaf."},
+    {"id": "q3_light", "text": "Closing stomata blocks gas exchange, not sunlight passing through the epidermis."},
+    {"id": "reveal", "text": "Let me show you the answer, and then we'll keep going."},
+
+    {"id": "w1", "text": "Take a step back and admire how far you have come across all ten lessons of this chapter."},
+    {"id": "w2", "text": "We started with starch in a simple leaf, met Priestley, Ingenhousz, and Engelmann, stepped inside the thylakoid to watch Z scheme electrons and spinning A T P synthase, and followed carbon through the Calvin cycle, the C four shuttle, photorespiration, and Blackman's limiting factors."},
+    {"id": "w3", "text": "Every breath of oxygen you take today, and every grain on your plate, is the quiet work of chloroplasts doing this chemistry in the sun. Congratulations on finishing Photosynthesis in Higher Plants."}
+  ]
+}

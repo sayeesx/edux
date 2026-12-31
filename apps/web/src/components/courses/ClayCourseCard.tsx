@@ -27,6 +27,12 @@ export interface ClayCourseCardData {
 
 export function pickCourseArtwork(title: string, subjectCode: string, _index: number) {
   const s = `${title} ${subjectCode}`.toLowerCase();
+  if (/(photosynthesis|photo-10)/.test(s)) {
+    return { frame: "#162C23", img: "/images/photosynthesis-interactive-poster.jpg" };
+  }
+  if (/(moon|phase|sky|sci-g6)/.test(s)) {
+    return { frame: "#0A111C", img: "/images/moon-phases-poster.jpg" };
+  }
   if (/(keyboard|switch|keycap|miniature|hw-g8)/.test(s)) {
     return { frame: "#0F172A", img: "/images/mechanical-keyboard-poster.jpg" };
   }
@@ -69,14 +75,15 @@ export function ClayCourseCard({
   const isDigestion = /digestion/i.test(course.title_en);
   const isMotion = /motion|blueprint/i.test(course.title_en);
   const isKeyboard = /keyboard|miniature/i.test(course.title_en);
-  const badgeLabel = isKeyboard
+  const isMoon = /moon|phase/i.test(course.title_en);
+  const badgeLabel = isMoon || isPhoto
+    ? "Interactive HTML"
+    : isKeyboard
     ? "Live 3D & Miniature"
     : isMotion
     ? "Live HTML · Blueprint"
     : isDigestion
     ? "3D Visual Short"
-    : isPhoto
-    ? "Documentary Film"
     : "Interactive 3D";
 
   return (
@@ -155,46 +162,26 @@ export function ClayCourseCard({
 
           {/* Direct Lesson Links */}
           <div className="divide-y divide-[#F3F4F6] rounded-xl border border-[#EAECEF] bg-[#FAFAFB]">
-            {isPhoto ? (
+            {course.lessons.slice(0, 3).map((les, li) => (
               <Link
-                href="/student/overview"
-                data-testid="photosynthesis-single-chapter-video-link"
+                key={les.id}
+                href={`/student/lessons/${les.id}`}
                 className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F3F4F6]"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#111827] text-white">
-                    <Play className="h-3 w-3 fill-current" />
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white font-mono text-[11px] font-semibold text-[#374151] ring-1 ring-[#E5E7EB]">
+                    0{li + 1}
                   </span>
-                  <div className="min-w-0">
-                    <div className="truncate text-[13px] font-medium text-[#111827]">
-                      Watch Complete Photosynthesis Chapter Film
-                    </div>
-                  </div>
+                  <span className="truncate text-[13px] font-medium text-[#111827]">
+                    {les.title}
+                  </span>
                 </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                <div className="flex shrink-0 items-center gap-2 text-xs text-[#6B7280]">
+                  {les.estimated_minutes ? <span>{les.estimated_minutes} min</span> : null}
+                  <ChevronRight className="h-4 w-4 text-[#9CA3AF]" />
+                </div>
               </Link>
-            ) : (
-              course.lessons.slice(0, 3).map((les, li) => (
-                <Link
-                  key={les.id}
-                  href={`/student/lessons/${les.id}`}
-                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F3F4F6]"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white font-mono text-[11px] font-semibold text-[#374151] ring-1 ring-[#E5E7EB]">
-                      0{li + 1}
-                    </span>
-                    <span className="truncate text-[13px] font-medium text-[#111827]">
-                      {les.title}
-                    </span>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2 text-xs text-[#6B7280]">
-                    {les.estimated_minutes ? <span>{les.estimated_minutes} min</span> : null}
-                    <ChevronRight className="h-4 w-4 text-[#9CA3AF]" />
-                  </div>
-                </Link>
-              ))
-            )}
+            ))}
           </div>
         </div>
       </div>

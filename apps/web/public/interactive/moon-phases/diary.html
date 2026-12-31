@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Moon diary · EduX</title>
+<style>
+  @font-face { font-family: 'Hand'; src: url('fonts/ArchitectsDaughter-Regular.ttf'); }
+  @font-face { font-family: 'Plex'; src: url('fonts/IBMPlexSans-400.ttf'); font-weight: 400; }
+  @font-face { font-family: 'Plex'; src: url('fonts/IBMPlexSans-600.ttf'); font-weight: 600; }
+  @page { size: A4; margin: 16mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 400 14px/1.5 'Plex', sans-serif; color: #1E2430; max-width: 760px; margin: 32px auto; padding: 0 24px; }
+  h1 { font: 400 40px/1.1 'Hand', cursive; margin-bottom: 4px; }
+  .sub { color: #545C6B; margin-bottom: 24px; }
+  .name { display: flex; gap: 24px; margin-bottom: 28px; }
+  .name label { flex: 1; border-bottom: 1.5px solid #1E2430; padding-bottom: 4px; color: #8A909B; font-size: 13px; }
+  .nights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .night { border: 1.5px solid rgba(30, 36, 48, .2); border-radius: 14px; padding: 16px; }
+  .night h2 { font: 600 15px 'Plex', sans-serif; margin-bottom: 8px; }
+  .circle { width: 150px; height: 150px; margin: 12px auto 16px; border-radius: 50%; border: 2px dashed rgba(30, 36, 48, .35); }
+  .row { border-bottom: 1px solid rgba(30, 36, 48, .25); height: 28px; font-size: 12px; color: #8A909B; padding-top: 8px; }
+  .pick { display: flex; gap: 12px; margin-top: 12px; font: 400 22px 'Hand', cursive; }
+  .pick span { flex: 1; text-align: center; border: 1.5px solid rgba(30, 36, 48, .25); border-radius: 10px; padding: 4px 0; }
+  .tip { margin-top: 28px; padding: 16px 20px; border-radius: 12px; background: #F3F0E8; font-size: 14px; }
+  .tip b { font-weight: 600; }
+  .print { margin-top: 24px; height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #27457A; color: #fff; font: 600 15px 'Plex', sans-serif; cursor: pointer; }
+  @media print { .print { display: none; } body { margin: 0; } }
+</style>
+</head>
+<body>
+  <h1>My Moon diary</h1>
+  <p class="sub">Look at the Moon on three different nights. Draw exactly what you see: shade the dark part, leave the bright part white.</p>
+  <div class="name"><label>Name</label><label>Class</label></div>
+  <div class="nights">
+    <div class="night"><h2>Night 1</h2><div class="row">Date</div><div class="row">Time</div><div class="circle"></div><div class="pick"><span>D</span><span>O</span><span>C</span></div></div>
+    <div class="night"><h2>Night 2</h2><div class="row">Date</div><div class="row">Time</div><div class="circle"></div><div class="pick"><span>D</span><span>O</span><span>C</span></div></div>
+    <div class="night"><h2>Night 3</h2><div class="row">Date</div><div class="row">Time</div><div class="circle"></div><div class="pick"><span>D</span><span>O</span><span>C</span></div></div>
+  </div>
+  <div class="tip"><b>Tip from Ms. Asha:</b> leave two or three days between your nights, so you can see the change. A growing Moon is easiest to spot in the evening, just after sunset, in the west.</div>
+  <button class="print" onclick="window.print()">Print this page</button>
+</body>
+</html>

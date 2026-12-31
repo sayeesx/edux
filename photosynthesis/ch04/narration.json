@@ -1,0 +1,53 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {"id": "a1", "text": "Walk past a garden or an orchard and look closely at the leaves. You never see just one flat green. You see pale lime shoots, deep emerald shade leaves, and golden autumn edges."},
+    {"id": "a2", "text": "That brings us to a deceptively simple riddle. Leaves live on sunlight, and leaves look bright green to our eyes."},
+    {"id": "a3", "text": "Does that mean green is the colour of light a leaf loves most, or the colour it turns away? Make your guess first."},
+    {"id": "p_love", "text": "It feels natural to assume a green leaf drinks in green light. Yet if a leaf absorbed all the green rays hitting it, no green light would bounce back to reach your eyes. Let's test what is really inside."},
+    {"id": "p_rej", "text": "Spot on physics. We see the wavelengths an object reflects or transmits, not the ones it swallows up. Let's look inside leaf green to see who is doing the absorbing."},
+    {"id": "p_one", "text": "Think about all those different shades of green and yellow in nature. In a moment, a strip of paper will show you that four different pigments are hiding together."},
+    {"id": "p_wat", "text": "Cell water is completely clear, just like the upper epidermis we saw last time. The colour lives in pigment molecules embedded in the thylakoid membranes."},
+
+    {"id": "c1", "text": "Why do leaves show so many subtle shades of green? We can separate the pigments of any green plant leaf using paper chromatography."},
+    {"id": "c2", "text": "We grind fresh leaves in solvent, place one concentrated green drop on the origin line of a paper strip, and dip the tip in solvent. As solvent climbs the paper, different pigment molecules travel at different speeds."},
+    {"id": "c3", "text": "Watch that single green spot separate into four distinct bands. A leaf's colour is not due to a single pigment, but four pigments."},
+    {"id": "c4", "text": "Learn their exact colours on the chromatogram. Chlorophyll a is bright or blue green. Below it, chlorophyll b is yellow green. Above them sit xanthophylls in yellow, and at the top, carotenoids in yellow to yellow orange."},
+
+    {"id": "s1", "text": "Pigments are substances that have an ability to absorb light at specific wavelengths. Let's plot how much visible light each pigment absorbs between four hundred nanometres, violet blue, and seven hundred nanometres, red."},
+    {"id": "s2", "text": "Here is figure eleven point three a, the absorption spectrum. Chlorophyll a shows strong absorption peaks in the blue and the red regions, while plunging low in the green middle around five hundred fifty nanometres."},
+    {"id": "s3", "text": "Now look at figure eleven point three b and c, where we overlay the action spectrum, the actual rate of photosynthesis measured by O 2 release. Notice how closely its blue and red peaks follow chlorophyll a."},
+    {"id": "s4", "text": "Yet there is not a complete one to one overlap. Accessory pigments fill in extra blue wavelengths so the action spectrum is broader. Drag the wavelength beam across the spectrum yourself to find a high peak and the green trough."},
+    {"id": "sp_done", "text": "Look at the contrast. Blue and red wavelengths drive brisk oxygen release, whereas green light near five hundred fifty nanometres sits in a deep valley because leaves reflect and transmit most green rays."},
+
+    {"id": "p1", "text": "From those overlaid graphs, we draw a central conclusion. Because maximum photosynthesis matches the blue and red absorption peaks of chlorophyll a, chlorophyll a is the chief pigment associated with photosynthesis."},
+    {"id": "p2", "text": "Still, why do plants bother keeping chlorophyll b, xanthophylls, and carotenoids? We call these three accessory pigments, and they perform two vital roles."},
+    {"id": "p3", "text": "First, they absorb light across a wider range of wavelengths and transfer that captured energy to chlorophyll a."},
+    {"id": "p4", "text": "Second, they protect chlorophyll a from photo oxidation when sunlight becomes harsh. In autumn leaves, when green chlorophyll breaks down first, those durable yellow xanthophylls and orange carotenoids stay behind for our eyes to see."},
+
+    {"id": "g0", "text": "Quick check on pigment teamwork. Sort each pigment or role into the chief pigment or accessory pigments."},
+    {"id": "g_chf", "text": "Only one bright blue green pigment sits at the core as the chief pigment of photosynthesis, chlorophyll a."},
+    {"id": "g_acc", "text": "Chlorophyll b, xanthophylls, and carotenoids are accessory pigments that widen light capture and shield chlorophyll a from photo oxidation."},
+    {"id": "g_ok", "text": "Nicely sorted. Three accessory pigments gather extra wavelengths and guard the chief pigment, chlorophyll a."},
+
+    {"id": "q0", "text": "Now try three NCERT questions, starting with a classic thought experiment from your textbook exercises."},
+    {"id": "q1_ok", "text": "Correct. Even with plenty of chlorophyll b and other pigments, a plant lacking chlorophyll a could not carry out photosynthesis, because chlorophyll a is the chief pigment required to drive the reaction."},
+    {"id": "q1_rep", "text": "Chlorophyll b can harvest light and pass energy onward, yet it cannot replace chlorophyll a at the core reaction centre."},
+    {"id": "q1_grn", "text": "Accessory pigments still absorb very little green light, and without chlorophyll a there is no chief pigment to receive their trapped energy."},
+    {"id": "q1_co2", "text": "Carotenoids only harvest light and prevent photo oxidation in membranes; they cannot fix C O 2 or run photosynthesis without chlorophyll a."},
+    {"id": "q2_ok", "text": "Right. On the chromatogram, chlorophyll a appears bright or blue green, whereas chlorophyll b appears yellow green."},
+    {"id": "q2_yo", "text": "Yellow to yellow orange belongs to carotenoids at the top band. Recall the specific shade of chlorophyll a."},
+    {"id": "q2_py", "text": "Pure yellow identifies xanthophylls, not chlorophyll a. Check which band is bright or blue green."},
+    {"id": "q2_rv", "text": "Blue violet and red are the wavelengths chlorophyll absorbs, which is why the pigment looks blue green or yellow green to our eyes."},
+    {"id": "q3_ok", "text": "Exactly. Leaves appear green because chlorophylls absorb blue and red light strongly while reflecting and transmitting most green wavelengths around five hundred fifty nanometres."},
+    {"id": "q3_ab", "text": "Look back at the absorption graph around five hundred fifty nanometres. Green sits in a deep trough, not a peak."},
+    {"id": "q3_st", "text": "Starch granules are pale white, not green. Leaf colour comes from what the thylakoid pigments reflect."},
+    {"id": "q3_ep", "text": "Upper epidermal cells lack chloroplasts and are nearly transparent; the green light reflects back from chloroplasts in the mesophyll."},
+    {"id": "reveal", "text": "Let me show you the answer, and then we'll keep going."},
+
+    {"id": "w1", "text": "Now leaf green makes complete sense. Four pigments share the thylakoid membrane, rejecting most green light while funnelling blue and red energy into chlorophyll a and shielding it from photo oxidation."},
+    {"id": "w2", "text": "Next time, we follow that captured energy into Photosystem One and Photosystem Two to see what the light reaction actually does."}
+  ]
+}

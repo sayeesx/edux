@@ -101,10 +101,6 @@ export default function CourseDetailPage() {
   };
 
   const handlePrimaryStart = () => {
-    if (isPhoto) {
-      router.push("/student/overview");
-      return;
-    }
     if (firstLesson) {
       openLesson(firstLesson.id, "video");
     }
@@ -144,7 +140,7 @@ export default function CourseDetailPage() {
                 {isDigestion
                   ? "16:9 3D Video Lesson"
                   : isPhoto
-                  ? "Documentary Film"
+                  ? `${course.lesson_count} Interactive HTML Lessons`
                   : `${course.lesson_count} Interactive Lessons`}
               </span>
               <span className="inline-flex items-center gap-1 rounded-md bg-[#F3F4F6] px-2.5 py-1 text-[#374151]">
@@ -169,11 +165,11 @@ export default function CourseDetailPage() {
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>
-                  {isPhoto ? "Watch Chapter Film" : isDigestion ? "Watch 3D Short" : "Start Course"}
+                  {isDigestion ? "Watch 3D Short" : "Start Course"}
                 </span>
               </button>
 
-              {!isPhoto && firstLesson && (
+              {firstLesson && (
                 <button
                   type="button"
                   onClick={() => openLesson(firstLesson.id, "practice")}
@@ -211,7 +207,7 @@ export default function CourseDetailPage() {
           <div className="rounded-xl bg-[#F9FAFB] px-4 py-3">
             <p className="text-[11.5px] font-medium text-[#6B7280]">Lessons</p>
             <p className="mt-0.5 text-lg font-semibold text-[#111827]">
-              {isPhoto ? "1 Film" : course.lesson_count}
+              {course.lesson_count}
             </p>
           </div>
           <div className="rounded-xl bg-[#F9FAFB] px-4 py-3">
@@ -226,7 +222,9 @@ export default function CourseDetailPage() {
           </div>
           <div className="rounded-xl bg-[#F9FAFB] px-4 py-3">
             <p className="text-[11.5px] font-medium text-[#6B7280]">Format</p>
-            <p className="mt-0.5 text-lg font-semibold text-[#111827]">3D + Quiz</p>
+            <p className="mt-0.5 text-lg font-semibold text-[#111827]">
+              {isPhoto ? "Interactive HTML" : "3D + Quiz"}
+            </p>
           </div>
         </div>
       </section>
@@ -240,7 +238,7 @@ export default function CourseDetailPage() {
               <h2 className="text-base font-semibold text-[#111827]">Course Curriculum</h2>
               <p className="text-xs text-[#6B7280]">
                 {isPhoto
-                  ? "Complete interactive documentary chapter"
+                  ? `${course.lessons.length} interactive HTML-video lessons with Ms. Asha`
                   : `${course.lessons.length} ${course.lessons.length === 1 ? "lesson" : "lessons"} with 3D visuals and checks`}
               </p>
             </div>
@@ -250,31 +248,6 @@ export default function CourseDetailPage() {
           </div>
 
           <div className="divide-y divide-[#F3F4F6]">
-            {isPhoto && (
-              <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-[#FAFAFB]">
-                <div className="flex min-w-0 flex-1 items-start gap-3.5">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#111827] text-white">
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-semibold text-[#111827]">
-                      Complete Photosynthesis Documentary Film
-                    </h3>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#6B7280]">
-                      Light reactions, 3D chloroplast ultrastructure, Z-scheme electron transport, ATP synthase, Calvin cycle, and C₄ anatomy in one film.
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  href="/student/overview"
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#111827] px-3.5 text-xs font-medium text-white hover:bg-[#1F2937]"
-                >
-                  <span>Play Film</span>
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            )}
-
             {course.lessons.map((les, idx) => (
               <div
                 key={les.id}

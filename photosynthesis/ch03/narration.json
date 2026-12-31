@@ -1,0 +1,52 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {"id": "a1", "text": "Photosynthesis happens in green leaves, of course. Still, leaves do not own a monopoly on it. Any green part of a plant, like a young green stem or a green sepal, can make food too."},
+    {"id": "a2", "text": "Slice a leaf open under a microscope and look at its middle tissue, the mesophyll. A single mesophyll cell packs twenty to forty chloroplasts."},
+    {"id": "a3", "text": "Watch a living leaf cell through the day, though, and you see something remarkable. Those chloroplasts are not glued in place. Why do you think they move around inside the cell?"},
+    {"id": "p_light", "text": "Spot on instinct. Just as you step into gentle morning sun and seek shade at blazing noon, chloroplasts reposition themselves as sunlight changes. Let's watch them do it."},
+    {"id": "p_stir", "text": "Cytoplasmic currents do carry molecules around, yet chloroplasts park themselves along very specific walls depending on how bright the sky is. Let's see the pattern."},
+    {"id": "p_rand", "text": "At a quick glance it looks busy, yet their positions follow a strict rule set by light intensity. Let's test it right now."},
+    {"id": "p_div", "text": "Even in a mature leaf cell that has finished dividing, chloroplasts shift walls between morning and midday. Let's watch why."},
+
+    {"id": "m1", "text": "Here is a cross section through a leaf. At the top sits a clear upper epidermis with no chloroplasts, acting like a glass skylight over the tall palisade mesophyll cells below."},
+    {"id": "m2", "text": "In dim morning light, chloroplasts spread out flat along the top and bottom walls, parallel to the leaf surface, so they intercept as much light as possible."},
+    {"id": "m3", "text": "Under scorching midday sun, too much light can bleach and photo oxidise chlorophyll. Drag the sunlight slider yourself from dim morning light to blazing noon sun, and observe both alignments."},
+    {"id": "m_done", "text": "You saw both extremes. Flat and parallel to the incident wall in dim light to harvest photons, then lined up along the side walls in harsh light so they shade one another."},
+    {"id": "m4", "text": "By turning perpendicular to the incoming beam along the lateral walls, chloroplasts protect their pigments without shutting the leaf down."},
+
+    {"id": "c1", "text": "Now let's zoom into a single chloroplast, just like figure eleven point two in your textbook. Two smooth envelopes surround it, an outer membrane and a relatively less permeable inner membrane."},
+    {"id": "c2", "text": "The space limited by the inner membrane is filled with a protein rich fluid called the stroma. Suspended inside the stroma is a neat, organised membrane system."},
+    {"id": "c3", "text": "Flattened membranous sacs called thylakoids stack up like piles of coins to form grana. Flat membranous tubules called stroma lamellae connect the thylakoids of different grana."},
+    {"id": "c4", "text": "Notice that each thylakoid membrane also encloses an inner space called a lumen. And out in the stroma fluid sit starch granules, small lipid droplets, circular D N A, and seventy S ribosomes."},
+
+    {"id": "d1", "text": "Why build both stacked membranes and a fluid stroma? Because inside the chloroplast there is a clear division of labour."},
+    {"id": "d2", "text": "The membrane system is responsible for trapping light energy and also for the synthesis of A T P and N A D P H. Since this set of reactions is directly light driven, they are called light reactions, or photochemical reactions."},
+    {"id": "d3", "text": "In the stroma, enzymatic reactions synthesize sugar, which in turn forms starch. These enzymes take in C O 2 and spend the A T P and N A D P H sent over from the grana."},
+    {"id": "d4", "text": "By convention, the stroma steps are often called dark reactions, or carbon reactions. Be careful here. Dark reaction does not mean they occur in darkness, or that they are not light dependent."},
+    {"id": "d5", "text": "It only means they are not directly driven by light. Instead, they depend on the products of the light reaction, A T P and N A D P H. Switch off the light, and once A T P and N A D P H run out, sugar building stops too."},
+
+    {"id": "s0", "text": "Let's test this division of labour. Sort each structure or job into the membrane system or the stroma."},
+    {"id": "s_mem", "text": "Think about where chlorophyll and thylakoid sacs sit. Light capture and stacked membranes belong to the membrane system."},
+    {"id": "s_str", "text": "Enzymes that fix C O 2 into sugar float in the fluid matrix outside the thylakoids, which is the stroma."},
+    {"id": "s_atp", "text": "A T P and N A D P H are made during the light reactions right on the grana and lamellae membranes, before moving out into the stroma."},
+    {"id": "s_rib", "text": "Stored starch grains and seventy S ribosomes float freely in the fluid stroma around the grana."},
+    {"id": "s_ok", "text": "Every job in its proper home. Membranes trap light to build A T P and N A D P H, while the stroma uses them to turn C O 2 into sugar."},
+
+    {"id": "q0", "text": "Two quick NCERT questions to make sure no trap catches you."},
+    {"id": "q1_ok", "text": "Right. Stroma reactions are called dark reactions only by convention because they do not use light directly, yet they still depend on A T P and N A D P H from the light reactions."},
+    {"id": "q1_grn", "text": "Stroma enzymes do not absorb light of any colour directly. Ask which molecules from the grana power those enzymes."},
+    {"id": "q1_dis", "text": "The stroma stays intact day and night. What runs short in the dark is the supply of A T P and N A D P H from the light reactions."},
+    {"id": "q1_sto", "text": "Most plants open their stomata in daylight. Focus on why the stroma enzymes depend indirectly on light."},
+    {"id": "q2_ok", "text": "Yes. Under intense midday light, chloroplasts align along the lateral side walls, parallel to the incoming beam, to shield themselves from photo oxidation."},
+    {"id": "q2_par", "text": "Lining up flat along the top wall catches maximum light, which happens in dim morning light rather than under harsh midday sun."},
+    {"id": "q2_epi", "text": "Ordinary upper epidermal cells contain no chloroplasts at all; they stay transparent so light reaches the mesophyll."},
+    {"id": "q2_vac", "text": "Chloroplasts remain distinct organelles in the peripheral cytoplasm, sliding to the side walls to shade one another."},
+    {"id": "reveal", "text": "Let me show you the answer, and then we'll keep going."},
+
+    {"id": "w1", "text": "Now you know the geography of photosynthesis. Mesophyll cells steer their chloroplasts with the sun, grana membranes trap light into A T P and N A D P H, and stroma enzymes build sugar."},
+    {"id": "w2", "text": "Next time, we crush a green leaf onto chromatography paper and discover that leaf green is actually four distinct pigments working together."}
+  ]
+}

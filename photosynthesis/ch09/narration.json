@@ -1,0 +1,57 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {"id": "a1", "text": "Meet the single most abundant protein in the entire living world. RuBisCO."},
+    {"id": "a2", "text": "Every plant on land and every green alga in the ocean relies on RuBisCO to stitch carbon dioxide into sugar."},
+    {"id": "a3", "text": "Yet look at its full scientific name. R u B P carboxylase oxygenase. Carboxylase means it binds C O 2. Oxygenase means it can also bind O 2, oxygen."},
+    {"id": "a4", "text": "Wait a second. A leaf is trying to build food from C O 2, while releasing O 2 as waste. Why on earth would its main sugar enzyme grab oxygen too?"},
+    {"id": "a5", "text": "Take a guess first. No marks here, just your scientific instinct."},
+    {"id": "p_relic", "text": "Sharp thinking. RuBisCO evolved billions of years ago when Earth's air had plenty of C O 2 and almost no free oxygen. Today's oxygen rich air exposes that ancient vulnerability."},
+    {"id": "p_resp", "text": "It sounds like normal respiration, which is why scientists named the process photorespiration. Surprisingly though, this oxygen reaction makes zero A T P for the cell."},
+    {"id": "p_cool", "text": "In fierce sun it can drain excess energy, yet for building food it is a pure loss. The leaf loses carbon it already worked hard to fix."},
+    {"id": "p_mist", "text": "Exactly. At the molecular scale, C O 2 and O 2 are both small gases, and they compete for the very same pocket on RuBisCO."},
+
+    {"id": "r1", "text": "Let's zoom in on RuBisCO's active site. Waiting inside the pocket is the five carbon acceptor, R u B P."},
+    {"id": "r2", "text": "Notice that C O 2 and O 2 compete for this exact same active site. Thankfully, when C O 2 and O 2 are nearly equal, RuBisCO has a much higher affinity for C O 2."},
+    {"id": "r3", "text": "So what decides which gas wins? Their relative concentration right around the enzyme."},
+    {"id": "r4", "text": "In a C three leaf on a cool, mild morning, stomata are open. Plenty of C O 2 enters, binds RuBisCO, and splits R u B P into two molecules of three P G A to make sugar."},
+    {"id": "r5", "text": "Now turn up the afternoon heat. To stop drying out, the C three leaf partly closes its stomata. Inside the leaf, C O 2 drops as it gets used up, while light reactions keep splitting water and piling up O 2."},
+    {"id": "r6", "text": "With O 2 high and C O 2 scarce, oxygen wins the active site. Instead of two three P G A molecules, R u B P splits into only one molecule of P G A, with three carbons, and one molecule of phosphoglycolate, with two carbons."},
+    {"id": "r7", "text": "This pathway is called photorespiration, and look at its balance sheet. It makes no sugar, no A T P, and no N A D P H. Worse still, it spends A T P and releases fixed C O 2 back into the air."},
+
+    {"id": "s1", "text": "Now ask yourself. Why do C four plants like maize and sugarcane escape photorespiration even in forty degree heat?"},
+    {"id": "s2", "text": "Remember their two cell pump. PEPcase in the mesophyll ignores oxygen completely. It grabs C O 2 and ships four carbon acids into the gas tight bundle sheath cell."},
+    {"id": "s3", "text": "When those four carbon acids break down inside the bundle sheath, they flood RuBisCO with concentrated C O 2. Outnumbered, O 2 loses the race, and RuBisCO works purely as a carboxylase. Try this yourself in the heat stress lab."},
+    {"id": "lab_ok", "text": "Look at that contrast. High heat drives C three wheat into wasteful photorespiration, while C four maize keeps RuBisCO saturated with C O 2 and keeps making sugar."},
+
+    {"id": "t1", "text": "Let's put C three and C four plants side by side on the board, just as NCERT Table eleven point one compares them."},
+    {"id": "t2", "text": "First, where does the Calvin cycle run? In C three plants, right in the mesophyll cells. In C four plants, exclusively inside the bundle sheath cells."},
+    {"id": "t3", "text": "Second, what greets atmospheric C O 2 first? In C three plants, five carbon R u B P makes three carbon P G A. In C four plants, three carbon P E P makes four carbon O A A."},
+    {"id": "t4", "text": "Third, C four leaves have Kranz anatomy and negligible photorespiration, giving them higher productivity in bright, hot climates. Sort these traits to test your memory."},
+    {"id": "so_c3", "text": "Think of wheat or rice. A single mesophyll cell runs the whole show with R u B P, three P G A, no Kranz wreath, and noticeable photorespiration in heat."},
+    {"id": "so_c4", "text": "Think of maize or sugarcane. Kranz anatomy, three carbon P E P making four carbon O A A first, and practically zero photorespiration."},
+    {"id": "so_ok", "text": "Every trait in its rightful column. Once you understand the carbon pump, the whole table makes logical sense."},
+
+    {"id": "c0", "text": "Three NCERT check questions before we wrap up."},
+    {"id": "q1_ok", "text": "Right. Five carbons of R u B P plus oxygen yield one three carbon P G A and one two carbon phosphoglycolate."},
+    {"id": "q1_two", "text": "Two molecules of three P G A form only when RuBisCO binds C O 2, adding a sixth carbon. With O 2, there are still only five carbons in total."},
+    {"id": "q1_oaa", "text": "O A A is the four carbon product made by PEPcase in C four plants, not by RuBisCO binding oxygen."},
+    {"id": "q1_glu", "text": "Photorespiration never produces glucose or A T P. In fact, it consumes A T P and loses C O 2."},
+
+    {"id": "q2_ok", "text": "Exactly. C four acids break down inside the bundle sheath to raise intracellular C O 2 concentration, so RuBisCO acts as a carboxylase rather than an oxygenase."},
+    {"id": "q2_no", "text": "C four plants definitely have RuBisCO. Without RuBisCO in their bundle sheath cells, they could not run the Calvin cycle to make sugar."},
+    {"id": "q2_meso", "text": "In C four plants, RuBisCO is inside the bundle sheath cells, not the outer mesophyll cells."},
+    {"id": "q2_o2", "text": "C four plants still produce oxygen during the light reactions. What stops photorespiration is concentrating C O 2 right around RuBisCO."},
+
+    {"id": "q3_ok", "text": "Yes. Five carbon R u B P is the primary C O 2 acceptor in C three plants, while three carbon P E P is the primary acceptor in C four plants."},
+    {"id": "q3_swap", "text": "Careful, those two are reversed. C three starts directly with five carbon R u B P, whereas C four starts with three carbon P E P."},
+    {"id": "q3_pga", "text": "P G A and O A A are the first stable products formed after fixation, not the primary acceptors waiting to catch C O 2."},
+    {"id": "q3_same", "text": "R u B P catches C O 2 inside the bundle sheath later, but the primary acceptor that first catches atmospheric C O 2 in a C four leaf is three carbon P E P."},
+    {"id": "reveal", "text": "Let me show you the answer, and then we'll keep going."},
+
+    {"id": "w1", "text": "So RuBisCO's double nature explains why C three crops lose ground on hot afternoons, and why C four crops pay extra A T P to shield RuBisCO with concentrated C O 2."},
+    {"id": "w2", "text": "In our final lesson of this chapter, we will step back and see how light, carbon dioxide, temperature, and water team up to set the speed limit of photosynthesis."}
+  ]
+}

@@ -1,32 +1,29 @@
 "use client";
 
 /**
- * Real-Time Lemo-Opuscar "3D & Miniature" Stage for EduX (1920x1080 Three.js WebGL + native 2D HUD overlay).
- * Renders all Mechanical Keyboard story, concept, application, and recap scenes deterministically from `(sceneKey, t, speechSec)`.
+ * EduX SaaS Hyper-Realistic Interactive 3D Mechanical Keyboard Stage.
+ * Integrated directly into the warm cream SaaS workspace (#FCFBF8 / #E6E3DC):
+ *  - Zero video-style text overlays or subtitle slabs
+ *  - Drag anywhere to orbit 3D hardware; click/hold to physically actuate switches
+ *  - Deterministically choreographed alongside EduX lesson player clock `t`
  */
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import {
-  MK_FONT,
-  MK_STAGE_H,
-  MK_STAGE_W,
-  addInkEdges,
-  backOut,
-  buildGlassStripEnvironment,
-  buildSwitch3D,
+  applyRoomStudioEnvironment,
+  buildFullMiniatureKeyboardRig,
+  buildHyperSwitch3D,
+  buildSculptedKeycap,
   clamp,
-  drawHudSubtitle,
+  createHyperSurfaceMaps,
   eio,
   eo,
   lerp,
-  makeHalftoneFloorTexture,
-  makeHatchTexture,
-  makeWoodTexture,
-  roundRectPath,
-  seg,
-  stepFps,
-  type SwitchRig,
+  playMechanicalSwitchSound,
+  type FullKeyboardRig,
+  type HyperSwitchRig,
+  type StudioMaps,
 } from "./threeMiniatureEngine";
 
 interface Props {
@@ -39,389 +36,385 @@ interface Props {
   speechSec: number;
 }
 
-type WorldTheme = "glass" | "brick" | "tilt" | "memphis";
+type WorldMode = "switch" | "stems" | "matrix" | "cutaway" | "debounce";
 
-function getThemeForScene(sceneKey: string): WorldTheme {
-  if (sceneKey.startsWith("mk-2-")) return "brick";
-  if (sceneKey.startsWith("mk-3-")) return "tilt";
-  if (sceneKey.startsWith("mk-4-")) return "memphis";
-  return "glass";
-}
-
-function splitCaptionSentences(text: string): string[] {
-  return text
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+function getWorldMode(sceneKey: string): WorldMode {
+  if (sceneKey.startsWith("mk-2-")) return "stems";
+  if (sceneKey.startsWith("mk-3-")) return "matrix";
+  if (sceneKey.startsWith("mk-4-")) return "cutaway";
+  if (sceneKey.startsWith("mk-5-")) return "debounce";
+  return "switch";
 }
 
 export const MechKbdStageScene: React.FC<Props> = ({
   sceneKey,
   headline,
-  eyebrow,
-  sub,
-  narration,
   t,
   speechSec,
 }) => {
-  const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const ovCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const blurBufferRef = useRef<HTMLCanvasElement | null>(null);
-  const [fontsReady, setFontsReady] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [explodeOverride, setExplodeOverride] = useState<boolean | null>(null);
+  const [xrayOverride, setXrayOverride] = useState<boolean | null>(null);
+  const [manualPress, setManualPress] = useState(false);
+  const [orbitOffset, setOrbitOffset] = useState({ yaw: 0, pitch: 0 });
+  const dragRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const [liveMetric, setLiveMetric] = useState("0.0 mm");
 
-  const sentences = useMemo(() => splitCaptionSentences(narration), [narration]);
+  const mode = getWorldMode(sceneKey);
 
+  // Reset user overrides cleanly when switching scenes
   useEffect(() => {
-    let alive = true;
-    if (typeof document !== "undefined" && document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        if (alive) setFontsReady(true);
-      });
-    } else {
-      setFontsReady(true);
-    }
-    return () => {
-      alive = false;
-    };
-  }, []);
+    setExplodeOverride(null);
+    setXrayOverride(null);
+    setOrbitOffset({ yaw: 0, pitch: 0 });
+  }, [sceneKey]);
 
-  // Dedicated Three.js WebGL context + miniature rigs initialized once per stage scene mount
   const rigRef = useRef<{
     renderer: THREE.WebGLRenderer;
     camera: THREE.PerspectiveCamera;
-    glassScene: THREE.Scene;
-    glassSwitch: SwitchRig;
-    mcuChip: THREE.Group;
-    hidPackets: THREE.Mesh[];
-    brickScene: THREE.Scene;
-    brickSwitches: SwitchRig[];
-    tiltScene: THREE.Scene;
-    tiltSwitches: SwitchRig[];
-    tiltTracesH: THREE.Mesh[];
-    tiltTracesV: THREE.Mesh[];
-    memphisScene: THREE.Scene;
-    memphisLayers: Array<{ group: THREE.Group; name: string; color: string; yBase: number }>;
-    memphisSpacebar: THREE.Group;
-    memphisWire: THREE.Group;
+    envTex: THREE.Texture;
+    maps: StudioMaps;
+    switchScene: THREE.Scene;
+    fullKeyboard: FullKeyboardRig;
+    heroSwitch: HyperSwitchRig;
+    aluStand: THREE.Mesh;
+    mcuBoard: THREE.Group;
+    hidPulses: THREE.Mesh[];
+    stemsScene: THREE.Scene;
+    stemSwitches: HyperSwitchRig[];
+    matrixScene: THREE.Scene;
+    matrixSwitches: HyperSwitchRig[];
+    rowTraces: THREE.Mesh[];
+    colTraces: THREE.Mesh[];
+    cutawayScene: THREE.Scene;
+    cutawayLayers: Array<{ group: THREE.Group; yBase: number }>;
+    spacebarGroup: THREE.Group;
+    stabWire: THREE.Group;
     dispose: () => void;
   } | null>(null);
 
   useEffect(() => {
-    const glCanvas = glCanvasRef.current;
-    if (!glCanvas) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
     const renderer = new THREE.WebGLRenderer({
-      canvas: glCanvas,
+      canvas,
       antialias: true,
       alpha: false,
-      preserveDrawingBuffer: true,
       powerPreference: "high-performance",
     });
-    renderer.setSize(MK_STAGE_W, MK_STAGE_H, false);
-    renderer.setPixelRatio(1);
+    renderer.setSize(1280, 720, false);
+    renderer.setPixelRatio(Math.min(2, typeof window !== "undefined" ? window.devicePixelRatio : 1));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
 
-    const camera = new THREE.PerspectiveCamera(32, MK_STAGE_W / MK_STAGE_H, 0.2, 80);
+    const camera = new THREE.PerspectiveCamera(30, 1280 / 720, 0.2, 80);
+    const maps = createHyperSurfaceMaps();
 
-    // =========================================================================
-    // WORLD 1 & 5: GLASS PRODUCT RENDER STUDIO
-    // =========================================================================
-    const glassScene = new THREE.Scene();
-    glassScene.background = new THREE.Color(0x04070f);
-    const glassEnv = buildGlassStripEnvironment(renderer, 0x38bdf8);
-    glassScene.environment = glassEnv;
+    // High-contrast dark charcoal studio cyclorama so glass, porcelain keycaps & gold hardware POP!
+    const addStudioBackdrop = (scene: THREE.Scene, withWood = true) => {
+      scene.background = new THREE.Color(0x141720);
+      scene.fog = new THREE.Fog(0x141720, 14, 28);
 
-    const glassKeyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    glassKeyLight.position.set(4, 7, 5);
-    glassScene.add(glassKeyLight);
-    const glassRimLight = new THREE.SpotLight(0x38bdf8, 8, 25, 0.65, 0.7);
-    glassRimLight.position.set(-5, 3, -5);
-    glassScene.add(glassRimLight);
+      const sun = new THREE.DirectionalLight(0xfffcf5, 2.7);
+      sun.position.set(4.5, 8.5, 5.5);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.bias = -0.0004;
+      scene.add(sun);
 
-    const glassFloor = new THREE.Mesh(
-      new THREE.CircleGeometry(9, 64),
-      new THREE.MeshStandardMaterial({ color: 0x050914, roughness: 0.14, metalness: 0.75 })
-    );
-    glassFloor.rotation.x = -Math.PI / 2;
-    glassFloor.position.y = -0.72;
-    glassScene.add(glassFloor);
+      const rim = new THREE.DirectionalLight(0x60a5fa, 1.45);
+      rim.position.set(-5, 4, -5);
+      scene.add(rim);
 
-    const glassSwitch = buildSwitch3D({
-      mode: "glass",
-      stemColor: 0xff4d1a,
-      keycapColor: 0x1e293b,
-      accentColor: 0x38bdf8,
-      withCausticFloor: true,
-    });
-    glassScene.add(glassSwitch.root);
-
-    // MCU chip & HID cable path for Lesson 5 scenes
-    const mcuChip = new THREE.Group();
-    mcuChip.position.set(2.35, -0.52, -0.2);
-    const pcbStrip = new THREE.Mesh(
-      new THREE.BoxGeometry(5.6, 0.16, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.4 })
-    );
-    pcbStrip.position.set(-1.3, -0.1, 0);
-    const mcuBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.95, 0.18, 0.95),
-      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.25, metalness: 0.6 })
-    );
-    const mcuTrim = new THREE.Mesh(
-      new THREE.BoxGeometry(0.4, 0.04, 0.4),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.8 })
-    );
-    mcuTrim.position.y = 0.1;
-    mcuChip.add(pcbStrip, mcuBody, mcuTrim);
-    glassScene.add(mcuChip);
-
-    const hidPackets: THREE.Mesh[] = [];
-    for (let i = 0; i < 4; i++) {
-      const p = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.08, 0.28, 6, 12),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 2.5 })
+      const deskMat = new THREE.Mesh(
+        new THREE.BoxGeometry(24, 0.4, 18),
+        new THREE.MeshStandardMaterial({
+          map: withWood ? maps.woodDesk : maps.feltMat,
+          roughness: withWood ? 0.52 : 0.9,
+        })
       );
-      p.rotation.z = Math.PI / 2;
-      p.position.set(1.2 + i * 0.9, -0.45, 0);
-      glassScene.add(p);
-      hidPackets.push(p);
+      deskMat.position.y = -0.98;
+      deskMat.receiveShadow = true;
+      scene.add(deskMat);
+
+      const woolPad = new THREE.Mesh(
+        new THREE.BoxGeometry(10.2, 0.08, 6.8),
+        new THREE.MeshStandardMaterial({ map: maps.feltMat, roughness: 0.92 })
+      );
+      woolPad.position.y = -0.76;
+      woolPad.receiveShadow = true;
+      scene.add(woolPad);
+    };
+
+    // =========================================================================
+    // 1. SINGLE HERO SWITCH + PCB MCU RIG (Lesson 1 & 5)
+    // =========================================================================
+    const switchScene = new THREE.Scene();
+    const envTex = applyRoomStudioEnvironment(renderer, switchScene);
+    addStudioBackdrop(switchScene, false);
+
+    // Full staggered 60% CNC miniature keyboard (starts wide on desk -> pulls 'A' switch out!)
+    const fullKeyboard = buildFullMiniatureKeyboardRig(maps);
+    fullKeyboard.root.position.set(0, -0.74, 0);
+    switchScene.add(fullKeyboard.root);
+
+    // CNC Gunmetal Anodized Aluminum standalone stand (shown in Lesson 5 / close debounce view)
+    const aluStand = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 0.34, 2.6),
+      new THREE.MeshStandardMaterial({
+        color: 0x3b4252,
+        metalness: 0.85,
+        roughness: 0.24,
+        bumpMap: maps.aluBump,
+        bumpScale: 0.006,
+      })
+    );
+    aluStand.position.y = -0.58;
+    aluStand.castShadow = true;
+    aluStand.receiveShadow = true;
+    switchScene.add(aluStand);
+
+    const heroSwitch = buildHyperSwitch3D({
+      housingMode: "clear-poly",
+      stemColor: 0xe64833,
+      keycapColor: 0xffffff,
+      legend: "A",
+      legendHex: "#111827",
+      accentColor: 0x0ea5e9,
+      maps,
+    });
+    heroSwitch.root.position.y = 0.02;
+    switchScene.add(heroSwitch.root);
+
+    // MCU + PCB trace bridge for Lesson 5
+    const mcuBoard = new THREE.Group();
+    const pcbPlane = new THREE.Mesh(
+      new THREE.BoxGeometry(6.2, 0.14, 2.7),
+      new THREE.MeshStandardMaterial({ map: maps.pcbMap, roughness: 0.38, metalness: 0.15 })
+    );
+    pcbPlane.position.set(1.2, -0.66, 0);
+    pcbPlane.receiveShadow = true;
+    const mcuPkg = new THREE.Mesh(
+      new THREE.BoxGeometry(0.92, 0.14, 0.92),
+      new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.28, metalness: 0.25 })
+    );
+    mcuPkg.position.set(2.55, -0.52, 0);
+    mcuPkg.castShadow = true;
+    mcuBoard.add(pcbPlane, mcuPkg);
+    switchScene.add(mcuBoard);
+
+    const hidPulses: THREE.Mesh[] = [];
+    for (let i = 0; i < 4; i++) {
+      const capsule = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.055, 0.24, 6, 12),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0ea5e9, emissiveIntensity: 2.2 })
+      );
+      capsule.rotation.z = Math.PI / 2;
+      capsule.position.set(1.1 + i * 0.7, -0.46, 0);
+      switchScene.add(capsule);
+      hidPulses.push(capsule);
     }
 
     // =========================================================================
-    // WORLD 2: BRICK TOY BENCH (Warm Oak Desk + Studded Baseplate + 3 ABS Switches)
+    // 2. THREE SWITCH PERSONALITIES BENCH (Lesson 2: Linear / Tactile / Clicky)
     // =========================================================================
-    const brickScene = new THREE.Scene();
-    brickScene.background = new THREE.Color(0xeef2f7);
+    const stemsScene = new THREE.Scene();
+    stemsScene.environment = envTex;
+    stemsScene.environmentIntensity = 0.85;
+    addStudioBackdrop(stemsScene, true);
 
-    const brickHemi = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.85);
-    brickScene.add(brickHemi);
-    const brickSun = new THREE.DirectionalLight(0xfffbeb, 1.85);
-    brickSun.position.set(5, 8, 5);
-    brickSun.castShadow = true;
-    brickSun.shadow.mapSize.set(1024, 1024);
-    brickScene.add(brickSun);
-
-    const oakTex = makeWoodTexture();
-    const oakDesk = new THREE.Mesh(
-      new THREE.BoxGeometry(16, 0.4, 10),
-      new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.65 })
+    const testerTray = new THREE.Mesh(
+      new THREE.BoxGeometry(6.4, 0.32, 2.4),
+      new THREE.MeshStandardMaterial({
+        color: 0x2f3542,
+        metalness: 0.78,
+        roughness: 0.3,
+        bumpMap: maps.aluBump,
+        bumpScale: 0.005,
+      })
     );
-    oakDesk.position.y = -0.95;
-    oakDesk.receiveShadow = true;
-    brickScene.add(oakDesk);
+    testerTray.position.y = -0.58;
+    testerTray.castShadow = true;
+    testerTray.receiveShadow = true;
+    stemsScene.add(testerTray);
 
-    // Matte slate studded baseplate (STYLE.md §2: matte baseplate prevents softbox wash)
-    const baseplate = new THREE.Mesh(
-      new THREE.BoxGeometry(7.2, 0.18, 3.6),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78 })
-    );
-    baseplate.position.set(0, -0.68, 0);
-    baseplate.receiveShadow = true;
-    brickScene.add(baseplate);
-
-    const studGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.08, 16);
-    const studMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.62 });
-    for (let gx = -3.1; gx <= 3.15; gx += 0.62) {
-      for (let gz = -1.35; gz <= 1.38; gz += 0.68) {
-        if (Math.abs(gz) < 0.75 && (Math.abs(gx) < 0.8 || Math.abs(gx - 2.1) < 0.8 || Math.abs(gx + 2.1) < 0.8)) {
-          continue;
-        }
-        const stud = new THREE.Mesh(studGeo, studMat);
-        stud.position.set(gx, -0.56, gz);
-        stud.castShadow = true;
-        stud.receiveShadow = true;
-        brickScene.add(stud);
-      }
-    }
-
-    const brickSpecs: Array<{ x: number; stemColor: number; keycapColor: number; type: "linear" | "tactile" | "clicky" }> = [
-      { x: -2.15, stemColor: 0xc91a09, keycapColor: 0xf8fafc, type: "linear" },
-      { x: 0.0, stemColor: 0xd97706, keycapColor: 0xf2cd37, type: "tactile" },
-      { x: 2.15, stemColor: 0x0055bf, keycapColor: 0x237841, type: "clicky" },
+    const stemSpecs: Array<{ x: number; stem: number; cap: number; legend: string; type: "linear" | "tactile" | "clicky" }> = [
+      { x: -1.9, stem: 0xdc2626, cap: 0xf4f2ec, legend: "LIN", type: "linear" },
+      { x: 0.0, stem: 0xd97706, cap: 0xfaf0ca, legend: "TAC", type: "tactile" },
+      { x: 1.9, stem: 0x0284c7, cap: 0xdbeafe, legend: "CLK", type: "clicky" },
     ];
-    const brickSwitches = brickSpecs.map((spec) => {
-      const sw = buildSwitch3D({
-        mode: "brick",
-        stemColor: spec.stemColor,
-        keycapColor: spec.keycapColor,
-        stemType: spec.type,
-        accentColor: spec.stemColor,
+    const stemSwitches = stemSpecs.map((sp) => {
+      const sw = buildHyperSwitch3D({
+        housingMode: "clear-poly",
+        stemColor: sp.stem,
+        keycapColor: sp.cap,
+        legend: sp.legend,
+        legendHex: "#1E293B",
+        stemType: sp.type,
+        accentColor: sp.stem,
+        maps,
       });
-      sw.root.position.set(spec.x, -0.1, 0);
-      brickScene.add(sw.root);
+      sw.root.position.set(sp.x, -0.02, 0);
+      stemsScene.add(sw.root);
       return sw;
     });
 
     // =========================================================================
-    // WORLD 3: TILT-SHIFT MINIATURE CITY MATRIX (48 deg Oblique Tabletop Grid)
+    // 3. MINIATURE 4x6 KEYBOARD MATRIX + DIODES (Lesson 3)
     // =========================================================================
-    const tiltScene = new THREE.Scene();
-    tiltScene.background = new THREE.Color(0xdbeafe);
+    const matrixScene = new THREE.Scene();
+    matrixScene.environment = envTex;
+    matrixScene.environmentIntensity = 0.85;
+    addStudioBackdrop(matrixScene, true);
 
-    const tiltHemi = new THREE.HemisphereLight(0xffffff, 0x64748b, 0.9);
-    const tiltSun = new THREE.DirectionalLight(0xfffbeb, 2.3);
-    tiltSun.position.set(6, 10, 4);
-    tiltSun.castShadow = true;
-    tiltSun.shadow.mapSize.set(1024, 1024);
-    tiltScene.add(tiltHemi, tiltSun);
-
-    const tiltFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(24, 18),
-      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.72 })
+    const cncFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(9.8, 0.48, 6.7),
+      new THREE.MeshStandardMaterial({
+        color: 0xd4d1c9,
+        metalness: 0.84,
+        roughness: 0.25,
+        bumpMap: maps.aluBump,
+        bumpScale: 0.004,
+      })
     );
-    tiltFloor.rotation.x = -Math.PI / 2;
-    tiltFloor.position.y = -0.78;
-    tiltFloor.receiveShadow = true;
-    tiltScene.add(tiltFloor);
+    cncFrame.position.y = -0.52;
+    cncFrame.castShadow = true;
+    cncFrame.receiveShadow = true;
+    matrixScene.add(cncFrame);
 
-    const kbdCase = new THREE.Mesh(
-      new THREE.BoxGeometry(10.8, 0.42, 7.2),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+    const fr4Board = new THREE.Mesh(
+      new THREE.BoxGeometry(9.2, 0.14, 6.1),
+      new THREE.MeshStandardMaterial({ map: maps.pcbMap, roughness: 0.35, metalness: 0.2 })
     );
-    kbdCase.position.set(0, -0.55, 0);
-    kbdCase.castShadow = true;
-    kbdCase.receiveShadow = true;
-    tiltScene.add(kbdCase);
+    fr4Board.position.y = -0.24;
+    fr4Board.receiveShadow = true;
+    matrixScene.add(fr4Board);
 
-    const tiltSwitches: SwitchRig[] = [];
-    const tiltPalette = [0xf8fafc, 0xf8fafc, 0xff6b6b, 0xfbbf24, 0x38bdf8, 0xf8fafc];
+    const matrixLegends = [
+      ["1", "2", "3", "4", "5", "6"],
+      ["Q", "W", "E", "R", "T", "Y"],
+      ["A", "S", "D", "F", "G", "H"],
+      ["Z", "X", "C", "V", "B", "N"],
+    ];
+    const matrixSwitches: HyperSwitchRig[] = [];
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 6; c++) {
-        const sw = buildSwitch3D({
-          mode: "brick",
-          stemColor: r === 0 ? 0xff4d1a : 0x0284c7,
-          keycapColor: c === 0 && r === 0 ? 0xff4d1a : tiltPalette[(r + c) % tiltPalette.length],
+        const isWasd = (r === 1 && c === 1) || (r === 2 && c <= 2);
+        const sw = buildHyperSwitch3D({
+          housingMode: "smoked",
+          stemColor: isWasd ? 0xe64833 : 0x0284c7,
+          keycapColor: r === 1 && c === 1 ? 0xe64833 : isWasd ? 0x334155 : 0xf4f2ec,
+          legend: matrixLegends[r]?.[c],
+          legendHex: r === 1 && c === 1 || isWasd ? "#FFFFFF" : "#1E293B",
           accentColor: 0x0ea5e9,
+          maps,
         });
         sw.root.scale.setScalar(0.84);
-        sw.root.position.set((c - 2.5) * 1.58, -0.02, (r - 1.5) * 1.58);
-        tiltScene.add(sw.root);
-        tiltSwitches.push(sw);
+        sw.root.position.set((c - 2.5) * 1.44, 0.04, (r - 1.5) * 1.44);
+        matrixScene.add(sw.root);
+        matrixSwitches.push(sw);
       }
     }
 
-    const tiltTracesH: THREE.Mesh[] = [];
+    const rowTraces: THREE.Mesh[] = [];
     for (let r = 0; r < 4; r++) {
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(9.2, 0.05, 0.14),
-        new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0284c7, emissiveIntensity: 0.3 })
+      const trace = new THREE.Mesh(
+        new THREE.BoxGeometry(8.5, 0.04, 0.09),
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 0.3 })
       );
-      m.position.set(0, -0.32, (r - 1.5) * 1.58 + 0.36);
-      tiltScene.add(m);
-      tiltTracesH.push(m);
+      trace.position.set(0, -0.15, (r - 1.5) * 1.44 + 0.34);
+      matrixScene.add(trace);
+      rowTraces.push(trace);
     }
 
-    const tiltTracesV: THREE.Mesh[] = [];
+    const colTraces: THREE.Mesh[] = [];
     for (let c = 0; c < 6; c++) {
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(0.14, 0.05, 5.8),
-        new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0xd97706, emissiveIntensity: 0.25 })
+      const trace = new THREE.Mesh(
+        new THREE.BoxGeometry(0.09, 0.04, 5.2),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0xd97706, emissiveIntensity: 0.3 })
       );
-      m.position.set((c - 2.5) * 1.58 + 0.38, -0.3, 0);
-      tiltScene.add(m);
-      tiltTracesV.push(m);
+      trace.position.set((c - 2.5) * 1.44 + 0.34, -0.14, 0);
+      matrixScene.add(trace);
+      colTraces.push(trace);
     }
 
     // =========================================================================
-    // WORLD 4: MEMPHIS DIORAMA CUTAWAY (#FFFCF6 Warm Ground + #25214A Ink Edges)
+    // 4. 7-LAYER ACOUSTIC CUTAWAY + STABILIZER BAR (Lesson 4)
     // =========================================================================
-    const memphisScene = new THREE.Scene();
-    memphisScene.background = new THREE.Color(0xfffcf6);
+    const cutawayScene = new THREE.Scene();
+    cutawayScene.environment = envTex;
+    cutawayScene.environmentIntensity = 0.85;
+    addStudioBackdrop(cutawayScene, true);
 
-    const memHemi = new THREE.HemisphereLight(0xfffcf6, 0x9f8cc2, 1.15);
-    const memSun = new THREE.DirectionalLight(0xffffff, 1.35);
-    memSun.position.set(5, 9, 4);
-    memSun.castShadow = true;
-    memSun.shadow.mapSize.set(1024, 1024);
-    memphisScene.add(memHemi, memSun);
-
-    const halftoneTex = makeHalftoneFloorTexture("#EAE1EE", "#9F8CC2");
-    const memFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(24, 24),
-      new THREE.MeshStandardMaterial({ map: halftoneTex, roughness: 0.95 })
-    );
-    memFloor.rotation.x = -Math.PI / 2;
-    memFloor.position.y = -1.2;
-    memFloor.receiveShadow = true;
-    memphisScene.add(memFloor);
-
-    const layerDefs = [
-      { name: "CNC Case", color: "#B9A0FF", hex: 0xb9a0ff, h: 0.42, w: 6.8, d: 3.4, yBase: -0.95 },
-      { name: "Case Foam", color: "#5EDFB0", hex: 0x5edfb0, h: 0.16, w: 6.4, d: 3.0, yBase: -0.62 },
-      { name: "Hot-Swap PCB", color: "#2FCB7A", hex: 0x2fcb7a, h: 0.18, w: 6.4, d: 3.0, yBase: -0.42 },
-      { name: "IXPE Switch Pad", color: "#FFD234", hex: 0xffd234, h: 0.1, w: 6.3, d: 2.9, yBase: -0.24 },
-      { name: "Plate Foam", color: "#FF9C6B", hex: 0xff9c6b, h: 0.18, w: 6.3, d: 2.9, yBase: -0.06 },
-      { name: "Switch Plate", color: "#5CC8FF", hex: 0x5cc8ff, h: 0.16, w: 6.4, d: 3.0, yBase: 0.14 },
+    const layerSpecs = [
+      { h: 0.38, yBase: -0.62, mat: new THREE.MeshStandardMaterial({ color: 0xc9c5bc, metalness: 0.85, roughness: 0.25, bumpMap: maps.aluBump, bumpScale: 0.005 }) },
+      { h: 0.14, yBase: -0.38, mat: new THREE.MeshStandardMaterial({ map: maps.foamHatch, roughness: 0.92 }) },
+      { h: 0.14, yBase: -0.22, mat: new THREE.MeshStandardMaterial({ map: maps.pcbMap, roughness: 0.36, metalness: 0.15 }) },
+      { h: 0.08, yBase: -0.08, mat: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.78 }) },
+      { h: 0.14, yBase: 0.06, mat: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.88 }) },
+      { h: 0.13, yBase: 0.22, mat: new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transmission: 0.55, roughness: 0.18, ior: 1.52 }) },
     ];
-
-    const memphisLayers = layerDefs.map((ld) => {
+    const cutawayLayers = layerSpecs.map((ls) => {
       const grp = new THREE.Group();
-      const hatch = makeHatchTexture(ld.color);
-      const mats = [
-        new THREE.MeshToonMaterial({ color: ld.hex }),
-        new THREE.MeshToonMaterial({ color: ld.hex }),
-        new THREE.MeshToonMaterial({ color: ld.hex }),
-        new THREE.MeshToonMaterial({ color: ld.hex }),
-        new THREE.MeshBasicMaterial({ map: hatch }), // front cutaway face hatched!
-        new THREE.MeshToonMaterial({ color: ld.hex }),
-      ];
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(ld.w, ld.h, ld.d), mats);
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(6.8, ls.h, 2.7), ls.mat);
       slab.castShadow = true;
-      addInkEdges(slab, 0x25214a);
+      slab.receiveShadow = true;
       grp.add(slab);
-      grp.position.set(0, ld.yBase, 0);
-      memphisScene.add(grp);
-      return { group: grp, name: ld.name, color: ld.color, yBase: ld.yBase };
+      grp.position.set(0, ls.yBase, 0);
+      cutawayScene.add(grp);
+      return { group: grp, yBase: ls.yBase };
     });
 
-    // Sculpted 6.25u Memphis Spacebar + chrome Stabilizer Wire
-    const memphisSpacebar = new THREE.Group();
-    const spacebarMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(5.1, 0.48, 1.05),
-      new THREE.MeshToonMaterial({ color: 0xff5a5f })
-    );
-    addInkEdges(spacebarMesh, 0x25214a);
-    memphisSpacebar.add(spacebarMesh);
-    memphisSpacebar.position.set(0, 0.65, 0);
-    memphisScene.add(memphisSpacebar);
+    const spacebarGroup = buildSculptedKeycap({
+      legend: "SPACE",
+      color: 0xe64833,
+      legendHex: "#FFFFFF",
+      widthU: 4.5,
+      maps,
+    });
+    spacebarGroup.position.set(0, 0.74, 0);
+    cutawayScene.add(spacebarGroup);
 
-    const memphisWire = new THREE.Group();
-    const barMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.85, roughness: 0.2 });
-    const wireLong = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 4.4, 12), barMat);
-    wireLong.rotation.z = Math.PI / 2;
-    const wireL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.65, 12), barMat);
-    wireL.rotation.x = Math.PI / 2;
-    wireL.position.set(-2.2, 0, 0.32);
-    const wireR = wireL.clone();
-    wireR.position.set(2.2, 0, 0.32);
-    memphisWire.add(wireLong, wireL, wireR);
-    memphisWire.position.set(0, 0.3, -0.45);
-    memphisScene.add(memphisWire);
+    const stabWire = new THREE.Group();
+    const wireMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.95, roughness: 0.12 });
+    const span = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 4.9, 14), wireMat);
+    span.rotation.z = Math.PI / 2;
+    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.65, 14), wireMat);
+    armL.rotation.x = Math.PI / 2;
+    armL.position.set(-2.45, 0, 0.32);
+    const armR = armL.clone();
+    armR.position.set(2.45, 0, 0.32);
+    stabWire.add(span, armL, armR);
+    stabWire.position.set(0, 0.44, -0.45);
+    cutawayScene.add(stabWire);
 
     rigRef.current = {
       renderer,
       camera,
-      glassScene,
-      glassSwitch,
-      mcuChip,
-      hidPackets,
-      brickScene,
-      brickSwitches,
-      tiltScene,
-      tiltSwitches,
-      tiltTracesH,
-      tiltTracesV,
-      memphisScene,
-      memphisLayers,
-      memphisSpacebar,
-      memphisWire,
+      envTex,
+      maps,
+      switchScene,
+      fullKeyboard,
+      heroSwitch,
+      aluStand,
+      mcuBoard,
+      hidPulses,
+      stemsScene,
+      stemSwitches,
+      matrixScene,
+      matrixSwitches,
+      rowTraces,
+      colTraces,
+      cutawayScene,
+      cutawayLayers,
+      spacebarGroup,
+      stabWire,
       dispose: () => {
-        glassEnv.dispose();
-        oakTex.dispose();
-        halftoneTex.dispose();
+        envTex.dispose();
+        maps.dispose();
         renderer.dispose();
       },
     };
@@ -432,312 +425,312 @@ export const MechKbdStageScene: React.FC<Props> = ({
     };
   }, []);
 
-  // Deterministic frame update synced to player clock `t`
+  // Sync camera & realistic animations smoothly to player clock `t` + manual user interactions
   useEffect(() => {
     const rig = rigRef.current;
-    const glCanvas = glCanvasRef.current;
-    const ovCanvas = ovCanvasRef.current;
-    if (!rig || !glCanvas || !ovCanvas || !fontsReady) return;
-    const ov = ovCanvas.getContext("2d");
-    if (!ov) return;
+    if (!rig) return;
 
-    const theme = getThemeForScene(sceneKey);
     const duration = Math.max(4, speechSec);
     const p = clamp(t / duration);
+    const isConceptExplode = sceneKey.includes("parts") || sceneKey.includes("layers") || sceneKey.includes("matrix");
+    const explode01 =
+      explodeOverride !== null
+        ? explodeOverride
+          ? 1
+          : 0
+        : isConceptExplode
+        ? eio(Math.sin(clamp((t - 0.3) / Math.max(3, duration * 0.72)) * Math.PI))
+        : 0;
 
-    ov.clearRect(0, 0, MK_STAGE_W, MK_STAGE_H);
-    let badge = "";
-    let rightReadout: string[] = [];
+    if (mode === "switch" || mode === "debounce") {
+      const isDeb = mode === "debounce";
+      const isHid = sceneKey.includes("hid") || sceneKey.includes("formula");
+      const isHookPull = sceneKey === "mk-1-1-hook";
+      const useFullKbd = mode === "switch";
+      const xray = xrayOverride ?? (sceneKey.includes("actuation") || isDeb);
 
-    if (theme === "glass") {
-      const isParts = sceneKey === "mk-1-1-parts" || sceneKey.includes("recap");
-      const isAct = sceneKey === "mk-1-1-actuation";
-      const isBounce = sceneKey === "mk-5-1-hook";
-      const isHid = sceneKey === "mk-5-1-hid" || sceneKey === "mk-5-1-formula";
-
-      rig.mcuChip.visible = isHid;
-      rig.hidPackets.forEach((pk) => {
-        pk.visible = isHid;
+      rig.fullKeyboard.root.visible = useFullKbd;
+      rig.aluStand.visible = !useFullKbd;
+      rig.mcuBoard.visible = isDeb && isHid;
+      rig.hidPulses.forEach((m) => {
+        m.visible = isDeb && isHid;
       });
 
-      const cycle = (t * 0.68) % 1;
-      const press = Math.sin(clamp((cycle - 0.15) / 0.55) * Math.PI);
-      const explode = isParts ? eio(Math.sin(clamp((t - 0.4) / Math.max(3, duration * 0.65)) * Math.PI)) : 0;
+      const cycle = (t * 0.72) % 1;
+      const autoPress = Math.sin(clamp((cycle - 0.15) / 0.55) * Math.PI);
+      const hk = rig.fullKeyboard.heroLocalPos;
+      const worldHeroX = hk.x;
+      const worldHeroZ = hk.z;
 
-      // Camera choreography per Glass Product grammar
-      if (isBounce) {
-        const camAng = lerp(0.55, 0.85, p);
-        rig.camera.position.set(Math.cos(camAng) * 3.1, 0.45, Math.sin(camAng) * 3.1);
-        rig.camera.lookAt(0.42, -0.05, 0);
-        rig.glassSwitch.setState({
-          travel01: clamp(0.48 + Math.sin(t * 24) * 0.08),
-          explode01: 0,
-          xray: true,
+      if (useFullKbd) {
+        // Phase 1 (0 -> 2.4s): Wide shot of full keyboard typing ripple
+        // Phase 2 (2.4 -> 5.8s): Wire puller grips 'A' key and lifts the switch smoothly UP out of the board while camera zooms in!
+        // Phase 3 (5.8s -> end): Close macro around extracted hovering switch actuating at 2.0 mm!
+        const zoomU = isHookPull ? eio(clamp((t - 2.0) / 3.4)) : 1;
+        const pullU = isHookPull ? eio(clamp((t - 2.4) / 2.6)) : 1;
+        const pullHeight = lerp(-0.36, 1.85, pullU);
+
+        // Hero switch sits flush inside socket at pullU=0, lifts out to hovering height as pullU -> 1
+        rig.heroSwitch.root.position.set(worldHeroX, pullHeight, worldHeroZ);
+        rig.heroSwitch.root.scale.setScalar(0.84);
+
+        // Wire puller descends briefly during extract (t ~ 2.1 -> 4.6) then retracts
+        const pullerShow = isHookPull && t >= 1.9 && t <= 5.4;
+        rig.fullKeyboard.pullerClaw.visible = pullerShow;
+        if (pullerShow) {
+          const clampIn = t < 2.6 ? eo((t - 1.9) / 0.7) : 1;
+          const liftAway = t > 4.4 ? eio((t - 4.4) / 1.0) : 0;
+          rig.fullKeyboard.pullerClaw.position.set(
+            hk.x,
+            pullHeight + 0.96 + (1 - clampIn) * 2.4 + liftAway * 3.2,
+            hk.z
+          );
+        }
+
+        rig.fullKeyboard.setTypingRipple(t, pullU);
+
+        // Smooth camera dolly from Full Keyboard Wide Overview -> Extreme Macro on extracted 'A' switch!
+        const widePos = new THREE.Vector3(
+          lerp(-2.5, 2.2, p) + orbitOffset.yaw * 5,
+          clamp(8.8 + orbitOffset.pitch * 4, 3.0, 14.0),
+          14.8
+        );
+        const wideTarget = new THREE.Vector3(0, -0.35, 0.2);
+
+        const macroOrbit = lerp(-0.48, 0.68, clamp((t - 4.8) / Math.max(4, duration - 4.8))) + orbitOffset.yaw;
+        const macroPitch = clamp(0.32 + orbitOffset.pitch, -0.1, 1.1);
+        const macroDist = sceneKey.includes("actuation") ? 3.55 : 4.4 + explode01 * 0.95;
+        const macroTarget = new THREE.Vector3(worldHeroX, pullHeight + 0.12 + explode01 * 0.4, worldHeroZ);
+        const macroPos = new THREE.Vector3(
+          macroTarget.x + Math.sin(macroOrbit) * Math.cos(macroPitch) * macroDist,
+          macroTarget.y + Math.sin(macroPitch) * macroDist + 0.25,
+          macroTarget.z + Math.cos(macroOrbit) * Math.cos(macroPitch) * macroDist
+        );
+
+        rig.camera.position.lerpVectors(widePos, macroPos, zoomU);
+        const lookPt = new THREE.Vector3().lerpVectors(wideTarget, macroTarget, zoomU);
+        rig.camera.lookAt(lookPt);
+
+        // Wait until switch is pulled out before internal press cycling (or manual press anytime!)
+        const hookPress = isHookPull && t < 5.6 ? 0 : autoPress;
+        const travel01 = manualPress ? 1.0 : explode01 > 0.2 ? 0 : hookPress;
+
+        // Auto-peel keycap & top shell slightly after extract on hook so learner sees the inside mechanism!
+        const postExtractReveal = isHookPull ? eo(clamp((t - 5.4) / 1.2)) * 0.42 : 0;
+
+        rig.heroSwitch.setState({
+          travel01,
+          explode01: Math.max(explode01, postExtractReveal),
+          xray,
           actuatedPulse: t,
-          showKeycap: false,
+          showKeycap: !xray,
+          chatterAmplitude: 0,
         });
-        badge = "MACRO · CH3 CONTACT BOUNCE";
-        rightReadout = [
-          "RAW LEAF VOLTAGE (2-5 ms chatter)",
-          "0 -> 1 -> 0 -> 1 -> 0 -> 1",
-          "FIRMWARE DEBOUNCE: WAITING 5.0 ms",
-        ];
-      } else if (isHid) {
-        rig.camera.position.set(lerp(1.2, 2.2, p), 2.15, lerp(5.4, 4.9, p));
-        rig.camera.lookAt(0.95, -0.22, 0);
-        rig.glassSwitch.setState({
-          travel01: press,
-          explode01: 0,
-          xray: false,
-          actuatedPulse: t,
-        });
-        rig.hidPackets.forEach((pk, idx) => {
-          const flow = ((t * 1.6 + idx * 0.25) % 1);
-          pk.position.x = lerp(0.6, 3.6, flow);
-          pk.scale.setScalar(press > 0.35 ? 1.15 : 0.72);
-        });
-        badge = "POLLING: 1000 Hz (1.0 ms)";
-        rightReadout = [
-          "USB HID REPORT · 8 BYTES",
-          "[ MOD: 0x00 | KEY: 0x04 'A' ]",
-          press >= 0.5 ? "STATE: PRESSED -> SENT" : "STATE: IDLE SCANNING",
-        ];
+
+        const mm = (travel01 * 4.0).toFixed(1);
+        setLiveMetric(
+          isHookPull && t < 2.3
+            ? "Full 60% ANSI Mechanical Keyboard"
+            : isHookPull && t < 5.5
+            ? "Pulling Key 'A' Switch Out of Hot-Swap Socket..."
+            : `${mm} mm · ${travel01 >= 0.5 ? "Circuit Closed" : "Circuit Open"}`
+        );
       } else {
-        const orbit = lerp(-0.55, 0.75, p) + Math.sin(t * 0.4) * 0.12;
-        const dist = isAct ? 3.8 : lerp(5.4, 4.5, eo(clamp(t / 2.5)));
-        rig.camera.position.set(Math.sin(orbit) * dist, isParts ? 2.1 : 1.55, Math.cos(orbit) * dist);
-        rig.camera.lookAt(0, isParts ? 0.35 : 0.18, 0);
-        rig.glassSwitch.setState({
-          travel01: isParts ? 0 : press,
-          explode01: explode,
-          xray: isAct,
+        // Lesson 5 standalone close-up switch + PCB MCU
+        rig.heroSwitch.root.position.set(0, 0.02, 0);
+        rig.heroSwitch.root.scale.setScalar(1);
+        const travel01 = manualPress ? 1.0 : explode01 > 0.2 ? 0 : autoPress;
+
+        const baseYaw = lerp(-0.55, 0.72, p) + orbitOffset.yaw;
+        const basePitch = clamp(0.38 + orbitOffset.pitch, -0.1, 1.15);
+        const dist = !isHid ? 4.0 : 5.2 + explode01 * 1.1;
+
+        rig.camera.position.set(
+          Math.sin(baseYaw) * Math.cos(basePitch) * dist + (isHid ? 0.9 : 0),
+          Math.sin(basePitch) * dist + 0.35,
+          Math.cos(baseYaw) * Math.cos(basePitch) * dist
+        );
+        rig.camera.lookAt(isHid ? 0.9 : 0, explode01 * 0.45, 0);
+
+        rig.heroSwitch.setState({
+          travel01,
+          explode01,
+          xray,
           actuatedPulse: t,
+          showKeycap: !xray,
+          chatterAmplitude: !isHid ? 0.09 : 0,
         });
-        const mm = (press * 4.0).toFixed(2);
-        badge = `TRAVEL ${mm} mm · ACTUATION 2.00 mm`;
-        rightReadout = isParts
-          ? ["1. KEYCAP SHELL", "2. TOP HOUSING", "3. CROSS STEM", "4. COIL SPRING", "5. GOLD CONTACT LEAF", "6. LED LIGHT PIPE"]
-          : [`STROKE: ${mm} / 4.00 mm`, press >= 0.5 ? "CONTACT: CLOSED (CIRCUIT ON)" : "CONTACT: OPEN"];
+
+        if (isHid) {
+          rig.hidPulses.forEach((m, i) => {
+            const u = (t * 1.5 + i * 0.25) % 1;
+            m.position.x = lerp(0.85, 3.6, u);
+          });
+        }
+
+        const mm = (travel01 * 4.0).toFixed(1);
+        setLiveMetric(
+          !isHid
+            ? "Bounce: 3 ms -> Debounced 5 ms"
+            : `${mm} mm · ${travel01 >= 0.5 ? "Circuit Closed" : "Circuit Open"}`
+        );
       }
 
-      rig.renderer.render(rig.glassScene, rig.camera);
-    } else if (theme === "brick") {
-      // 12 fps stepped character/brick animation + silky 60 fps camera (STYLE.md §5)
-      const stepped = stepFps(t, 12);
-      const camX = lerp(-0.7, 0.7, Math.sin(p * Math.PI * 0.85));
-      const isStemMacro = sceneKey.includes("stems") || sceneKey.includes("compare");
-      rig.camera.position.set(camX, isStemMacro ? 1.8 : 2.65, isStemMacro ? 5.6 : 6.9);
+      rig.renderer.render(rig.switchScene, rig.camera);
+    } else if (mode === "stems") {
+      const xray = xrayOverride ?? sceneKey.includes("stems");
+      const baseYaw = lerp(-0.32, 0.34, p) + orbitOffset.yaw;
+      const basePitch = clamp(0.36 + orbitOffset.pitch, -0.05, 1.1);
+      const dist = xray ? 5.6 : 6.7;
+      rig.camera.position.set(Math.sin(baseYaw) * dist, Math.sin(basePitch) * dist + 0.2, Math.cos(baseYaw) * dist);
       rig.camera.lookAt(0, 0.15, 0);
 
-      rig.brickSwitches.forEach((sw, idx) => {
-        const flyIn = backOut(seg(stepped, idx * 0.28, idx * 0.28 + 0.55));
-        sw.root.position.y = lerp(3.4, -0.1, flyIn);
-        const phase = ((stepped * 0.75 + idx * 0.33) % 1);
-        const press = phase < 0.45 ? Math.sin((phase / 0.45) * Math.PI) : 0;
+      const types: Array<"linear" | "tactile" | "clicky"> = ["linear", "tactile", "clicky"];
+      rig.stemSwitches.forEach((sw, idx) => {
+        const phase = (t * 0.78 + idx * 0.33) % 1;
+        const autoP = phase < 0.45 ? Math.sin((phase / 0.45) * Math.PI) : 0;
         sw.setState({
-          travel01: press,
-          explode01: 0,
-          xray: isStemMacro,
-          showKeycap: !isStemMacro,
-          stemType: idx === 0 ? "linear" : idx === 1 ? "tactile" : "clicky",
-          actuatedPulse: stepped,
+          travel01: manualPress ? 1 : autoP,
+          explode01,
+          xray,
+          showKeycap: !xray,
+          stemType: types[idx],
+          actuatedPulse: t,
         });
       });
 
-      rig.renderer.render(rig.brickScene, rig.camera);
-      badge = "12 FPS STOP-MOTION · ABS CLEARCOAT";
-      rightReadout = [
-        "RED LINEAR: SMOOTH 45 gf",
-        "AMBER TACTILE: BUMP AT 2.0 mm",
-        "BLUE CLICKY: SNAP JACKET 60 gf",
-      ];
-    } else if (theme === "tilt") {
-      // High oblique 48 deg miniature keyboard city + crisp screen-space Tilt-Shift Bokeh band
-      const stepped = stepFps(t, 8);
-      const orbit = lerp(-0.28, 0.24, p);
-      rig.camera.position.set(Math.sin(orbit) * 3.8, 7.8, 7.6);
-      rig.camera.lookAt(0, -0.2, 0.2);
+      setLiveMetric(manualPress ? "4.0 mm · Bottomed Out" : "45 / 55 / 60 gf");
+      rig.renderer.render(rig.stemsScene, rig.camera);
+    } else if (mode === "matrix") {
+      const xray = xrayOverride ?? sceneKey.includes("matrix");
+      const baseYaw = lerp(-0.24, 0.24, p) + orbitOffset.yaw;
+      const basePitch = clamp(0.76 + orbitOffset.pitch, 0.15, 1.25);
+      const dist = 9.4;
+      rig.camera.position.set(Math.sin(baseYaw) * Math.cos(basePitch) * dist, Math.sin(basePitch) * dist, Math.cos(baseYaw) * Math.cos(basePitch) * dist);
+      rig.camera.lookAt(0, -0.1, 0.15);
 
-      const isMatrix = sceneKey.includes("matrix") || sceneKey.includes("nkro");
-      const activeRow = Math.floor((t * 1.4) % 4);
-
-      rig.tiltSwitches.forEach((sw, idx) => {
+      const scanRow = Math.floor((t * 1.45) % 4);
+      const scanCol = Math.floor((t * 2.9) % 6);
+      rig.matrixSwitches.forEach((sw, idx) => {
         const r = Math.floor(idx / 6);
         const c = idx % 6;
-        const ripple = Math.max(0, Math.sin(stepped * 6.0 - c * 0.55 - r * 0.8));
+        const wave = Math.max(0, Math.sin(t * 5.2 - c * 0.45));
         sw.setState({
-          travel01: r === activeRow ? ripple * 0.9 : 0,
-          explode01: isMatrix ? 0.55 : 0,
-          showKeycap: !isMatrix,
-          showDiode: isMatrix,
+          travel01: manualPress ? 0.9 : r === scanRow ? wave * 0.9 : 0,
+          explode01: explode01 * 0.5,
+          xray,
+          showKeycap: !xray,
+          showDiode: xray,
           actuatedPulse: t,
         });
       });
 
-      rig.tiltTracesH.forEach((mesh, r) => {
-        const mat = mesh.material as THREE.MeshStandardMaterial;
-        mat.emissiveIntensity = r === activeRow ? 2.6 : 0.25;
+      rig.rowTraces.forEach((tr, r) => {
+        (tr.material as THREE.MeshStandardMaterial).emissiveIntensity = r === scanRow ? 2.8 : 0.25;
       });
-      rig.tiltTracesV.forEach((mesh, c) => {
-        const mat = mesh.material as THREE.MeshStandardMaterial;
-        mat.emissiveIntensity = c === Math.floor((t * 2.5) % 6) ? 2.2 : 0.25;
+      rig.colTraces.forEach((tr, c) => {
+        (tr.material as THREE.MeshStandardMaterial).emissiveIntensity = c === scanCol ? 2.2 : 0.25;
       });
 
-      rig.renderer.render(rig.tiltScene, rig.camera);
-
-      // Authentic Tilt-Shift Post-Process Blur Band onto overlay behind HUD!
-      if (!blurBufferRef.current && typeof document !== "undefined") {
-        const buf = document.createElement("canvas");
-        buf.width = MK_STAGE_W / 2;
-        buf.height = MK_STAGE_H / 2;
-        blurBufferRef.current = buf;
-      }
-      const bCanvas = blurBufferRef.current;
-      if (bCanvas) {
-        const bg = bCanvas.getContext("2d")!;
-        bg.filter = "blur(7px) saturate(1.22)";
-        bg.drawImage(glCanvas, 0, 0, bCanvas.width, bCanvas.height);
-
-        const sharpY = MK_STAGE_H * (0.44 + Math.sin(t * 0.6) * 0.08);
-        const halfBand = 155;
-
-        // Paint blurred upper & lower bokeh bands over top/bottom of gl output
-        ov.save();
-        const topGrad = ov.createLinearGradient(0, 0, 0, sharpY);
-        topGrad.addColorStop(0, "rgba(255,255,255,0.92)");
-        topGrad.addColorStop(clamp((sharpY - halfBand) / sharpY), "rgba(255,255,255,0.75)");
-        topGrad.addColorStop(1, "rgba(255,255,255,0)");
-        ov.globalAlpha = 0.85;
-        ov.beginPath();
-        ov.rect(0, 0, MK_STAGE_W, Math.max(0, sharpY - halfBand * 0.5));
-        ov.clip();
-        ov.drawImage(bCanvas, 0, 0, MK_STAGE_W, MK_STAGE_H);
-        ov.restore();
-
-        ov.save();
-        ov.globalAlpha = 0.85;
-        ov.beginPath();
-        ov.rect(0, sharpY + halfBand * 0.7, MK_STAGE_W, MK_STAGE_H);
-        ov.clip();
-        ov.drawImage(bCanvas, 0, 0, MK_STAGE_W, MK_STAGE_H);
-        ov.restore();
-      }
-      badge = "x24 TIME-LAPSE · MATRIX SCAN (6+18 = 24 PINS)";
-      rightReadout = [
-        `ACTIVE SCAN ROW: R${activeRow}`,
-        isMatrix ? "1N4148 DIODES: BLOCK BACKFLOW" : "108 KEYS -> ONLY 24 MCU WIRES",
-        "ROLLOVER: NKRO SAFE",
-      ];
+      setLiveMetric(`Row ${scanRow} × Col ${scanCol} · 1N4148 Diode Safe`);
+      rig.renderer.render(rig.matrixScene, rig.camera);
     } else {
-      // WORLD 4: MEMPHIS DIORAMA CUTAWAY
-      const camAng = lerp(-0.35, 0.35, p);
-      rig.camera.position.set(Math.sin(camAng) * 7.8, 3.8, 7.8);
+      // Cutaway + Stabilizers
+      const baseYaw = lerp(-0.34, 0.34, p) + orbitOffset.yaw;
+      const basePitch = clamp(0.42 + orbitOffset.pitch, 0.05, 1.15);
+      const dist = 7.4;
+      rig.camera.position.set(Math.sin(baseYaw) * Math.cos(basePitch) * dist, Math.sin(basePitch) * dist + 0.35, Math.cos(baseYaw) * Math.cos(basePitch) * dist);
       rig.camera.lookAt(0, 0.15, 0);
 
-      const spread = eio(Math.sin(clamp((t - 0.3) / Math.max(3, duration * 0.7)) * Math.PI));
-      rig.memphisLayers.forEach((layer, idx) => {
-        layer.group.position.y = layer.yBase + idx * spread * 0.34 - spread * 0.55;
+      rig.cutawayLayers.forEach((layer, idx) => {
+        layer.group.position.y = layer.yBase + idx * explode01 * 0.32 - explode01 * 0.48;
       });
-      const press = Math.sin(t * 2.8) * 0.5 + 0.5;
-      const spaceDrop = press > 0.65 ? -0.18 : 0;
-      rig.memphisSpacebar.position.y = 0.65 + spread * 1.45 + spaceDrop * (1 - spread);
-      rig.memphisWire.position.y = 0.3 + spread * 1.15 + spaceDrop * (1 - spread);
+      const sbDrop = manualPress ? -0.22 : -Math.max(0, Math.sin(t * 2.6)) * 0.14;
+      rig.spacebarGroup.position.y = 0.74 + explode01 * 1.45 + sbDrop * (1 - explode01);
+      rig.stabWire.position.y = 0.44 + explode01 * 1.12 + sbDrop * (1 - explode01);
 
-      rig.renderer.render(rig.memphisScene, rig.camera);
-
-      // Memphis Organic Warm-Paper Outer Frame (#FFFCF6)
-      ov.save();
-      ov.strokeStyle = "#FFFCF6";
-      ov.lineWidth = 44;
-      roundRectPath(ov, 18, 18, MK_STAGE_W - 36, MK_STAGE_H - 36, 46);
-      ov.stroke();
-      ov.strokeStyle = "#25214A";
-      ov.lineWidth = 3;
-      roundRectPath(ov, 42, 42, MK_STAGE_W - 84, MK_STAGE_H - 84, 34);
-      ov.stroke();
-      ov.restore();
-
-      badge = "7-LAYER CUTAWAY · SECTION HATCHING";
-      rightReadout = [
-        "1. CNC ALUMINUM CASE",
-        "2. PORON CASE & PLATE FOAM",
-        "3. HOT-SWAP PCB + IXPE PAD",
-        "4. TORSION WIRE STABILIZER",
-      ];
+      setLiveMetric(explode01 > 0.2 ? "7 Acoustic Layers Separated" : "6.25u Stabilizer Balanced");
+      rig.renderer.render(rig.cutawayScene, rig.camera);
     }
+  }, [sceneKey, mode, t, speechSec, explodeOverride, xrayOverride, manualPress, orbitOffset]);
 
-    // Crisp HUD Headline + Eyebrow Card (top-left, clear of center 3D hero)
-    ov.save();
-    const cardAlpha = eo(clamp(t / 0.45));
-    ov.globalAlpha = cardAlpha;
-    const isLight = theme === "memphis";
-    ov.fillStyle = isLight ? "rgba(255, 252, 246, 0.92)" : theme === "brick" ? "rgba(27, 42, 52, 0.88)" : "rgba(9, 14, 28, 0.8)";
-    roundRectPath(ov, 54, 46, 760, 148, 18);
-    ov.fill();
-    ov.strokeStyle = isLight ? "#25214A" : "rgba(255, 255, 255, 0.2)";
-    ov.lineWidth = isLight ? 2.5 : 1.5;
-    ov.stroke();
-
-    ov.font = `700 15px ${MK_FONT.mono}`;
-    ov.fillStyle = isLight ? "#2F5BFF" : theme === "brick" ? "#F2CD37" : "#38BDF8";
-    ov.textAlign = "left";
-    ov.textBaseline = "top";
-    ov.fillText(eyebrow.toUpperCase(), 78, 66);
-
-    ov.font = `700 32px ${theme === "brick" || theme === "memphis" ? MK_FONT.toy : MK_FONT.sans}`;
-    ov.fillStyle = isLight ? "#25214A" : "#F8FAFC";
-    ov.fillText(headline, 78, 92, 710);
-
-    ov.font = `400 18px ${MK_FONT.sans}`;
-    ov.fillStyle = isLight ? "#475569" : "#CBD5E1";
-    ov.fillText(sub, 78, 138, 710);
-    ov.restore();
-
-    // Right-hand telemetry/callout stack
-    if (rightReadout.length > 0) {
-      ov.save();
-      ov.font = `600 16px ${MK_FONT.mono}`;
-      const rw = 420;
-      const rh = rightReadout.length * 30 + 30;
-      const rx = MK_STAGE_W - rw - 54;
-      const ry = 76;
-      ov.fillStyle = isLight ? "rgba(255, 252, 246, 0.92)" : "rgba(10, 16, 30, 0.78)";
-      roundRectPath(ov, rx, ry, rw, rh, 14);
-      ov.fill();
-      ov.strokeStyle = isLight ? "#25214A" : "rgba(56, 189, 248, 0.35)";
-      ov.lineWidth = 1.6;
-      ov.stroke();
-      rightReadout.forEach((line, i) => {
-        ov.fillStyle = isLight ? "#25214A" : i === 0 ? "#38BDF8" : "#E2E8F0";
-        ov.fillText(line, rx + 20, ry + 26 + i * 30, rw - 36);
-      });
-      ov.restore();
-    }
-
-    // Active subtitle sentence synced to `t`
-    const sIdx = sentences.length > 0 ? Math.min(sentences.length - 1, Math.floor((t / duration) * sentences.length)) : -1;
-    const capText = (sIdx >= 0 ? sentences[sIdx] : narration) ?? narration;
-    drawHudSubtitle(ov, capText, theme, eo(clamp(t / 0.35)), badge);
-  }, [sceneKey, headline, eyebrow, sub, narration, sentences, t, speechSec, fontsReady]);
+  const handlePress = () => {
+    setManualPress(true);
+    playMechanicalSwitchSound(mode === "stems" ? "clicky" : mode === "cutaway" ? "thock" : "linear");
+  };
 
   return (
     <div
       data-testid={`mech-kbd-stage-${sceneKey}`}
-      className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#04070F]"
+      data-no-stage-pause="true"
+      className="relative h-full w-full overflow-hidden bg-[#141720]"
     >
-      <div className="relative aspect-video max-h-full w-full max-w-full overflow-hidden shadow-2xl">
-        <canvas
-          ref={glCanvasRef}
-          width={MK_STAGE_W}
-          height={MK_STAGE_H}
-          className="h-full w-full block object-contain"
-        />
-        <canvas
-          ref={ovCanvasRef}
-          width={MK_STAGE_W}
-          height={MK_STAGE_H}
-          className="pointer-events-none absolute inset-0 h-full w-full block object-contain"
-        />
+      <canvas
+        ref={canvasRef}
+        width={1280}
+        height={720}
+        onPointerDown={(e) => {
+          dragRef.current = { x: e.clientX, y: e.clientY, moved: false };
+        }}
+        onPointerMove={(e) => {
+          if (!dragRef.current) return;
+          const dx = e.clientX - dragRef.current.x;
+          const dy = e.clientY - dragRef.current.y;
+          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragRef.current.moved = true;
+          dragRef.current.x = e.clientX;
+          dragRef.current.y = e.clientY;
+          setOrbitOffset((prev) => ({
+            yaw: prev.yaw - dx * 0.008,
+            pitch: clamp(prev.pitch + dy * 0.007, -0.45, 0.75),
+          }));
+        }}
+        onPointerUp={() => {
+          if (dragRef.current && !dragRef.current.moved) {
+            handlePress();
+            setTimeout(() => setManualPress(false), 180);
+          }
+          dragRef.current = null;
+        }}
+        onPointerLeave={() => {
+          dragRef.current = null;
+        }}
+        className="h-full w-full cursor-grab object-cover active:cursor-grabbing"
+      />
+
+      {/* Compact Floating 3D Toolbar (zero nested card/container!) */}
+      <div className="absolute right-5 top-5 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onPointerDown={handlePress}
+          onPointerUp={() => setManualPress(false)}
+          onPointerLeave={() => setManualPress(false)}
+          className="rounded-xl bg-[#FF4D1A] px-3.5 py-2 text-xs font-bold text-white shadow-lg transition hover:bg-[#FF6336] active:scale-95"
+        >
+          Press Switch
+        </button>
+        <button
+          type="button"
+          onClick={() => setExplodeOverride((v) => !(v ?? false))}
+          className={`rounded-xl px-3.5 py-2 text-xs font-bold shadow-lg transition ${
+            explodeOverride ? "bg-[#38BDF8] text-[#090D16]" : "bg-white/95 text-[#111827] hover:bg-white"
+          }`}
+        >
+          Explode Parts
+        </button>
+        <button
+          type="button"
+          onClick={() => setXrayOverride((v) => !(v ?? false))}
+          className={`rounded-xl px-3.5 py-2 text-xs font-bold shadow-lg transition ${
+            xrayOverride ? "bg-emerald-400 text-[#090D16]" : "bg-white/95 text-[#111827] hover:bg-white"
+          }`}
+        >
+          X-Ray Shell
+        </button>
+      </div>
+
+      {/* Single High-Contrast Live Readout Badge */}
+      <div className="pointer-events-none absolute bottom-5 left-5 rounded-xl bg-white/95 px-3.5 py-1.5 font-mono text-xs font-bold text-[#111827] shadow-lg">
+        {liveMetric}
       </div>
     </div>
   );

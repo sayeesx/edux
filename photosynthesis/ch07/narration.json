@@ -1,0 +1,54 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {"id": "a1", "text": "The light reaction has handed us two fresh tools, A T P and N A D P H, drifting out into the chloroplast stroma."},
+    {"id": "a2", "text": "Now begins the biosynthetic phase, using A T P and N A D P H with C O 2 and water to build sugar."},
+    {"id": "a3", "text": "Right after World War Two, Melvin Calvin fed green algae radioactive carbon fourteen, and traced where the carbon went first."},
+    {"id": "a4", "text": "Within seconds, the very first stable product appeared, a three carbon organic acid called three phosphoglyceric acid, or three P G A."},
+    {"id": "a5", "text": "Here is the detective puzzle Calvin faced. C O 2 brings one carbon, and the first product has three carbons. How many carbons did scientists expect the acceptor molecule to have?"},
+    {"id": "p_two", "text": "Two carbons is the exact logical guess scientists made, because two plus one equals three. And yet, when they searched the leaf, no two carbon acceptor existed. Wait for the twist."},
+    {"id": "p_five", "text": "You already know the plot twist. Scientists first spent years hunting for a two carbon molecule before discovering a five carbon sugar that splits in half."},
+    {"id": "p_three", "text": "If a three carbon molecule joined one C O 2, you would expect a four carbon product. Scientists actually guessed two carbons first, and got a big surprise."},
+    {"id": "p_six", "text": "Six carbons is the finished glucose at the very end. Scientists initially guessed a tiny two carbon acceptor, and were completely surprised by what they found."},
+
+    {"id": "b1", "text": "Scientists spent years searching for a two carbon acceptor. Believe it or not, the real primary acceptor turned out to be a five carbon ketose sugar, ribulose bisphosphate, or R u B P."},
+    {"id": "b2", "text": "Do the carbon maths. Five carbons in R u B P, plus one carbon from C O 2, makes six, which immediately splits into two molecules of three carbon three P G A."},
+    {"id": "b3", "text": "Later, scientists found another group of plants where the first stable product has four carbons, oxaloacetic acid, or O A A. That gave us two names, C three plants and C four plants."},
+    {"id": "b4", "text": "Keep one rule clear, though. The Calvin pathway runs in every photosynthetic plant, whether C three or C four, whenever sugar is actually made."},
+
+    {"id": "w_in", "text": "Let us walk around the Calvin cycle wheel in three clean stages, carboxylation, reduction, and regeneration."},
+    {"id": "st1", "text": "Stage one is carboxylation, the most crucial step. The enzyme RuBisCO joins C O 2 and water to five carbon R u B P, forming two molecules of three P G A."},
+    {"id": "st2", "text": "Stage two is reduction, turning acid into triose carbohydrate. Every C O 2 fixed spends two A T P for phosphorylation and two N A D P H for reduction."},
+    {"id": "st3", "text": "Stage three is regeneration. So the cycle never stalls, five carbon R u B P must be rebuilt, spending one more A T P for phosphorylation."},
+    {"id": "st4", "text": "Put the stages of one turn of the Calvin cycle in order before we crank the wheel for glucose."},
+    {"id": "ord_ok", "text": "Cleanly ordered. RuBisCO fixes C O 2 into two molecules of three P G A, two A T P and two N A D P H reduce it to sugar, and one A T P regenerates R u B P."},
+    {"id": "ord_retry", "text": "Follow the three C's and R's around the wheel. Carboxylation makes three P G A first, then reduction makes sugar, and regeneration rebuilds R u B P last."},
+
+    {"id": "g1", "text": "Now count the cost of a single turn. Fixing one C O 2 spends two A T P in reduction plus one A T P in regeneration. That is three A T P and two N A D P H per C O 2."},
+    {"id": "g2", "text": "Because one C O 2 brings only one net carbon, building one six carbon glucose molecule takes six full turns of the wheel."},
+    {"id": "g3", "text": "Crank the Calvin wheel through all six turns yourself, and watch the chalk ledger and the glucose ring fill up."},
+    {"id": "t_turn1", "text": "One C O 2 fixed. Three A T P and two N A D P H spent, and one carbon banked toward glucose."},
+    {"id": "t_turn3", "text": "Halfway there at three turns. That is a three carbon triose, nine A T P, and six N A D P H."},
+    {"id": "t_done", "text": "Six turns complete, and one full glucose molecule is built. Look at the total bill, six C O 2, eighteen A T P, and twelve N A D P H."},
+
+    {"id": "c0", "text": "Three N C E R T check questions to test your numbers."},
+    {"id": "q1_ok", "text": "Yes. The primary C O 2 acceptor in the Calvin cycle is the five carbon ketose sugar ribulose bisphosphate, R u B P."},
+    {"id": "q1_2c", "text": "Scientists originally guessed a two carbon molecule, remember, before proving the acceptor is five carbon R u B P."},
+    {"id": "q1_pga", "text": "Three P G A is the first stable three carbon product formed after fixation, not the acceptor waiting for C O 2."},
+    {"id": "q1_pep", "text": "Three carbon P E P acts in the C four pathway, which we meet next lesson. In the Calvin cycle itself, five carbon R u B P accepts C O 2."},
+    {"id": "q2_ok", "text": "Right. Fixing one molecule of C O 2 requires three A T P and two N A D P H, two A T P in reduction and one A T P in regeneration."},
+    {"id": "q2_22", "text": "Two A T P and two N A D P H only cover the reduction step. Do not forget the extra one A T P needed to regenerate R u B P."},
+    {"id": "q2_18", "text": "Eighteen A T P and twelve N A D P H is the total for six turns to make a whole glucose. Read carefully, this asks for just one C O 2."},
+    {"id": "q2_swap", "text": "You swapped A T P and N A D P H. Regeneration uses an extra A T P, so A T P is three and N A D P H is two."},
+    {"id": "q3_ok", "text": "Spot on. Six turns fix six C O 2, spending six times three equals eighteen A T P, and six times two equals twelve N A D P H for one glucose."},
+    {"id": "q3_1turn", "text": "One turn only fixes a single carbon atom from C O 2. Building six carbon glucose takes six turns."},
+    {"id": "q3_12atp", "text": "Twelve A T P forgets the six A T P spent on R u B P regeneration across the six turns. Multiply three A T P by six."},
+    {"id": "q3_3turn", "text": "Three turns only net three carbons, half a glucose. Double it to six turns."},
+    {"id": "reveal", "text": "Let me show you the answer, and then we'll keep going."},
+
+    {"id": "w1", "text": "Here is the complete Calvin balance sheet. Six C O 2, eighteen A T P, and twelve N A D P H go in. One glucose, eighteen A D P, and twelve N A D P plus come out."},
+    {"id": "w2", "text": "Next time, we will see what happens on hot, bright days when RuBisCO makes a costly mistake, and how C four plants evolved Kranz anatomy to beat it."}
+  ]
+}

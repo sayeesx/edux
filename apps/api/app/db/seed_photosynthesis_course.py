@@ -99,6 +99,7 @@ def archive_legacy_courses(
             or "digestion" in title_l
             or "motion and time" in title_l
             or "mechanical keyboard" in title_l
+            or "moon" in title_l
         )
         if not is_preserved and co.status != "archived":
             co.status = "archived"
@@ -111,6 +112,7 @@ def archive_legacy_courses(
             or slug_l.startswith("human-digestion-")
             or slug_l.startswith("motion-time-")
             or slug_l.startswith("mech-kbd-")
+            or slug_l.startswith("moon-")
         ):
             continue
         is_legacy_course = les.course_id != active_course_id
@@ -1644,9 +1646,8 @@ def seed_photosynthesis_course(db: Session) -> Course:
         course = db.scalar(select(Course).where(Course.title_en == PHOTOSYNTHESIS_COURSE_TITLE_EN))
 
     course_desc = (
-        "NCERT Unit 4 · Chapter 11 — Master all 10 sections from Priestley's bell jar and chloroplast "
-        "ultrastructure to the Z-scheme, chemiosmosis, Calvin cycle, C4 Kranz pathway, photorespiration, "
-        "and Blackman's Law with hyperrealistic 3D specimens and interactive animations."
+        "All 10 NCERT Class 11 Photosynthesis lessons rebuilt as interactive HTML-video classrooms with Ms. Asha: "
+        "chalkboard drawings synced word-for-word, hands-on experiments, Z-scheme & Calvin cycle labs, Kranz anatomy, and guided hints."
     )
     if not course:
         course = Course(
@@ -1762,9 +1763,11 @@ def seed_photosynthesis_course(db: Session) -> Course:
         desired_keys = set()
         quiz_scene_id = None
 
+        interactive_url = f"/interactive/photosynthesis/ch{order_idx:02d}/index.html"
         for s_idx, sc_bp in enumerate(bp["scenes"]):
             skey = sc_bp["scene_key"]
             desired_keys.add(skey)
+            scene_content = {**sc_bp.get("content", {}), "interactive_html_url": interactive_url}
             sc = existing_scenes.get(skey)
             if not sc:
                 sc = Scene(
@@ -1776,7 +1779,7 @@ def seed_photosynthesis_course(db: Session) -> Course:
                     title=sc_bp["title"],
                     learning_objective=sc_bp["learning_objective"],
                     narration_text=sc_bp["narration_text"],
-                    content_json=sc_bp.get("content", {}),
+                    content_json=scene_content,
                     teacher_instructions_json=sc_bp.get("teacher_instructions", {}),
                     interactions_json=sc_bp.get("interactions", []),
                     visual_actions_json=sc_bp.get("visual_actions", []),
@@ -1789,7 +1792,7 @@ def seed_photosynthesis_course(db: Session) -> Course:
                 sc.title = sc_bp["title"]
                 sc.learning_objective = sc_bp["learning_objective"]
                 sc.narration_text = sc_bp["narration_text"]
-                sc.content_json = sc_bp.get("content", {})
+                sc.content_json = scene_content
                 sc.visual_actions_json = sc_bp.get("visual_actions", [])
             if sc.scene_type == "quiz":
                 quiz_scene_id = sc.id

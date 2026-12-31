@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why does the Moon change shape? · EduX</title>
+<link rel="stylesheet" href="css/course.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="brand">EduX</span>
+    <div class="crumbs">
+      <span class="crumb-sub">Science · Class 5–6 · Earth and space</span>
+      <h1>Why does the Moon change shape?</h1>
+    </div>
+    <span class="meta" id="meta"></span>
+  </header>
+
+  <main class="layout">
+    <section class="player" id="player" aria-label="Lesson player">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <svg id="svg" viewBox="0 0 1600 900" width="1600" height="900" aria-hidden="true"></svg>
+          <div class="gate" id="gate"></div>
+          <div class="caption" id="caption" aria-live="polite">
+            <span class="caption-who">Ms. Asha</span>
+            <span class="caption-text" id="captionText"></span>
+          </div>
+          <button class="bigplay" id="bigplay" aria-label="Play" hidden>
+            <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          </button>
+          <div class="start" id="start">
+            <div class="start-card">
+              <p class="start-kicker">Lesson 1 of the Sky series</p>
+              <h2>Why does the Moon change shape?</h2>
+              <p class="start-body">A short lesson with your teacher, Ms. Asha. You'll move a torch, steer the Moon, test an idea and answer a few questions along the way.</p>
+              <ul class="start-facts" id="startFacts"></ul>
+              <div class="start-actions">
+                <button class="btn btn-primary" id="btnStart">Start the lesson</button>
+                <button class="btn btn-quiet" id="btnRestart" hidden>Start over</button>
+              </div>
+              <p class="start-hint">Turn your sound on. Captions are on too.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ctl" id="btnPlay" aria-label="Play">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+        </button>
+        <button class="ctl" id="btnBack" aria-label="Back 10 seconds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        </button>
+        <span class="time" id="time">0:00 / 0:00</span>
+        <div class="bar" id="bar" role="slider" aria-label="Lesson position" tabindex="0">
+          <div class="bar-track" id="barTrack"></div>
+          <div class="bar-tip" id="barTip"></div>
+        </div>
+        <button class="ctl ctl-text" id="btnRate" aria-label="Playback speed">1×</button>
+        <button class="ctl ctl-text is-on" id="btnCC" aria-pressed="true" aria-label="Captions">CC</button>
+        <button class="ctl" id="btnFull" aria-label="Full screen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <aside class="rail">
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab is-on" data-tab="chapters">Chapters</button>
+        <button role="tab" class="tab" data-tab="transcript">Transcript</button>
+        <button role="tab" class="tab" data-tab="notes">My notes <span class="tab-count" id="noteCount">0</span></button>
+      </div>
+      <div class="panel" id="panel-chapters"></div>
+      <div class="panel" id="panel-transcript" hidden></div>
+      <div class="panel notebook" id="panel-notes" hidden>
+        <p class="notes-empty" id="notesEmpty">Key ideas land here as Ms. Asha teaches them.</p>
+        <ol class="notes" id="notes"></ol>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/narration.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/lesson.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

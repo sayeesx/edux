@@ -1,0 +1,58 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {"id": "a1", "text": "Last time we put together the basic equation for photosynthesis. Carbon dioxide, plus water, in sunlight, gives food and oxygen."},
+    {"id": "a2", "text": "Now look closely at the two ingredients going in. Carbon dioxide, C O 2, carries oxygen atoms. Water, H two O, carries an oxygen atom too."},
+    {"id": "a3", "text": "So when a green leaf releases O 2 gas into the air, which molecule was split to set that oxygen free? Make your guess first, and remember what you pick."},
+    {"id": "p_co2", "text": "Splitting C O 2 sounds very neat. Keep the carbon for food, and let the O 2 go. For more than a century, almost every chemist on Earth thought the exact same thing. Hold on to that guess."},
+    {"id": "p_h2o", "text": "From water. That is a bold guess, especially when C O 2 already looks like an O 2 molecule waiting to break free. Hold on to that idea and see how it was proved."},
+    {"id": "p_both", "text": "Half from each sounds fair enough. Hold on to that guess, because by the end of this lesson a purple bacterium will settle the question cleanly."},
+    {"id": "p_air", "text": "Air does move in and out of a leaf, yet a plant actually adds brand new oxygen to sealed air. Hold on to your guess while we step back to seventeen seventy."},
+
+    {"id": "b1", "text": "Our story begins in seventeen seventy with Joseph Priestley. He placed a burning candle and a live mouse together under a sealed glass bell jar."},
+    {"id": "b2", "text": "Within minutes the candle flame flickered out, and the mouse began to suffocate. Priestley reasoned that a burning candle and a breathing animal both damage the air in the same way."},
+    {"id": "b3", "text": "Then he tried sealing a live mint plant inside that jar of fouled air. Try Priestley's experiment yourself. Place the mint plant inside, and relight the candle."},
+    {"id": "b_mint", "text": "The mint plant is sealed inside the jar. After sitting in the light, the air changes. Now try relighting the candle."},
+    {"id": "b_lit", "text": "Look at the jar now. The candle burns with a steady flame, and the mouse breathes comfortably."},
+    {"id": "b4", "text": "Priestley summed it up in one famous hypothesis. Plants restore to the air whatever breathing animals and burning candles remove. Four years later, he isolated that gas, which we now call oxygen."},
+
+    {"id": "i1", "text": "Nine years after Priestley, a Dutch physician named Jan Ingenhousz noticed a puzzle. Sometimes a plant failed to restore the air at all. So he repeated Priestley's setup once in darkness, and once in bright sunlight."},
+    {"id": "i2", "text": "Using a submerged aquatic plant, Ingenhousz saw tiny gas bubbles rising around the green parts in bright sunlight, while in the dark no bubbles formed. Those bubbles were oxygen. Sunlight is essential to purify air fouled by candles or animals."},
+    {"id": "i3", "text": "Then in eighteen fifty four, Julius von Sachs found what the plant was building inside. He provided evidence that glucose is produced when plants grow, and that glucose is usually stored as starch."},
+    {"id": "i4", "text": "Under the microscope, Sachs also showed that the green substance, chlorophyll, is not spread through the whole cell. It sits inside special bodies within plant cells, which we now call chloroplasts."},
+
+    {"id": "e1", "text": "By eighteen eighty two, T. W. Engelmann asked a sharper question. White sunlight is a mixture of colours. Which colours actually power photosynthesis?"},
+    {"id": "e2", "text": "He used a glass prism to split light into its spectral components and shone that rainbow onto a green alga, Cladophora, placed in a suspension of aerobic bacteria."},
+    {"id": "e3", "text": "Why aerobic bacteria? Because they swim toward oxygen. Watch where they gather. The bacteria accumulate mainly in the blue and red light regions, mapping out the very first action spectrum of photosynthesis."},
+
+    {"id": "v1", "text": "Now bring back your opening guess about where oxygen comes from. In nineteen thirty one, microbiologist Cornelius van Niel cracked the mystery by studying purple and green sulphur bacteria."},
+    {"id": "v2", "text": "Like green plants, these bacteria use light to fix C O 2 into carbohydrate. Yet instead of water, H two O, their hydrogen donor is hydrogen sulphide, H two S."},
+    {"id": "v3", "text": "And what gas comes out? No oxygen at all. Instead, sulphur or sulphate is left behind. Van Niel saw one general pattern. Two H two A, plus C O 2, in light, gives two A, plus C H two O, plus H two O."},
+    {"id": "v4", "text": "In sulphur bacteria, H two S is split to release sulphur. Therefore, in green plants, H two O must be split to release O 2. Every breath of oxygen from a plant comes from water, not from carbon dioxide."},
+    {"id": "v5", "text": "Radioisotope tracers later proved van Niel right. Because all six molecules of O 2 come from water, the balanced equation needs twelve molecules of H two O on the left. Six C O 2, plus twelve H two O, gives C six H twelve O six, plus six H two O, plus six O 2."},
+
+    {"id": "o0", "text": "Five scientists, two centuries of clues. Place these four breakthroughs in chronological order, from earliest to latest."},
+    {"id": "o_ok", "text": "Cleanly ordered. First Priestley's mint jar, then Ingenhousz's bubbles in sunlight, then Engelmann's prism and bacteria, and finally van Niel proving oxygen comes from water."},
+    {"id": "o_retry", "text": "Check the logic of how one clue led to the next. First came restoring air in a bell jar, then proving sunlight was needed, then splitting light with a prism, and finally tracing oxygen to water."},
+
+    {"id": "c0", "text": "Three NCERT check questions to test your grasp of these classic experiments."},
+    {"id": "q1_ok", "text": "Right. Because H two S is the hydrogen donor instead of water, the oxidised product is sulphur or sulphate, and no O 2 is evolved."},
+    {"id": "q1_o2", "text": "Look at the formula H two S. It contains hydrogen and sulphur, with zero oxygen atoms to release when split."},
+    {"id": "q1_co", "text": "The bacteria reduce C O 2 into carbohydrate rather than breaking it into carbon monoxide. Ask what remains after H two S donates its hydrogen."},
+    {"id": "q1_ch4", "text": "Follow van Niel's general equation. When H two A donates hydrogen, two A is released. For H two S, what is A?"},
+    {"id": "q2_ok", "text": "Yes. Aerobic bacteria need oxygen, so they crowded around the blue and red illuminated segments of Cladophora where O 2 was evolving fastest."},
+    {"id": "q2_co2", "text": "Aerobic bacteria are oxygen seekers, not carbon dioxide suppliers in this test. Think about why they preferred blue and red zones."},
+    {"id": "q2_grn", "text": "The prism had already spread the colours along the algal filament. Engelmann added the bacteria as living sensors for a gas. Which gas?"},
+    {"id": "q2_st", "text": "The bacteria stayed outside in the water suspension, swimming toward a dissolved gas escaping from the alga."},
+    {"id": "q3_ok", "text": "Exactly. All six O 2 molecules, twelve oxygen atoms in total, must come from water, so twelve H two O molecules are required on the reactant side."},
+    {"id": "q3_ev", "text": "A chemical equation counts only molecules taking part in the reaction, not water lost by evaporation. Count how many water molecules hold twelve oxygen atoms."},
+    {"id": "q3_gl", "text": "Glucose, C six H twelve O six, contains six oxygen atoms, which come from C O 2. The twelve H two O molecules are needed to supply all twelve oxygen atoms of six O 2."},
+    {"id": "q3_h2s", "text": "Green plants use only H two O as their hydrogen donor, never H two S. Count how many H two O molecules it takes to build six molecules of O 2."},
+    {"id": "reveal", "text": "Let me show you the answer, and then we'll keep going."},
+
+    {"id": "w1", "text": "Look how each experiment sharpened the picture. Plants restore air, only green parts in sunlight release oxygen, glucose is stored as starch in chloroplasts, blue and red light drive the reaction best, and oxygen comes from splitting water."},
+    {"id": "w2", "text": "Next time, we step inside a green leaf and open up a chloroplast to see how its membranes and fluid stroma divide the work."}
+  ]
+}

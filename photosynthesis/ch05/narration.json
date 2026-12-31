@@ -1,0 +1,56 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {"id": "a1", "text": "Step outside on a bright afternoon, and billions of photons are raining onto every leaf."},
+    {"id": "a2", "text": "Inside the thylakoid membrane, pigment molecules gather in tight clusters of two or three hundred, called photosystems."},
+    {"id": "a3", "text": "Yet inside that entire crowd of hundreds of pigments, only one special chlorophyll a molecule actually fires an electron."},
+    {"id": "a4", "text": "Why would a leaf pack hundreds of extra pigments around a single worker? Take a guess first."},
+    {"id": "p_backup", "text": "Spare parts sound sensible, because bright light can be harsh. Still, those extra pigments are not sitting idle waiting for their turn. They are busy every microsecond."},
+    {"id": "p_funnel", "text": "You nailed the core idea. Just like a wide funnel catches more rain for a narrow bottle, hundreds of pigments catch light across a wider area and feed one centre."},
+    {"id": "p_shade", "text": "Too much harsh light can indeed hurt a leaf, and carotenoids do help protect it. Even more importantly, though, those pigments actively gather extra colours of light."},
+    {"id": "p_heat", "text": "Leaves actually try not to overheat. Instead of warming the cell, these pigments pass clean packets of light energy inward without losing them as heat."},
+
+    {"id": "b1", "text": "What we call the light reaction, or the photochemical phase, has four clear jobs."},
+    {"id": "b2", "text": "First, absorbing light. Second, splitting water molecules."},
+    {"id": "b3", "text": "Third, releasing oxygen into the air. And fourth, building two high energy chemical carriers, A T P and N A D P H."},
+    {"id": "b4", "text": "All four jobs begin inside protein and pigment assemblies embedded in the thylakoid membrane."},
+
+    {"id": "c1", "text": "Look closely at one photosystem. It has two parts, a single reaction centre, and a wide light harvesting complex around it, often called the L H C."},
+    {"id": "c2", "text": "These outer pigments are chlorophyll b, xanthophylls, and carotenoids, bound tightly to proteins. Together, they work like a satellite dish, or an antenna."},
+    {"id": "c3", "text": "Because they absorb different wavelengths of light, the antenna catches colours that chlorophyll a alone would miss, making photosynthesis far more efficient."},
+    {"id": "c4", "text": "Every packet of energy they catch hops from pigment to pigment until it reaches the reaction centre, one chlorophyll a molecule, which shoots an excited electron up to the primary acceptor."},
+    {"id": "c5", "text": "Try it yourself. Tap three glowing antenna pigments on the dish, and watch where their energy goes."},
+    {"id": "g_tap1", "text": "Watch that hop. An outer pigment caught the photon and funnelled the energy straight to chlorophyll a."},
+    {"id": "g_tap2", "text": "A different pigment colour, the very same path inward, and another electron leaps up to the acceptor."},
+    {"id": "g_done", "text": "Three different antenna pigments, one shared destination. Every pigment in the L H C feeds the single chlorophyll a reaction centre."},
+
+    {"id": "d1", "text": "A leaf actually uses two kinds of photosystems, called photosystem one, or P S one, and photosystem two, or P S two."},
+    {"id": "d2", "text": "Here is a trap that catches many students. They are numbered one and two in the order scientists discovered them, not in the order they work."},
+    {"id": "d3", "text": "During the light reaction, P S two actually acts first, and P S one acts second."},
+    {"id": "d4", "text": "Each system has its own L H C and its own reaction centre. In P S one, the chlorophyll a absorption peak sits at seven hundred nanometers, so we call it P seven hundred."},
+    {"id": "d5", "text": "In P S two, the chlorophyll a peak sits at six eighty nanometers of red light, so we call it P six eighty."},
+    {"id": "d6", "text": "Before our final check, put the four events inside a photosystem into the right order, from first to last."},
+    {"id": "ord_ok", "text": "Spot on. An antenna pigment catches the photon, energy hops inward across the L H C, the chlorophyll a reaction centre gets excited, and the primary acceptor catches the electron."},
+    {"id": "ord_retry", "text": "Trace the path from the outer rim of the antenna dish inward to chlorophyll a, and finally up to the primary acceptor."},
+
+    {"id": "c0", "text": "Three quick questions from N C E R T. Take your time."},
+    {"id": "q1_ok", "text": "Right. P S one and P S two were named in the sequence of their discovery, even though P S two acts first in electron flow."},
+    {"id": "q1_seq", "text": "Careful, that is the classic trap. P S two actually works before P S one during the light reaction. Think about history instead."},
+    {"id": "q1_wave", "text": "Six eighty nanometers is shorter than seven hundred, yet six eighty belongs to P S two. Their numbers come from how scientists found them."},
+    {"id": "q1_count", "text": "Both systems hold hundreds of pigment molecules and one chlorophyll a reaction centre. The numbering comes from when each was discovered."},
+    {"id": "q2_ok", "text": "Yes. P S two has a chlorophyll a reaction centre with an absorption peak at six eighty nanometers, called P six eighty."},
+    {"id": "q2_p700", "text": "P seven hundred belongs to P S one. Look for the red light peak of P S two instead."},
+    {"id": "q2_chlb", "text": "Chlorophyll b sits in the outer antenna complex. The reaction centre itself is always a single molecule of chlorophyll a."},
+    {"id": "q2_caro", "text": "Carotenoids are accessory antenna pigments in the L H C, never the reaction centre."},
+    {"id": "q3_ok", "text": "Exactly. By absorbing wider wavelengths of light and funnelling energy to chlorophyll a, the L H C makes photosynthesis much more efficient."},
+    {"id": "q3_split", "text": "Water splitting happens at a dedicated complex linked to P S two, not across the carotenoid and xanthophyll antenna."},
+    {"id": "q3_fire", "text": "Antenna pigments pass excitation energy, not electrons of their own. Only the reaction centre chlorophyll a releases the electron."},
+    {"id": "q3_sugar", "text": "Building glucose from C O 2 happens later in the stroma during the Calvin cycle, not in the antenna pigments."},
+    {"id": "reveal", "text": "Let me show you the answer, and then we'll keep going."},
+
+    {"id": "w1", "text": "So the light reaction absorbs light, splits water, releases oxygen, and makes A T P and N A D P H, starting in the antenna dishes of P six eighty and P seven hundred."},
+    {"id": "w2", "text": "Next time, we will follow that excited electron after it leaps to the acceptor, trace the Z scheme, and see how a proton crowd builds A T P."}
+  ]
+}

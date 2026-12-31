@@ -1,23 +1,14 @@
 /**
- * Lemo-Opuscar "3D & Miniature" Real-Time Three.js Engine for EduX
- * Implements:
- *  - Glass Product Render studio (strip-light PMREM, transmissive polycarbonate switch, coil helix, gold leaf, floor caustics)
- *  - Brick Toy bench (warm oak desk surface, matte studded baseplate, glossy ABS primaries, 12fps stepped arcs)
- *  - Tilt-Shift Miniature cityscape (48 deg high vantage, sunny blue shadows, WebGL shader blur-band post-pass)
- *  - Memphis Diorama cutaway (warm #FFFCF6 ground, deep indigo #25214A ink edges, purple halftone shadow floor, hatched cut faces)
+ * Hyper-Realistic Three.js PBR Hardware Engine for EduX SaaS ("How Mechanical Keyboards Work — 3D & Miniature").
+ * Features:
+ *  - Three.js RoomEnvironment HDRI studio lighting + soft contact shadows
+ *  - Procedural PBR surface maps (PBT micro-grain bump/roughness, brushed CNC aluminum, FR4 copper traces & gold pads, oak desk mat, keycap legends)
+ *  - CAD-beveled cherry-profile sculpted keycaps with true cylindrical finger scoop
+ *  - MX-style polycarbonate switch with 4 snap latches, optical diffuser window, bifurcated gold contact leaves, and progressive ground-end coil spring
+ *  - 60% CNC aluminum tray cutaway layers + chrome steel torsion stabilizer bar
  */
 import * as THREE from "three";
-
-export const MK_STAGE_W = 1920;
-export const MK_STAGE_H = 1080;
-
-export const MK_FONT = {
-  sans: '"IBMPlexSans", system-ui, sans-serif',
-  toy: '"Fredoka", "IBMPlexSans", sans-serif',
-  display: '"Lilita One", "Fredoka", sans-serif',
-  mono: '"IBMPlexMono", ui-monospace, monospace',
-  hand: '"ArchitectsDaughter", "Fredoka", cursive',
-};
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 export const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -26,21 +17,14 @@ export const eio = (u: number) => {
   const x = clamp(u);
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 };
-export const backOut = (u: number, s = 1.7) => {
-  const x = clamp(u) - 1;
-  return 1 + x * x * ((s + 1) * x + s);
-};
-export const seg = (t: number, a: number, b: number, ease = eo) =>
-  ease((t - a) / Math.max(0.001, b - a));
-export const stepFps = (t: number, fps = 12) => Math.floor(t * fps) / fps;
 
-/** Helical 3D curve for a realistic compression coil spring. */
-class HelixCurve extends THREE.Curve<THREE.Vector3> {
+/** Progressive helical spring curve with tighter dead-coils at top & bottom like real MX springs. */
+class ProgressiveHelixCurve extends THREE.Curve<THREE.Vector3> {
   private radius: number;
   private height: number;
   private turns: number;
 
-  constructor(radius = 0.23, height = 1.0, turns = 7.5) {
+  constructor(radius = 0.21, height = 0.96, turns = 11) {
     super();
     this.radius = radius;
     this.height = height;
@@ -49,26 +33,352 @@ class HelixCurve extends THREE.Curve<THREE.Vector3> {
 
   override getPoint(t: number, optionalTarget = new THREE.Vector3()): THREE.Vector3 {
     const angle = t * Math.PI * 2 * this.turns;
+    // Slight inward taper + tighter coil pitch near ends (progressive dead coils)
+    const warpedT = t < 0.12 ? t * 0.45 : t > 0.88 ? 1 - (1 - t) * 0.45 : 0.054 + ((t - 0.12) / 0.76) * 0.892;
     const x = Math.cos(angle) * this.radius;
     const z = Math.sin(angle) * this.radius;
-    const y = (t - 0.5) * this.height;
+    const y = (warpedT - 0.5) * this.height;
     return optionalTarget.set(x, y, z);
   }
 }
 
-export interface SwitchRig {
+export interface StudioMaps {
+  pbtBump: THREE.CanvasTexture;
+  aluBump: THREE.CanvasTexture;
+  woodDesk: THREE.CanvasTexture;
+  feltMat: THREE.CanvasTexture;
+  pcbMap: THREE.CanvasTexture;
+  foamHatch: THREE.CanvasTexture;
+  dispose: () => void;
+}
+
+export function createHyperSurfaceMaps(): StudioMaps {
+  // 1. Matte PBT plastic micro-grain bump/roughness map
+  const pbtC = document.createElement("canvas");
+  pbtC.width = 256;
+  pbtC.height = 256;
+  const pg = pbtC.getContext("2d")!;
+  const pImg = pg.createImageData(256, 256);
+  for (let i = 0; i < pImg.data.length; i += 4) {
+    const n = 120 + ((Math.sin(i * 0.137) * 43758.5453) % 1) * 42;
+    pImg.data[i] = n;
+    pImg.data[i + 1] = n;
+    pImg.data[i + 2] = n;
+    pImg.data[i + 3] = 255;
+  }
+  pg.putImageData(pImg, 0, 0);
+  const pbtBump = new THREE.CanvasTexture(pbtC);
+  pbtBump.wrapS = pbtBump.wrapT = THREE.RepeatWrapping;
+  pbtBump.repeat.set(3, 3);
+
+  // 2. Brushed CNC anodized aluminum anisotropic streak map
+  const aluC = document.createElement("canvas");
+  aluC.width = 256;
+  aluC.height = 256;
+  const ag = aluC.getContext("2d")!;
+  ag.fillStyle = "#888888";
+  ag.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y++) {
+    const v = Math.floor(115 + (Math.sin(y * 1.9) * 0.5 + 0.5) * 35);
+    ag.fillStyle = `rgb(${v},${v},${v})`;
+    ag.fillRect(0, y, 256, 1);
+  }
+  const aluBump = new THREE.CanvasTexture(aluC);
+  aluBump.wrapS = aluBump.wrapT = THREE.RepeatWrapping;
+  aluBump.repeat.set(2, 4);
+
+  // 3. Rich deep walnut studio desk texture (high contrast against light keycaps & gold hardware)
+  const woodC = document.createElement("canvas");
+  woodC.width = 512;
+  woodC.height = 512;
+  const wg = woodC.getContext("2d")!;
+  wg.fillStyle = "#4A3020";
+  wg.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 2) {
+    const wave = Math.sin(y * 0.045) * 14 + Math.sin(y * 0.19) * 6;
+    const tone = clamp(92 + wave, 60, 128);
+    wg.fillStyle = `rgba(${Math.floor(tone * 0.55)}, ${Math.floor(tone * 0.34)}, ${Math.floor(tone * 0.2)}, 0.32)`;
+    wg.fillRect(0, y, 512, 2);
+  }
+  const woodDesk = new THREE.CanvasTexture(woodC);
+  woodDesk.wrapS = woodDesk.wrapT = THREE.RepeatWrapping;
+  woodDesk.repeat.set(3, 3);
+  woodDesk.colorSpace = THREE.SRGBColorSpace;
+
+  // 4. Deep obsidian charcoal felt desk mat (maximizes rim & metal/glass/keycap contrast!)
+  const feltC = document.createElement("canvas");
+  feltC.width = 256;
+  feltC.height = 256;
+  const fg = feltC.getContext("2d")!;
+  fg.fillStyle = "#1E222B";
+  fg.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 4800; i++) {
+    const x = (Math.sin(i * 12.989) * 43758.5453) % 1;
+    const y = (Math.sin(i * 78.233) * 19283.141) % 1;
+    fg.fillStyle = i % 2 === 0 ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.06)";
+    fg.fillRect(Math.abs(x) * 256, Math.abs(y) * 256, 1.5, 1.5);
+  }
+  const feltMat = new THREE.CanvasTexture(feltC);
+  feltMat.wrapS = feltMat.wrapT = THREE.RepeatWrapping;
+  feltMat.repeat.set(6, 4);
+  feltMat.colorSpace = THREE.SRGBColorSpace;
+
+  // 5. Realistic FR4 PCB surface with copper trace bus lines, gold ENIG pads & hot-swap footprints
+  const pcbC = document.createElement("canvas");
+  pcbC.width = 1024;
+  pcbC.height = 512;
+  const bg = pcbC.getContext("2d")!;
+  bg.fillStyle = "#102820";
+  bg.fillRect(0, 0, 1024, 512);
+  // Subtle fiberglass weave
+  bg.strokeStyle = "rgba(38, 92, 68, 0.35)";
+  bg.lineWidth = 1;
+  for (let x = 0; x < 1024; x += 8) {
+    bg.beginPath();
+    bg.moveTo(x, 0);
+    bg.lineTo(x, 512);
+    bg.stroke();
+  }
+  // Copper traces (zig-zag routed traces)
+  bg.strokeStyle = "#1D5E47";
+  bg.lineWidth = 3;
+  for (let r = 0; r < 5; r++) {
+    const y = 64 + r * 92;
+    bg.beginPath();
+    bg.moveTo(30, y);
+    bg.lineTo(990, y);
+    bg.stroke();
+    for (let c = 0; c < 10; c++) {
+      const x = 68 + c * 96;
+      // Switch footprint silkscreen
+      bg.strokeStyle = "rgba(240, 248, 244, 0.48)";
+      bg.lineWidth = 1.6;
+      bg.strokeRect(x - 24, y - 24, 48, 48);
+      // Center pin hole + copper/gold ENIG pads
+      bg.fillStyle = "#08120E";
+      bg.beginPath();
+      bg.arc(x, y, 7, 0, Math.PI * 2);
+      bg.fill();
+      bg.fillStyle = "#F5C451";
+      bg.beginPath();
+      bg.arc(x + 14, y - 8, 4.5, 0, Math.PI * 2);
+      bg.arc(x - 10, y - 14, 4.5, 0, Math.PI * 2);
+      bg.fill();
+      // Diode silkscreen symbol
+      bg.fillStyle = "#F8FAFC";
+      bg.font = "600 9px monospace";
+      bg.fillText(`D${r * 10 + c + 1}`, x + 10, y + 18);
+      bg.strokeStyle = "#1D5E47";
+      bg.lineWidth = 3;
+    }
+  }
+  const pcbMap = new THREE.CanvasTexture(pcbC);
+  pcbMap.colorSpace = THREE.SRGBColorSpace;
+
+  // 6. Clean architectural cross-section Poron foam pore texture
+  const fC = document.createElement("canvas");
+  fC.width = 128;
+  fC.height = 128;
+  const fCtx = fC.getContext("2d")!;
+  fCtx.fillStyle = "#2E3440";
+  fCtx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 650; i++) {
+    const x = Math.abs(Math.sin(i * 4.13) * 999) % 128;
+    const y = Math.abs(Math.cos(i * 7.71) * 999) % 128;
+    fCtx.fillStyle = i % 3 === 0 ? "#1D222B" : "#434C5E";
+    fCtx.beginPath();
+    fCtx.arc(x, y, 1.4, 0, Math.PI * 2);
+    fCtx.fill();
+  }
+  const foamHatch = new THREE.CanvasTexture(fC);
+  foamHatch.wrapS = foamHatch.wrapT = THREE.RepeatWrapping;
+  foamHatch.repeat.set(8, 2);
+  foamHatch.colorSpace = THREE.SRGBColorSpace;
+
+  return {
+    pbtBump,
+    aluBump,
+    woodDesk,
+    feltMat,
+    pcbMap,
+    foamHatch,
+    dispose: () => {
+      pbtBump.dispose();
+      aluBump.dispose();
+      woodDesk.dispose();
+      feltMat.dispose();
+      pcbMap.dispose();
+      foamHatch.dispose();
+    },
+  };
+}
+
+/** Generate crisp double-shot legend decal texture for a sculpted Cherry keycap. */
+export function makeKeycapLegendTexture(
+  legend: string,
+  capHex: string,
+  inkHex: string
+): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const g = c.getContext("2d")!;
+  g.fillStyle = capHex;
+  g.fillRect(0, 0, 256, 256);
+
+  // Subtle scoop vignette shading so top concavity reads realistically
+  const grad = g.createLinearGradient(0, 0, 256, 0);
+  grad.addColorStop(0, "rgba(0,0,0,0.06)");
+  grad.addColorStop(0.5, "rgba(255,255,255,0.08)");
+  grad.addColorStop(1, "rgba(0,0,0,0.06)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+
+  g.fillStyle = inkHex;
+  const isLong = legend.length > 2;
+  g.font = isLong ? "700 42px Inter, system-ui, sans-serif" : "700 84px Inter, system-ui, sans-serif";
+  g.textAlign = isLong ? "center" : "left";
+  g.textBaseline = isLong ? "middle" : "top";
+  if (isLong) {
+    g.fillText(legend, 128, 128);
+  } else {
+    g.fillText(legend, 42, 34);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/** Build a CAD-beveled Cherry-profile sculpted keycap with curved cylindrical finger scoop + legend. */
+export function buildSculptedKeycap(opts: {
+  legend?: string;
+  color?: number;
+  legendHex?: string;
+  widthU?: number;
+  maps?: StudioMaps;
+  translucent?: boolean;
+}): THREE.Group {
+  const g = new THREE.Group();
+  const wU = opts.widthU ?? 1;
+  const baseW = 1.38 * wU;
+  const baseD = 1.38;
+  const topW = baseW - 0.34;
+  const topD = baseD - 0.34;
+  const h = 0.64;
+
+  // Tapered beveled keycap shell via subdivided chamfered box vertices
+  const geo = new THREE.BoxGeometry(baseW, h, baseD, 14, 6, 14);
+  const pos = geo.getAttribute("position") as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    let vx = pos.getX(i);
+    let vy = pos.getY(i);
+    let vz = pos.getZ(i);
+    const yn = (vy + h / 2) / h; // 0 bottom -> 1 top
+    const taperX = lerp(1.0, topW / baseW, yn * 0.94);
+    const taperZ = lerp(1.0, topD / baseD, yn * 0.94);
+    vx *= taperX;
+    vz *= taperZ;
+
+    // Sculpted cylindrical finger dish across top surface + subtle Cherry R3 slope
+    if (vy > h * 0.32) {
+      const nx = vx / (topW * 0.5);
+      const dish = (1 - nx * nx) * 0.085;
+      const slope = (vz / (topD * 0.5)) * 0.035;
+      vy -= dish * ((vy - h * 0.3) / (h * 0.2)) - slope;
+    }
+
+    // Soft corner bevel pull-in
+    const rx = Math.abs(vx) / (baseW * 0.5);
+    const rz = Math.abs(vz) / (baseD * 0.5);
+    if (rx > 0.85 && rz > 0.85) {
+      vx *= 0.97;
+      vz *= 0.97;
+    }
+    pos.setXYZ(i, vx, vy, vz);
+  }
+  geo.computeVertexNormals();
+
+  const capColor = opts.color ?? 0xf3f1ec;
+  const capMat = opts.translucent
+    ? new THREE.MeshPhysicalMaterial({
+        color: capColor,
+        transmission: 0.68,
+        transparent: true,
+        roughness: 0.16,
+        ior: 1.49,
+        thickness: 0.35,
+        clearcoat: 0.7,
+      })
+    : new THREE.MeshPhysicalMaterial({
+        color: capColor,
+        roughness: 0.44,
+        metalness: 0.02,
+        bumpMap: opts.maps?.pbtBump,
+        bumpScale: 0.008,
+        clearcoat: 0.15,
+        clearcoatRoughness: 0.35,
+      });
+
+  const shell = new THREE.Mesh(geo, capMat);
+  shell.castShadow = true;
+  shell.receiveShadow = true;
+  g.add(shell);
+
+  // Inner cross stem mount cylinder under the cap
+  const mount = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.2, 0.35, 16),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+  );
+  mount.position.y = -0.14;
+  g.add(mount);
+
+  // Crisp legend cap top plate hugging the cylindrical scoop
+  if (opts.legend) {
+    const cssColor = "#" + new THREE.Color(capColor).getHexString();
+    const tex = makeKeycapLegendTexture(opts.legend, cssColor, opts.legendHex ?? "#1E293B");
+    const topGeo = new THREE.PlaneGeometry(topW * 0.86, topD * 0.86, 12, 4);
+    const tPos = topGeo.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i < tPos.count; i++) {
+      const px = tPos.getX(i);
+      const py = tPos.getY(i);
+      const nx = px / (topW * 0.5);
+      const dishZ = -(1 - nx * nx) * 0.08 + (-py / (topD * 0.5)) * 0.035;
+      tPos.setZ(i, dishZ);
+    }
+    topGeo.computeVertexNormals();
+    const topFace = new THREE.Mesh(
+      topGeo,
+      new THREE.MeshPhysicalMaterial({
+        map: tex,
+        roughness: 0.46,
+        bumpMap: opts.maps?.pbtBump,
+        bumpScale: 0.005,
+        transparent: Boolean(opts.translucent),
+        opacity: opts.translucent ? 0.86 : 1,
+      })
+    );
+    topFace.rotation.x = -Math.PI / 2;
+    topFace.position.y = h / 2 + 0.006;
+    g.add(topFace);
+  }
+
+  return g;
+}
+
+export interface HyperSwitchRig {
   root: THREE.Group;
   keycap: THREE.Group;
   topHousing: THREE.Group;
   stem: THREE.Group;
   clickJacket: THREE.Mesh;
   spring: THREE.Mesh;
-  leafFixed: THREE.Mesh;
+  leafFixed: THREE.Group;
   leafMove: THREE.Group;
   bottomHousing: THREE.Group;
-  ledLightBar: THREE.Mesh;
+  ledDiode: THREE.Mesh;
   diode: THREE.Group;
-  causticRing: THREE.Mesh | null;
   setState: (opts: {
     travel01: number;
     explode01: number;
@@ -77,363 +387,262 @@ export interface SwitchRig {
     showKeycap?: boolean;
     stemType?: "linear" | "tactile" | "clicky";
     showDiode?: boolean;
+    chatterAmplitude?: number;
   }) => void;
 }
 
-/** Generate crisp procedural section-hatching texture for Memphis cutaway faces. */
-export function makeHatchTexture(bgHex: string, lineHex = "#25214A"): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 64;
-  c.height = 64;
-  const g = c.getContext("2d")!;
-  g.fillStyle = bgHex;
-  g.fillRect(0, 0, 64, 64);
-  g.strokeStyle = lineHex;
-  g.lineWidth = 3;
-  g.globalAlpha = 0.35;
-  for (let i = -64; i < 128; i += 12) {
-    g.beginPath();
-    g.moveTo(i, 0);
-    g.lineTo(i + 64, 64);
-    g.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 2);
-  return tex;
-}
-
-/** Generate subtle Memphis dot/terrazzo/wood CanvasTexture. */
-export function makeWoodTexture(): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 512;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#D8B88C";
-  g.fillRect(0, 0, 512, 512);
-  for (let y = 0; y < 512; y += 3) {
-    const shade = Math.sin(y * 0.08) * 10 + Math.sin(y * 0.27) * 5;
-    g.fillStyle = `rgba(120, 76, 36, ${clamp(0.05 + shade * 0.002, 0.02, 0.14)})`;
-    g.fillRect(0, y, 512, 2);
-  }
-  for (let x = 0; x < 512; x += 64) {
-    g.fillStyle = "rgba(95, 58, 22, 0.07)";
-    g.fillRect(x, 0, 2, 512);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
-  return tex;
-}
-
-export function makeHalftoneFloorTexture(baseHex = "#EAE1EE", dotHex = "#9F8CC2"): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 64;
-  c.height = 64;
-  const g = c.getContext("2d")!;
-  g.fillStyle = baseHex;
-  g.fillRect(0, 0, 64, 64);
-  g.fillStyle = dotHex;
-  g.globalAlpha = 0.28;
-  for (let y = 8; y < 64; y += 16) {
-    for (let x = 8; x < 64; x += 16) {
-      g.beginPath();
-      g.arc(x + ((y / 16) % 2 ? 4 : 0), y, 2.2, 0, Math.PI * 2);
-      g.fill();
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(22, 22);
-  return tex;
-}
-
-/** Add deep indigo ink edges onto Memphis Diorama boxes/meshes. */
-export function addInkEdges(mesh: THREE.Mesh, hex = 0x25214a, threshold = 22) {
-  const edges = new THREE.EdgesGeometry(mesh.geometry, threshold);
-  const line = new THREE.LineSegments(
-    edges,
-    new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.9 })
-  );
-  mesh.add(line);
-  return line;
-}
-
-/** Build Strip-Light Studio PMREM environment (`glass-product` STYLE.md §2). */
-export function buildGlassStripEnvironment(
-  renderer: THREE.WebGLRenderer,
-  accentHex = 0x38bdf8
-): THREE.Texture {
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x03050a);
-
-  const mkStrip = (w: number, h: number, color: number, intensity: number, pos: [number, number, number], lookAtZero = true) => {
-    const mat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(color).multiplyScalar(intensity),
-      side: THREE.DoubleSide,
-    });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-    m.position.set(...pos);
-    if (lookAtZero) m.lookAt(0, 0, 0);
-    envScene.add(m);
-  };
-
-  // Tall side rim strips for sharp glass silhouettes + far horizon rim + overhead softbox + accent card
-  mkStrip(3.2, 16, 0xffffff, 4.5, [-9, 2.5, -5]);
-  mkStrip(3.2, 16, 0xdbeafe, 4.2, [9, 2.5, -5]);
-  mkStrip(18, 2.6, 0xf8fafc, 2.4, [0, 3, -12]);
-  mkStrip(12, 8, 0xffffff, 2.0, [0, 11, 2]);
-  mkStrip(5.5, 9, accentHex, 2.6, [6.5, -1.5, 6.5]);
-
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-  const rt = pmrem.fromScene(envScene, 0.01);
-  pmrem.dispose();
-  return rt.texture;
-}
-
 /**
- * Procedural MX-style Mechanical Switch 3D assembly.
- * Real scale ~1.45 units wide × 1.55 units tall so camera framing and exploded parts look macro-sharp.
+ * CAD-detailed MX Mechanical Switch 3D Rig
+ * Includes 4 snap latches, dustproof optical chimney, bifurcated gold crosspoint leaf,
+ * progressive helical coil spring, SMD RGB diffuser & sculpted Cherry keycap.
  */
-export function buildSwitch3D(opts: {
+export function buildHyperSwitch3D(opts: {
   stemColor?: number;
   stemType?: "linear" | "tactile" | "clicky";
-  mode?: "glass" | "brick" | "memphis";
+  housingMode?: "clear-poly" | "smoked" | "nylon-cream" | "abs-toy";
   keycapColor?: number;
+  legend?: string;
+  legendHex?: string;
   accentColor?: number;
-  withCausticFloor?: boolean;
-}): SwitchRig {
-  const mode = opts.mode ?? "glass";
-  const stemColor = opts.stemColor ?? 0xff4d1a;
-  const keycapColor = opts.keycapColor ?? (mode === "brick" ? 0xf2f2ee : 0x1c2536);
-  const accentColor = opts.accentColor ?? 0x38bdf8;
+  maps?: StudioMaps;
+}): HyperSwitchRig {
+  const mode = opts.housingMode ?? "clear-poly";
+  const stemColor = opts.stemColor ?? 0xe64833;
+  const accentColor = opts.accentColor ?? 0x0ea5e9;
   const root = new THREE.Group();
 
-  // Materials tuned strictly per Lemo-Opuscar 3D & Miniature style rules
-  const topHousingMat =
-    mode === "glass"
+  const topMat =
+    mode === "clear-poly"
       ? new THREE.MeshPhysicalMaterial({
-          color: 0xeaf6ff,
-          transmission: 0.9,
-          opacity: 1,
+          color: 0xf4f9ff,
+          transmission: 0.92,
           transparent: true,
-          roughness: 0.06,
-          ior: 1.5,
-          thickness: 0.75,
-          reflectivity: 0.9,
+          opacity: 1,
+          roughness: 0.07,
+          ior: 1.54,
+          thickness: 0.9,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          side: THREE.DoubleSide,
+        })
+      : mode === "smoked"
+      ? new THREE.MeshPhysicalMaterial({
+          color: 0x334155,
+          transmission: 0.72,
+          transparent: true,
+          roughness: 0.14,
+          ior: 1.52,
+          thickness: 0.85,
           side: THREE.DoubleSide,
         })
       : new THREE.MeshPhysicalMaterial({
-          color: mode === "memphis" ? 0x5cc8ff : 0xf2f2ee,
-          roughness: 0.28,
-          clearcoat: mode === "brick" ? 0.85 : 0,
-          clearcoatRoughness: 0.07,
-          transparent: mode !== "memphis",
-          opacity: mode === "brick" ? 0.52 : 1,
+          color: mode === "nylon-cream" ? 0xf2ece1 : 0xf8fafc,
+          roughness: mode === "abs-toy" ? 0.18 : 0.36,
+          clearcoat: mode === "abs-toy" ? 0.88 : 0.2,
+          transparent: mode === "abs-toy",
+          opacity: mode === "abs-toy" ? 0.56 : 1,
         });
 
-  const bottomHousingMat =
-    mode === "glass"
-      ? new THREE.MeshPhysicalMaterial({
+  const bottomMat =
+    mode === "nylon-cream"
+      ? new THREE.MeshStandardMaterial({ color: 0xdfd6c7, roughness: 0.48, metalness: 0.04 })
+      : mode === "abs-toy"
+      ? new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 })
+      : new THREE.MeshPhysicalMaterial({
           color: 0x1e293b,
-          transmission: 0.42,
+          transmission: 0.35,
           transparent: true,
-          roughness: 0.36,
-          ior: 1.48,
+          roughness: 0.32,
+          ior: 1.5,
           thickness: 0.65,
-          side: THREE.DoubleSide,
-        })
-      : new THREE.MeshStandardMaterial({
-          color: mode === "memphis" ? 0x25214a : 0x1b2a34,
-          roughness: 0.48,
-          metalness: 0.05,
         });
 
   const stemMat = new THREE.MeshPhysicalMaterial({
     color: stemColor,
-    roughness: mode === "brick" ? 0.17 : 0.26,
-    clearcoat: mode === "memphis" ? 0 : 0.85,
-    clearcoatRoughness: 0.08,
-  });
-
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xf5b942,
-    metalness: 0.88,
-    roughness: 0.2,
+    roughness: 0.26,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.12,
+    bumpMap: opts.maps?.pbtBump,
+    bumpScale: 0.004,
   });
 
   const copperMat = new THREE.MeshStandardMaterial({
-    color: 0xd97736,
-    metalness: 0.85,
-    roughness: 0.24,
+    color: 0xd9823b,
+    metalness: 0.9,
+    roughness: 0.2,
   });
 
-  const capMat = new THREE.MeshPhysicalMaterial({
-    color: keycapColor,
-    roughness: mode === "glass" ? 0.24 : 0.18,
-    clearcoat: mode === "memphis" ? 0 : 0.82,
-    clearcoatRoughness: 0.07,
-    transmission: mode === "glass" ? 0.55 : 0,
-    transparent: mode === "glass",
-    opacity: 1,
-    thickness: 0.45,
+  const goldMat = new THREE.MeshStandardMaterial({
+    color: 0xffc633,
+    metalness: 0.96,
+    roughness: 0.1,
   });
 
-  // 1. Keycap Group (sculpted trapezoidal shell + center stem collar)
-  const keycap = new THREE.Group();
-  const capBodyGeo = new THREE.CylinderGeometry(0.66, 0.92, 0.72, 4, 1);
-  capBodyGeo.rotateY(Math.PI / 4);
-  const capBody = new THREE.Mesh(capBodyGeo, capMat);
-  capBody.castShadow = true;
-  capBody.receiveShadow = true;
-  if (mode === "memphis") addInkEdges(capBody);
-  keycap.add(capBody);
+  // 1. Keycap
+  const keycap = buildSculptedKeycap({
+    legend: opts.legend,
+    color: opts.keycapColor ?? 0xf3f1ec,
+    legendHex: opts.legendHex ?? "#1E293B",
+    maps: opts.maps,
+    translucent: mode === "clear-poly" && !opts.legend,
+  });
 
-  // Inner cross stem mount ring on keycap underside
-  const capDish = new THREE.Mesh(
-    new THREE.BoxGeometry(0.74, 0.06, 0.74),
-    new THREE.MeshStandardMaterial({
-      color: mode === "glass" ? 0x0f172a : keycapColor,
-      roughness: 0.35,
-    })
-  );
-  capDish.position.y = 0.34;
-  keycap.add(capDish);
-
-  // 2. Top Housing (sloped collar with central square chimney)
+  // 2. Top Polycarbonate Housing (tapered skirt + center dustproof chimney + 4 snap latches + LED window)
   const topHousing = new THREE.Group();
-  const topSkirtGeo = new THREE.CylinderGeometry(0.68, 0.9, 0.56, 4);
-  topSkirtGeo.rotateY(Math.PI / 4);
-  const topSkirt = new THREE.Mesh(topSkirtGeo, topHousingMat);
-  topSkirt.castShadow = true;
-  if (mode === "memphis") addInkEdges(topSkirt);
-  topHousing.add(topSkirt);
+  const skirtGeo = new THREE.CylinderGeometry(0.56, 0.78, 0.48, 4);
+  skirtGeo.rotateY(Math.PI / 4);
+  const skirtMesh = new THREE.Mesh(skirtGeo, topMat);
+  skirtMesh.castShadow = true;
+  topHousing.add(skirtMesh);
 
-  const chimneyRim = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.14, 0.72), topHousingMat);
-  chimneyRim.position.y = 0.29;
-  topHousing.add(chimneyRim);
+  // Flange lip at base of top housing
+  const flange = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.07, 1.24), topMat);
+  flange.position.y = -0.22;
+  topHousing.add(flange);
 
-  // 3. Cross-Stem Slider
-  const stem = new THREE.Group();
-  const stemCore = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.5, 0.56), stemMat);
-  stemCore.castShadow = true;
-  if (mode === "memphis") addInkEdges(stemCore);
-  stem.add(stemCore);
+  // Raised square MX stem chimney
+  const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.18, 0.58), topMat);
+  chimney.position.y = 0.28;
+  topHousing.add(chimney);
 
-  // Plus-shaped (+) MX mount post
-  const crossX = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.11), stemMat);
-  crossX.position.y = 0.39;
-  const crossZ = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.34, 0.38), stemMat);
-  crossZ.position.y = 0.39;
-  stem.add(crossX, crossZ);
-
-  // Bottom guide pole
-  const guidePole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.52, 16), stemMat);
-  guidePole.position.y = -0.45;
-  stem.add(guidePole);
-
-  // Stem contact legs (facing +x/+z contact leaf)
-  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.08), stemMat);
-  legL.position.set(0.24, -0.35, -0.13);
-  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.08), stemMat);
-  legR.position.set(0.24, -0.35, 0.13);
-  stem.add(legL, legR);
-
-  // Secondary Click-Jacket collar (for clicky switches)
-  const clickJacket = new THREE.Mesh(
-    new THREE.BoxGeometry(0.62, 0.16, 0.62),
-    new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.2, clearcoat: 0.8 })
+  // North LED diffuser lens slot
+  const lensSlot = new THREE.Mesh(
+    new THREE.BoxGeometry(0.42, 0.12, 0.18),
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.85, roughness: 0.28 })
   );
-  clickJacket.position.y = -0.12;
+  lensSlot.position.set(-0.34, 0.14, 0);
+  topHousing.add(lensSlot);
+
+  // 4 Side Latch Legs clamping onto bottom housing lugs
+  const latchCoords: Array<[number, number]> = [
+    [-0.45, -0.58],
+    [0.45, -0.58],
+    [-0.45, 0.58],
+    [0.45, 0.58],
+  ];
+  latchCoords.forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.26, 0.05), topMat);
+    leg.position.set(lx, -0.34, lz);
+    topHousing.add(leg);
+  });
+
+  // 3. Cross-Stem Slider (+ mount, guide sliders, center spring pole, cam actuation legs)
+  const stem = new THREE.Group();
+  const stemBody = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.48), stemMat);
+  stemBody.castShadow = true;
+  stem.add(stemBody);
+
+  // Authentic MX (+) keycap mount post + circular collar
+  const crossBarA = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.095), stemMat);
+  crossBarA.position.y = 0.36;
+  const crossBarB = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.34, 0.36), stemMat);
+  crossBarB.position.y = 0.36;
+  stem.add(crossBarA, crossBarB);
+
+  // Center spring alignment pin
+  const centerPin = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.08, 0.5, 16), stemMat);
+  centerPin.position.y = -0.44;
+  stem.add(centerPin);
+
+  // Dual actuation legs facing leaf side (+X)
+  [-0.14, 0.14].forEach((zOff) => {
+    const legStem = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.38, 0.08), stemMat);
+    legStem.position.set(0.24, -0.33, zOff);
+    stem.add(legStem);
+
+    if ((opts.stemType ?? "linear") === "tactile") {
+      // Sculpted Tactile Bump Cam lobe projecting into leaf blade!
+      const bump = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.085, 12), stemMat);
+      bump.rotation.x = Math.PI / 2;
+      bump.position.set(0.31, -0.35, zOff);
+      stem.add(bump);
+    }
+  });
+
+  // Secondary floating white Click-Jacket sleeve for Clicky switches
+  const clickJacket = new THREE.Mesh(
+    new THREE.BoxGeometry(0.55, 0.18, 0.55),
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.22, clearcoat: 0.6 })
+  );
+  clickJacket.position.y = -0.14;
   clickJacket.visible = (opts.stemType ?? "linear") === "clicky";
   stem.add(clickJacket);
 
-  // 4. Helical Coil Spring
-  const springGeo = new THREE.TubeGeometry(new HelixCurve(0.2, 0.92, 7.5), 96, 0.024, 8, false);
+  // 4. Progressive Ground-End Helical Coil Spring
+  const springGeo = new THREE.TubeGeometry(new ProgressiveHelixCurve(0.18, 0.88, 11), 150, 0.02, 8, false);
   const spring = new THREE.Mesh(springGeo, goldMat);
   spring.castShadow = true;
 
-  // 5. Contact Leaf Pair (Fixed blade + hinged Spring blade + gold crosspoints)
-  const leafFixed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.72, 0.34), copperMat);
-  leafFixed.position.set(0.45, -0.12, 0);
-  const dotFixed = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), goldMat);
-  dotFixed.position.set(-0.03, 0.12, 0);
-  leafFixed.add(dotFixed);
+  // 5. Bifurcated Phosphor-Bronze + Gold Crosspoint Contact Leaf Pair
+  const leafFixed = new THREE.Group();
+  leafFixed.position.set(0.46, -0.18, 0);
+  const fPlate = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.62, 0.34), copperMat);
+  const fGold = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.16, 10), goldMat);
+  fGold.rotation.x = Math.PI / 2;
+  fGold.position.set(-0.025, 0.16, 0);
+  leafFixed.add(fPlate, fGold);
 
   const leafMove = new THREE.Group();
-  leafMove.position.set(0.32, -0.46, 0);
-  const bladeMove = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.68, 0.28), goldMat);
-  bladeMove.position.y = 0.34;
-  const dotMove = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), goldMat);
-  dotMove.position.set(0.03, 0.56, 0);
-  leafMove.add(bladeMove, dotMove);
+  leafMove.position.set(0.34, -0.45, 0);
+  // Split into two bifurcated contact fingers!
+  [-0.08, 0.08].forEach((fz) => {
+    const finger = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.58, 0.11), goldMat);
+    finger.position.set(0, 0.29, fz);
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), goldMat);
+    bead.position.set(0.024, 0.45, fz);
+    leafMove.add(finger, bead);
+  });
 
-  // 6. Bottom Housing + 2 Metal PCB Pins + SMD RGB LED bar
+  // 6. Bottom Housing + Latch Lugs + Center Pole + 2 Copper/Gold PCB Pins + SMD LED
   const bottomHousing = new THREE.Group();
-  const baseBox = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.58, 1.38), bottomHousingMat);
-  baseBox.castShadow = true;
-  baseBox.receiveShadow = true;
-  if (mode === "memphis") addInkEdges(baseBox);
-  bottomHousing.add(baseBox);
+  const baseBlock = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.52, 1.22), bottomMat);
+  baseBlock.castShadow = true;
+  baseBlock.receiveShadow = true;
+  bottomHousing.add(baseBlock);
 
-  const centerCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.42, 18), bottomHousingMat);
-  centerCollar.position.y = -0.34;
-  const pin1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.36, 10), goldMat);
-  pin1.position.set(0.38, -0.45, -0.22);
-  const pin2 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.36, 10), goldMat);
-  pin2.position.set(0.45, -0.45, 0.22);
-  bottomHousing.add(centerCollar, pin1, pin2);
+  // Center mounting post + two PCB plastic alignment pins + two metallic contact pins
+  const pcbCenterPost = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.34, 18), bottomMat);
+  pcbCenterPost.position.y = -0.38;
+  const pinMetalA = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.025), goldMat);
+  pinMetalA.position.set(0.38, -0.42, -0.2);
+  const pinMetalB = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.025), goldMat);
+  pinMetalB.position.set(0.45, -0.42, 0.2);
+  bottomHousing.add(pcbCenterPost, pinMetalA, pinMetalB);
 
   const ledMat = new THREE.MeshStandardMaterial({
     color: accentColor,
     emissive: accentColor,
-    emissiveIntensity: 0.35,
+    emissiveIntensity: 0.45,
     roughness: 0.15,
   });
-  const ledLightBar = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.72), ledMat);
-  ledLightBar.position.set(-0.36, 0.25, 0);
-  bottomHousing.add(ledLightBar);
+  const ledDiode = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.11, 0.46), ledMat);
+  ledDiode.position.set(-0.34, 0.24, 0);
+  bottomHousing.add(ledDiode);
 
-  // 7. Miniature 1N4148 Diode beside bottom pin
+  // 7. Miniature 1N4148 Glass SMD/Thru-hole Diode with silver end caps & cathode band
   const diode = new THREE.Group();
-  diode.position.set(0.86, -0.24, 0.15);
-  const diodeGlass = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.075, 0.075, 0.34, 14),
-    new THREE.MeshPhysicalMaterial({ color: 0xf97316, transmission: 0.55, roughness: 0.1 })
+  diode.position.set(0.76, -0.22, 0.16);
+  const glassBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.065, 0.065, 0.3, 14),
+    new THREE.MeshPhysicalMaterial({ color: 0xf97316, transmission: 0.65, roughness: 0.08, ior: 1.5 })
   );
-  diodeGlass.rotation.z = Math.PI / 2;
-  const diodeBand = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.078, 0.078, 0.08, 14),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a })
+  glassBody.rotation.z = Math.PI / 2;
+  const band = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.068, 0.068, 0.075, 14),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
   );
-  diodeBand.rotation.z = Math.PI / 2;
-  diodeBand.position.x = 0.11;
-  diode.add(diodeGlass, diodeBand);
-
-  // Optional caustic floor ring (glass-product STYLE.md §2, §8)
-  let causticRing: THREE.Mesh | null = null;
-  if (opts.withCausticFloor) {
-    causticRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.75, 1.35, 48),
-      new THREE.MeshBasicMaterial({
-        color: accentColor,
-        transparent: true,
-        opacity: 0,
-        side: THREE.DoubleSide,
-      })
-    );
-    causticRing.rotation.x = -Math.PI / 2;
-    causticRing.position.y = -0.68;
-    root.add(causticRing);
-  }
+  band.rotation.z = Math.PI / 2;
+  band.position.x = 0.095;
+  const solderL = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.055, 0.06, 12), new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.9, roughness: 0.2 }));
+  solderL.rotation.z = Math.PI / 2;
+  solderL.position.x = -0.17;
+  const solderR = solderL.clone();
+  solderR.position.x = 0.17;
+  diode.add(glassBody, band, solderL, solderR);
 
   root.add(bottomHousing, leafFixed, leafMove, spring, stem, topHousing, keycap, diode);
 
-  const setState: SwitchRig["setState"] = ({
+  const setState: HyperSwitchRig["setState"] = ({
     travel01,
     explode01,
     xray = false,
@@ -441,53 +650,37 @@ export function buildSwitch3D(opts: {
     showKeycap = true,
     stemType = opts.stemType ?? "linear",
     showDiode = false,
+    chatterAmplitude = 0,
   }) => {
     const tr = clamp(travel01, 0, 1);
     const ex = clamp(explode01, 0, 1);
-    const stroke = tr * 0.42; // 4.0 mm scaled cleanly
+    const stroke = tr * 0.42;
 
     keycap.visible = showKeycap;
-    keycap.position.y = 1.18 - stroke + ex * 1.95;
-    keycap.rotation.y = ex * 0.18;
+    keycap.position.y = 1.12 - stroke + ex * 1.75;
 
-    topHousing.position.y = 0.45 + ex * 1.05;
-    topHousing.visible = !xray || ex > 0.05;
-    if (mode === "glass") {
-      topHousingMat.opacity = xray ? 0.16 : 1;
-    }
+    topHousing.visible = !xray || ex > 0.08;
+    topHousing.position.y = 0.44 + ex * 0.96;
 
-    stem.position.y = 0.36 - stroke + ex * 0.48;
+    stem.position.y = 0.34 - stroke + ex * 0.44;
     clickJacket.visible = stemType === "clicky";
     if (stemType === "clicky") {
-      // Snap jacket downward sharply past 0.5 travel (actuation click)
-      const jacketSnap = tr > 0.52 ? -0.14 : 0;
-      clickJacket.position.y = -0.12 + jacketSnap;
+      clickJacket.position.y = tr >= 0.5 ? -0.24 : -0.1;
     }
 
-    // Spring compresses between bottom floor (-0.24) and stem bottom
-    const springScaleY = Math.max(0.46, 1 - tr * 0.44);
-    spring.scale.set(1, springScaleY, 1);
-    spring.position.y = -0.12 - (1 - springScaleY) * 0.32 - ex * 0.12;
+    const spScale = Math.max(0.46, 1 - tr * 0.44);
+    spring.scale.set(1, spScale, 1);
+    spring.position.y = -0.12 - (1 - spScale) * 0.3 - ex * 0.14;
 
-    // Contact leaf opens when stem is resting up, snaps closed onto fixed blade >= 0.50 (2.0 mm)!
-    const leafOpenAngle = tr < 0.5 ? (1 - tr / 0.5) * 0.14 + 0.04 : 0.0;
-    leafMove.rotation.z = leafOpenAngle;
-    leafMove.position.set(0.32 + ex * 0.25, -0.46 - ex * 0.2, 0);
-    leafFixed.position.set(0.45 + ex * 0.32, -0.12 - ex * 0.2, 0);
+    const bounce = chatterAmplitude * Math.sin(actuatedPulse * 48);
+    const openAngle = tr < 0.5 ? (1 - tr / 0.5) * 0.15 + 0.04 : bounce;
+    leafMove.rotation.z = openAngle;
+    leafMove.position.set(0.34 + ex * 0.22, -0.45 - ex * 0.18, 0);
+    leafFixed.position.set(0.46 + ex * 0.28, -0.18 - ex * 0.18, 0);
 
-    bottomHousing.position.y = -0.16 - ex * 0.72;
+    bottomHousing.position.y = -0.16 - ex * 0.68;
     diode.visible = showDiode;
-
-    // Glowing LED comet-pulse on actuation
-    const glow = tr >= 0.5 ? 2.4 + Math.sin(actuatedPulse * 8) * 0.6 : 0.35;
-    ledMat.emissiveIntensity = glow;
-
-    if (causticRing) {
-      const m = causticRing.material as THREE.MeshBasicMaterial;
-      m.opacity = tr >= 0.5 ? clamp(0.48 * (1 - ex) * (0.7 + 0.3 * Math.sin(actuatedPulse * 5))) : 0.06;
-      const sc = 0.85 + (tr >= 0.5 ? 0.35 : 0);
-      causticRing.scale.set(sc, sc, 1);
-    }
+    ledMat.emissiveIntensity = tr >= 0.5 ? 2.6 : 0.45;
   };
 
   setState({ travel01: 0, explode01: 0 });
@@ -501,184 +694,291 @@ export function buildSwitch3D(opts: {
     leafFixed,
     leafMove,
     bottomHousing,
-    ledLightBar,
+    ledDiode,
     diode,
-    causticRing,
     setState,
   };
 }
 
-/** Draw HUD subtitles cleanly on the crisp native 2D canvas overlay. */
-export function drawHudSubtitle(
-  ov: CanvasRenderingContext2D,
-  text: string,
-  style: "glass" | "brick" | "tilt" | "memphis",
-  alpha = 1,
-  badgeText?: string
-) {
-  if (!text || alpha <= 0.02) return;
-  ov.save();
-  ov.globalAlpha = clamp(alpha);
+export interface FullKeyboardRig {
+  root: THREE.Group;
+  heroLocalPos: THREE.Vector3;
+  pullerClaw: THREE.Group;
+  keyMeshes: Array<{ mesh: THREE.Object3D; baseY: number; col: number; row: number }>;
+  setTypingRipple: (t: number, hideHeroSocketGlow?: number) => void;
+}
 
-  const font =
-    style === "brick" || style === "memphis"
-      ? `500 30px ${MK_FONT.toy}`
-      : `400 30px ${MK_FONT.sans}`;
-  ov.font = font;
+/**
+ * Full 5-row staggered ANSI 60% miniature mechanical keyboard sitting inside a CNC gunmetal bezel.
+ * Leaves one clean exposed hot-swap socket at Row 2 Col 1 ('A' key) so the hero HyperSwitchRig
+ * seamlessly sits inside the board and can be physically pulled out on camera!
+ */
+export function buildFullMiniatureKeyboardRig(maps: StudioMaps): FullKeyboardRig {
+  const root = new THREE.Group();
+  const keyMeshes: FullKeyboardRig["keyMeshes"] = [];
 
-  // Word-wrap up to 2 crisp lines
-  const maxTextW = 1220;
-  const words = text.split(/\s+/);
-  const lines: string[] = [];
-  let cur = "";
-  for (const w of words) {
-    const nxt = cur ? `${cur} ${w}` : w;
-    if (ov.measureText(nxt).width > maxTextW && cur) {
-      lines.push(cur);
-      cur = w;
-    } else cur = nxt;
-  }
-  if (cur) lines.push(cur);
-  const shown = lines.slice(0, 2);
+  // 1. Machined CNC gunmetal anodized aluminum chassis (chamfered sides + inner plate well)
+  const aluMat = new THREE.MeshStandardMaterial({
+    color: 0x353c4a,
+    metalness: 0.86,
+    roughness: 0.24,
+    bumpMap: maps.aluBump,
+    bumpScale: 0.005,
+  });
+  const baseBody = new THREE.Mesh(new THREE.BoxGeometry(19.2, 0.72, 7.6), aluMat);
+  baseBody.position.y = -0.36;
+  baseBody.castShadow = true;
+  baseBody.receiveShadow = true;
+  root.add(baseBody);
 
-  const widest = Math.max(...shown.map((l) => ov.measureText(l).width), 280);
-  const pillW = Math.min(1380, widest + (style === "brick" ? 116 : 84));
-  const pillH = shown.length * 40 + 30;
-  const x = (MK_STAGE_W - pillW) / 2;
-  const y = MK_STAGE_H - pillH - 36;
-
-  if (style === "glass") {
-    // Frosted glass bar with thin cool rim + cyan top accent hair-line
-    ov.fillStyle = "rgba(10, 16, 30, 0.78)";
-    roundRectPath(ov, x, y, pillW, pillH, 18);
-    ov.fill();
-    ov.strokeStyle = "rgba(226, 238, 255, 0.25)";
-    ov.lineWidth = 1.5;
-    ov.stroke();
-    ov.fillStyle = "#38BDF8";
-    ov.fillRect(x + 24, y, pillW - 48, 2.5);
-    ov.fillStyle = "#F8FAFC";
-  } else if (style === "brick") {
-    // Toy rounded dark-slate pill with red brick stud icon beside it
-    ov.fillStyle = "rgba(27, 42, 52, 0.92)";
-    roundRectPath(ov, x, y, pillW, pillH, 24);
-    ov.fill();
-    ov.strokeStyle = "rgba(242, 205, 55, 0.55)";
-    ov.lineWidth = 2;
-    ov.stroke();
-    // Little brick icon
-    ov.fillStyle = "#C91A09";
-    roundRectPath(ov, x + 22, y + pillH / 2 - 12, 30, 24, 5);
-    ov.fill();
-    ov.fillStyle = "#EF4444";
-    ov.fillRect(x + 27, y + pillH / 2 - 17, 8, 5);
-    ov.fillRect(x + 39, y + pillH / 2 - 17, 8, 5);
-    ov.fillStyle = "#F8FAFC";
-  } else if (style === "tilt") {
-    // Highway signage panel sitting in the lower blur strip
-    ov.fillStyle = "rgba(15, 23, 42, 0.88)";
-    roundRectPath(ov, x, y, pillW, pillH, 12);
-    ov.fill();
-    ov.strokeStyle = "rgba(255, 255, 255, 0.72)";
-    ov.lineWidth = 2;
-    ov.stroke();
-    ov.fillStyle = "#FDE047";
-    ov.fillRect(x + 12, y + 10, 8, pillH - 20);
-    ov.fillStyle = "#FFFFFF";
-  } else {
-    // Memphis warm white bottom strip with deep indigo ink border
-    ov.fillStyle = "#FFFCF6";
-    roundRectPath(ov, x, y, pillW, pillH, 16);
-    ov.fill();
-    ov.strokeStyle = "#25214A";
-    ov.lineWidth = 2.6;
-    ov.stroke();
-    // Three signature Memphis marks (dot, triangle, zigzag)
-    ov.fillStyle = "#FFD234";
-    ov.beginPath();
-    ov.arc(x + 28, y + pillH / 2, 7, 0, Math.PI * 2);
-    ov.fill();
-    ov.fillStyle = "#FF7EB3";
-    ov.beginPath();
-    ov.moveTo(x + 48, y + pillH / 2 - 7);
-    ov.lineTo(x + 41, y + pillH / 2 + 7);
-    ov.lineTo(x + 55, y + pillH / 2 + 7);
-    ov.closePath();
-    ov.fill();
-    ov.fillStyle = "#25214A";
-  }
-
-  ov.textAlign = "center";
-  ov.textBaseline = "middle";
-  const textCenterX = MK_STAGE_W / 2 + (style === "brick" || style === "memphis" ? 18 : 0);
-  shown.forEach((line, idx) => {
-    const ly = y + pillH / 2 + (idx - (shown.length - 1) / 2) * 38;
-    ov.fillText(line, textCenterX, ly);
+  // Raised perimeter CNC bezel walls (back, front, left, right)
+  const wallBack = new THREE.Mesh(new THREE.BoxGeometry(19.2, 0.42, 0.46), aluMat);
+  wallBack.position.set(0, 0.16, -3.57);
+  const wallFront = new THREE.Mesh(new THREE.BoxGeometry(19.2, 0.28, 0.46), aluMat);
+  wallFront.position.set(0, 0.09, 3.57);
+  const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, 7.6), aluMat);
+  wallLeft.position.set(-9.36, 0.13, 0);
+  const wallRight = wallLeft.clone();
+  wallRight.position.x = 9.36;
+  [wallBack, wallFront, wallLeft, wallRight].forEach((w) => {
+    w.castShadow = true;
+    w.receiveShadow = true;
+    root.add(w);
   });
 
-  if (badgeText) {
-    ov.font = `600 18px ${MK_FONT.mono}`;
-    ov.fillStyle = style === "memphis" ? "#2F5BFF" : "#38BDF8";
-    ov.textAlign = "right";
-    ov.fillText(badgeText, MK_STAGE_W - 46, 46);
-  }
-  ov.restore();
+  // Inner FR4 PCB base + Brushed Brass Switch Plate
+  const pcbBase = new THREE.Mesh(
+    new THREE.BoxGeometry(18.2, 0.08, 6.6),
+    new THREE.MeshStandardMaterial({ map: maps.pcbMap, roughness: 0.35 })
+  );
+  pcbBase.position.y = -0.02;
+  root.add(pcbBase);
+
+  const brassPlate = new THREE.Mesh(
+    new THREE.BoxGeometry(18.1, 0.07, 6.5),
+    new THREE.MeshStandardMaterial({ color: 0x1e2532, metalness: 0.7, roughness: 0.3 })
+  );
+  brassPlate.position.y = 0.08;
+  brassPlate.receiveShadow = true;
+  root.add(brassPlate);
+
+  // Braided aviator USB cable curving off the back-left corner
+  const cableCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-6.2, 0.05, -3.8),
+    new THREE.Vector3(-6.4, -0.25, -5.0),
+    new THREE.Vector3(-5.8, -0.42, -6.5),
+    new THREE.Vector3(-7.0, -0.42, -8.5),
+  ]);
+  const cableMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(cableCurve, 28, 0.11, 10, false),
+    new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.65 })
+  );
+  root.add(cableMesh);
+
+  // 4 shared sculpted keycap geometries (reuse cleanly across all ~52 keys!)
+  const pbtLight = new THREE.MeshPhysicalMaterial({
+    color: 0xf8fafc,
+    roughness: 0.42,
+    bumpMap: maps.pbtBump,
+    bumpScale: 0.008,
+    clearcoat: 0.14,
+  });
+  const pbtDark = new THREE.MeshPhysicalMaterial({
+    color: 0x2a3140,
+    roughness: 0.44,
+    bumpMap: maps.pbtBump,
+    bumpScale: 0.008,
+    clearcoat: 0.14,
+  });
+  const pbtCoral = new THREE.MeshPhysicalMaterial({
+    color: 0xe64833,
+    roughness: 0.38,
+    bumpMap: maps.pbtBump,
+    bumpScale: 0.008,
+    clearcoat: 0.2,
+  });
+
+  const geoCache = new Map<number, THREE.BufferGeometry>();
+  const getCapGeo = (u: number) => {
+    const found = geoCache.get(u);
+    if (found) return found;
+    const baseW = 1.24 * u - 0.1;
+    const baseD = 1.14;
+    const topW = baseW - 0.26;
+    const topD = baseD - 0.26;
+    const h = 0.56;
+    const g = new THREE.BoxGeometry(baseW, h, baseD, 6, 3, 6);
+    const p = g.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i);
+      let y = p.getY(i);
+      let z = p.getZ(i);
+      const yn = (y + h / 2) / h;
+      x *= lerp(1, topW / baseW, yn * 0.92);
+      z *= lerp(1, topD / baseD, yn * 0.92);
+      if (y > h * 0.3) {
+        const nx = x / (topW * 0.5);
+        y -= (1 - nx * nx) * 0.065 * ((y - h * 0.3) / (h * 0.2));
+      }
+      p.setXYZ(i, x, y, z);
+    }
+    g.computeVertexNormals();
+    geoCache.set(u, g);
+    return g;
+  };
+
+  // Real staggered 5-row ANSI 60% layout (`HERO_ROW = 2, HERO_COL = 1` is 'A' left open for Hero Switch!)
+  const rows: Array<Array<{ u: number; tone: "l" | "d" | "c"; hero?: boolean }>> = [
+    [
+      { u: 1, tone: "c" },
+      ...Array.from({ length: 12 }, () => ({ u: 1, tone: "l" as const })),
+      { u: 2, tone: "d" },
+    ],
+    [
+      { u: 1.5, tone: "d" },
+      ...Array.from({ length: 12 }, () => ({ u: 1, tone: "l" as const })),
+      { u: 1.5, tone: "d" },
+    ],
+    [
+      { u: 1.75, tone: "d" },
+      { u: 1, tone: "l", hero: true }, // <- Exact 'A' switch socket left empty for extractable Hero Switch!
+      ...Array.from({ length: 10 }, () => ({ u: 1, tone: "l" as const })),
+      { u: 2.25, tone: "c" },
+    ],
+    [
+      { u: 2.25, tone: "d" },
+      ...Array.from({ length: 10 }, () => ({ u: 1, tone: "l" as const })),
+      { u: 2.75, tone: "d" },
+    ],
+    [
+      { u: 1.25, tone: "d" },
+      { u: 1.25, tone: "d" },
+      { u: 1.25, tone: "d" },
+      { u: 6.25, tone: "l" },
+      { u: 1.25, tone: "d" },
+      { u: 1.25, tone: "d" },
+      { u: 1.25, tone: "d" },
+      { u: 1.25, tone: "d" },
+    ],
+  ];
+
+  const heroLocalPos = new THREE.Vector3(-4.95, 0.35, 0);
+  const unitW = 1.24;
+  const rowPitch = 1.26;
+  const startX = -(15 * unitW) / 2;
+
+  rows.forEach((rowDef, rIdx) => {
+    let cursorX = startX;
+    const z = (rIdx - 2) * rowPitch;
+    rowDef.forEach((key, cIdx) => {
+      const centerX = cursorX + (key.u * unitW) / 2;
+      cursorX += key.u * unitW;
+      if (key.hero) {
+        heroLocalPos.set(centerX, 0.36, z);
+        return;
+      }
+      const mat = key.tone === "c" ? pbtCoral : key.tone === "d" ? pbtDark : pbtLight;
+      const cap = new THREE.Mesh(getCapGeo(key.u), mat);
+      cap.position.set(centerX, 0.38, z);
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      root.add(cap);
+      keyMeshes.push({ mesh: cap, baseY: 0.38, col: cIdx, row: rIdx });
+    });
+  });
+
+  // Glowing hot-swap socket pads inside the exposed 'A' cutout!
+  const socketGlowMat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 1.2,
+  });
+  const socketLed = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.42), socketGlowMat);
+  socketLed.position.set(heroLocalPos.x, 0.125, heroLocalPos.z);
+  root.add(socketLed);
+
+  // Twin gold hot-swap pin contacts inside empty socket
+  const padMat = new THREE.MeshStandardMaterial({ color: 0xf7c948, metalness: 0.95, roughness: 0.15 });
+  [-0.18, 0.18].forEach((dz) => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 12), padMat);
+    p.position.set(heroLocalPos.x + 0.22, 0.13, heroLocalPos.z + dz);
+    root.add(p);
+  });
+
+  // Sleek stainless steel wire keycap/switch puller claw positioned over 'A'
+  const pullerClaw = new THREE.Group();
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 });
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.4, 16), new THREE.MeshStandardMaterial({ color: 0xff4d1a, roughness: 0.35 }));
+  handle.position.y = 1.9;
+  const prongL = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.15, 10), steelMat);
+  prongL.position.set(-0.56, 0.88, 0);
+  const prongR = prongL.clone();
+  prongR.position.x = 0.56;
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.1, 0.14), steelMat);
+  bridge.position.y = 1.42;
+  pullerClaw.add(handle, prongL, prongR, bridge);
+  pullerClaw.position.set(heroLocalPos.x, 2.2, heroLocalPos.z);
+  pullerClaw.visible = false;
+  root.add(pullerClaw);
+
+  const setTypingRipple = (t: number, hideHeroSocketGlow = 0) => {
+    socketGlowMat.emissiveIntensity = 0.8 + hideHeroSocketGlow * 2.4;
+    keyMeshes.forEach((km) => {
+      const wave = Math.sin(t * 5.2 - km.col * 0.55 - km.row * 0.7);
+      const drop = wave > 0.75 ? ((wave - 0.75) / 0.25) * 0.16 : 0;
+      km.mesh.position.y = km.baseY - drop;
+    });
+  };
+
+  return { root, heroLocalPos, pullerClaw, keyMeshes, setTypingRipple };
 }
 
-export function roundRectPath(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+/** Bake RoomEnvironment studio PMREM for hyper-realistic metallic, glass & matte PBT lighting. */
+export function applyRoomStudioEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene): THREE.Texture {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
+  scene.environment = envTex;
+  scene.environmentIntensity = 0.85;
+  pmrem.dispose();
+  return envTex;
 }
 
-/** Synthesize crisp zero-dependency WebAudio switch acoustics on direct user click. */
+/** Clean WebAudio hardware acoustics synced strictly to click / actuation gestures. */
 let sharedAudioCtx: AudioContext | null = null;
 export function playMechanicalSwitchSound(kind: "linear" | "tactile" | "clicky" | "thock" | "clack") {
   if (typeof window === "undefined") return;
   try {
-    const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtor =
+      window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtor) return;
     if (!sharedAudioCtx) sharedAudioCtx = new AudioCtor();
     if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
     const ctx = sharedAudioCtx;
     const now = ctx.currentTime;
 
-    // 1. Short bottom-out thump (filtered sine sweep)
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = kind === "clack" ? "triangle" : "sine";
-    const startFreq = kind === "thock" ? 210 : kind === "clack" ? 420 : kind === "clicky" ? 360 : 270;
-    osc.frequency.setValueAtTime(startFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(75, now + 0.055);
-    gain.gain.setValueAtTime(0.24, now);
+    const f0 = kind === "thock" ? 195 : kind === "clack" ? 430 : kind === "clicky" ? 360 : 250;
+    osc.frequency.setValueAtTime(f0, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.055);
+    gain.gain.setValueAtTime(0.22, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.07);
 
-    // 2. Crisp plastic click transient for Clicky & Tactile stems
     if (kind === "clicky" || kind === "tactile" || kind === "clack") {
-      const clickOsc = ctx.createOscillator();
-      const clickGain = ctx.createGain();
-      clickOsc.type = "square";
-      clickOsc.frequency.setValueAtTime(kind === "clicky" ? 2850 : 1450, now);
-      clickOsc.frequency.exponentialRampToValueAtTime(620, now + 0.018);
-      clickGain.gain.setValueAtTime(kind === "clicky" ? 0.14 : 0.06, now);
-      clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
-      clickOsc.connect(clickGain).connect(ctx.destination);
-      clickOsc.start(now);
-      clickOsc.stop(now + 0.025);
+      const cOsc = ctx.createOscillator();
+      const cGain = ctx.createGain();
+      cOsc.type = "square";
+      cOsc.frequency.setValueAtTime(kind === "clicky" ? 2900 : 1400, now);
+      cOsc.frequency.exponentialRampToValueAtTime(620, now + 0.016);
+      cGain.gain.setValueAtTime(kind === "clicky" ? 0.13 : 0.05, now);
+      cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+      cOsc.connect(cGain).connect(ctx.destination);
+      cOsc.start(now);
+      cOsc.stop(now + 0.022);
     }
   } catch {
     // Ignore blocked audio contexts cleanly

@@ -899,7 +899,8 @@ function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }
                   {String.fromCharCode(65 + i)}
                 </span>
                 {(() => {
-                  const lbl = o.label.toLowerCase();
+                  const optText = o.label ?? (o as { text?: string }).text ?? "";
+                  const lbl = optText.toLowerCase();
                   if (/\bcuboid\b/.test(lbl)) return <GlossyHomepageShape kind="cuboid" size={44} />;
                   if (/\bcube\b/.test(lbl)) return <GlossyHomepageShape kind="cube" size={44} />;
                   if (/\bcylinder\b/.test(lbl)) return <GlossyHomepageShape kind="cylinder" size={44} />;
@@ -911,7 +912,7 @@ function QuizView({ ctx, questionId }: { ctx: StageContext; questionId: string }
                   if (/\bbook\b/.test(lbl)) return <ToyJoyVectorEmoji name="book" size={38} />;
                   return null;
                 })()}
-                <span className="leading-snug">{o.label}</span>
+                <span className="leading-snug">{o.label ?? (o as { text?: string }).text ?? ""}</span>
               </button>
             );
           })}

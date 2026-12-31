@@ -63,7 +63,11 @@ export function KnowledgeChallengeScene({
       emitStudentInteraction(director, {
         kind: "quiz_answer",
         label: "Answered Challenge",
-        detail: options.find((o) => o.id === optId)?.label ?? optId,
+        detail:
+          (() => {
+            const matched = options.find((o) => o.id === optId) as { id: string; label?: string; text?: string } | undefined;
+            return matched?.label ?? matched?.text ?? optId;
+          })(),
         mood: "encouraging",
       });
     } catch (e) {
@@ -129,7 +133,8 @@ export function KnowledgeChallengeScene({
                   {String.fromCharCode(65 + i)}
                 </span>
                 {(() => {
-                  const lbl = o.label.toLowerCase();
+                  const optText = (o.label ?? (o as { text?: string }).text ?? "");
+                  const lbl = optText.toLowerCase();
                   if (/\bcuboid\b/.test(lbl)) return <GlossyHomepageShape kind="cuboid" size={44} />;
                   if (/\bcube\b/.test(lbl)) return <GlossyHomepageShape kind="cube" size={44} />;
                   if (/\bcylinder\b/.test(lbl)) return <GlossyHomepageShape kind="cylinder" size={44} />;
@@ -141,7 +146,7 @@ export function KnowledgeChallengeScene({
                   if (/\bbook\b/.test(lbl)) return <ToyJoyVectorEmoji name="book" size={38} />;
                   return null;
                 })()}
-                <span className="leading-snug">{o.label}</span>
+                <span className="leading-snug">{o.label ?? (o as { text?: string }).text ?? ""}</span>
               </motion.button>
             );
           })}
