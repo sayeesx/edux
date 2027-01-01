@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lenses formula sheet · EduX</title>
+<style>
+  @font-face { font-family: 'Hand'; src: url('fonts/ArchitectsDaughter-Regular.ttf'); }
+  @font-face { font-family: 'Plex'; src: url('fonts/IBMPlexSans-400.ttf'); font-weight: 400; }
+  @font-face { font-family: 'Plex'; src: url('fonts/IBMPlexSans-600.ttf'); font-weight: 600; }
+  @font-face { font-family: 'NotoMal'; src: url('fonts/NotoSansMalayalam.ttf'); }
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 400 14px/1.55 'Plex', 'NotoMal', sans-serif; color: #1E2430; max-width: 820px; margin: 28px auto; padding: 0 24px; }
+  h1 { font: 400 38px/1.15 'Hand', 'NotoMal', cursive; margin-bottom: 4px; }
+  .sub { color: #545C6B; margin-bottom: 18px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .tabs { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: #F3F0E8; }
+  .tabs a { padding: 5px 12px; border-radius: 9px; font-size: 13px; color: #545C6B; text-decoration: none; }
+  .tabs a.is-on { background: #27457A; color: #fff; }
+  .print { height: 40px; padding: 0 18px; border-radius: 10px; border: 0; background: #27457A; color: #fff; font: 600 14px 'Plex', sans-serif; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card { border: 1.5px solid rgba(30, 36, 48, .18); border-radius: 14px; padding: 14px 16px; background: #fff; }
+  .card h2 { font: 600 15px 'Plex', sans-serif; margin-bottom: 8px; color: #27457A; }
+  .card ul { padding-left: 18px; }
+  .card li { margin-bottom: 4px; }
+  .formula { background: #F3F0E8; border-color: rgba(30, 36, 48, .12); }
+  .eq { font: 600 22px/1.4 'Plex', sans-serif; letter-spacing: .01em; margin: 6px 0; color: #111827; }
+  .small { font-size: 12.5px; color: #545C6B; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+  th, td { border: 1px solid rgba(30, 36, 48, .18); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #F3F0E8; font-weight: 600; }
+  .tip { margin-top: 14px; padding: 14px 18px; border-radius: 12px; background: #EEF5F3; font-size: 13.5px; }
+  .tip b { font-weight: 600; }
+  .worked { margin-top: 14px; }
+  .worked p { margin-bottom: 4px; }
+  html[lang="ml"] body { font-family: 'Plex', 'NotoMal', sans-serif; line-height: 1.75; }
+  html[lang="ml"] h1 { font-size: 32px; }
+  html[lang="ml"] .card h2 { font-size: 15.5px; }
+  html[lang="ml"] .eq { font-family: 'Plex', 'NotoMal', sans-serif; font-size: 21px; }
+  @media print { .bar { display: none; } body { margin: 0; max-width: none; } .card { break-inside: avoid; } }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <p class="sub" data-en="Class 10 Physics · Kerala SCERT · SSLC revision" data-ml="പത്താം ക്ലാസ് ഭൗതികശാസ്ത്രം · കേരള SCERT · SSLC ആവർത്തനം"></p>
+    <nav class="tabs" aria-label="Language">
+      <a data-lang="en" href="?lang=en">English</a>
+      <a data-lang="ml" href="?lang=ml">മലയാളം</a>
+    </nav>
+    <button class="print" onclick="window.print()" data-en="Print this page" data-ml="ഈ പേജ് അച്ചടിക്കുക"></button>
+  </div>
+
+  <h1 data-en="Lenses — formula sheet" data-ml="ലെൻസുകൾ — സൂത്രപ്പട്ടിക"></h1>
+  <p class="sub" data-en="Everything you need for ray-diagram and numerical questions." data-ml="രശ്മിചിത്രങ്ങളും സംഖ്യാപ്രശ്നങ്ങളും ഉൾപ്പെടെ പരീക്ഷയ്ക്ക് വേണ്ടതെല്ലാം."></p>
+
+  <div class="grid">
+    <div class="card">
+      <h2 data-en="1. Two kinds of lens" data-ml="1. രണ്ട് തരം ലെൻസുകൾ"></h2>
+      <ul>
+        <li data-en="Convex (converging): thicker in the middle; brings parallel rays to a real focus F." data-ml="ഉത്തല (സംവഹന): നടുക്ക് കട്ടിയുള്ളത്; സമാന്തര കിരണങ്ങളെ യഥാർഥ ഫോക്കസ് F-ൽ ഒന്നിപ്പിക്കുന്നു."></li>
+        <li data-en="Concave (diverging): thinner in the middle; parallel rays appear to come from a virtual focus F." data-ml="അവതല (വികേന്ദ്രണ): നടുക്ക് നേർത്തത്; സമാന്തര കിരണങ്ങൾ മിഥ്യാ ഫോക്കസ് F-ൽ നിന്ന് വരുന്നതായി തോന്നുന്നു."></li>
+        <li data-en="Focal length f = distance from optical centre O to focus F." data-ml="ഫോക്കൽ ദൂരം f = ഒപ്റ്റിക്കൽ കേന്ദ്രം O-ൽ നിന്ന് ഫോക്കസ് F-ലേക്കുള്ള ദൂരം."></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 data-en="2. Ray rules for a convex lens" data-ml="2. ഉത്തല ലെൻസിന്റെ രശ്മി നിയമങ്ങൾ"></h2>
+      <ul>
+        <li data-en="A ray parallel to the principal axis passes through F after refraction." data-ml="പ്രധാന അക്ഷത്തിന് സമാന്തരമായ കിരണം അപവർത്തനത്തിന് ശേഷം F-ൽ കൂടി കടന്നുപോകുന്നു."></li>
+        <li data-en="A ray passing through F emerges parallel to the principal axis." data-ml="F-ൽ കൂടി കടന്നുപോകുന്ന കിരണം പ്രധാന അക്ഷത്തിന് സമാന്തരമായി പുറത്തുവരുന്നു."></li>
+        <li data-en="A ray through the optical centre O goes straight on." data-ml="ഒപ്റ്റിക്കൽ കേന്ദ്രം O-ൽ കൂടി പോകുന്ന കിരണം നേരെ പോകുന്നു."></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card formula">
+      <h2 data-en="3. Lens formula and magnification" data-ml="3. ലെൻസ് സൂത്രവും ആവർധനവും"></h2>
+      <p class="eq">1/v − 1/u = 1/f</p>
+      <p class="eq">m = v / u = h′ / h</p>
+      <p class="small" data-en="u, v, f are measured from the optical centre O. Distances against the incident light are negative." data-ml="u, v, f എന്നിവ ഒപ്റ്റിക്കൽ കേന്ദ്രം O-ൽ നിന്ന് അളക്കുന്നു. പതിച്ച പ്രകാശത്തിന് എതിരായ ദൂരങ്ങൾ നെഗറ്റീവ്."></p>
+    </div>
+    <div class="card formula">
+      <h2 data-en="4. Power of a lens" data-ml="4. ലെൻസിന്റെ പവർ"></h2>
+      <p class="eq">P = 1 / f (f in metres)</p>
+      <p class="small" data-en="Unit: dioptre (D). Convex: f positive, P positive. Concave: f negative, P negative." data-ml="യൂണിറ്റ്: ഡയോപ്റ്റർ (D). ഉത്തല: f ധനം, P ധനം. അവതല: f ഋണം, P ഋണം."></p>
+      <p class="small" data-en="f (cm) = 100 / P (D)" data-ml="f (cm) = 100 / P (D)"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-en="5. Sign conventions (New Cartesian)" data-ml="5. ചിഹ്ന കൺവെൻഷനുകൾ (ന്യൂ കാർട്ടീഷ്യൻ)"></h2>
+    <table>
+      <thead>
+        <tr>
+          <th data-en="Quantity" data-ml="അളവ്"></th>
+          <th data-en="Positive" data-ml="ധനം"></th>
+          <th data-en="Negative" data-ml="ഋണം"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-en="Object distance u" data-ml="വസ്തു ദൂരം u"></td>
+          <td data-en="Always negative for a real object" data-ml="യഥാർഥ വസ്തുവിന് എപ്പോഴും ഋണം"></td>
+          <td data-en="—" data-ml="—"></td>
+        </tr>
+        <tr>
+          <td data-en="Image distance v" data-ml="പ്രതിബിംബ ദൂരം v"></td>
+          <td data-en="Real image (opposite side, convex lens)" data-ml="യഥാർഥ പ്രതിബിംബം (എതിർവശം, ഉത്തല ലെൻസ്)"></td>
+          <td data-en="Virtual image (same side)" data-ml="മിഥ്യാ പ്രതിബിംബം (അതേ വശം)"></td>
+        </tr>
+        <tr>
+          <td data-en="Height h′" data-ml="ഉയരം h′"></td>
+          <td data-en="Erect image" data-ml="നിവർന്ന പ്രതിബിംബം"></td>
+          <td data-en="Inverted image" data-ml="തലകീഴായ പ്രതിബിംബം"></td>
+        </tr>
+        <tr>
+          <td data-en="Focal length f" data-ml="ഫോക്കൽ ദൂരം f"></td>
+          <td data-en="Convex lens" data-ml="ഉത്തല ലെൻസ്"></td>
+          <td data-en="Concave lens" data-ml="അവതല ലെൻസ്"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card worked">
+    <h2 data-en="6. Convex lens: image formation (u = −15 cm, f = +10 cm)" data-ml="6. ഉത്തല ലെൻസ്: പ്രതിബിംബ രൂപീകരണം (u = −15 cm, f = +10 cm)"></h2>
+    <p data-en="Object position → Image position → Nature" data-ml="വസ്തുവിന്റെ സ്ഥാനം → പ്രതിബിംബത്തിന്റെ സ്ഥാനം → സ്വഭാവം"></p>
+    <table>
+      <tbody>
+        <tr>
+          <td data-en="Beyond 2F" data-ml="2F-ന് അപ്പുറം"></td>
+          <td data-en="Between F and 2F" data-ml="F-നും 2F-നും ഇടയിൽ"></td>
+          <td data-en="Real, inverted, diminished" data-ml="യഥാർഥം, തലകീഴായത്, ചെറുത്"></td>
+        </tr>
+        <tr>
+          <td data-en="At 2F" data-ml="2F-ൽ"></td>
+          <td data-en="At 2F" data-ml="2F-ൽ"></td>
+          <td data-en="Real, inverted, same size (m = −1)" data-ml="യഥാർഥം, തലകീഴായത്, അതേ വലുപ്പം (m = −1)"></td>
+        </tr>
+        <tr>
+          <td data-en="Between F and 2F" data-ml="F-നും 2F-നും ഇടയിൽ"></td>
+          <td data-en="Beyond 2F" data-ml="2F-ന് അപ്പുറം"></td>
+          <td data-en="Real, inverted, magnified" data-ml="യഥാർഥം, തലകീഴായത്, വലുത്"></td>
+        </tr>
+        <tr>
+          <td data-en="At F" data-ml="F-ൽ"></td>
+          <td data-en="At infinity" data-ml="അനന്തതയിൽ"></td>
+          <td data-en="Real, inverted, highly magnified" data-ml="യഥാർഥം, തലകീഴായത്, വളരെ വലുത്"></td>
+        </tr>
+        <tr>
+          <td data-en="Between O and F" data-ml="O-ക്കും F-ക്കും ഇടയിൽ"></td>
+          <td data-en="Same side as the object" data-ml="വസ്തുവിന്റെ അതേ വശം"></td>
+          <td data-en="Virtual, erect, magnified (magnifying glass)" data-ml="മിഥ്യ, നിവർന്നത്, വലുത് (മാഗ്നിഫയിംഗ് ഗ്ലാസ്)"></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:8px" data-en="Worked example: u = −15 cm, f = +10 cm → 1/v = 1/10 − 1/15 = 1/30, so v = +30 cm (real, inverted); m = 30 / (−15) = −2 (magnified, inverted)." data-ml="നിർദ്ധാരണം: u = −15 cm, f = +10 cm → 1/v = 1/10 − 1/15 = 1/30, അതിനാൽ v = +30 cm (യഥാർഥം, തലകീഴായത്); m = 30 / (−15) = −2 (വലുത്, തലകീഴായത്)."></p>
+  </div>
+
+  <div class="tip">
+    <b data-en="Exam tip from Ms. Asha:" data-ml="മിസ് ആശയുടെ പരീക്ഷാ നിർദേശം:"></b>
+    <span data-en=" Write the sign of each quantity before substituting. A positive v with a convex lens means a real, inverted image; a negative v means a virtual, erect image." data-ml=" മൂല്യങ്ങൾ നൽകുന്നതിന് മുൻപ് ഓരോ അളവിന്റെയും ചിഹ്നം എഴുതുക. ഉത്തല ലെൻസിൽ ധനാത്മക v യഥാർഥ, തലകീഴായ പ്രതിബിംബത്തെയും ഋണാത്മക v മിഥ്യ, നിവർന്ന പ്രതിബിംബത്തെയും സൂചിപ്പിക്കുന്നു."></span>
+  </div>
+
+<script>
+(function () {
+  function pickLang() {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'ml') return q;
+    try {
+      var saved = localStorage.getItem('edux.lesson.kerala-lenses.lang');
+      if (saved === 'en' || saved === 'ml') return saved;
+    } catch (e) {}
+    return 'en';
+  }
+  var lang = pickLang();
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-en]').forEach(function (el) {
+    var val = el.getAttribute('data-' + lang);
+    if (val != null) el.textContent = val;
+  });
+  document.querySelectorAll('.tabs a').forEach(function (a) {
+    a.classList.toggle('is-on', a.getAttribute('data-lang') === lang);
+  });
+})();
+</script>
+</body>
+</html>

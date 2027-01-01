@@ -6,6 +6,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import type { LessonQuestion, LessonScene, VideoInteractionItem } from "@edux/schemas";
 import { apiFetch } from "@/lib/api";
 import { type LessonMeta, SceneLessonPlayer } from "@/components/lesson/SceneLessonPlayer";
+import { InteractiveHtmlLessonPlayer } from "@/components/lesson/InteractiveHtmlLessonPlayer";
 import type { LessonDocumentaryPayload } from "@/lib/documentary";
 import { Button, Card } from "@/components/ui/Primitives";
 
@@ -81,23 +82,12 @@ export default function StudentLessonPage() {
 
   if (interactiveHtmlUrl && initialMode !== "practice") {
     return (
-      <div className="fixed inset-0 z-40 flex flex-col bg-[#F3F0E8]">
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-black/10 bg-white/90 px-4 backdrop-blur-sm">
-          <Link
-            href={bundle.lesson.course_id ? `/courses/${bundle.lesson.course_id}` : "/courses"}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#374151] transition-colors hover:text-[#111827]"
-          >
-            ← Back to Course
-          </Link>
-          <span className="truncate px-3 text-sm font-semibold text-[#111827]">{bundle.lesson.title}</span>
-          <span className="text-xs font-medium text-[#6B7280]">Interactive HTML Lesson</span>
-        </div>
-        <iframe
-          key={lessonId}
-          src={`${interactiveHtmlUrl}?v=4`}
-          title={bundle.lesson.title}
-          className="h-full w-full flex-1 border-0"
-          allow="autoplay; fullscreen"
+      <div className="fixed inset-0 z-40">
+        <InteractiveHtmlLessonPlayer
+          lesson={bundle.lesson}
+          interactiveUrl={interactiveHtmlUrl}
+          hasWorkbook={bundle.questions.length > 0}
+          onOpenWorkbook={() => router.push(`/student/lessons/${lessonId}?mode=practice`)}
         />
       </div>
     );

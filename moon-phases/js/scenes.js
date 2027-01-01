@@ -1,6 +1,6 @@
 /* Scenes: every drawing on the lesson stage (1600 x 900 SVG).
    All scene state lives in Scenes.S; render() turns S into SVG every frame,
-   so the GSAP timeline (and the learner's drags) only ever change numbers. */
+   so the GSAP timeline (and the learner's button presses) only ever change numbers. */
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.getElementById('svg');
@@ -173,7 +173,6 @@
   el('path', { d: 'M-40 -30L0 -44L0 44L-40 30Z', fill: '#A5ADB9' }, torchG);
   el('ellipse', { cx: 0, rx: 6, ry: 42, fill: '#3A404B' }, torchG);
   const lensOn = el('ellipse', { cx: 0, rx: 6, ry: 42, fill: '#FFF1C4', opacity: 0 }, torchG);
-  const torchHit = el('circle', { cx: -70, r: 90, fill: 'transparent', class: 'grab' }, torchG);
 
   /* ================= SCENE 3: top view of Sun, Earth, Moon ================= */
   const EX = 900, EY = 430, ER = 66, OR = 260, MR = 30;
@@ -203,7 +202,6 @@
   el('path', { d: `M0 ${-MR}A${MR} ${MR} 0 0 0 0 ${MR}Z`, fill: 'url(#gMoon)' }, moonTop);
   const moonEcl = el('circle', { r: MR, fill: '#7E3A1F', 'fill-opacity': 0 }, moonTop);
   const visArc = el('path', { 'pointer-events': 'none', fill: 'none', stroke: CHALK, 'stroke-width': 3, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round', opacity: 0 }, space);
-  const moonHit = el('circle', { r: 64, fill: 'transparent', class: 'grab' }, moonTop);
   const inset = el('g', { opacity: 0, 'pointer-events': 'none' }, space);
   el('rect', { x: 1250, y: 56, width: 310, height: 336, rx: 20, fill: '#0A1120', 'fill-opacity': .94, stroke: 'rgba(236,228,206,.16)', 'stroke-width': 1.5 }, inset);
   text(inset, 1405, 100, 'From Earth you see', { class: 'sans', 'font-size': 22, fill: '#A9B2C1', 'text-anchor': 'middle' });
@@ -328,35 +326,13 @@
     insetMoon.ecl.setAttribute('fill-opacity', inShadow * .7);
   }
 
-  /* ================= pointer helpers for interactive moments ================= */
-  function svgPoint(e) {
-    const pt = svg.createSVGPoint();
-    pt.x = e.clientX; pt.y = e.clientY;
-    return pt.matrixTransform(svg.getScreenCTM().inverse());
-  }
-  function drag(target, onMove, onEnd) {
-    target.classList.add('is-live');
-    let active = false;
-    const down = (e) => { active = true; target.setPointerCapture(e.pointerId); onMove(svgPoint(e), 'start'); e.preventDefault(); };
-    const move = (e) => { if (active) onMove(svgPoint(e), 'move'); };
-    const up = (e) => { if (!active) return; active = false; onEnd && onEnd(svgPoint(e)); };
-    target.addEventListener('pointerdown', down);
-    target.addEventListener('pointermove', move);
-    target.addEventListener('pointerup', up);
-    target.addEventListener('pointercancel', up);
-    return () => {
-      target.classList.remove('is-live');
-      target.removeEventListener('pointerdown', down);
-      target.removeEventListener('pointermove', move);
-      target.removeEventListener('pointerup', up);
-      target.removeEventListener('pointercancel', up);
-    };
-  }
+  /* All interactions on the stage are driven by buttons in the lesson gates;
+     nothing on the stage itself is draggable. */
 
   window.Scenes = {
-    S, render, A, el, moonSVG, litPath, phaseName, orbitPhase, moonXY, drag,
+    S, render, A, el, moonSVG, litPath, phaseName, orbitPhase, moonXY,
     geo: { BX, BY, BR, TR, EX, EY, ER, OR, MR, stripX },
-    refs: { sky, room, space, strip, dayLabels, torchTrack, torchHit, moonHit, orbitPath, stripMoons, rays },
+    refs: { sky, room, space, strip, dayLabels, torchTrack, orbitPath, stripMoons, rays },
   };
   render();
 })();

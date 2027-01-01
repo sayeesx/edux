@@ -33,6 +33,9 @@ export function pickCourseArtwork(title: string, subjectCode: string, _index: nu
   if (/(moon|phase|sky|sci-g6)/.test(s)) {
     return { frame: "#0A111C", img: "/images/moon-phases-poster.jpg" };
   }
+  if (/(lens|refraction|phy-g10)/.test(s)) {
+    return { frame: "#0B1F3A", img: "/images/kerala-lenses-poster.jpg" };
+  }
   if (/(keyboard|switch|keycap|miniature|hw-g8)/.test(s)) {
     return { frame: "#0F172A", img: "/images/mechanical-keyboard-poster.jpg" };
   }
@@ -76,7 +79,8 @@ export function ClayCourseCard({
   const isMotion = /motion|blueprint/i.test(course.title_en);
   const isKeyboard = /keyboard|miniature/i.test(course.title_en);
   const isMoon = /moon|phase/i.test(course.title_en);
-  const badgeLabel = isMoon || isPhoto
+  const isLenses = /lens|refraction/i.test(course.title_en);
+  const badgeLabel = isMoon || isPhoto || isLenses
     ? "Interactive HTML"
     : isKeyboard
     ? "Live 3D & Miniature"

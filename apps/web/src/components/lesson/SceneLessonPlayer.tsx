@@ -52,6 +52,7 @@ import { useAppStore } from "@/store/useAppStore";
 import { TeachingCanvas } from "@/components/canvas/TeachingCanvas";
 import { EduxLoader } from "@/components/ui/EduxLoader";
 import { LiveTutorPanel } from "@/components/tutor/LiveTutorPanel";
+import { ElevenLabsChatWidget } from "@/components/tutor/ElevenLabsChatWidget";
 import {
   captionWindow,
   compileTimeline,
@@ -216,6 +217,7 @@ export function SceneLessonPlayer({
   );
   const [syncNotice, setSyncNotice] = useState("");
   const [, setTutorSpeaking] = useState(false);
+  const [uiLang, setUiLang] = useState<"en" | "ml">(lesson.language === "ml" ? "ml" : "en");
 
   /* ------------------------------ timeline compile ------------------------------ */
   const segments = useMemo(
@@ -1110,6 +1112,31 @@ export function SceneLessonPlayer({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          <div
+            role="group"
+            data-testid="lesson-language-switch"
+            aria-label="Language switch"
+            className="inline-flex h-8 items-center rounded-lg border border-[#E6E3DC] bg-[#F4F3F0] p-0.5 text-xs font-semibold"
+          >
+            <button
+              type="button"
+              onClick={() => setUiLang("en")}
+              className={`h-7 rounded-md px-2.5 transition-colors ${
+                uiLang === "en" ? "bg-[#1B1A18] text-white" : "text-[#4A4842] hover:text-[#1B1A18]"
+              }`}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              onClick={() => setUiLang("ml")}
+              className={`h-7 rounded-md px-2.5 transition-colors ${
+                uiLang === "ml" ? "bg-[#1B1A18] text-white" : "text-[#4A4842] hover:text-[#1B1A18]"
+              }`}
+            >
+              മലയാളം
+            </button>
+          </div>
           {documentary && (
             <button
               type="button"
@@ -1882,6 +1909,18 @@ export function SceneLessonPlayer({
           </aside>
         )}
       </div>
+
+      {(!sidebarOpen || rightTab !== "tutor") && !isFullscreen && (
+        <ElevenLabsChatWidget
+          variant="floating"
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          currentSceneId={scenes[active.sceneIndex]?.id}
+          currentTopic={scenes[active.sceneIndex]?.title}
+          language={uiLang}
+          onLanguageChange={setUiLang}
+        />
+      )}
     </div>
     </ProtectedContent>
     </LessonDirectorProvider>

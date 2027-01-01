@@ -183,38 +183,41 @@
   });
   note('The Moon makes no light of its own. It reflects light from the Sun.');
   say('t6', (t, d) => {
-    tl.to(R.torchTrack, { opacity: 1, duration: 0.5 }, t + W('t6', 'drag'));
-    const h = A.text(120, 570, 'drag me', { color: '#F2C14E' }), ha = A.arrow(170, 545, 236, 456, -0.2, '#F2C14E');
-    draw([h, ha], t + W('t6', 'drag'));
+    tl.to(R.torchTrack, { opacity: 1, duration: 0.5 }, t + W('t6', 'tap'));
+    const h = A.text(120, 570, 'tap to swing', { color: '#F2C14E' }), ha = A.arrow(170, 545, 236, 456, -0.2, '#F2C14E');
+    draw([h, ha], t + W('t6', 'tap'));
     keep.hint = [h, ha];
   }, 0.2);
   gate({
-    id: 'torch', label: 'Move the torch',
+    id: 'torch', label: 'Swing the torch',
     open(ctx) {
-      ctx.panel('<span class="chip-step">Try it</span><span>Drag the torch around the ball</span>', 'chip');
-      let moved = 0, last = null, asked = false;
-      const off = Sc.drag(R.torchHit, (pt, phase) => {
-        const a = Math.atan2(pt.y - G.BY, pt.x - G.BX) * 180 / Math.PI;
-        if (phase === 'start' || last == null) last = a;
-        let da = a - last;
-        while (da > 180) da -= 360;
-        while (da < -180) da += 360;
-        if (!moved) gsap.to(keep.labels.concat(keep.hint), { opacity: 0, duration: 0.3 });
-        S.torch.phi += da; last = a; moved += Math.abs(da) || 0.001;
-        if (moved > 200 && !asked) ask();
-      }, () => { last = null; });
-      const timer = setTimeout(() => { if (!asked) ask(); }, 25000);
-      ctx.onClose(() => { off(); clearTimeout(timer); });
+      const p = ctx.panel('<span class="chip-step">Try it</span><span class="chip-text">Tap to swing the torch around the ball</span><button class="btn-go chip-btn" data-act="swing">Swing the torch</button>', 'chip');
+      const btn = p.querySelector('[data-act="swing"]');
+      let started = false, asked = false, tween = null;
       async function ask() {
+        if (asked || ctx.closed) return;
         asked = true;
+        if (p.parentNode) p.remove();
         await ctx.say('t7'); if (ctx.closed) return;
-        const p = await mcq(ctx, {
+        const q = await mcq(ctx, {
           id: 'torch', kicker: 'What did you notice?', prompt: 'Wherever the torch goes, how much of the ball is lit?',
           options: [{ label: 'Always half of it', correct: true }, { label: 'Sometimes all of it', fb: 'q_torch_all' }, { label: 'Sometimes none of it', fb: 'q_torch_none' }],
           ok: 'q_torch_ok'
         }, 'right');
-        if (!ctx.closed) ctx.continueBtn(p);
+        if (!ctx.closed) ctx.continueBtn(q);
       }
+      function swing() {
+        if (started || ctx.closed) return;
+        started = true;
+        btn.disabled = true;
+        btn.textContent = 'Swinging\u2026';
+        gsap.to(keep.labels.concat(keep.hint), { opacity: 0, duration: 0.3 });
+        S.torch.phi = 180;
+        tween = gsap.to(S.torch, { phi: 540, duration: 3.2, ease: 'power1.inOut', onComplete: () => { if (!ctx.closed) ask(); } });
+      }
+      btn.addEventListener('click', swing);
+      const timer = setTimeout(swing, 14000);
+      ctx.onClose(() => { clearTimeout(timer); if (tween) tween.kill(); });
     }
   });
   note('Half of the Moon is always lit by the Sun.');
@@ -295,24 +298,24 @@
   note('What we see depends on where the Moon is on its trip around Earth.');
   say('o9', (t, d) => {
     erase(keep.o8, t);
-    const h = A.text(470, 190, 'drag the Moon', { size: 34, color: '#F2C14E' }), ha = A.arrow(560, 210, 668, 248, 0.15, '#F2C14E');
-    draw([h, ha], t + W('o9', 'drag'));
+    tl.to(S.orbit, { theta: 180, duration: 1.2, ease: 'power1.inOut' }, t + 0.15);
+    const h = A.text(470, 190, 'use the buttons', { size: 34, color: '#F2C14E' }), ha = A.arrow(560, 180, 398, 128, -0.2, '#F2C14E');
+    draw([h, ha], t + W('o9', 'buttons'));
     keep.o9 = [h, ha];
-  }, 0.2);
+  }, 0.25);
   gate({
-    id: 'orbit', label: 'Steer the Moon',
+    id: 'orbit', label: 'Move the Moon',
     open(ctx) {
-      const chip = ctx.panel('<span class="chip-step">1 of 2</span><span class="chip-text">Find the full Moon</span>', 'chip');
+      const chip = ctx.panel('<span class="chip-step">1 of 2</span><span class="chip-text">Find the full Moon</span><span class="orbit-moves"><button class="btn-go move-btn" data-d="-30" aria-label="Move the Moon backward">&#9664;</button><button class="btn-go move-btn" data-d="30" aria-label="Move the Moon forward">&#9654;</button></span>', 'chip');
       const chipText = chip.querySelector('.chip-text'), chipStep = chip.querySelector('.chip-step');
+      const moves = chip.querySelector('.orbit-moves');
+      const btns = [...chip.querySelectorAll('.move-btn')];
       let task = 'full', busy = false, tries = 0, lastLine = null, lastAt = 0;
+      S.orbit.theta = 180;
       const nudge = (id) => { const now = performance.now(); if (id === lastLine && now - lastAt < 9000) return; lastLine = id; lastAt = now; ctx.say(id); };
       ctx.say('f_full_ask');
-      const off = Sc.drag(R.moonHit, (pt) => {
-        if (busy) return;
-        gsap.to(keep.o9, { opacity: 0, duration: 0.3 });
-        S.orbit.theta = Math.atan2(pt.y - G.EY, pt.x - G.EX) * 180 / Math.PI;
-      }, async () => {
-        if (busy) return;
+      async function check() {
+        if (busy || task === 'done') return;
         tries++;
         const p = Sc.orbitPhase(S.orbit.theta);
         if (task === 'full') {
@@ -334,12 +337,20 @@
             gsap.to(S.orbit, { theta: q, duration: 0.3 });
             ctx.record('orbit-half', { correct: tries === 1, attempts: tries });
             chipText.textContent = 'Both found';
+            moves.style.display = 'none';
             await ctx.say('f_half_ok'); if (ctx.closed) return;
             ctx.continueBtn(chip);
           } else nudge('f_half_try');
         }
-      });
-      ctx.onClose(off);
+      }
+      function move(e) {
+        if (busy || task === 'done') return;
+        gsap.to(keep.o9, { opacity: 0, duration: 0.3 });
+        S.orbit.theta += +e.currentTarget.dataset.d;
+        check();
+      }
+      btns.forEach((b) => b.addEventListener('click', move));
+      ctx.onClose(() => btns.forEach((b) => b.removeEventListener('click', move)));
     }
   });
 

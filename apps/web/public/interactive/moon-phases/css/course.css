@@ -51,9 +51,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent
 #svg { position: absolute; inset: 0; display: block; touch-action: none; }
 #svg .hand { font-family: 'Hand', cursive; }
 #svg .sans { font-family: 'Plex', sans-serif; }
-#svg .grab { cursor: grab; pointer-events: none; }
-#svg .grab.is-live { pointer-events: all; }
-#svg .grab.is-live:active { cursor: grabbing; }
+#svg text, #svg circle, #svg path, #svg rect, #svg polygon { pointer-events: none; }
 
 /* captions */
 .caption { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 1240px; width: max-content; padding: 14px 26px 16px; border-radius: 14px; background: rgba(6, 10, 18, .78); color: #fff; opacity: 0; transition: opacity .25s var(--ease); pointer-events: none; }
@@ -159,6 +157,10 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent
 .gpanel.left { left: 48px; top: 60px; width: 600px; }
 .gpanel.chip { left: 48px; top: 48px; padding: 18px 24px; border-radius: 16px; display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 600; }
 .chip-step { font: 500 18px 'PlexMono', monospace; color: var(--ink-3); }
+.chip-btn { height: 46px; padding: 0 20px; border-radius: 12px; font-size: 20px; }
+.chip .btn-go:disabled { opacity: .6; }
+.orbit-moves { display: flex; gap: 8px; }
+.move-btn { height: 48px; min-width: 56px; padding: 0 16px; font-size: 22px; }
 
 .q-kicker { font: 400 26px/1.2 'Hand', cursive; color: var(--accent); margin-bottom: 8px; }
 .gpanel h2 { font-size: 36px; line-height: 1.2; font-weight: 600; margin-bottom: 24px; }

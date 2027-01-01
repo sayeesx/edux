@@ -100,6 +100,8 @@ def archive_legacy_courses(
             or "motion and time" in title_l
             or "mechanical keyboard" in title_l
             or "moon" in title_l
+            or "lens" in title_l
+            or "refraction" in title_l
         )
         if not is_preserved and co.status != "archived":
             co.status = "archived"
@@ -113,6 +115,7 @@ def archive_legacy_courses(
             or slug_l.startswith("motion-time-")
             or slug_l.startswith("mech-kbd-")
             or slug_l.startswith("moon-")
+            or slug_l.startswith("kerala-lenses-")
         ):
             continue
         is_legacy_course = les.course_id != active_course_id

@@ -1,0 +1,171 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {
+      "id": "a1",
+      "text": "Imagine waking up tomorrow in a town where every phone, wall clock, and wristwatch has vanished overnight."
+    },
+    {
+      "id": "a2",
+      "text": "You want to meet your friend at the banyan tree tomorrow afternoon. Without a single clock in sight, how could both of you agree on the exact same moment?"
+    },
+    {
+      "id": "p_sun",
+      "text": "Clever thinking. The Sun climbs and dips across the sky in a steady rhythm every single day. That is exactly where ancient timekeeping began."
+    },
+    {
+      "id": "p_shadow",
+      "text": "You just reinvented the sundial. Watching a tree shadow shorten and lengthen is one of the oldest clocks in human history."
+    },
+    {
+      "id": "p_count",
+      "text": "Counting seconds works for a minute or two, but try counting forty thousand seconds without losing track. People needed something in nature that keeps going by itself."
+    },
+    {
+      "id": "p_bell",
+      "text": "A temple or school bell helps everyone agree, though someone still has to decide when to ring it. That brings us right back to watching the sky."
+    },
+    {
+      "id": "b1",
+      "text": "Long before gears or batteries, our ancestors noticed that nature repeats itself in steady cycles."
+    },
+    {
+      "id": "b2",
+      "text": "The time from one sunrise to the next gave them one day. The time from one new Moon to the next new Moon gave them roughly one month."
+    },
+    {
+      "id": "b3",
+      "text": "And the time Earth takes to complete one full trip around the Sun gave them one year. Every calendar on Earth is built on these repeating events."
+    },
+    {
+      "id": "c1",
+      "text": "To divide a single day into hours, ancient astronomers built stone sundials, like the giant Samrat Yantra at Jantar Mantar in Jaipur."
+    },
+    {
+      "id": "c2",
+      "text": "A triangular stone pointer called a gnomon stands in the sunlight and casts a sharp shadow across carved hour marks."
+    },
+    {
+      "id": "c3",
+      "text": "Your turn to read the sky. Tap different times of day to move the Sun and watch the shadow swing. Make sure you test Cloudy Night too."
+    },
+    {
+      "id": "c_cloud",
+      "text": "Look at the stone dial now. With no Sun, the shadow disappears completely. A sundial cannot tell time at night or under thick monsoon clouds."
+    },
+    {
+      "id": "c_lab_done",
+      "text": "You saw both the strength and the weakness of a sundial. When the Sun hides, humans needed indoor clocks that worked day and night."
+    },
+    {
+      "id": "d1",
+      "text": "So inventors turned to things that flow at a steady rate, indoors and in the dark."
+    },
+    {
+      "id": "d2",
+      "text": "In a sandglass, fine dry sand trickles through a narrow glass waist in a fixed number of minutes. Flip it over and the countdown starts again."
+    },
+    {
+      "id": "d3",
+      "text": "In a water clock, water drips steadily from an upper jar into a marked lower vessel. By reading the water level, people could tell the hour even at midnight."
+    },
+    {
+      "id": "e1",
+      "text": "Then, in fifteen eighty one, a young Italian student named Galileo Galilei sat inside Pisa Cathedral watching a bronze chandelier sway gently in the breeze."
+    },
+    {
+      "id": "e2",
+      "text": "He timed each swing using the steady beat of his own wrist pulse. Even as the swings grew smaller, every single back and forth swing took the exact same number of heartbeats."
+    },
+    {
+      "id": "e3",
+      "text": "That discovery led to the pendulum clock, the first truly accurate mechanical timepiece. Each swing ticked off an equal beat."
+    },
+    {
+      "id": "e4",
+      "text": "Today, wristwatches use a tiny vibrating quartz crystal that beats over thirty two thousand times every second. Science labs even use atomic clocks that measure microseconds and nanoseconds."
+    },
+    {
+      "id": "e5",
+      "text": "No matter how advanced the clock, the basic S I unit of time stays simple. It is the second, written with a lowercase s."
+    },
+    {
+      "id": "f1",
+      "text": "Let us put four milestones of timekeeping in order, from the oldest invention to the newest."
+    },
+    {
+      "id": "o_retry",
+      "text": "Not quite in history order yet. Start with the clock that uses only sunlight, then flowing sand, then a swinging weight, and finally a vibrating crystal."
+    },
+    {
+      "id": "o_ok",
+      "text": "Perfect timeline. From sunlit stone sundials, to sandglasses, to pendulum clocks, to modern quartz watches."
+    },
+    {
+      "id": "g0",
+      "text": "Time for three quick questions to lock in what you learned."
+    },
+    {
+      "id": "q1_min",
+      "text": "Minutes are handy for daily life, but the basic S I unit of time in science is smaller than a minute."
+    },
+    {
+      "id": "q1_hr",
+      "text": "Hours are built from smaller units. Think of the smallest everyday unit printed on a stopwatch."
+    },
+    {
+      "id": "q1_day",
+      "text": "A day is eighty six thousand four hundred times larger than the basic S I unit of time."
+    },
+    {
+      "id": "q1_ok",
+      "text": "Right on. The basic S I unit of time is the second."
+    },
+    {
+      "id": "q2_moon",
+      "text": "One new Moon to the next gives us roughly one month, not one day."
+    },
+    {
+      "id": "q2_earth",
+      "text": "Earth completing one orbit around the Sun gives us one full year, not one day."
+    },
+    {
+      "id": "q2_pend",
+      "text": "A pendulum swing lasts only a couple of seconds. One day comes from a much bigger sky cycle."
+    },
+    {
+      "id": "q2_ok",
+      "text": "Spot on. From one sunrise to the next sunrise defines one day."
+    },
+    {
+      "id": "q3_heavy",
+      "text": "Stone sundials were heavy, yes, but that is not why they failed after sunset. Think about what makes a shadow appear."
+    },
+    {
+      "id": "q3_wind",
+      "text": "Wind does not move a carved stone shadow. Something much more basic is missing at night."
+    },
+    {
+      "id": "q3_wrong",
+      "text": "A sundial has no gears or sand inside it. It relies completely on sunlight casting a shadow."
+    },
+    {
+      "id": "q3_ok",
+      "text": "Exactly. Without direct sunlight, there is no shadow to read, so sundials do not work at night or under heavy clouds."
+    },
+    {
+      "id": "w1",
+      "text": "Every clock in history relies on a repeating event, from sunrises and flowing sand to swinging pendulums and vibrating quartz crystals."
+    },
+    {
+      "id": "w2",
+      "text": "Next, we step right into Galileo's shoes and build a real simple pendulum to discover what controls its swing time."
+    },
+    {
+      "id": "reveal",
+      "text": "Let me show you the answer, and then we will keep going."
+    }
+  ]
+}

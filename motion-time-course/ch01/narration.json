@@ -1,0 +1,179 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {
+      "id": "a1",
+      "text": "Picture the road outside your school gate at eight in the morning. Two friends are racing to reach the gate before the bell."
+    },
+    {
+      "id": "a2",
+      "text": "Aarav sprints a hundred metres on foot in twenty seconds. Meera pedals her bicycle three hundred metres in fifty seconds."
+    },
+    {
+      "id": "a3",
+      "text": "Aarav took less time, only twenty seconds. Meera covered more distance, three hundred metres. Before we calculate anything, take a guess. Who is actually moving faster?"
+    },
+    {
+      "id": "p_aarav",
+      "text": "That is a very common first instinct. Twenty seconds is shorter than fifty, so it feels faster. Let us check whether time alone tells the whole story."
+    },
+    {
+      "id": "p_meera",
+      "text": "Good eye. You are already thinking about distance covered per second, not just raw time. Let us prove it with numbers."
+    },
+    {
+      "id": "p_same",
+      "text": "Honest answer. When both the distance and the time are different, guessing by eye can trick us. Let us make it a fair comparison."
+    },
+    {
+      "id": "p_cant",
+      "text": "We actually can compare them, as long as we measure how far each one travels in one single second. Watch how simple that is."
+    },
+    {
+      "id": "b1",
+      "text": "To make a fair comparison, ask one question. How many metres does each friend cover in a single second?"
+    },
+    {
+      "id": "b2",
+      "text": "Aarav covers a hundred metres in twenty seconds. Divide a hundred by twenty, and he covers five metres every second."
+    },
+    {
+      "id": "b3",
+      "text": "Meera covers three hundred metres in fifty seconds. Divide three hundred by fifty, and she covers six metres every second. Meera is faster."
+    },
+    {
+      "id": "b4",
+      "text": "That single number, distance covered in one unit of time, is called speed. We write it as v equals d divided by t, where d is total distance and t is total time."
+    },
+    {
+      "id": "b5",
+      "text": "In science, the standard S I unit of speed is metres per second. On highway signs and car dashboards, we use kilometres per hour."
+    },
+    {
+      "id": "b6",
+      "text": "Here is a neat shortcut to switch between them. Multiply metres per second by three point six to get kilometres per hour, or divide by three point six to go back. So twenty metres per second is seventy two kilometres per hour."
+    },
+    {
+      "id": "c1",
+      "text": "Now step onto our six hundred metre test track. Along the bottom, you can see everyday speeds, from a walking kid at one point five metres per second to an express train at thirty metres per second."
+    },
+    {
+      "id": "c2",
+      "text": "Your turn to run the stopwatch. Pick a distance and a time, then press Run race. Try at least two different setups and watch how the speed changes."
+    },
+    {
+      "id": "c_lab_done",
+      "text": "Nice work on the track. Longer distance in less time pushes the speed right up, while a longer time for the same distance slows it down."
+    },
+    {
+      "id": "d1",
+      "text": "Speed tells us how fast something moves. Now let us notice the path it follows. Around you every day, motion usually falls into three clear types."
+    },
+    {
+      "id": "d2",
+      "text": "First, straight-line or rectilinear motion, like a ripe mango falling straight down or soldiers marching along a straight road."
+    },
+    {
+      "id": "d3",
+      "text": "Second, circular motion, where an object moves around a fixed centre at a constant distance, like the tip of a ceiling fan blade or the rim of a bicycle wheel."
+    },
+    {
+      "id": "d4",
+      "text": "Third, periodic motion, which repeats itself after equal intervals of time, like a playground swing going to and fro or a clock pendulum."
+    },
+    {
+      "id": "d5",
+      "text": "Let us sort six everyday examples into these three groups."
+    },
+    {
+      "id": "s_rect",
+      "text": "Think about the path. Does it travel straight ahead along a single line, without spinning or swinging back and forth?"
+    },
+    {
+      "id": "s_circ",
+      "text": "Picture its path from above. It traces a round circle around a fixed centre."
+    },
+    {
+      "id": "s_per",
+      "text": "Watch it over a few seconds. It repeats the same to and fro motion after equal intervals of time."
+    },
+    {
+      "id": "s_ok",
+      "text": "Every single one is in the right bin. Straight-line, circular, and periodic motion are everywhere once you start looking."
+    },
+    {
+      "id": "e1",
+      "text": "One last idea before our quick check. Compare these two cars driving along a straight highway."
+    },
+    {
+      "id": "e2",
+      "text": "The top car covers ten metres in every single second, without speeding up or slowing down. Constant speed along a straight line is called uniform motion."
+    },
+    {
+      "id": "e3",
+      "text": "The bottom car slows for a speed breaker and then speeds up on an open stretch. Because its speed keeps changing, that is non-uniform motion. For real trips like this, v equals d divided by t gives us the average speed."
+    },
+    {
+      "id": "f0",
+      "text": "Let us check what you have picked up with three quick questions."
+    },
+    {
+      "id": "q1_mult",
+      "text": "Careful. Speed is distance divided by time, not distance multiplied by time. Try dividing three hundred by twenty."
+    },
+    {
+      "id": "q1_flip",
+      "text": "You divided time by distance instead of distance by time. Put three hundred metres on top and twenty seconds on the bottom."
+    },
+    {
+      "id": "q1_sub",
+      "text": "We do not subtract time from distance. Speed is the ratio of total distance to total time."
+    },
+    {
+      "id": "q1_ok",
+      "text": "Spot on. Three hundred metres divided by twenty seconds equals fifteen metres per second."
+    },
+    {
+      "id": "q2_mult",
+      "text": "Going from kilometres per hour down to metres per second makes the number smaller, so divide by three point six instead of multiplying."
+    },
+    {
+      "id": "q2_wrong",
+      "text": "Use the three point six rule. Divide seventy two kilometres per hour by three point six."
+    },
+    {
+      "id": "q2_ok",
+      "text": "Exactly right. Seventy two divided by three point six gives twenty metres per second."
+    },
+    {
+      "id": "q3_change",
+      "text": "If the speed keeps changing, that is non-uniform motion, not uniform motion."
+    },
+    {
+      "id": "q3_rest",
+      "text": "An object standing still is at rest. Uniform motion means it is moving steadily."
+    },
+    {
+      "id": "q3_circle",
+      "text": "Uniform motion in Class 7 specifically means moving along a straight line at a constant speed."
+    },
+    {
+      "id": "q3_ok",
+      "text": "Well done. Equal distances in equal intervals of time along a straight line is the exact definition of uniform motion."
+    },
+    {
+      "id": "w1",
+      "text": "So now you know how to measure fast and slow cleanly. Speed equals distance divided by time, measured in metres per second or kilometres per hour, and motion can be straight-line, circular, or periodic."
+    },
+    {
+      "id": "w2",
+      "text": "To measure speed, we needed a stopwatch. In the next lesson, we travel back in time to see how people measured hours before watches even existed."
+    },
+    {
+      "id": "reveal",
+      "text": "Let me show you the answer, and then we will keep going."
+    }
+  ]
+}

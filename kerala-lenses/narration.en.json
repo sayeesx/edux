@@ -1,0 +1,318 @@
+{
+  "voice": "en-IN-NeerjaExpressiveNeural",
+  "rate": "-4%",
+  "lines": [
+    {
+      "id": "h1",
+      "text": "Look through a magnifying glass at a page. The letters suddenly look bigger. Why?"
+    },
+    {
+      "id": "h2",
+      "text": "The answer is refraction. Light bends when it enters and leaves the curved surface of a lens."
+    },
+    {
+      "id": "h3",
+      "text": "In Class 10 Physics, lenses carry high marks in the SSLC exam. Today we will master ray diagrams, the lens formula, magnification and power."
+    },
+    {
+      "id": "h4",
+      "text": "Let us start with the two basic types of lenses."
+    },
+    {
+      "id": "p_ok",
+      "text": "Correct. A convex lens is thicker at the middle. It bends parallel rays and brings them together at a point."
+    },
+    {
+      "id": "p_div",
+      "text": "Look at the shape again. The middle is thicker. Picture light bending toward the thicker part, not away from it."
+    },
+    {
+      "id": "p_reflect",
+      "text": "A lens is transparent. Most of the light passes through it; it does not bounce back."
+    },
+    {
+      "id": "p_stop",
+      "text": "A glass slab lets light through, but its flat faces do not bring parallel rays together at a point."
+    },
+    {
+      "id": "reveal",
+      "text": "Let us draw it. A convex lens brings parallel rays together at the principal focus."
+    },
+    {
+      "id": "c1",
+      "text": "A convex lens is thicker in the middle and thinner at the edges. It is a converging lens."
+    },
+    {
+      "id": "c2",
+      "text": "Follow these parallel rays. After passing through the convex lens, they meet at one point called the principal focus."
+    },
+    {
+      "id": "c3",
+      "text": "A concave lens is thinner in the middle and thicker at the edges. It is a diverging lens."
+    },
+    {
+      "id": "c4",
+      "text": "Parallel rays passing through a concave lens spread out, as if they came from a focus on the same side."
+    },
+    {
+      "id": "c5",
+      "text": "So remember the shape test. Thicker in the middle means convex. Thinner in the middle means concave."
+    },
+    {
+      "id": "d1",
+      "text": "Before solving problems, learn the labels on a lens diagram."
+    },
+    {
+      "id": "d2",
+      "text": "The principal axis is the straight line passing through the middle of the lens."
+    },
+    {
+      "id": "d3",
+      "text": "The optical centre, marked O, is the centre of the lens. A ray through O goes straight without bending."
+    },
+    {
+      "id": "d4",
+      "text": "The focal point F is where parallel rays meet after passing through a convex lens. The distance from O to F is the focal length, f."
+    },
+    {
+      "id": "d5",
+      "text": "We mark 2F on both sides at twice the focal length. These points help us draw ray diagrams quickly."
+    },
+    {
+      "id": "d6",
+      "text": "On a concave lens, the focus is virtual, and by sign convention its focal length is negative."
+    },
+    {
+      "id": "l1",
+      "text": "Now let us draw the image formed by a convex lens. Move the object using the buttons and watch the two principal rays."
+    },
+    {
+      "id": "l2",
+      "text": "One ray travels parallel to the principal axis and then passes through F on the other side."
+    },
+    {
+      "id": "l3",
+      "text": "The second ray passes straight through the optical centre, O."
+    },
+    {
+      "id": "l4",
+      "text": "Where the two refracted rays actually meet, a real image is formed. Where they only appear to meet, the image is virtual."
+    },
+    {
+      "id": "lab_ask",
+      "text": "Your turn. Use the buttons to move the object until the image is real, inverted and exactly the same size as the object. Then press check."
+    },
+    {
+      "id": "lab_ok",
+      "text": "Perfect. At 2F, the image is formed at 2F on the other side. It is real, inverted and the same size."
+    },
+    {
+      "id": "lab_try",
+      "text": "Look at the image arrow. We need it real, inverted and the same size. Try another position."
+    },
+    {
+      "id": "lab_wrong_far",
+      "text": "There the image is real and inverted, but smaller than the object. Move the object closer to 2F."
+    },
+    {
+      "id": "lab_wrong_near",
+      "text": "Now the image is larger than the object. Move the object a little farther from the lens."
+    },
+    {
+      "id": "lab_wrong_inside",
+      "text": "Inside F, the image is virtual and erect. Move the object farther away from the lens."
+    },
+    {
+      "id": "l5",
+      "text": "For a convex lens, learn this pattern. Beyond 2F gives a real, inverted, diminished image between F and 2F."
+    },
+    {
+      "id": "l6",
+      "text": "At 2F, the image is real, inverted and the same size. Between F and 2F, it is real, inverted and magnified beyond 2F."
+    },
+    {
+      "id": "l7",
+      "text": "Inside F, the image is virtual, erect and magnified. That is how a magnifying glass works."
+    },
+    {
+      "id": "l8",
+      "text": "A concave lens always gives a virtual, erect and diminished image for a real object."
+    },
+    {
+      "id": "f1",
+      "text": "Now for the formula that turns ray diagrams into marks. The lens equation is: one by f equals one by v minus one by u."
+    },
+    {
+      "id": "f2",
+      "text": "Here f is focal length, u is object distance, and v is image distance."
+    },
+    {
+      "id": "f3",
+      "text": "Use the Cartesian sign convention. Measure all distances from the optical centre, O."
+    },
+    {
+      "id": "f4",
+      "text": "Distances measured in the direction of the incident light are positive. Distances measured against it are negative."
+    },
+    {
+      "id": "f5",
+      "text": "So the object distance u is negative for a real object. For a convex lens, f is positive. For a concave lens, f is negative."
+    },
+    {
+      "id": "f6",
+      "text": "Let us work an SSLC-style problem. A convex lens has focal length 20 centimetres. An object is placed 30 centimetres from the lens. Find the image distance, the nature of the image, and the magnification."
+    },
+    {
+      "id": "f7",
+      "text": "Take u equals minus 30 centimetres, and f equals plus 20 centimetres."
+    },
+    {
+      "id": "f8",
+      "text": "One by v equals one by f plus one by u. That is one by 20 plus one by minus 30, which equals one by 60. So v equals plus 60 centimetres."
+    },
+    {
+      "id": "f9",
+      "text": "The image is 60 centimetres on the other side, so it is real and inverted. Magnification m equals v by u, that is 60 divided by minus 30, which equals minus 2."
+    },
+    {
+      "id": "f10",
+      "text": "A magnification of minus 2 means the image is twice as tall and inverted. The minus sign is part of the answer."
+    },
+    {
+      "id": "n_ok",
+      "text": "Correct. One by v equals one by 10 plus one by minus 15, which is one by 30. So v equals plus 30 centimetres. The image is real and inverted."
+    },
+    {
+      "id": "n_wrong_sign",
+      "text": "Check the signs. f is positive and u is negative. Use one by v equals one by f plus one by u."
+    },
+    {
+      "id": "n_wrong_add",
+      "text": "Careful. One by 10 plus one by minus 15 is not one by 6. Find a common denominator of 30."
+    },
+    {
+      "id": "n_wrong_same",
+      "text": "No. Substitute into one by v equals one by f plus one by u, which means one by 10 minus one by 15."
+    },
+    {
+      "id": "p1",
+      "text": "Now let us look at power. Power tells us how strongly a lens bends light. A shorter focal length means a stronger lens."
+    },
+    {
+      "id": "p2",
+      "text": "Power P equals one by f, where f must be in metres. The unit of power is dioptre, written D."
+    },
+    {
+      "id": "p3",
+      "text": "A convex lens has positive power, and a concave lens has negative power."
+    },
+    {
+      "id": "p4",
+      "text": "Our convex lens has focal length 20 centimetres, which is 0.2 metres. Power equals one by 0.2, that is plus 5 dioptre."
+    },
+    {
+      "id": "p5",
+      "text": "A concave lens of focal length 25 centimetres has power one by minus 0.25, which is minus 4 dioptre."
+    },
+    {
+      "id": "p6",
+      "text": "Magnification m equals image height divided by object height, and it also equals v divided by u."
+    },
+    {
+      "id": "p7",
+      "text": "For a real inverted image, m is negative. For a virtual erect image, m is positive."
+    },
+    {
+      "id": "pow_ok",
+      "text": "Yes. f equals minus 0.25 metres, so P equals one by minus 0.25, which is minus 4 dioptre. The negative sign tells us it is a diverging lens."
+    },
+    {
+      "id": "pow_sign",
+      "text": "Almost. A concave lens has negative focal length, so its power is negative."
+    },
+    {
+      "id": "pow_cm",
+      "text": "Remember to convert centimetres to metres first. 25 centimetres is 0.25 metres, not 25 metres."
+    },
+    {
+      "id": "pow_invert",
+      "text": "Do not multiply by focal length. Power is one divided by focal length in metres."
+    },
+    {
+      "id": "q0",
+      "text": "Time for three quick exam-style questions. Read each one, choose your answer, and check the hint if you miss it."
+    },
+    {
+      "id": "q1_ok",
+      "text": "Correct. Beyond 2F, the image lies between F and 2F and is real, inverted and diminished."
+    },
+    {
+      "id": "q1_at2f",
+      "text": "At 2F, the image is the same size as the object, not diminished."
+    },
+    {
+      "id": "q1_between",
+      "text": "Between F and 2F, the image is magnified, not diminished."
+    },
+    {
+      "id": "q1_inside",
+      "text": "Inside F, the image is virtual and erect. We need a real, inverted image."
+    },
+    {
+      "id": "q2_ok",
+      "text": "Exactly. Use this as a magnifying glass. The convex lens gives a virtual, erect and magnified image."
+    },
+    {
+      "id": "q2_outside",
+      "text": "Beyond F, a convex lens forms a real, inverted image. A virtual, erect image needs the object inside F."
+    },
+    {
+      "id": "q2_at2f",
+      "text": "At 2F, the image is real, inverted and the same size. Move the object inside F."
+    },
+    {
+      "id": "q2_infinity",
+      "text": "An object at infinity gives a real, inverted, diminished image at F, not a virtual one."
+    },
+    {
+      "id": "q3_ok",
+      "text": "Correct. f equals one by P, that is one by 2 metres, or 50 centimetres. Positive power means a convex lens."
+    },
+    {
+      "id": "q3_sign",
+      "text": "The number is right, but the sign is wrong. Positive power means a convex lens."
+    },
+    {
+      "id": "q3_reciprocal",
+      "text": "Be careful. P equals one by f, so f equals one by P. Divide 1 by 2; do not multiply."
+    },
+    {
+      "id": "q3_cm",
+      "text": "That is not the reciprocal of 2 dioptre. One by 2 metre is 0.5 metre, or 50 centimetres."
+    },
+    {
+      "id": "w1",
+      "text": "Let us lock in the exam essentials. A convex lens converges parallel rays and has positive focal length and positive power. A concave lens diverges them, and its focal length and power are negative."
+    },
+    {
+      "id": "w2",
+      "text": "Remember the lens formula with signs: one by f equals one by v minus one by u. And power is one by f in metres."
+    },
+    {
+      "id": "w3",
+      "text": "For a real image, the rays actually meet, the image is inverted, and magnification is negative. For a virtual image, rays only appear to meet, the image is erect, and magnification is positive."
+    },
+    {
+      "id": "w4",
+      "text": "A common exam mistake is forgetting the negative sign for u, or leaving focal length in centimetres when finding power."
+    },
+    {
+      "id": "w5",
+      "text": "Now try one full numerical problem on your own, then check the worked solution. You are ready for the SSLC questions on lenses."
+    },
+    {
+      "id": "w6",
+      "text": "Great work. Keep the signs right, draw the rays neatly, and those lens marks are yours."
+    }
+  ]
+}

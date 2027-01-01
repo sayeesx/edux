@@ -1,0 +1,66 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    { "id": "a1", "text": "Imagine sitting in the front seat of a car when the traffic light turns red and the car rolls to a smooth stop." },
+    { "id": "a2", "text": "Look down at the dashboard in front of the driver. The big needle drops straight back to zero." },
+    { "id": "a3", "text": "Right underneath that needle sits a little row of kilometre numbers. Before I explain, make a quick guess." },
+
+    { "id": "p_zero", "text": "That is a very common guess, since the needle drops to zero. Watch closely in a moment, because those numbers behave quite differently." },
+    { "id": "p_stay", "text": "Sharp eye. Those kilometre numbers stay right where they are, holding every kilometre the car has travelled so far." },
+    { "id": "p_back", "text": "They never roll backwards when you stop. Let us see what those numbers are really counting." },
+    { "id": "p_gone", "text": "They stay right there in view, frozen at the total. Let us open up the instruments and see why." },
+
+    { "id": "c1", "text": "First, let us peek inside a classic pendulum clock to see how steady motion measures time." },
+    { "id": "c2", "text": "We know a pendulum swings back and forth in equal beats. By itself, though, a swinging weight does not count anything." },
+    { "id": "c3", "text": "Look at this curved rocking piece at the top, called an anchor pallet, resting against a twelve-tooth brass escape wheel." },
+    { "id": "c4", "text": "Every time the pendulum swings across, the pallet lifts one tooth and lets the brass wheel step forward by a single crisp click." },
+    { "id": "c5", "text": "One periodic swing becomes one exact tooth, turning a simple pendulum into a mechanical ruler of seconds and minutes." },
+
+    { "id": "d1", "text": "Now step back into the car and look closely at the two instruments side by side on the dashboard." },
+    { "id": "d2", "text": "On the left is the speedometer. Its red needle swings to show your speed right at this instant, measured in kilometres per hour." },
+    { "id": "d3", "text": "On the right is the odometer. Its rolling number drums count the total distance the car has covered, measured in kilometres." },
+    { "id": "d4", "text": "Notice the difference. When the car stops at a red light, its speed becomes zero, so the speedometer needle drops back to zero." },
+    { "id": "d5", "text": "Distance already travelled cannot be undone. So the odometer simply freezes and keeps its total until the wheels roll again." },
+
+    { "id": "l1", "text": "Now take the controls yourself. Tap Highway, City, and Stop to watch the speedometer needle and the odometer drum react as the car drives." },
+    { "id": "lab_fast", "text": "Highway speed: seventy-two kilometres per hour, or twenty metres per second. Watch the odometer drums climb rapidly." },
+    { "id": "lab_city", "text": "City speed: thirty-six kilometres per hour, or ten metres per second. The needle drops halfway and the odometer climbs more gently." },
+    { "id": "lab_stop", "text": "Full stop: the speedometer needle falls straight to zero, while the odometer freezes without resetting." },
+    { "id": "lab_done", "text": "You have tested all three speeds and seen both instruments in action. Tap continue when you are ready." },
+
+    { "id": "m1", "text": "Let us solve a classic textbook odometer problem together. At eight thirty in the morning, a car's odometer reads fifty-seven thousand three hundred twenty-one kilometres." },
+    { "id": "m2", "text": "Twenty minutes later, at eight fifty, the driver checks again and sees fifty-seven thousand three hundred thirty-six kilometres." },
+    { "id": "m3", "text": "Step one: subtract the starting reading from the final reading. That gives a distance of fifteen kilometres." },
+    { "id": "m4", "text": "Step two: divide fifteen kilometres by twenty minutes. You get zero point seven five kilometres per minute." },
+    { "id": "m5", "text": "To find kilometres per hour, remember twenty minutes is one third of an hour. Fifteen divided by one third equals forty-five kilometres per hour." },
+
+    { "id": "s0", "text": "Time to play dashboard detective. Sort each clue into Speedometer or Odometer." },
+    { "id": "s_err_speed", "text": "Think about whether that tells you how fast right now, or how far in total. How fast belongs to the speedometer." },
+    { "id": "s_err_odo", "text": "Check the job again. Total distance in kilometres is always recorded by the odometer." },
+    { "id": "s_err_limit", "text": "A speed limit is about how fast you are going at that moment, so you check the speedometer." },
+    { "id": "s_err_total", "text": "Counting every kilometre since the car left the factory is the odometer's job." },
+    { "id": "s_ok", "text": "Clean sweep. You know exactly what each dial on a dashboard measures." },
+
+    { "id": "c0", "text": "Now try three quick questions to lock these ideas in." },
+    { "id": "q1_sp", "text": "A speedometer tells you how fast the vehicle is moving, not the total distance covered." },
+    { "id": "q1_pen", "text": "A pendulum helps measure time intervals inside a clock, not distance on a road." },
+    { "id": "q1_sw", "text": "A stopwatch measures elapsed time, not distance." },
+    { "id": "q1_ok", "text": "Right. An odometer directly records the distance moved by a vehicle." },
+
+    { "id": "q2_30", "text": "Thirty kilometres is the distance covered in half an hour. In a full hour at that rate, the car covers twice as much." },
+    { "id": "q2_15", "text": "Careful: you divided by two instead of multiplying. Thirty kilometres in half an hour means sixty kilometres in one full hour." },
+    { "id": "q2_90", "text": "Subtract the readings first: thirty kilometres in thirty minutes, which is half an hour. Divide thirty by zero point five." },
+    { "id": "q2_ok", "text": "Spot on. Thirty kilometres in half an hour gives an average speed of sixty kilometres per hour." },
+
+    { "id": "q3_both", "text": "The needle drops to zero because speed is zero, but the odometer never erases the kilometres already driven." },
+    { "id": "q3_swap", "text": "That is backwards. Speed becomes zero at a stop, while total distance stays fixed." },
+    { "id": "q3_idle", "text": "Even with the engine running, the wheels are not turning, so neither speed nor distance can climb." },
+    { "id": "q3_ok", "text": "Exactly right. Speedometer drops to zero, and the odometer holds its reading steady." },
+
+    { "id": "w1", "text": "You have seen how a clock's escapement counts steady beats, and how a speedometer and odometer separate speed from total distance." },
+    { "id": "w2", "text": "In our final lesson, we will turn whole journeys into distance-time graphs that you can read at a single glance." },
+    { "id": "reveal", "text": "Let me show you the answer, and then we'll keep going." }
+  ]
+}

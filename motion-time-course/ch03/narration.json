@@ -1,0 +1,151 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    {
+      "id": "a1",
+      "text": "Picture two simple pendulums hanging side by side from the same wooden beam, on threads of the exact same length."
+    },
+    {
+      "id": "a2",
+      "text": "On the left hangs a light fifty gram wooden ball. On the right hangs a heavy two hundred gram brass ball, four times heavier."
+    },
+    {
+      "id": "a3",
+      "text": "If we pull both balls to the side and let go at the exact same instant, which pendulum will finish a swing faster? Take your best guess before we test it."
+    },
+    {
+      "id": "p_heavy",
+      "text": "Almost everyone guesses the heavy brass ball at first, because gravity pulls harder on heavier objects. Hold onto that prediction. We are about to test it live."
+    },
+    {
+      "id": "p_light",
+      "text": "Interesting guess. A lighter ball feels easier to push around, so it might seem quicker. Keep that thought as we run the experiment."
+    },
+    {
+      "id": "p_same",
+      "text": "Bold call. You think the extra weight makes no difference at all. Let us build the pendulum and see if nature agrees with you."
+    },
+    {
+      "id": "b1",
+      "text": "First, let us name the parts of a simple pendulum. A small metallic ball, called the bob, hangs by a light thread of length L from a rigid stand."
+    },
+    {
+      "id": "b2",
+      "text": "When the bob hangs quietly at rest straight down, we call that spot the mean position, marked O."
+    },
+    {
+      "id": "b3",
+      "text": "Pull the bob to one side, marked A, and release it. It swings through O to the opposite side, marked B, and then swings back again."
+    },
+    {
+      "id": "b4",
+      "text": "Watch carefully what counts as one complete oscillation. Starting from O, the bob goes from O to A to O to B to O. Or starting from one edge, from A to B and back to A."
+    },
+    {
+      "id": "b5",
+      "text": "The time taken to finish one complete oscillation is called the time period, written with a capital T."
+    },
+    {
+      "id": "c1",
+      "text": "Now let us settle our opening question in the pendulum lab. You can swap between a light fifty gram bob and a heavy two hundred gram bob, and choose a short, medium, or long string."
+    },
+    {
+      "id": "c2",
+      "text": "Press Time five swings to watch the stopwatch count five full oscillations and compute T equals t divided by five. Test both masses and at least two string lengths."
+    },
+    {
+      "id": "c_mass",
+      "text": "Look at your lab log. Swapping from fifty grams to two hundred grams at the same string length gave the exact same time period. Mass does not change T."
+    },
+    {
+      "id": "c_lab_done",
+      "text": "Brilliant experimenting. You just proved Galileo's great law: changing the bob's mass leaves the time period unchanged, while lengthening the string makes each swing slower."
+    },
+    {
+      "id": "d1",
+      "text": "Let us work through a classic textbook calculation on the board. Suppose a pendulum completes twenty oscillations in forty seconds."
+    },
+    {
+      "id": "d2",
+      "text": "To find the time period, we divide total time by the number of oscillations. So T equals t divided by n."
+    },
+    {
+      "id": "d3",
+      "text": "Put in the numbers: forty seconds divided by twenty oscillations equals two point zero seconds for each single swing."
+    },
+    {
+      "id": "d4",
+      "text": "Here is a smart lab habit. Why do scientists time twenty swings instead of just one? Because your thumb on a stopwatch might be off by zero point two seconds."
+    },
+    {
+      "id": "d5",
+      "text": "On a single swing, zero point two seconds is a big error. Spread across twenty swings, that same slip shrinks to just zero point zero one seconds."
+    },
+    {
+      "id": "e0",
+      "text": "Let us check your pendulum instincts with three quick questions."
+    },
+    {
+      "id": "q1_flip",
+      "text": "Careful. You divided the number of swings by the time. Remember T equals total time divided by the number of oscillations."
+    },
+    {
+      "id": "q1_mult",
+      "text": "We divide total time by the number of swings, not multiply them. Try thirty two divided by twenty."
+    },
+    {
+      "id": "q1_sub",
+      "text": "Do not subtract twenty from thirty two. Divide thirty two seconds by twenty oscillations."
+    },
+    {
+      "id": "q1_ok",
+      "text": "Spot on. Thirty two seconds divided by twenty oscillations gives one point six seconds."
+    },
+    {
+      "id": "q2_half",
+      "text": "O to A to O only covers one half of the swing. The bob still has to visit side B and return to O."
+    },
+    {
+      "id": "q2_quarter",
+      "text": "O to A is only a quarter of a full oscillation. It has to go to both extremes and come back to the centre."
+    },
+    {
+      "id": "q2_three",
+      "text": "Almost there, but stopping at B leaves the bob away from where it started. It must return to O to finish the cycle."
+    },
+    {
+      "id": "q2_ok",
+      "text": "Exactly right. O to A to O to B to O visits both extremes and returns to the mean position."
+    },
+    {
+      "id": "q3_fast",
+      "text": "Remember our lab test with the fifty gram and two hundred gram bobs. A heavier bob does not swing any faster."
+    },
+    {
+      "id": "q3_slow",
+      "text": "Making the bob heavier does not slow it down either. Only changing the length of the string changes the time period."
+    },
+    {
+      "id": "q3_zero",
+      "text": "A pendulum still swings steadily even with a heavier bob. Think back to what your lab table showed."
+    },
+    {
+      "id": "q3_ok",
+      "text": "Well done. Doubling the bob's mass leaves the time period completely unchanged, as long as the string length stays the same."
+    },
+    {
+      "id": "w1",
+      "text": "You have mastered Galileo's pendulum. One oscillation goes O to A to O to B to O, time period is T equals t divided by n, and for a given length, T stays constant regardless of the bob's mass."
+    },
+    {
+      "id": "w2",
+      "text": "Now that we know how to measure both distance and time accurately, in the next lesson we peek inside clocks, speedometers, and odometers."
+    },
+    {
+      "id": "reveal",
+      "text": "Let me show you the answer, and then we will keep going."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "lang": "en-us",
+  "lines": [
+    { "id": "a1", "text": "Suppose your friend sketches a distance-time graph of their morning bicycle ride and hands it to you." },
+    { "id": "a2", "text": "Right in the middle of the graph, the line turns completely flat and horizontal for five whole minutes." },
+    { "id": "a3", "text": "Before we read any numbers, what do you think your friend is doing during that flat stretch?" },
+
+    { "id": "p_steady", "text": "That is the most common mix-up in physics. A flat line actually means distance is not changing at all. Let us see why." },
+    { "id": "p_rest", "text": "Spot on. Time keeps ticking forward while distance stays frozen, which means the cyclist has stopped at rest." },
+    { "id": "p_down", "text": "A distance-time graph does not draw the shape of a hill or road. Let us see what a flat line truly tells us." },
+    { "id": "p_back", "text": "Good thought, yet turning back would change the distance. Let us build a graph from scratch to be sure." },
+
+    { "id": "b1", "text": "Let us set up a distance-time graph step by step so every single line makes immediate sense." },
+    { "id": "b2", "text": "We place time along the horizontal x-axis in seconds, and distance along the vertical y-axis in metres, using clean, equal steps." },
+    { "id": "b3", "text": "Watch a scooter moving at a steady ten metres per second. At zero seconds it is at zero metres, at two seconds twenty, at four seconds forty, and at six seconds sixty." },
+    { "id": "b4", "text": "Join those four points and you get a crisp straight slanted line. A straight line always means constant speed, or uniform motion." },
+    { "id": "b5", "text": "Now look at this slope triangle. In four seconds, distance rises by forty metres. Forty divided by four equals ten metres per second, which is the steepness of the line." },
+
+    { "id": "f1", "text": "Once you know that steepness means speed, you can read four classic graph shapes at a single glance." },
+    { "id": "f2", "text": "First, a flat horizontal line. Time keeps moving right, yet distance stays stuck at thirty metres. Zero distance gained means zero speed, so the object is at rest." },
+    { "id": "f3", "text": "Second, a gentle straight line. Distance increases slowly and evenly each second, showing slow uniform motion at five metres per second." },
+    { "id": "f4", "text": "Third, a steep straight line. Distance climbs four times higher in the same time, at twenty metres per second. Steeper slope always means faster speed." },
+    { "id": "f5", "text": "Fourth, a curved line. Here the steepness keeps changing from second to second, telling us the speed is changing. That is non-uniform motion." },
+
+    { "id": "l1", "text": "Now build your own motion story. Tap Pedal Slow, Stop for Water, Sprint Fast, or Curve to watch the cyclist and the graph plotter move together." },
+    { "id": "l2", "text": "Add at least three segments to your journey, and make sure your cyclist pauses at least once with Stop for Water." },
+    { "id": "lab_slow", "text": "Pedal slow draws a gentle straight line, adding fifteen metres over three seconds." },
+    { "id": "lab_stop", "text": "Stop for water draws a flat horizontal line. Time ticks on, while the cyclist stays put." },
+    { "id": "lab_fast", "text": "Sprint fast draws a steep straight line, covering thirty-six metres in just three seconds." },
+    { "id": "lab_curve", "text": "Speeding up bends the line into a smooth curve because the steepness grows every second." },
+    { "id": "lab_done", "text": "Your journey story is complete, with three or more segments and a flat rest stop. Tap continue whenever you are ready." },
+
+    { "id": "s0", "text": "Let us test your graph-reading instincts. Sort each graph clue into At Rest, Uniform Speed, or Non-Uniform Speed." },
+    { "id": "s_err_rest", "text": "Look closely: when distance does not change at all as time passes, the object is at rest." },
+    { "id": "s_err_uni", "text": "A straight slanted line, whether gentle or steep, always means steady uniform speed." },
+    { "id": "s_err_non", "text": "Whenever a distance-time line curves or bends, the steepness is changing, so the motion is non-uniform." },
+    { "id": "s_ok", "text": "Nicely sorted. You can spot rest, steady speed, and changing speed in an instant." },
+
+    { "id": "c0", "text": "Three final check questions to complete Chapter Thirteen." },
+    { "id": "q1_fast", "text": "Remember, a line parallel to the time axis means distance is not increasing at all." },
+    { "id": "q1_acc", "text": "Speeding up produces an upward curve, not a flat horizontal line." },
+    { "id": "q1_cir", "text": "A distance-time graph shows how distance changes with time, not the shape of a path." },
+    { "id": "q1_ok", "text": "Exactly right. A flat line parallel to the time axis means the bus is parked and at rest." },
+
+    { "id": "q2_b", "text": "Car B's line is gentler, meaning it covers less distance in the same time, so it is slower." },
+    { "id": "q2_same", "text": "Both lines are straight, so both move at constant speed, yet their steepness is different." },
+    { "id": "q2_cant", "text": "You can compare speeds immediately by checking which straight line has the steeper slope." },
+    { "id": "q2_ok", "text": "Spot on. Car A's line is steeper, so Car A covers more distance every second and moves faster." },
+
+    { "id": "q3_still", "text": "Standing still appears as a flat horizontal line, not a curve." },
+    { "id": "q3_uni", "text": "Uniform speed always produces a straight slanted line." },
+    { "id": "q3_road", "text": "Careful: a curved line on a distance-time graph means changing speed, not a curved road." },
+    { "id": "q3_ok", "text": "Well done. A curved distance-time line tells you the speed is changing, which is non-uniform motion." },
+
+    { "id": "w1", "text": "Congratulations. You have completed all five lessons of Motion and Time." },
+    { "id": "w2", "text": "From slow and fast motion, speed formulas, and swinging pendulums, to clock escapements, car dashboards, and distance-time graphs, you now have the full toolkit to read the physics of any journey." },
+    { "id": "reveal", "text": "Let me show you the answer, and then we'll keep going." }
+  ]
+}
